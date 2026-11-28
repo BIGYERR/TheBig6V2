@@ -388,7 +388,9 @@ Each phase starts only on Mario's GO, one phase step per session.
   clock and Ran without the phone?, so D294's door ends. The permission strings and the location background mode
   are Info.plist lines in `app.config.js`: no capability, no entitlement, no profile change. Seen on the simulator
   with a moving location, every line within 0.7 of a point of today's markup in WebKit
-  (`tests/measure/native-run-recorder_look.md`; `docs/decisions/gps-recording.md`). Three sessions of phase 4 are
+  (`tests/measure/native-run-recorder_look.md`; `docs/decisions/gps-recording.md`). Merged 2026-11-28 (pull request
+  76, `main` d8bc8b0, run 46182443209): IA Next 0.263.0 (133) processed, under the profiles as they stood. Waiting on
+  his phone. Three sessions of phase 4 are
   left: the recording screen as D272 rules it, the watch import's read, the Profile page.
 - **Next:** phase 4's next session, the recording screen as D272 items 3 to 5 rule it (R2 over R3, the summary,
   Save to the day, the live bar). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
