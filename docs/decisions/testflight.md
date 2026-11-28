@@ -506,3 +506,5 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
   stood**: the Info.plist lines asked nothing of signing, as measured. Both `testflight.mjs leg` lines, read after
   it: `testflight 0.263.0 processed (uploaded before this run; a version goes up once, a fix is the next PATCH)
   (run 46182443209, d8bc8b0)` and `testflight next 0.263.0 (133) processed (run 46182443209, d8bc8b0)`.
+- **On Mario's phone, build 133** (his report, 2026-11-28, no screenshot; `docs/decisions/gps-recording.md`):
+  "All good". The Run recorder as today's, from the Bugs row and from a run card. He named nothing to fix.

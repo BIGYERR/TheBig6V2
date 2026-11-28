@@ -483,3 +483,6 @@
   permissions on the simulator reset. Nothing of Mario's was read: the recorder holds no stored state.
 - **Release:** IA Next 0.263.0 (133), uploaded and processed by run 46182443209 on `main` (merge d8bc8b0, pull
   request 76, 2026-11-28; `docs/decisions/testflight.md`). No version moved.
+- **On Mario's phone, build 133** (his report, 2026-11-28, one line, no screenshot): **"All good"**. He was asked
+  five steps: the Bugs row's Open with iOS's two questions and the GPS line; Start and a few minutes on foot, with the clock, the miles, both paces and Climb, Cadence and Steps; the phone locked for a minute mid run; Pause, Resume, Finish, Share and Delete; Record run on a run card, Back into the card, and Ran without the phone?. He named nothing to fix, so nothing was changed from it. What the simulator could not show (the step
+  counter, the barometer, a locked screen) was his phone's to show, and he reported no fault in it.
