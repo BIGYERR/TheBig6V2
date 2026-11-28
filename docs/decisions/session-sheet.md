@@ -385,4 +385,4 @@ record of the sheet as a screen, from the React Native migration on.
   build without the GPS module offers no Record run, and its run card's button is the hand log.
 - **Tests:** `tests/unit/native-cardio-sheet.test.ts` (the card's routes) and
   `tests/unit/native-run-recorder.test.ts` (the door).
-- **Release:** IA Next, the first build after the merge.
+- **Release:** IA Next 0.263.0 (133), run 46182443209 on `main` (merge d8bc8b0, pull request 76, 2026-11-28).

@@ -496,3 +496,15 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
   861d06b)`. **Its push landed without a green 60-second check, on Mario's word:** the check hit its limit four
   times with no test red while another chat used the simulator (his prompt to this session, 2026-11-28). The
   branch held docs alone. CI's run on that push and this run on `main` are the proof it has.
+- **Seen on `main`, pull request 76: IA Next 0.263.0 (133), the first build with Swift of its own that does
+  something** (read 2026-11-28 by the run recorder's session, after the run had ended). Pull request 76 (run
+  46182443209, merge d8bc8b0, 2026-11-28 14:40 EST) carried the Run recorder in the Expo app: the `ia-gps` module,
+  two permission strings and the location background mode in the app's Info.plist (`docs/decisions/gps-recording.md`).
+  The build number is the lane's count: 133 commits changed `frontends/native`, `core` or `tests/semver.js`. The run
+  ended green: 6 jobs passed and 8 skipped by rule. Today's lane was held (the version did not move). The beta's
+  lane archived, signed, uploaded and was read back as processed **under the two profiles and five secrets as they
+  stood**: the Info.plist lines asked nothing of signing, as measured. Both `testflight.mjs leg` lines, read after
+  it: `testflight 0.263.0 processed (uploaded before this run; a version goes up once, a fix is the next PATCH)
+  (run 46182443209, d8bc8b0)` and `testflight next 0.263.0 (133) processed (run 46182443209, d8bc8b0)`.
+- **On Mario's phone, build 133** (his report, 2026-11-28, no screenshot; `docs/decisions/gps-recording.md`):
+  "All good". The Run recorder as today's, from the Bugs row and from a run card. He named nothing to fix.
