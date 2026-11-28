@@ -392,8 +392,18 @@ Each phase starts only on Mario's GO, one phase step per session.
   76, `main` d8bc8b0, run 46182443209): IA Next 0.263.0 (133) processed, under the profiles as they stood. His phone on
   133, 2026-11-28: "All good". Three sessions of phase 4 are
   left: the recording screen as D272 rules it, the watch import's read, the Profile page.
-- **Next:** phase 4's next session, the recording screen as D272 items 3 to 5 rule it (R2 over R3, the summary,
-  Save to the day, the live bar). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+- **The recording screen measured and cut in two (Post-v0.263.0, no build; 2026-11-28, `chat/recording-screen`):**
+  D272 items 3 to 5 read line by line against the beta's recorder (`tests/measure/native-recording-screen_today.md`).
+  The gate is met (D293 item 5), so Save shows from the first build; Save goes through the hand log's writer
+  (`persistLog`); the entry needs a field for the run's file id; core needs the guard's kind and the log fields;
+  THE MOCKUP draws no live bar. Two coaching calls are open, kinds D272 did not measure: a target with no ceiling,
+  and Save on a run with no time field. His answer to the cut, 2026-11-28: "Two sessions". First the screen,
+  the summary and Save; then the live bar and "Back to your run", its look picked on a mockup first. Phase 4 is
+  five sessions: four left.
+- **Seen on `main`, pull request 77** (2026-11-28, run 46194296328, merge c724e4f): docs commits alone, so both
+  TestFlight lanes were held and nothing new reached his phone. IA Next stays at 133.
+- **Next:** phase 4's next session, the recording screen as D272 items 3 to 5 rule it, its first of two (R2 over
+  R3, the summary, Save to the day). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its
