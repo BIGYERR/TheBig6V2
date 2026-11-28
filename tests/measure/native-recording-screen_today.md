@@ -161,7 +161,8 @@ calls it; no failure on any program): 127 runs.
 ## H. What is open before the build, and the cut
 
 **Two coaching calls, one at a time, after the cut** (the main session's recommendation in the coach hat, his to
-overrule):
+overrule). **Both answered 2026-11-28, as recommended ("Yes, target only"; "Yes, as recommended"): D272
+Amendment 3, `docs/decisions/gps-recording.md`.**
 
 1. **The guard on a run with a target and no ceiling** (40 runs on the copy). Recommended: the target only, on the
    average, as Race Day's ("Hold 13:20." on a 13:20 target), with no "Too fast": there is no ceiling to be too fast against. Against:

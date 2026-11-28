@@ -397,7 +397,7 @@ Each phase starts only on Mario's GO, one phase step per session.
   The gate is met (D293 item 5), so Save shows from the first build; Save goes through the hand log's writer
   (`persistLog`); the entry needs a field for the run's file id; core needs the guard's kind and the log fields;
   THE MOCKUP draws no live bar. Two coaching calls are open, kinds D272 did not measure: a target with no ceiling,
-  and Save on a run with no time field. His answer to the cut, 2026-11-28: "Two sessions". First the screen,
+  and Save on a run with no time field, both answered as recommended (D272 Amendment 3). His answer to the cut, 2026-11-28: "Two sessions". First the screen,
   the summary and Save; then the live bar and "Back to your run", its look picked on a mockup first. Phase 4 is
   five sessions: four left.
 - **Seen on `main`, pull request 77** (2026-11-28, run 46194296328, merge c724e4f): docs commits alone, so both
