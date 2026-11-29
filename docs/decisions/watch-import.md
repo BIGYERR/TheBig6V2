@@ -597,3 +597,18 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
 - **Then the Profile page,** its own session, its shape picked from a mockup first (the Bugs page renamed, its
   settings button; not ruled). Phase 4 is six sessions: five left (the recording screen's two, these two, the
   Profile page).
+
+## D292: the workout check, answered on Mario's phone (2026-11-29)
+
+- **Recorded first:** pull requests 79 (main ab7dec6, run 46232177397) and 80 (main 19f718c, run 46271965569), docs
+  alone; both TestFlight lanes held, IA Next stays at 133.
+- **What Mario sent:** his last run on the watch alone, in Health under Workouts: a workout whose type is Running, its
+  source COROS and its device the COROS PACE 4, with its Total Walking + Running Distance as a related sample. Nothing
+  of the run's date, time or numbers goes into the repo (CLAUDE.md, Security).
+- **Against COROS's own record** of the same run, read through the connector (read only): Health's duration equals
+  COROS's workout time to the second, and Health's distance is COROS's rounded to the mile.
+- **What it settles:** the check Amendment 2's second look left to the build. COROS writes each run as a workout as
+  well as its distance, so the import reads Apple Health as ruled and nothing goes back to coach.
+- **Still open, for the build's first step on the phone:** that run held no pause (COROS's workout time equals its
+  total time), so whether Health's duration leaves a pause out is not yet seen (Amendment 1, The numbers). The
+  indoor mark is not shown on Health's details page; the build reads it from the workout's metadata.

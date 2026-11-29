@@ -52,7 +52,10 @@ ruling goes back to coach. Seen before the build, it costs one screenshot instea
 
 - **The screenshot:** the Health app, Browse, Activity, Workouts, Show All Data, the last run recorded on the watch alone,
   opened. It shows whether a workout from COROS is there at all, its source (COROS), its kind (Outdoor Run or Indoor
-  Run: the indoor mark the import reads), and its distance.
+  Run: the indoor mark the import reads), and its distance. On the Health app after Mario's update, Browse has no
+  Activity list: search Workouts, then Show All Data.
+- **Answered 2026-11-29:** a workout from COROS, type Running, with its distance; its duration equals COROS's workout
+  time. Health stays the route (`docs/decisions/watch-import.md`, the workout check). A paused run is still to be seen.
 
 ## D. Which run card fields the import fills, and through which writer
 
