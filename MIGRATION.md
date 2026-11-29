@@ -407,6 +407,12 @@ Each phase starts only on Mario's GO, one phase step per session.
 - **The live bar's look picked (Post-v0.263.0, no build; 2026-11-29, `chat/live-bar`):** THE MOCKUP drew four places
   and two looks, live; Mario picked Above tabs and Quiet (D272 Amendment 4, `docs/decisions/gps-recording.md`). The
   second recording screen session now has its board. Phase 4 is five sessions: four left, as before.
+- **The watch import's read measured and cut in two (Post-v0.263.0, no build; 2026-11-29,
+  `chat/watch-import-measure`):** what the beta needs for Apple Health, Mario's three profile steps, the one phone
+  check, the writer and the day (`tests/measure/watch-import_beta-read.md`). One coaching call, answered against
+  the recommendation: the watch's numbers win over the phone's recording (D292 Amendment 4, "the watch should
+  override"). His answer to the cut: "I concur with two session": the read, then the guided setup, then the
+  Profile page. Phase 4 is six sessions: five left.
 - **Next:** phase 4's next session, the recording screen as D272 items 3 to 5 rule it, its first of two (R2 over
   R3, the summary, Save to the day). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
@@ -548,7 +554,7 @@ Mario's order is kept. Three changes, each with its reason:
 - **The race plans ruling (D270, proposed, not built) sits between phase 5 and phase 6.** It changes engine output, so
   it cannot run inside the migration, and the plans as they stand cannot go public (section 5, risk 3).
 
-**Total size: 31 to 40 sessions (estimate; the watch import added one to phase 4, section 6 decision 17).** At one
+**Total size: 32 to 41 sessions (estimate; the watch import added two to phase 4, section 6 decisions 17 and 18).** At one
 phase step per session, with Mario's phone checks between.
 Phase 6's 2 to 3 are in that figure and are parked (section 6 decision 16): the migration ends at phase 5.
 
@@ -720,7 +726,7 @@ match the old build's on the rehearsal backup and on the 10 seeded programs. Mar
 
 **Deleted:** nothing from the old app. It is still the daily driver.
 
-### Phase 4: GPS, the Live Activity, the widget and the watch import (4 to 5 sessions; cut 2026-11-27, section 6 decision 18; the Live Activity put off until after the migration, 2026-11-28, decision 19)
+### Phase 4: GPS, the Live Activity, the widget and the watch import (6 sessions, the import cut in two 2026-11-29; cut 2026-11-27, section 6 decision 18; the Live Activity put off until after the migration, 2026-11-28, decision 19)
 
 **Entry gate:** phase 3's run card done. Mario's GO. (The floating rest timer is out of the Expo app, section 6
 decision 15. The rest timer is not built here: decision 19 puts it after the migration.)
@@ -1059,6 +1065,9 @@ Each with the session's pick first.
     was the island first: the smallest Swift, seen whole on the simulator, and the first real code through the
     beta's lane. Against: the recorder first would have given him more runs on the beta before cutover.
     Amended by decision 19: session (1) is put off until after the migration, and four are left.
+    Amended 2026-11-29 ("I concur with two session"): session (4) is two, the read with a plain Your watch
+    block on the Bugs page, then the guided setup behind it; the Profile page follows as its own session
+    (`docs/decisions/watch-import.md`, the build cut in two). With the recording screen's two, phase 4 is six.
 19. **The rest timer waits until after the migration.** **Answered 2026-11-28**, in phase 4's first build
     session, after the measure of today's rest stopwatch (`tests/measure/native-rest-island_today.md`) and D295's
     open call put to him. On a mockup of a rest button in the beta's deck: "i only want the timer on the dynamic
