@@ -581,3 +581,19 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
 - **Expected values (for the build's tests):** a day whose entry holds a phone Save (`run_mins` "46.10", `run_dist`
   "4.70", a file id) and a watch workout of 2,700 s and 7,500 m on a time dose: `run_mins` "45.00", `run_dist` "4.66",
   `run_pace` "9:39/mi", the file id kept. The same day with `run_dist` typed by hand after the Save: nothing written.
+
+## D292: the build cut in two (Mario, 2026-11-29)
+
+- **Asked:** the read alone, or with the guided setup, and where the setup card and Your watch go, with the Profile
+  page after. **Mario:** "I concur with two session", on the session's recommendation.
+- **First build session, the read:** the HealthKit package, the read string, the two entitlements (after Mario's three
+  profile steps, `tests/measure/watch-import_beta-read.md` section B), the rule that fills the run card and the rest
+  day (D292 with Amendments 1, 2 and 4), the ids and what each import wrote kept in a key of their own, From your
+  watch and its toast, and a plain **Your watch** block on the Bugs page, first, above Engine and Backup (Amendment 3's
+  place): Allow opens iOS's sheet, and the block lists the last runs read and where each went. Its first step on the
+  phone is the workout check (section C), if Mario has not sent the screenshot before.
+- **Second build session, the guided setup:** Amendment 3 whole, behind that block: the one-time card on This Week,
+  Steps the first time, the Checklist after, its look read against the preview (`docs/design/watch-setup.html`).
+- **Then the Profile page,** its own session, its shape picked from a mockup first (the Bugs page renamed, its
+  settings button; not ruled). Phase 4 is six sessions: five left (the recording screen's two, these two, the
+  Profile page).
