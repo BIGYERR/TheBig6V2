@@ -402,6 +402,11 @@ Each phase starts only on Mario's GO, one phase step per session.
   five sessions: four left.
 - **Seen on `main`, pull request 77** (2026-11-28, run 46194296328, merge c724e4f): docs commits alone, so both
   TestFlight lanes were held and nothing new reached his phone. IA Next stays at 133.
+- **Seen on `main`, pull request 78** (2026-11-28, run 46226019841, merge 8ddcee1): the measure and D272 Amendment 3,
+  docs commits alone, so both TestFlight lanes were held. IA Next stays at 133.
+- **The live bar's look picked (Post-v0.263.0, no build; 2026-11-29, `chat/live-bar`):** THE MOCKUP drew four places
+  and two looks, live; Mario picked Above tabs and Quiet (D272 Amendment 4, `docs/decisions/gps-recording.md`). The
+  second recording screen session now has its board. Phase 4 is five sessions: four left, as before.
 - **Next:** phase 4's next session, the recording screen as D272 items 3 to 5 rule it, its first of two (R2 over
   R3, the summary, Save to the day). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which

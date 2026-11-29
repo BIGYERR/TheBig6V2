@@ -283,6 +283,43 @@
   Save; no dose gives no guard and log fields of `run_dist` and a `M:SS` `run_pace` with no `run_mins`.
 - **Shipped:** not yet (the recording screen's first build session, phase 4).
 
+## D272 Amendment 4: the live bar's look, above the tab bar and quiet (Mario, 2026-11-29)
+
+- **Date:** 2026-11-29, Post-v0.263.0. **Ruled by:** Mario, on THE MOCKUP (Version 57: four places, None, Above tabs,
+  In tab bar and Top, two looks, Quiet and Signal, and a Live bar demo that records, minimizes, pauses, resumes and
+  opens the recorder from the bar), choosing the main session's recommendation, Above tabs and Quiet, by a screenshot
+  of the board. No new D-code: item 3's bar and Amendment 2's opening keep their words, and this sets the look.
+- **A correction to the measure.** `tests/measure/native-recording-screen_today.md` section F said the board drew no
+  live bar. It drew a draft, a pill above the tab bar ("Recording · Sat · 12:34 · Open", `showLive`), which the
+  search missed under another name. Version 57 reworked that draft into the four places.
+- **Place:** the bar floats above the tab bar, its sides in line with the tab bar's (12 from the screen's edges in
+  the beta) and its foot 12 above the tab bar's top. It shows on every tab while a run is recording or paused with the
+  recorder minimized, and nowhere else. The case against, as put: it covers the foot of the last card, so This Week's
+  room under the cards (`TAB_ROOM`, 96) grows by 64 while it shows (the bar's 52 and the 12 above the tab bar); the other tabs take
+  the same room.
+- **Size:** 52 high, corners 26, padding 18 on the left and 14 on the right, 12 between its two halves. Left: the dot
+  (9 across) or, paused, a pause mark (two bars 3 by 11, 3 apart), then 10 on, the state word at 15 bold, then 10 on,
+  the run's name at 15 semibold, cut with an ellipsis when long. Right: the moving time at 17 heavy, tabular figures,
+  then 6 on, a chevron 8 by 13 at a stroke of 2.
+- **Words:** "Recording" or "Paused", the run's name as the card shows it (Recovery Run), and the moving time as the
+  recorder's own (M:SS, H:MM:SS past an hour; it stops while paused). No other words: no "Open", no day. Its
+  accessibility label: "Back to your run. Recording, 12:34." The whole bar is the button.
+- **Colours (Quiet, in the Track look, D263):** the bar takes the tab bar's own ground, edge and shadow (`nav`,
+  `navEdge`, `0 10px 30px rgba(0,0,0,0.18)`), so it reads as the tab bar's sibling by day and by night (the board,
+  drawn at night, used #262626 on #0B0B0B). The dot is `signal`, the only orange on the bar. The state word and the time are
+  `text`; the run's name, the chevron and the pause mark are `muted`. Paused changes only the dot to the pause mark.
+- **Motion:** the bar comes in once the recorder's close has ended: 240 ms, from 8 below and clear to in place,
+  easing cubic-bezier(.05,.7,.1,1). The dot pulses to 35% and back every 1.2 s. A press scales it to 0.98. A tap opens
+  the recorder out of the bar with Amendment 2's numbers (lifts 168 ms, opens 420 ms) and no card copy; the bar is gone
+  while the recorder is open, and Minimize closes the recorder into the run card (Amendment 2) and brings the bar in
+  again. Reduced motion: no entry motion, no pulse, and the recorder opens and closes at once.
+- **Does not change:** item 3's card button, "Back to your run · 12:34" on the card whose run is going, and no
+  Can't run? while it records; the recorder's screens; Amendments 2 and 3; every program.
+- **Tests (when built, hand oracles):** the bar shows for `recording` and `paused` with the recorder minimized and for
+  no other state; its words for a run named Recovery Run at 754 s are "Recording", "Recovery Run", "12:34", and paused
+  "Paused" with the same time; 3,725 s reads "1:02:05"; the room under This Week's cards is 96 with no bar and 160 with it.
+- **Shipped:** not yet (the recording screen's second build session, phase 4).
+
 ## D293 P-GPSSMOOTH: the recorder counts a fix only once it stands 10 m from the last one kept (proposed 2026-11-17, revised the same day, concurred 2026-11-18)
 
 - **Date:** 2026-11-17 and 2026-11-18, Post-v0.262.4. **Ruled by:** the main session in the coach hat, on the two test

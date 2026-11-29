@@ -513,3 +513,8 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
   goes up once, a fix is the next PATCH) (run 46194296328, c724e4f)` and `testflight next 0.263.0 (133) processed
   (uploaded before this run; a build goes up once, the next change to the app is the next build) (run 46194296328,
   c724e4f)`. IA Next stays at 133.
+- **Seen on `main`, pull request 78** (read 2026-11-28 by the live bar's mockup session): run 46226019841, merge
+  8ddcee1, docs commits alone (the recording screen's measure and D272 Amendment 3). Both lanes held: `testflight
+  0.263.0 processed (uploaded before this run; a version goes up once, a fix is the next PATCH) (run 46226019841,
+  8ddcee1)` and `testflight next 0.263.0 (133) processed (uploaded before this run; a build goes up once, the next
+  change to the app is the next build) (run 46226019841, 8ddcee1)`. IA Next stays at 133.
