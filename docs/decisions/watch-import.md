@@ -552,3 +552,32 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   6 decision 17). Phase 4's exit gate gains a run recorded on the watch alone that fills its run card with nothing
   tapped. **Bump:** asked at the build; the import changes neither the page nor `ia-version`, so it is a `Post-v` pass
   of the beta unless the build reaches today's app.
+
+## D292 Amendment 4: the watch's numbers win over the phone's recording (Mario, 2026-11-29)
+
+- **Date:** 2026-11-29, Post-v0.263.0. **Ruled by:** Mario, against the session's recommendation. No new D-code.
+  **Amends:** D292 items 3 and 4 (a day already holding a phone recording) and D272's Save on a day the watch filled.
+  **Measure:** `tests/measure/watch-import_beta-read.md` (sections D to H). **Shipped:** not built.
+- **The finding.** The watch's run reaches Health about 15 s after it ends, and HealthKit can wake the app for it, so a
+  run recorded on the phone and the watch at once can reach its card either way round. D292 and D272 did not say whose
+  numbers the card keeps.
+- **Asked:** does Save put the phone's numbers over the watch's? The session recommended yes (the athlete chose to keep
+  the recording, and its entry carries the run's file). **Mario:** "Nah the watch should override its more accurate I
+  think". The watch read +0.96% on the track and the phone +1.38% (`tests/measure/gps-recording_track-test.md`).
+- **What changes.**
+  1. **Watch first, then Save:** Save keeps the watch's time, distance and pace, and writes what the watch has no
+     number for: the effort (D219, only once moved) and the run's file id (D272, the map and splits).
+  2. **Save first, then the watch:** the import writes the watch's numbers over the fields a phone recording saved,
+     through the hand log's writer, and keeps the file id and the effort. From your watch shows.
+  3. **The run's numbers** are the dose's fields as D292 rules them (time `run_mins` and `run_dist`; distance the same;
+     a Speed Run `run_dist` and `run_pace`, the pace derived as the writer derives it).
+- **Does not change:** a hand log still wins over both (D292 item 4: a field the athlete typed is never overwritten);
+  an edit by hand after either still drops From your watch; which runs are filled (block sessions, reps, indoor and
+  rest day rules); a run on the phone alone fills its card through Save as D272 rules.
+- **What follows, his to overrule:** the import must tell a phone's Save from a hand log, so it reads the entry's file
+  id field (the recording screen's first session adds it, `tests/measure/native-recording-screen_today.md` section D).
+  An entry with a file id and fields equal to the recording's is the phone's; an entry edited by hand after its Save
+  is the athlete's, and the watch does not write over it.
+- **Expected values (for the build's tests):** a day whose entry holds a phone Save (`run_mins` "46.10", `run_dist`
+  "4.70", a file id) and a watch workout of 2,700 s and 7,500 m on a time dose: `run_mins` "45.00", `run_dist` "4.66",
+  `run_pace` "9:39/mi", the file id kept. The same day with `run_dist` typed by hand after the Save: nothing written.
