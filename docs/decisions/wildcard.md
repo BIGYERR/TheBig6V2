@@ -106,3 +106,42 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
   undone. Either would change today's app and the page too. The simulator's store was put back after each look
   (sha256 278ba57f before and after).
   **His word on the rest of build 129:** "Good push!" (2026-11-27). Random Workout is seen on his phone.
+
+## The three Wildcard reports (Post-v0.263.0, 2026-11-29): the measure
+
+- **Recorded first:** pull request 82 (main c0ae755, run 46294727393), docs alone; both TestFlight lanes held,
+  today's 0.263.0 and IA Next 0.263.0 (133) uploaded before that run.
+- **The measure** (`tests/measure/wildcard_three-reports.md`, from `wildcard_three-reports.ts`): today's page on the
+  ten seeded programs. The beta's Wildcard is the page's code line for line, so each count is the beta's too.
+  **A:** a Wildcard done off the program's calendar is counted and stored with no day, and nothing on the calendar
+  draws it: 122 of the 132 days from a program's making to its first day on the wizard's own start, 180 of 190 with
+  the start asked 10 days on (as on Mario's phone, IA Next 129); 6 of those 180 have a before-start cell on the
+  strip; the day after the last week, 10 of 10. **B:** Complete writes `ia_wild_<id>` alone, and taking its one entry
+  out puts the counter, the W mark, the tag and the streak back as they were, 122 of 122 (a rest day 18, a training
+  day 52, a skipped training day 52). **C:** a Wildcard card's Log is stored on a program day the athlete did not
+  train, 50 of 50: with no day opened under the week in view and, read through `entryDay`, today's weekday; with a
+  later day opened first under that day, which is then snapshotted. Each time a day with no record becomes touched,
+  so the freeze keeps it. A Wildcard's lift is on the day its Log lands on in 253 of 1,555 pairs (16.3%), where the
+  day's own card reads the Wildcard's sets as logged this day.
+
+## D299 P-WILDBEFORE: a Wildcard done before the program starts shows on This Week (the beta only)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("yes"), on the measure above and the recommendation put to him.
+- **Finding:** report A above. V195 D64 stores a Wildcard off the calendar with no day, on purpose, so that it never
+  stamps the wrong one; every calendar reader then drops it. Mario's first program in the beta started ten days
+  after the Wildcard he did, and he saw no W.
+- **Changes, in the beta only (the Expo app):** on the day a Wildcard is done off the program's calendar before the
+  program starts, This Week draws the Wildcard done tag under the hero, with the sub line "Before your program
+  starts. The streak sits this one out." The day is read from the time the record already holds (`ts`), the date it
+  was done. When that date has a before-start cell on the strip (a day of week 1 before the start), the cell draws
+  the W mark.
+- **Does not change:** the record and its writer (no new field, nothing stamped: `week` and `dayKey` stay null);
+  the counter and Done Before; the streak, which counts no day before the start; no completion and no check (D64);
+  a Wildcard after the program's last week (it still draws nothing); today's app, the page and core.
+- **Expected values:** on a program whose first day is 10 days on, Complete today: This Week's tag reads "Wildcard
+  done" over "Before your program starts. The streak sits this one out."; the next day no tag; the counter 1 more;
+  the streak as before. On a program starting on a Tuesday, Complete on the Monday of week 1: the Monday cell draws
+  the W, before and after that day; the tag on that Monday only.
+- **The walks:** the beta's walks hold it equal to today's page, which draws nothing here, so the build names this
+  case as the beta's own in them.
+- **Released:** not yet (queued for a Fable build).
