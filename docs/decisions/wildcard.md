@@ -145,3 +145,21 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
 - **The walks:** the beta's walks hold it equal to today's page, which draws nothing here, so the build names this
   case as the beta's own in them.
 - **Released:** not yet (queued for a Fable build).
+
+## D300 P-WILDUNDO: one Wildcard can be taken back (the beta only)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("yes"), on the measure above and the recommendation put to him.
+- **Finding:** report B above. A Wildcard done reads "✓ You've done this one before" and nothing more; only Reset
+  takes it out, with every other Wildcard of the program. One entry is the whole of what Complete wrote.
+- **Changes, in the beta only (the Expo app):** the done block carries an Undo, two taps as Reset has: the first
+  reads "Tap again" in red for 3 s, the second takes that one title's entry out of `ia_wild_<id>`, whatever day it
+  was done on, through core's writer. Then the toast "Wildcard taken back ✓", the counter one less, the sheet drawn
+  again with the badge "Wildcard" and Complete offered, and This Week drawn again (its W and tag gone, the streak
+  read afresh). No pop-up.
+- **Does not change:** Complete, Reset and its words; the record's shape; every other entry; a skip or a completion
+  on that day; today's app, the page and core.
+- **Expected values:** after Complete on a training day skipped first, the streak one more; after the Undo, the
+  streak, the counter, the W and the tag as before Complete, and `ia_wild_<id>` equal to its text before Complete
+  (the measure's 122 of 122). One tap and 3 s with no second: nothing stored, the button back to "Undo".
+- **The walks:** today's page has no Undo, so the build names this tap as the beta's own in them.
+- **Released:** not yet (queued for a Fable build).
