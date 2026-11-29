@@ -1,0 +1,256 @@
+<title>Profile Page</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: what the page is, a dashed strip of mockup controls, one phone that plays the picked layout, then what moves.
+   The Track look (D263): neutral paper and ink, true black at night, no outlines, pills, signal only for what is live.
+   The Bugs page's rows are drawn as the beta draws them (a rule, a small label, pills, a note); Your watch as the
+   guided setup preview draws it (docs/design/watch-setup.html). */
+:root{
+  --bg:#F3F3F1; --surface:#FFFFFF; --surface2:#EDEDEA; --border:#E3E3DF; --border2:#CFCFCA;
+  --text:#111111; --muted:#6E6E6A; --accent:#111111; --on-ink:#FFFFFF;
+  --signal:#CF4E1A; --signal-rgb:207,78,26; --run:#5e8c54; --glow:0.26;
+  --nav:rgba(255,255,255,0.92); --nav-on:rgba(0,0,0,0.06); --scrim:rgba(17,17,17,0.32);
+  --sans:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:Menlo,ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#000000; --surface:#161616; --surface2:#242424; --border:#262626; --border2:#3C3C3C;
+  --text:#FFFFFF; --muted:#A3A3A3; --accent:#FFFFFF; --on-ink:#000000;
+  --signal:#E2622B; --signal-rgb:226,98,43; --run:#86B27A; --glow:0.64;
+  --nav:rgba(28,28,28,0.92); --nav-on:rgba(255,255,255,0.10); --scrim:rgba(0,0,0,0.55); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#000000; --surface:#161616; --surface2:#242424; --border:#262626; --border2:#3C3C3C;
+  --text:#FFFFFF; --muted:#A3A3A3; --accent:#FFFFFF; --on-ink:#000000;
+  --signal:#E2622B; --signal-rgb:226,98,43; --run:#86B27A; --glow:0.64;
+  --nav:rgba(28,28,28,0.92); --nav-on:rgba(255,255,255,0.10); --scrim:rgba(0,0,0,0.55); color-scheme:dark }
+
+body{background:var(--bg);color:var(--text);font-family:var(--sans);margin:0;padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+.wrap{max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:17px;font-weight:700;margin:0;text-wrap:balance}
+.lede{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.lede b{color:var(--text);font-weight:600}
+
+/* Mockup controls: dashed, so nobody mistakes them for the app. */
+.ctl{border:1.5px dashed var(--border2);border-radius:16px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px}
+.ctl .tag{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+.crow{display:flex;align-items:center;gap:8px;min-width:0}
+.crow .k{font-size:11px;font-weight:600;color:var(--muted);width:56px;flex:none}
+.cseg{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+.cseg button{border:0;background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 10px;font:600 11.5px var(--sans);cursor:pointer}
+.cseg button[aria-pressed="true"]{background:var(--accent);color:var(--on-ink)}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+
+/* The phone, at Mario's 402 by 874 points. */
+.phone{position:relative;overflow:hidden;background:var(--bg);border-radius:38px;box-shadow:0 0 0 8px var(--surface2),0 20px 50px rgba(0,0,0,0.18);min-height:874px;max-width:402px;width:100%;margin:0 auto}
+/* No scroll of its own: a scroll box inside the page traps a finger on a phone, so the phone grows with its page. */
+.scroll{position:relative}
+.p{position:relative;display:flex;flex-direction:column;padding:0 20px 140px}
+.p::before{content:"";position:absolute;inset:0 0 auto;height:260px;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% -10%,rgba(var(--signal-rgb),var(--glow)) 0%,rgba(var(--signal-rgb),0) 70%)}
+.p > *{position:relative}
+.top{padding-top:62px;padding-bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.top .app{font-size:15px;font-weight:700;color:var(--muted)}
+.top .screen{font-size:40px;font-weight:700;letter-spacing:-1.6px;line-height:42px;margin-top:4px}
+.gear{border:0;background:var(--surface);color:var(--text);width:42px;height:42px;border-radius:21px;display:grid;place-items:center;cursor:pointer;flex:none;margin-bottom:2px}
+.gear svg,.backb svg{width:20px;height:20px}
+.backb{border:0;background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px 8px 8px;font:700 14px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:2px;align-self:flex-start}
+.body{display:flex;flex-direction:column;gap:14px;padding-top:16px}
+
+/* Your watch, as the guided setup preview draws it. */
+.card{background:var(--surface);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted)}
+.card .t{font-size:18px;font-weight:800}
+.card .n{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.card .state{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--border2);flex:none}
+.dot.on{background:var(--run)}
+.btn{border:0;border-radius:999px;padding:12px 18px;font:700 15px var(--sans);cursor:pointer;background:var(--accent);color:var(--on-ink);align-self:flex-start}
+
+/* The bug report, as today's. */
+.intro{font-size:13px;line-height:20px;color:var(--muted);margin:0}
+.field{min-height:160px;border:1px solid var(--border2);border-radius:12px;background:var(--surface);padding:12px 14px;font-size:16px;line-height:24px;color:var(--muted)}
+.send{border:0;border-radius:999px;padding:14px;background:var(--accent);color:var(--on-ink);font:700 15px var(--sans);cursor:pointer}
+.att{font-size:11px;line-height:16px;color:var(--muted);opacity:0.8;margin:0}
+
+/* The beta's rows: a rule above, a small label, a line of equal pills, a note. */
+.row{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:16px;margin-top:6px}
+.row .rl{font-size:13px;font-weight:700;color:var(--muted)}
+.seg{display:flex;gap:8px}
+.opt{flex:1;text-align:center;border:1px solid var(--border2);border-radius:999px;padding:11px 4px;font:700 13px var(--sans);color:var(--muted);background:transparent;cursor:pointer}
+.opt.on{background:var(--accent);border-color:var(--accent);color:var(--on-ink)}
+.note{font-size:12px;line-height:18px;color:var(--muted);margin:0}
+.group{font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-top:18px}
+.ver{font-family:var(--mono);font-size:11px;opacity:0.55;text-align:center;padding-top:6px;color:var(--muted)}
+
+/* Rows that open a page (layout C). */
+.list{background:var(--surface);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.li{border:0;background:none;color:var(--text);display:flex;align-items:center;gap:12px;padding:15px 16px;font:600 15px var(--sans);text-align:left;cursor:pointer}
+.li + .li{border-top:1px solid var(--border)}
+.li .v{margin-left:auto;color:var(--muted);font-weight:500;font-size:14px}
+.li svg{width:16px;height:16px;color:var(--muted);flex:none}
+
+.tabbar{position:absolute;left:12px;right:12px;bottom:22px;display:flex;padding:6px;border-radius:34px;background:var(--nav);box-shadow:0 10px 30px rgba(0,0,0,0.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tabbar span{flex:1;text-align:center;font:700 11px var(--sans);padding:8px 2px 7px;border-radius:28px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.tabbar span.on{background:var(--nav-on);color:var(--text)}
+.tabbar svg{width:22px;height:22px}
+
+.scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-end;z-index:5}
+.sheet{width:100%;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 20px 40px;display:flex;flex-direction:column;gap:14px}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center}
+.sheet .sh b{font-size:20px;font-weight:800}
+
+.moves{display:flex;flex-direction:column;gap:8px}
+.moves h2{font-size:15px;font-weight:700;margin:6px 0 0}
+.moves ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5;color:var(--muted)}
+.moves li b{color:var(--text);font-weight:600}
+.rec{display:inline-block;background:rgba(var(--signal-rgb),0.14);color:var(--signal);font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+@media (prefers-reduced-motion:no-preference){ .body{animation:in .2s ease} @keyframes in{from{transform:translateY(5px)}to{transform:none}} }
+</style>
+
+<div class="wrap">
+  <h1>The Profile page</h1>
+  <p class="lede">The beta's <b>Bugs</b> tab becomes <b>Profile</b>, with <b>Your watch</b> first and a settings button. Three layouts, the recommendation first. Tap the round button at the top right of the phone to open what it holds. Nothing here is built.</p>
+
+  <div class="ctl" role="group" aria-label="Mockup controls">
+    <span class="tag">Mockup controls, not the app</span>
+    <div class="crow"><span class="k">Layout</span><div class="cseg" id="c-layout"></div></div>
+    <div class="crow"><span class="k">Watch</span><div class="cseg" id="c-watch"></div></div>
+    <div class="crow"><span class="k">Look</span><div class="cseg" id="c-look"></div></div>
+  </div>
+
+  <div class="phone" id="phone"></div>
+
+  <div class="moves" id="moves"></div>
+</div>
+
+<script>
+(function(){
+const ICON = {
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  chart:'<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+  chevronRight:'<polyline points="9 18 15 12 9 6"/>',
+  chevronLeft:'<polyline points="15 18 9 12 15 6"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+};
+const ico = (n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>';
+
+const LAYOUTS = [
+  ['A', 'A. Gear for settings'],
+  ['B', 'B. Gear for testing'],
+  ['C', 'C. A short list']
+];
+const S = { layout:'A', watch:'none', look:'auto', screen:'profile', sheet:false };
+
+// The words the beta draws today (frontends/native/src/bugs/bugs-screen.ts, EngineCheck.tsx, run-recorder-model.ts).
+const W = {
+  intro:'Found something broken or weird? Tell me what happened — what you tapped, what you expected, what it did instead. The more detail the better.',
+  placeholder:'e.g. Tapped Save on the program name and it didn’t update the This Week header until I reopened the app…',
+  attached:'Your device and app context is attached automatically to help track it down.',
+  dataNote:'Your logs live on this phone. Save a backup to keep them safe or move them to a new phone.',
+  ownCopy:'Sets you log here stay in this app. Today’s app does not see them. Loading a backup replaces everything here.'
+};
+
+function top(title, gear){
+  return '<div class="top"><div><div class="app">The Asylum</div><div class="screen">' + title + '</div></div>'
+    + (gear ? '<button class="gear" data-go="settings" aria-label="Settings">' + ico('sliders') + '</button>' : '') + '</div>';
+}
+function watch(){
+  if (S.watch === 'none') return '<div class="card"><span class="lbl">Your watch</span><span class="t">Run with your watch</span>'
+    + '<p class="n">Not set up. Runs from your watch can fill your run cards by themselves.</p><button class="btn">Set it up</button></div>';
+  return '<div class="card"><span class="lbl">Your watch</span><span class="state"><i class="dot on"></i>COROS through Apple Health</span>'
+    + '<p class="n">6 runs found. Checked just now.</p><button class="btn">Open</button></div>';
+}
+function report(){
+  return '<div class="row" style="border-top:0;margin-top:0;padding-top:4px"><span class="rl">Report a bug</span>'
+    + '<p class="intro">' + W.intro + '</p><div class="field">' + W.placeholder + '</div>'
+    + '<button class="send">Send Bug Report</button><p class="att">' + W.attached + '</p></div>';
+}
+function look(){
+  const o = (k, t) => '<button class="opt' + (S.look === k ? ' on' : '') + '" data-look="' + k + '">' + t + '</button>';
+  return '<div class="row"><span class="rl">Look</span><div class="seg">' + o('auto','Auto') + o('day','Day') + o('night','Night') + '</div><p class="note">Auto follows your phone.</p></div>';
+}
+function data(){
+  return '<div class="row"><span class="rl">Your data</span><p class="note">' + W.dataNote + '</p><p class="note">' + W.ownCopy + '</p>'
+    + '<div class="seg"><button class="opt">Save a backup</button><button class="opt">Load a backup</button></div></div>';
+}
+function engine(){
+  return '<div class="row"><span class="rl">Engine</span><p class="note">Builds the tested programs on this phone. Each one must match.</p><div class="seg"><button class="opt">Run the check</button></div></div>';
+}
+function recorder(){
+  return '<div class="row"><span class="rl">Run recorder</span><p class="note">Test GPS against your watch. Runs stay on this phone.</p><div class="seg"><button class="opt">Open</button></div></div>';
+}
+const ver = () => '<div class="ver">Build 0.263.0</div>';
+const back = () => '<div style="padding-top:62px"><button class="backb" data-go="profile">' + ico('chevronLeft') + 'Profile</button></div>';
+const sub = (t) => '<div class="top" style="padding-top:10px"><div><div class="screen" style="font-size:34px;line-height:38px">' + t + '</div></div></div>';
+
+function profile(){
+  if (S.layout === 'A') return top('Profile', true) + '<div class="body">' + watch() + report() + '</div>';
+  if (S.layout === 'B') return top('Profile', true) + '<div class="body">' + watch() + look() + data() + '<div class="row"></div>' + report() + '</div>';
+  return top('Profile', true) + '<div class="body">' + watch()
+    + '<div class="list"><button class="li" data-sheet="1">Report a bug' + ico('chevronRight') + '</button></div></div>';
+}
+function settings(){
+  if (S.layout === 'B') return back() + sub('Testing') + '<div class="body">' + engine() + recorder() + ver() + '</div>';
+  return back() + sub('Settings') + '<div class="body">' + look() + data()
+    + '<span class="group">For testing</span>' + engine() + recorder() + ver() + '</div>';
+}
+function tabbar(){
+  const t = (i, l, on) => '<span' + (on ? ' class="on"' : '') + '>' + ico(i) + l + '</span>';
+  return '<div class="tabbar" aria-hidden="true">' + t('home','Programs') + t('calendar','This Week') + t('chart','Progress') + t('user','Profile', true) + '</div>';
+}
+function sheet(){
+  if (!S.sheet) return '';
+  return '<div class="scrim"><div class="sheet" role="dialog" aria-label="Report a bug"><div class="sh"><b>Report a bug</b>'
+    + '<button class="gear" data-close="1" aria-label="Close">' + ico('x') + '</button></div>'
+    + '<p class="intro">' + W.intro + '</p><div class="field">' + W.placeholder + '</div><button class="send">Send Bug Report</button><p class="att">' + W.attached + '</p></div></div>';
+}
+
+const MOVES = {
+  A: ['A. Gear for settings', true, [
+    '<b>Profile</b> holds Your watch, then the bug report as today draws it. Both are on the first screen.',
+    '<b>The gear</b> opens Settings: Look and Your data, then <b>For testing</b> with Engine, the Run recorder and the build.',
+    'Athlete settings and test tools sit apart, and nothing a tester uses is more than one tap away.',
+    'Against: the report fills half the page, and an athlete who never reports a bug scrolls past it.' ]],
+  B: ['B. Gear for testing', false, [
+    '<b>Profile</b> holds Your watch, Look, Your data, then the bug report. Everything an athlete changes is on the page.',
+    '<b>The gear</b> opens Testing: Engine, the Run recorder and the build.',
+    'Against: the page is long, the report falls below the first screen, and the gear holds no settings an athlete would look for there.' ]],
+  C: ['C. A short list', false, [
+    '<b>Profile</b> holds Your watch and one row, <b>Report a bug</b>, which opens the form as a sheet.',
+    '<b>The gear</b> opens Settings, as in A.',
+    'Against: one more tap to report, and the field sits in a sheet over the keyboard instead of on the page.' ]]
+};
+function moves(){
+  const m = MOVES[S.layout];
+  return '<h2>' + m[0] + (m[1] ? '<span class="rec">Recommended</span>' : '') + '</h2><ul>' + m[2].map((x) => '<li>' + x + '</li>').join('')
+    + '<li>In all three, the tab reads <b>Profile</b> with the person mark, and a cold start with no program opens <b>Programs</b>, as today’s app does, instead of this tab.</li></ul>';
+}
+
+function seg(id, opts, key){
+  document.getElementById(id).innerHTML = opts.map(([k, t]) => '<button data-k="' + key + '" data-v="' + k + '" aria-pressed="' + (S[key] === k) + '">' + t + '</button>').join('');
+}
+function draw(){
+  seg('c-layout', LAYOUTS, 'layout');
+  seg('c-watch', [['none','Not set up'],['set','Set up']], 'watch');
+  seg('c-look', [['auto','Follow mine'],['day','Day'],['night','Night']], 'look');
+  const root = document.documentElement;
+  if (S.look === 'day') root.setAttribute('data-theme','light'); else if (S.look === 'night') root.setAttribute('data-theme','dark'); else root.removeAttribute('data-theme');
+  const phone = document.getElementById('phone');
+  phone.innerHTML = '<div class="scroll"><div class="p">' + (S.screen === 'settings' ? settings() : profile()) + '</div></div>' + tabbar() + sheet();
+  document.getElementById('moves').innerHTML = moves();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k){ S[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'layout'){ S.screen = 'profile'; S.sheet = false; } draw(); return; }
+  if (b.dataset.go){ S.screen = b.dataset.go; draw(); return; }
+  if (b.dataset.look){ S.look = b.dataset.look; draw(); return; }
+  if (b.dataset.sheet){ S.sheet = true; draw(); return; }
+  if (b.dataset.close){ S.sheet = false; draw(); return; }
+});
+draw();
+})();
+</script>

@@ -1068,6 +1068,9 @@ Each with the session's pick first.
     Amended 2026-11-29 ("I concur with two session"): session (4) is two, the read with a plain Your watch
     block on the Bugs page, then the guided setup behind it; the Profile page follows as its own session
     (`docs/decisions/watch-import.md`, the build cut in two). With the recording screen's two, phase 4 is six.
+    The Profile page's shape picked 2026-11-29 on a mockup ("A"): Your watch and the bug report on Profile, a
+    settings button for Look, Your data and the test tools, the cold start with no program on Programs
+    (D298 P-PROFILE, `docs/decisions/profile-page.md`).
 19. **The rest timer waits until after the migration.** **Answered 2026-11-28**, in phase 4's first build
     session, after the measure of today's rest stopwatch (`tests/measure/native-rest-island_today.md`) and D295's
     open call put to him. On a mockup of a rest button in the beta's deck: "i only want the timer on the dynamic
