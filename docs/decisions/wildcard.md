@@ -163,3 +163,44 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
   (the measure's 122 of 122). One tap and 3 s with no second: nothing stored, the button back to "Undo".
 - **The walks:** today's page has no Undo, so the build names this tap as the beta's own in them.
 - **Released:** not yet (queued for a Fable build).
+
+## D301 P-WILDLOG: a Wildcard card's Log goes to a Wildcard tracker of its own (both apps)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario. Put to him: drop the Log from a Wildcard's cards (the phase E
+  recommendation). His counter: "could we just save them inside the wild card pages and thats it? like a seperate
+  wildcard tracker for them", and "the wildcard workouts are typcially logner supersets so the weight used might be
+  different than what a user normally uses"; then "yes" to a tracker shown only on that workout's page, in both apps.
+- **Finding:** report C above, and `tests/measure/native-row7_today.md` section G. The cards are the session
+  sheet's, and so is their Log: it writes the program's lift history (`ia_exw_<id>`) under the week in view and the
+  day last opened, a set changed first is kept as that day's draft (`ia_logs_<id>`), and the day is snapshotted
+  (`ia_hist_<id>`). The day is then touched and frozen, and its own card of the same lift reads the Wildcard's sets
+  as logged. On a kilogram program with no day opened the loads are stored as the pounds the card shows.
+- **Coaching rationale (Mario's):** a Wildcard is mostly long supersets, so its loads are not the loads of the
+  program's own sessions. They are kept apart, so a light superset day never moves a program number.
+- **Changes, in both apps (today's page and its Angular screens, and the Expo beta):**
+  1. A Log on a Wildcard card writes one record and nothing else: the Wildcard tracker, a key of its own,
+     `ia_wildlog_<program>` (core's writer, beside `ia_wild_`), holding for each workout title its logs, newest
+     last, each with its time, its date and, per move, the sets' reps, the sets' loads and the unit they were typed
+     in. No `ia_exw_`, no `ia_logs_`, no `ia_hist_`, no program day, on any day, whether or not a day was opened.
+  2. A set changed on a Wildcard card before Log is kept on the sheet only, as with no day opened today: no draft
+     is stored anywhere.
+  3. A Wildcard's cards are drawn in the program's own unit, and the toast says that unit.
+  4. On a Wildcard card, under the prescription, the last log of that move in that workout: "Last time: 5, 5 at
+     100 lbs" (the reps of each set, comma joined, then the top load and its unit; reps alone on a move with no
+     load). Shown only on the Wildcard's own sheet.
+- **Does not change:** Complete and the Wildcard's record (`ia_wild_`), the counter, Done Before, the streak and
+  D64; Reset, which still empties `ia_wild_` alone and leaves the tracker; D300's Undo, which leaves the tracker; a
+  swap or a minus on a Wildcard card (D250, still on the Wildcard's own working day, never stored); the program's
+  lift history and every reader of it (Progress, the "last time" load on a program card, the e1RM, the reuse pill,
+  the freeze, the day's card); no program output. Entries a Wildcard Log wrote into `ia_exw_` before the build
+  stay where they are: nothing tells them apart from a program day's.
+- **Readers of the new key:** the Wildcard's sheet alone, and the backup and the program's purge (the key joins the
+  purge families of both apps). Nothing else reads it.
+- **Expected values:** on any of the ten seeded programs, a day opened first or none, Log on a Wildcard card with
+  sets 5 and 5 at 100: `ia_exw_<id>`, `ia_logs_<id>` and `ia_hist_<id>` byte for byte as before the Log, and
+  `ia_wildlog_<id>` holding that workout's title with one log of that move, reps [5, 5], loads [100, 100], unit
+  the program's. The same workout drawn again: its card reads "Last time: 5, 5 at 100 lbs" (kg on a kilogram
+  program). Report C's 50 of 50 becomes 0 of 50.
+- **Bump:** today's app moves and gains a stored key, so the build asks Mario for the bump (a MINOR is the likely
+  class: a new stored record). The beta carries the same ruling under this D-code.
+- **Released:** not yet (queued for a Fable build).
