@@ -508,3 +508,8 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
   (run 46182443209, d8bc8b0)` and `testflight next 0.263.0 (133) processed (run 46182443209, d8bc8b0)`.
 - **On Mario's phone, build 133** (his report, 2026-11-28, no screenshot; `docs/decisions/gps-recording.md`):
   "All good". The Run recorder as today's, from the Bugs row and from a run card. He named nothing to fix.
+- **Seen on `main`, pull request 77** (read 2026-11-28 by the recording screen's measure): run 46194296328, merge
+  c724e4f, docs commits alone. Both lanes held: `testflight 0.263.0 processed (uploaded before this run; a version
+  goes up once, a fix is the next PATCH) (run 46194296328, c724e4f)` and `testflight next 0.263.0 (133) processed
+  (uploaded before this run; a build goes up once, the next change to the app is the next build) (run 46194296328,
+  c724e4f)`. IA Next stays at 133.

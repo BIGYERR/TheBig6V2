@@ -254,6 +254,35 @@
   not fill the day's log, so runs are logged by hand. No new D-code: the items and their words are unchanged, only
   where they are built.
 
+## D272 Amendment 3: the two kinds of run D272 did not measure (Mario, 2026-11-28)
+
+- **Date:** 2026-11-28, Post-v0.263.0. **Ruled by:** Mario, each on the main session's recommendation in the coach
+  hat, put to him one at a time after the recording screen's measure (`tests/measure/native-recording-screen_today.md`,
+  sections B and C). No new D-code: D272's guard and Save keep their words for the kinds it named.
+- **The finding.** D272 measured HALF_MANNY and ruled four kinds of guard. On the copy of Mario's backup, on the grid
+  the beta's launch draws, 16 of 127 runs carry a ceiling, all on the active race plan. A test plan (NSW) carries a
+  target and no ceiling on every steady and tempo run (the engine writes a ceiling for the base plan's easy runs only),
+  and a race plan's trained days keep a grid built before the engine wrote the ceiling. 40 runs on the copy name a
+  target and no ceiling outside Race Day.
+- **Call 1, the guard on a run with a target and no ceiling:** **"Yes, target only".** The guard shows the target
+  only, against the average pace, as Race Day's does, with no "Too fast": there is no ceiling to be too fast against.
+  (The case against: on an easy run a target
+  shown as one to hold may pull the pace up.)
+- **Call 2, Save on a run whose hand log has no time field:** **"Yes, as recommended".** A run with no dose (the
+  Speed Runs, 23 on the active race plan) saves Miles (`run_dist`) and its average pace as the hand log's own two
+  fields (`run_pace` typed `M:SS`, as that log stores it), and no time: `persistLog` writes the entry again from the
+  form, so a `run_mins` the form does not show would be written back as '' on the first edit. A run dosed by reps
+  (`reps_dist`, `reps_time`; 10 on the copy, the test plans' intervals) shows no guard and offers no Save, and its
+  summary says to log the reps by hand, until stage 4 (effort by effort, D272 call 2). (The case against: a Speed
+  Run's whole time does not reach the log, and an interval run cannot be saved from the recorder.)
+- **Does not change:** D272's four kinds (a mile ceiling and a target, an average ceiling and a target, Race Day's
+  target, no dose no guard), Save's fields on a run dosed by time or distance (`run_mins` and `run_dist` to two
+  places, `run_pace` derived as the hand log derives it), and every program.
+- **Tests (when built, hand oracles in `tests/unit/gps-recording.test.ts`):** `{k:'dist', mi:3, tgt:800}` on a steady
+  run gives the target guard at 800 with no ceiling; `{k:'reps_dist', reps:6, m:400, tgt:500}` gives no guard and no
+  Save; no dose gives no guard and log fields of `run_dist` and a `M:SS` `run_pace` with no `run_mins`.
+- **Shipped:** not yet (the recording screen's first build session, phase 4).
+
 ## D293 P-GPSSMOOTH: the recorder counts a fix only once it stands 10 m from the last one kept (proposed 2026-11-17, revised the same day, concurred 2026-11-18)
 
 - **Date:** 2026-11-17 and 2026-11-18, Post-v0.262.4. **Ruled by:** the main session in the coach hat, on the two test
