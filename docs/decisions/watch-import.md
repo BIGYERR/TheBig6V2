@@ -612,3 +612,19 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
 - **Still open, for the build's first step on the phone:** that run held no pause (COROS's workout time equals its
   total time), so whether Health's duration leaves a pause out is not yet seen (Amendment 1, The numbers). The
   indoor mark is not shown on Health's details page; the build reads it from the workout's metadata.
+
+## D292 Amendment 3: its taps read again on Mario's phone after the iOS update (2026-11-29)
+
+- **Recorded first:** pull request 81 (main c3f3bf2, run 46279042128), docs alone; both TestFlight lanes held, IA Next
+  stays at 133. **No new D-code; no call to Mario.** The words below correct Amendment 3 to what his phone shows, and
+  the guided setup builds them (`tests/measure/profile-page_rows.md` section E).
+- **Health:** tapping the picture opens a page whose **Apps** row stands under **Privacy**, below the first screen. The
+  "Turned access off?" line, in the result and in the Checklist's warning, becomes: **Turned access off? Open Health.
+  Tap your picture. Under Privacy, tap Apps, then The Asylum. Turn on Workouts.**
+- **COROS** (a screen recording): Profile, **Settings** (not Setting), 3rd Party Apps, Data Sync, Apple Health. The
+  order holds. The preview (`docs/design/watch-setup.html`) still reads Setting; the words here win over it.
+- **Health's Browse** has no Activity list now; a session that checks a workout searches **Workouts** (Show All Data).
+  The athlete never reads that path.
+- **Garmin's taps** stay unchecked: checked on a Garmin phone before the guided setup ships them, or left out.
+- **Where Your watch lives after the guided setup:** first on the Profile page (D298 P-PROFILE,
+  `docs/decisions/profile-page.md`).

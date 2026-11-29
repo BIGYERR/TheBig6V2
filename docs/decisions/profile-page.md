@@ -1,6 +1,6 @@
 # Profile page: the beta's Bugs tab becomes Profile, with Your watch first and a settings button
 
-## D298 P-PROFILE: the Profile page (ruling in progress, 2026-11-29)
+## D298 P-PROFILE: the Profile page (ruled by Mario 2026-11-29)
 
 - **Date:** 2026-11-29, Post-v0.263.0. **Ruled by:** Mario, one call at a time, on the measure
   (`tests/measure/profile-page_rows.md`) and the mockup (`docs/design/profile-page.html`, published at
@@ -28,3 +28,61 @@
 - **Mario:** "leave them off". **Ruled:** the Profile page holds no bodyweight, mile time, lift or other number a
   program reads, and nothing it holds changes what a program prescribes. Stats on Profile, if ever, are a ruling of
   their own after the migration.
+
+### Call 2: the layout, A, Gear for settings (Mario, 2026-11-29)
+
+- **Asked:** one of three layouts on the mockup. A (recommended): Profile holds Your watch and the bug report, a
+  settings button holds Look and Your data, then the test tools under For testing. B: Profile holds everything an
+  athlete changes, the button only the test tools. C: Profile holds Your watch and a Report a bug row that opens the
+  form as a sheet. For A: Your watch and the report both on the first screen, athlete settings and test tools apart,
+  nothing a tester uses more than one tap away, and the shape of COROS's own Profile (Settings one tap in). Against:
+  the report fills half the page for an athlete who never sends one.
+- **Mario:** "A". **Ruled.**
+
+### What changes (the Expo app only)
+
+1. **The tab.** The fourth tab reads **Profile** with the icon set's **user** mark (`core/src/engine/icons.ts`), in
+   place of **Bugs** and the bug mark. Its place in the bar does not move.
+2. **The Profile page**, top to bottom:
+   - the top bar as today's (**The Asylum** over the screen's name), the name **Profile**, and at its right a round
+     button with the **sliders** mark, labelled **Settings** for VoiceOver, which opens the Settings page;
+   - **Your watch**, first, as the read session builds it and the guided setup completes it (D292 Amendment 3, the
+     preview's look: a card, its label, its state line, **Set it up** or **Open**);
+   - the bug report as today draws it, words and behaviour unchanged, under a small label **Report a bug**.
+3. **The Settings page**, opened by the button, with a back button **Profile**, the name **Settings**, then the rows
+   as the beta draws them today, unchanged in words and behaviour: **Look**, **Your data** (with D289's line until the
+   cutover), then a small group label **For testing** over **Engine**, the **Run recorder** (where the build holds the
+   GPS module, as today) and the build's label at the foot.
+4. **The cold start.** With no program, the app opens on **Programs**, as today's app does, in place of this tab
+   (`firstTab` and `firstScreen`): the beta builds programs since row 6, and Load a backup stays three taps away
+   (Profile, Settings, Load a backup). After a backup is loaded it opens as it does now. A program still opens This
+   Week.
+5. **What the tab keeps.** The page and Settings keep what the Bugs tab keeps today while another tab is open (the
+   report being typed, the file waiting on its question, the engine check running). Which of the two pages was open
+   is kept too, so a visit to another tab comes back to Settings if it was left there.
+
+### Does not change
+
+- Today's app (`frontends/app`) and the page: their Bugs tab, its words and its rows.
+- Every row's words and behaviour (the report, Look, Your data, Engine, the Run recorder, the label), D261, D264,
+  D286, D289, D297 and D267 as ruled. Nothing writes a key it does not write today.
+- What a program prescribes (call 1): the page holds no number a program reads.
+
+### Expected values (for the build's tests, typed from this ruling)
+
+- The bar's four labels in order: **Programs**, **This Week**, **Progress**, **Profile**.
+- Profile's order: top bar with **Profile** and the Settings button, **Your watch**, **Report a bug**. Nothing else.
+- Settings' order: **Look**, **Your data**, **For testing**, **Engine**, **Run recorder** (with the GPS module only),
+  the build's label.
+- `firstTab` with no program at a cold start: **home** (Programs); after a backup loaded: **home**; with a program:
+  **week**.
+
+### The case against
+
+- The report fills half the page for an athlete who never sends one; C would have kept the page to Your watch.
+- Settings is one more page to build and test, with its own back button and its own kept state.
+
+### Build order
+
+After the watch import's read (which puts the plain Your watch block on the Bugs page) and its guided setup
+(Amendment 3 whole), as its own session (`MIGRATION.md` section 6 decision 18, amended 2026-11-29).
