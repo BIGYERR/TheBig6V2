@@ -130,6 +130,9 @@ calls it; no failure on any program): 127 runs.
   (`activeHere`), Record run on every other, and no Can't run? while live. **It draws no live bar:** no element of
   the board is one (`liveBar` and the like 0 times). The bar has no reference to be measured against, so its look is
   picked on a mockup before it is built (the feel prototype rule).
+  **Corrected 2026-11-29:** the board did draw a draft bar, a pill above the tab bar under the name `showLive`,
+  which this search missed. Version 57 reworked it into four places and two looks, and Mario picked Above tabs and
+  Quiet (D272 Amendment 4, `docs/decisions/gps-recording.md`).
 - **Which day a live run belongs to.** The beta reopens a live run on any Record run (it reads the module's `status`
   and the file back), and the file names no day. Save, "Back to your run" and the bar need the day the run was
   started from, and iOS can end the app during a long run. Today nothing keeps it. The build keeps it in the beta's
