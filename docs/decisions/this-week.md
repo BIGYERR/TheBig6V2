@@ -734,3 +734,12 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
   day has no `complete` record, the lift card reads done, the run card reads Log the run with Skip run; the run
   logged, the day reads `complete`; instead the run skipped, the day reads `complete`.
 - **Release:** not built (queued for Fable).
+
+## D278 item 4 stands: Reopen on a done lift opens the session sheet (Mario, 2026-11-29)
+
+- **Raised by Mario** on IA Next 109: Reopen on a done lift opens "the old display", the session sheet.
+- **Read again** (`tests/measure/day-edits_this-week-calls.md`, section 2): the sheet is the one door, in both apps,
+  to undo a closed day (D179), add a move and remove an added one; the deck on a done day reads "Day done" and closes.
+  The beta's Reopen was built as today's and seen on IA Next 117 ("all same as todays").
+- **Ruled by Mario, "yes, keep it":** no change in either app. No new D-code: D278 item 4 is kept as written.
+- **Release:** nothing to build.
