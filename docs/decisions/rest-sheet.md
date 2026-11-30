@@ -159,3 +159,21 @@ every sheet takes touches only while it is open. Tests: `tests/integration/rest-
 - **Expected:** HALF_MANNY week 1, one lift logged on Monday and no status: on Wednesday's rest sheet Move offers
   tue, thu, fri, sat, not mon. With nothing logged anywhere it offers mon, tue, thu, fri, sat, as today.
 - **Release:** not built (queued for Fable).
+
+## D309 P-MOVEWARN: the spacing warning leaves out the day the session leaves (Mario, 2026-11-29)
+
+- **Finding** (found Post-v0.255.2; measured in `tests/measure/day-edits_this-week-calls.md` section 9):
+  `restMoveCollisions` (today's `rest-day-shell.ts:258`, the beta's `rest-sheet-model.ts:168`, line for line) reads
+  both neighbours of the rest day for the moved session's region, the day the session leaves included. Move
+  Thursday's legs onto a Wednesday rest day and it says "That's legs on top of legs" about Thursday, which becomes the
+  rest. Every rest day of every week of the ten seeded programs against every training day of its week with a region:
+  703 moves, 204 warned, **159 naming only the leaving day** (77.9% of warnings), 0 naming it beside a real neighbour,
+  45 naming only real neighbours.
+- **Ruled by Mario, "Yep, both apps"**, on the recommendation: the check leaves out the day the session leaves. A
+  warning that named only that day is not shown; the 45 real warnings read as today.
+- **What does not change:** the warning's words, the region rule (`_dayRegion`), that it warns and never blocks,
+  Move's offer (D303), what a program prescribes. Not ruled (not asked): the check does not read past the week's edges
+  (a Sunday's next Monday, a Monday's Sunday before).
+- **Both apps:** today's rest sheet and the beta's, held equal.
+- **Expected:** on the measure's walk, 45 warnings of 703 moves, none naming the leaving day.
+- **Release:** not built (queued for Fable).
