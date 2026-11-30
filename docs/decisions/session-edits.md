@@ -211,3 +211,28 @@ the history before this file. Tests: `tests/integration/session-edits.test.ts`. 
   is on the day, skipped. Added and swapped to the sheet's first offer: the offer stands in its place the next morning.
   Put it back after either: the added move as added.
 - **Release:** not built (queued for Fable).
+
+## D308 P-SWAPSESSIONS: the swap nudge counts each day once, while its swap stands (Mario, 2026-11-29)
+
+- **Finding** (found by the fifth lift slice's break check, v0.261.6; `MIGRATION.md` section 7; measured in
+  `tests/measure/day-edits_this-week-calls.md` section 8): `countSwap` (`core/src/engine/state-swaps.ts`, both apps)
+  adds one on every swap of a lift to the same replacement and resets on any other choice; an undo takes nothing off
+  and nothing keys the count by day. Its comment says three sessions running make a preference. On HALF_MANNY's first
+  training day, Barbell Romanian deadlift to Deadlift swapped and put back twice, then swapped a third time, all on one
+  day: the count reads 1, 2, 3 and the nudge comes up once. Turning it down marks the pair offered for good. The golden
+  case "a day's swaps and edits, made and undone, and the nudge" holds today's count.
+- **Ruled by Mario, "Yep, both apps"**, on the recommendation (the coaching call: what counts as a session):
+  1. A day counts once for a pair (a lift traded for one replacement), and only while that day's swap stands.
+  2. Put it back on that day takes the day off the pair's count.
+  3. The nudge comes up when the pair stands on its third different day, not yet offered.
+  4. Any other choice for that lift still starts its count over at the day of that choice; once offered, a pair is
+     never offered again, as today.
+- **What does not change:** what the nudge says and what its yes and no do, the swap sheet, `ia_swaps_`, what a program
+  prescribes. The count's record grows the days it counted (an additive change to `ia_swapct_`); a record stored before
+  it reads as its count, with no days.
+- **Both apps:** the rule is core's, and the two decks are held equal. The golden case's `nudged` record moves under
+  this ruling and is regenerated; every other record stays the same to the byte.
+- **Expected:** the walk above: after the third swap the count is 1 and no nudge. The same pair swapped on three
+  different days of HALF_MANNY's program with nothing put back: the nudge on the third. Swapped on two days, put back
+  on the second, then swapped on a third: the count is 2 and no nudge.
+- **Release:** not built (queued for Fable).
