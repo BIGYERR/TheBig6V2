@@ -33,3 +33,22 @@ and the Expo app's `frontends/native/src/wizard/`. Measures: `tests/measure/nati
   `label`, `baseline`, `mileBestMins`, `mileBestSecs`, `mileBestSrc`, `baselineDist` as today; the program's weeks are
   the same to the byte as the same walk's today.
 - **Released:** not yet (queued for a Fable build).
+
+## D313 P-STEPCOUNT: the strength path counts its six steps in order, and its bar fills in six even steps (both apps)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("Yes, both apps"), on the measure below and the recommendation put to him.
+- **Finding** (Mario's phone, IA Next 127, 2026-11-26: "from your equipment to lifting focus it goes from 2/6 to
+  4/6"; `tests/measure/wizard_six-reports.md` section 4, `tests/measure/native-wizard_today.md` section A): the
+  Strength / Physique path walks six of the seven steps, skipping the cardio goals. The count's line
+  (`const displayStep = WD.primaryPath === 'body' && wizardStep > 1 ? wizardStep : wizardStep + 1;` in the page,
+  the same in the Angular and Expo `wizardShell`) takes one off from the equipment step on, where the step skipped
+  is the one after it, so the count reads 1/6 2/6 2/6 4/6 5/6 6/6. The bar fills by sevenths of the whole list on
+  every path: 14% 29% 43% 71% 86% 100% on the strength path, a jump past 57%.
+- **Changes, in both apps (the page, today's Angular screens and the Expo beta):** on the strength path the count
+  reads 1/6 2/6 3/6 4/6 5/6 6/6 and the bar fills 17% 33% 50% 67% 83% 100% (the step's place among the six, over six).
+- **Does not change:** the Race / Event and Hybrid paths (1/7 to 7/7, 14% to 100% by sevenths, as today); which steps
+  each path walks; Back; the buttons' words.
+- **Expected values:** Build New Program, Strength / Physique, then Continue to the name step: the count at each step
+  1/6, 2/6, 3/6, 4/6, 5/6, 6/6; the bar 16.7%, 33.3%, 50%, 66.7%, 83.3%, 100% (to the nearest whole, 17 33 50 67 83
+  100). Race / Event and Hybrid: 1/7 to 7/7, and 14 29 43 57 71 86 100 to the nearest whole.
+- **Released:** not yet (queued for a Fable build).
