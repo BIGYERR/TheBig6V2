@@ -184,3 +184,35 @@ D193, D194, D197) are recorded in the handoff and `docs/test-migration/13-injury
 - `tests/unit/native-change-sheet.test.ts` holds each; the three Reset breaks of
   `tests/measure/native-change-sheet_breaks.mjs` are pointed at the line as it stands, and the wizard's list holds
   five more (`tests/measure/native-wizard_breaks.mjs`).
+
+## D314 P-RESETBACK: Reset on a date puts back the day the field was drawn with, never a blank (both apps)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("Yes, both apps"), on the measure below and the recommendation put to him.
+- **Finding** (Mario's phone, IA Next 127, 2026-11-26: "the reset button button doesnt clear it from the calender pop
+  up then makes the start date text block blank"; `tests/measure/wizard_six-reports.md` section 5, and the two
+  entries above): WebKit's Reset on a date field whose value is set as a property hands its handler a blank and keeps
+  a day circled in its calendar; on a field whose value is an attribute it goes back to that day, hands it on, and
+  the calendar goes back to it. The page (the PWA) writes its wizard and change sheet fields as attributes (5 of its
+  7 date fields; This Week's two are written by script). Today's Angular screens bind 4 of their 5 as a property
+  (`[value]`: the wizard's start date, the change sheet's From and Through, This Week's start date and race date),
+  and only the wizard's race date as an attribute (`[attr.value]`). The beta's date box writes a blank on Reset unless
+  its ask names `reset`, which only the wizard's race date does. After a blank, the wizard's Summary reads today's
+  start (a blank start is today, `resolveStartDate`) while the field reads blank; This Week's `setProgStart` and
+  `setProgRace` ignore a blank, so the field reads blank over an unchanged program.
+- **Changes, in both apps (today's Angular screens and the Expo beta; the page already does this on its wizard and
+  change sheet):** every date field's Reset puts back the day the field was drawn with, hands that day to its
+  handler, and puts the calendar on it. In the Angular screens each date field binds its value as an attribute
+  (`[attr.value]`), as the race date's already does; in the beta each date ask names `reset`, the day the field was
+  drawn with (`resetWrites`, `date-box.ts`). This Week's two fields on the page are given the same, their value
+  written as an attribute.
+- **Does not change:** a day picked (still handed on at once, the calendar staying); the check and a tap outside;
+  `min`, still not enforced by the calendar, and the refusals each handler already makes (Through before From); the
+  race date field (already so); the date box's look and its pressed dim.
+- **Expected values:** the wizard's start date drawn on today, a day picked, then Reset: the field and the Summary
+  read today and the calendar shows today. The change sheet opened with From 2026-11-30, Through 2026-12-06, Through
+  picked as 2026-12-10, then Reset: Through reads 2026-12-06 again and the draft holds it. This Week's start date,
+  Reset: the field reads the program's start and the program does not change.
+- **Before the build:** the binding is tried in the simulator's Safari first (CLAUDE.md, Native: a control the beta
+  stands in for is tried before it is built), on a field bound as the Angular screen will bind it, Reset made and
+  read after a pick; a value written as an attribute after the field was drawn may be what WebKit's Reset goes back to.
+- **Released:** not yet (queued for a Fable build).
