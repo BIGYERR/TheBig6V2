@@ -41,3 +41,42 @@ form asks for, per dose, is not this file's (`docs/decisions/lsd-pace.md`, the V
   distance dose, a reps by distance dose (volume and pace), a ride and a swim. The Angular template prints the same
   three label and hint strings as the page. No program output moves.
 - **Release:** v0.255.2 (2026-11-03).
+
+## D319 P-MIDDOT: a label's separator is the middle dot, never a dash (amends D271; both apps)
+
+- **Date:** 2026-11-30. **Ruled by:** Mario ("Yes, use · in both apps"), on the measure below and the recommendation
+  put to him. Copy, not doctrine. **Amends D271**, which judged these separators structural and left them.
+- **Finding** (`tests/measure/copy_dashes-and-title-case.md` section 4): the five separators D271 left are still drawn,
+  now in the beta too, and the same kind (a name and its value, code or gloss joined by a dash) stands in 24 more texts
+  of the page and 22 of the beta. The plan strip already joins its last part with the middle dot, so one line holds
+  both marks (`Run — INT · Planned`).
+- **Changes, in the page, today's Angular screens and the Expo beta, wherever each is held, word for word:**
+
+  | Where | Before | After |
+  |---|---|---|
+  | Plan strip (`log-entries.ts:183`, `cardio-fields-model.ts:142` in both frontends) | Run — INT · Planned | Run · INT · Planned |
+  | RPE readout (`log-entries.ts:78`, `wheel-log.ts:354`; the beta's `session-log-model.ts:113`, `SessionSheet.tsx:353`) | 7 — Working, three left | 7 · Working, three left |
+  | RPE label (`wheel-log.ts:345`, the Angular `session-log.ts`, the beta's `SessionSheet.tsx:427`) | How hard was it? — RPE | How hard was it? (RPE) |
+  | Run card label (`set-logging.ts:667` and its ports) | Run — Recovery Run | Run · Recovery Run |
+  | Journal entry (`lift-ledger-progress-screen.ts:593` and its ports) | RPE 8 — <label> | RPE 8 · <label> |
+  | This Week's phase (`week-view-sections.ts:407-419`, `week-view-model.ts:200-204` in both frontends) | Phase 1 — Rebuild, Phase 2 — Load, Phase 3 — Peak, Phase 1 — Base, Phase 2 — Build, Phase 1 — Foundation, Phase 4 — <name> | Phase 1 · Rebuild, Phase 2 · Load, Phase 3 · Peak, Phase 1 · Base, Phase 2 · Build, Phase 1 · Foundation, Phase 4 · <name> |
+  | Gym labels (wizard and Programs: `wizard.ts:878-879`, `programs.ts:68`, `wizard-model.ts:91-92`, `list-readers.ts:24`) | Home Gym — Full, Home Gym — Basic | Home Gym · Full, Home Gym · Basic |
+  | Progress titles (`lift-ledger-progress-screen.ts:510`, `progress-charts.ts:268` and their ports) | Recovery Pace — Easy-Effort Trend, Mileage — Drift From Plan | Recovery Pace · Easy-Effort Trend, Mileage · Drift From Plan |
+  | Long Run Ladder's race line (`progress-charts.ts:46`, `run-charts-model.ts:43`) | Race — 13.1 mi | Race · 13.1 mi |
+  | Benchmark notes (`set-logging.ts:646,656`, `sheet-marks-model.ts:48,56`) | 3.1 mi in 28 min — 9:02/mi; Retest: 3.1 mi — 8:50/mi | 3.1 mi in 28 min · 9:02/mi; Retest: 3.1 mi · 8:50/mi |
+  | A skipped round (`week-view-sections.ts:746` and its ports) | Leg circuit — 5 movements | Leg circuit · 5 movements |
+  | RPE info sheet (`overlays.html:60-66`, the Angular `rpe-info.ts`, the beta's `sheet-screen.ts:189-191`) | RPE — Rate of Perceived Exertion; Easy — can hold a full conversation; Moderate — short sentences only; Hard — a few words at a time; Max — can't talk, all-out | RPE · Rate of Perceived Exertion; Easy · can hold a full conversation; Moderate · short sentences only; Hard · a few words at a time; Max · can't talk, all-out |
+  | Random Workout's finish button (`random-wildcard.ts:242`, `random-workout.ts:125`, `random-screen.ts:124`) | Complete — Mark Done | Complete · Mark Done |
+  | Copy program selections (`programs.ts:458`, `list-readers.ts:135`) | THE ASYLUM — Program selections | THE ASYLUM · Program selections |
+
+  The capitals of these labels are the Title Case call of this pass, a ruling of its own; this one moves the separator
+  alone. The middle dot keeps a space either side, as the app's other separators do.
+- **Does not change:** the engine's own labels (the sheet's section header `Main — Close-grip bench press`, the run
+  titles, the session codes): they are part of the program, and wait for the engine queue (`chat/engine-rulings`) with
+  coach's before and after print, so the session sheet shows both marks until then; Random Workout's and the add sheet's
+  prescription lines (`8×3 @ RPE 7 — 45s rest`, `3×10 — RPE 7`), the copy rule's exempt case; a dash standing alone
+  for an empty value (`—`); the tip's attribution (`— NSW Physical Fitness Guide`, D317); anything stored. No program
+  output moves.
+- **Expected values:** every After above, word for word, in each place named, in all three apps where each is held;
+  no ` — ` between a label and its value in those places.
+- **Released:** not yet (queued for a Fable build).
