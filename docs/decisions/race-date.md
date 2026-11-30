@@ -90,3 +90,40 @@ and the Angular `frontends/app/src/app/screens/wizard/wizard.ts`. Tests: `tests/
   Hit a Pace / Time Goal (its six fields typed): 11 weeks from 2026-08-29, no `_testWeek`. Build Running Base: 10
   weeks from 2026-08-29, no race on the card.
 - **Released:** not yet (queued for a Fable build).
+
+## D311 P-RACECHOOSE: the race date starts blank, and Continue asks for a day or Just building fitness (both apps)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("Yes, both apps"), on his own counter to the recommendation put to him.
+  The recommendation was a blank race date read as Just building fitness; asked which length a half and a marathon
+  then build (11 and 14 weeks as Just building fitness, against 14 and 18 as the full table from today), he said:
+  "a pop up should make you choose a date or another button that lets you choose "just to build a base" so you dont
+  leave onboarding with ambuguity". The pop-up below was put to him in those words, and he concurred.
+- **Finding** (`tests/measure/wizard_six-reports.md`, section 1): on the race path all 6 run goals, the race date left
+  as the step draws it, are built from a race date of today: Run a 5K and Run a 10K 8 weeks from Mon 2026-07-06,
+  Half Marathon 14 from 2026-05-25, Full Marathon 18 from 2026-04-27, each opening in its last week on race day; Hit a
+  Pace / Time Goal 1 week (`_testWeek` 1); Build Running Base stores the date, and its program card reads "Race day".
+  The field and its card are on the screen, but the day is one the athlete never picked. A blank date with "I have a
+  race date" still on is not Just building fitness either: built on 2026-08-29 (a scratch run of this session) a half
+  is 14 weeks against 11 and a marathon 18 against 14.
+- **Changes, in both apps (the page, today's Angular screens and the Expo beta):**
+  1. The race date starts blank. Nothing writes today into it: not the cardio goals step's draw (`renderWizardStep`;
+     the Angular and Expo `prepareCardioDraft`), not the "I have a race date" button (the page's inline handler; the
+     Angular screen's and the Expo `raceDate`). The field draws empty and its card under it draws nothing until a
+     day is picked. Its `min` (today) stays.
+  2. On the race path, with a run goal picked, "I have a race date" on and no day picked, Continue from the cardio
+     goals step does not move on. It opens a pop-up:
+     - Title: **When is your race?**
+     - Body: **Pick your race day. No race yet? Train for fitness and pick one later.**
+     - **Pick a date**: closes the pop-up; the wizard stays on the cardio goals step, at the race date field.
+     - **Just building fitness**: turns the race date off as the step's own button does (`eventTargeted` false, no
+       date, no week count) and goes on to the next step.
+  3. With a day picked, or with Just building fitness chosen, Continue moves on as before. Back never asks.
+- **Does not change:** the Hybrid path (D310: it carries no race date and never asks); a day once picked, and every
+  reader of a picked day (D182, D183, D184, D14a); the race path's goal list, its card's words and its shorter plan
+  link; every program already stored.
+- **Expected values,** built on Saturday 2026-08-29 after Just building fitness (the measure's rows with no race date):
+  Run a 5K and Run a 10K 8 weeks from 2026-08-29, ending in a time trial; Half Marathon 11 weeks; Full Marathon 14
+  weeks; Hit a Pace / Time Goal 11 weeks, no `_testWeek`; Build Running Base 10 weeks; none stores a race date, none
+  shows This Week's race date control or a race on its card. After a day picked 56 days out, the walk builds as it
+  does today with that day.
+- **Released:** not yet (queued for a Fable build).
