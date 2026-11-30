@@ -253,3 +253,29 @@ if ever, and the main line reads only main-slot sessions. Tests: `tests/integrat
 - Put to him on the Progress tab: the four run cards his data draws (Long Run Ladder, Is Your Easy Actually Easy?, the recovery pace trend, the drift from plan), each title in its colour, the bold numbers in their colours, each chart whole to its edges, and Main Lifts' line charts where they were. **His report:** "All good" (no screenshot). Nothing
   differed and no motion was named, so nothing was fixed from it. Row 4 of the migration's phase 3 is done on his
   phone.
+
+## D316 P-PROGRESSCOPY: Progress's four dashed sentences are rewritten without a dash (both apps)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("Yes, both apps"), on the measure below and the recommendation put to
+  him. Copy, not doctrine: the copy rule (no mid-sentence dash in anything the athlete reads; short declarative
+  sentences).
+- **Finding** (`tests/measure/copy_dashes-and-title-case.md` section 1; handoff section 12, Post-v0.262.4): four
+  sentences on Progress join two clauses with an em-dash, in the page, today's Angular screens and the Expo beta alike.
+- **Changes, in both apps (the page, today's Angular screens and the Expo beta), word for word:**
+
+  | Where | Before | After |
+  |---|---|---|
+  | The archived program's bar | This program is archived — history only. | This program is archived. You can still read its history. |
+  | Delete, when other programs seed from its loads | Other programs are using these loads as starting points — those will go blank. | Other programs use these loads as starting points. Those will go blank. |
+  | The 1RM estimator's intro | Optional — estimate a one-rep max from any recent set, just for your own records. Your training still runs on RPE. | Optional. Estimate your 1RM from any recent set, for your own records. Your training still runs on RPE. |
+  | The estimator's result, after the bold number | — for your reference; the app coaches by RPE. | . For your reference. The app coaches by RPE. |
+
+  The result reads whole as `Estimated <lift> 1RM: <n> <unit>. For your reference. The app coaches by RPE.`: the
+  full stop follows the unit, where the dash stood (the bold part keeps its own words).
+- **Does not change:** what any of the four does (Restore, Delete, the estimator's sum), the bold number and its
+  colour, the other words on Progress (the run cards' own dashes are the copy pass's clause sweep, a ruling of their
+  own), anything stored. No program output moves.
+- **Expected values:** the After column, word for word, in each of the three places listed in the measure's table;
+  none of the four Before strings, and no em-dash, in the archived bar, the delete warning, the estimator's intro or
+  its result.
+- **Released:** not yet (queued for a Fable build).
