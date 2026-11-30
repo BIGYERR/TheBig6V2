@@ -743,3 +743,35 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
   The beta's Reopen was built as today's and seen on IA Next 117 ("all same as todays").
 - **Ruled by Mario, "yes, keep it":** no change in either app. No new D-code: D278 item 4 is kept as written.
 - **Release:** nothing to build.
+
+## D306 P-CALENDARDAYS: every week count goes by calendar date (Mario, 2026-11-29)
+
+- **Finding** (found by the golden records, 2026-11-11, `MIGRATION.md` section 7 and decision 12; measured in
+  `tests/measure/day-edits_this-week-calls.md` section 6): seven readers count the days from a program's first Monday
+  as milliseconds over 86,400,000 with `Math.floor`. After a spring clock change a local midnight is an hour short of a
+  whole day, so every Monday from then until the autumn change reads as the week before; Tuesday to Sunday read right,
+  and a start in summer time is not touched. The readers: core's `state-refresh.ts:173` (the launch's current week: the
+  freeze cut and which weeks pierce), `state-progress.ts:134` (`programWeekAt`), `state-overlays.ts:55`
+  (`weekOfDate`, an injury's or a trip's weeks); today's page `week-view-sections.ts:53` (`calcCurrentWeek`) and
+  `programs.ts:211` (a listed program's week); the beta's `week-readers.ts:75`. The two This Week models already round
+  (`week-view-model.ts:227`), so on that Monday the strip and the current week disagree. A 14 week program started on
+  each Monday of 2026 and 2027: in New York 25 of 104 programs read a Monday a week low (178 of 1,456 program Mondays,
+  up to 13 in one program); Los Angeles the same, London, Sydney and Auckland 26 of 104, Phoenix 0. Mario's active
+  program has no Monday after a spring change inside it.
+- **Put to Mario** with the arithmetic ("doesnt it just go off the time the phone is on?": it does; the gap between
+  two midnights is an hour short of whole days, and the floor drops a day). **Ruled by Mario, "Yep go"**, on the
+  recommendation:
+  1. Every reader that turns two local dates into a count of days counts calendar days (the two dates' year, month
+     and day, or the gap rounded, as the This Week models and `random-wildcard.ts` already do), never a floor of
+     milliseconds.
+  2. The seven readers above, in core and in both apps; any other reader of the same kind found at build time goes the
+     same way and is named in the build's report.
+  3. The golden record that holds the misread week (`tests/integration/stored-state.test.ts`, New York, Monday
+     2027-03-15: week two for three) is regenerated under this ruling, and every other record stays the same to the
+     byte. The Auckland Monday 2026-10-05 reads week six.
+- **What does not change:** what a program prescribes, the autumn direction, the week a program starts in, the
+  freeze's per day rule, every reader that already rounds.
+- **Both apps:** core and both apps' current week. This decides `MIGRATION.md` section 6 decision 12.
+- **Expected:** New York, a program whose first Monday is 2027-01-04: on Monday 2027-03-15 the current week is 11, on
+  Tuesday 2027-03-16 it is 11, on Sunday 2027-03-14 it is 10. The measure's six zones read 0 Mondays low.
+- **Release:** not built (queued for Fable).
