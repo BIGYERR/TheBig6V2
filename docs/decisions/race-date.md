@@ -64,3 +64,29 @@ and the Angular `frontends/app/src/app/screens/wizard/wizard.ts`. Tests: `tests/
   Goal with no race date picked is dated today by the step, as the 5K and the 10K are on the hybrid path, and
   builds its test week alone. The beta is held equal to it.
 - **Release:** Post-v0.263.0, no build of today's app.
+
+## D310 P-HYBRIDUNDATED: the Hybrid path carries no race date (both apps)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("Yes, both apps"), on the measure below and the recommendation put to him.
+- **Finding** (`tests/measure/wizard_six-reports.md`, section 1; first found in `tests/measure/native-wizard_today.md`
+  section G and `tests/measure/native-wizard_cardio-goals.md` section I): every draft opens with `eventTargeted` true,
+  and the cardio goals step writes today into a blank race date while it is on (`renderWizardStep`; the Angular and
+  Expo `prepareCardioDraft`). The Hybrid path draws no race date control, so nothing there turns either off. By taps
+  on Saturday 2026-08-29, all 4 of the Hybrid path's run goals are built from a race date of today: Run a 5K and Run
+  a 10K build 8 weeks from Mon 2026-07-06 and open in week 8, on race day; Hit a Pace / Time Goal builds 1 week
+  (`_testWeek` 1); Build Running Base stores the date, so its program card reads "Race day". The 5K and the 10K also
+  show This Week's race date control afterwards (`progAlignment`). The Hybrid card on the first step says "no
+  race-day taper".
+- **Changes, in both apps (the page, today's Angular screens and the Expo beta):** on the Hybrid path the draft carries
+  no race date. It reaches Generate with `eventTargeted` false, `raceDate` blank and `raceDateWeeks` null, whatever
+  an earlier visit to the race path left in it, so every reader of the draft and of the stored config reads it as
+  the race path's Just building fitness: `wizardAlignment`, `_applyWizardStart`, `_rsRace` and `progTestPin`,
+  `calcProgramLength`'s `_eventTargeted`, the engine's taper reads, the program card and This Week's race date
+  control.
+- **Does not change:** the race path (its default race date is the next call); the Hybrid path's goal list and its
+  length line; the engine's own rules; every program already stored (nothing rewrites a stored config).
+- **Expected values,** the measure's rows with no race date, built on Saturday 2026-08-29: Hybrid, Run a 5K: 8 weeks
+  from 2026-08-29, no stored race date, no race date control, no race on the card. Run a 10K: the same, 8 weeks.
+  Hit a Pace / Time Goal (its six fields typed): 11 weeks from 2026-08-29, no `_testWeek`. Build Running Base: 10
+  weeks from 2026-08-29, no race on the card.
+- **Released:** not yet (queued for a Fable build).
