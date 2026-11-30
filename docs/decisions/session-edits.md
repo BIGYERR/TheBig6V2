@@ -186,3 +186,28 @@ the history before this file. Tests: `tests/integration/session-edits.test.ts`. 
   last training day, then a launch the same evening: the skip (the add) is still on the day and in `ia_edits_`. Once
   that day is trained and the app launched again, the day reads its snapshot and `ia_edits_` no longer holds it.
 - **Release:** not built (queued for Fable).
+
+## D305 P-ADDEDLIKEANY: a move the athlete added swaps and skips like any other, and both hold (Mario, 2026-11-29)
+
+- **Finding** (found by the swap sheet's measure, Post-v0.262.3, `tests/measure/native-deck-swap_writes.md`; measured
+  in `tests/measure/day-edits_this-week-calls.md` section 5 and `tests/measure/day-edits_added-move.md`): an added move
+  is a single lift's card on the deck (40 of 40), whose "You added this" chip both decks hide (today's `deck.css` line
+  148, the beta's `Deck.tsx` line 932), so the deck shows no Remove and only Skip. Neither tap holds on an untouched day:
+  on HALF_MANNY's first training day an added Deadlift, skipped, is back unskipped the next morning; swapped to Sumo
+  deadlift, Deadlift is back. At launch the swaps are laid on before the edits add the added block, so a swap of an
+  added move finds nothing, and `applyDayEdits` never marks an added block skipped (`if(sec._added) return;`).
+- **Put to Mario** as a Remove in place of Skip on an added move's card. **His counter:** "Can we not just make sure
+  every workout can be swapped or skipped?" Measured on it (the table above), then **ruled by Mario, "Yeppers"**:
+  1. Every move on the deck, an added one included, can be swapped and skipped, and each tap holds at the next
+     launch. Put it back undoes either, as on any move.
+  2. At launch an added move's skip is laid on it, and a swap of an added move is laid on after the added block is
+     back (the order the replay needs), on every day the freeze did not restore from its snapshot (D304's rule).
+  3. The deck gains no control. The session sheet keeps its Remove ("You added this, remove"), which takes the move
+     off the day for good.
+- **What does not change:** what a program prescribes, the swap sheet's offers, the swap nudge (call 8 rules it), the
+  shape of `ia_swaps_` and `ia_edits_`, Remove.
+- **Both apps:** the rule is core's launch, and the two decks are held equal.
+- **Expected:** HALF_MANNY's first training day, a move added and skipped, then a launch the next morning: the move
+  is on the day, skipped. Added and swapped to the sheet's first offer: the offer stands in its place the next morning.
+  Put it back after either: the added move as added.
+- **Release:** not built (queued for Fable).
