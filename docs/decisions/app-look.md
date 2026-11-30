@@ -77,3 +77,36 @@ This Week markup and stylesheet, one option sheet on top of each). Tests: `tests
   The glow is a radial light, 150% wide and 56% tall, centred above the top edge, fading out by 68%. The primary
   button's glow is a 28px signal shadow at 0.42.
 - **Released:** v0.252.0 (MINOR, Mario 2026-10-30).
+
+## D320 P-SENTENCECASE: the app's Title Case labels read in sentence case (both apps)
+
+- **Date:** 2026-11-30. **Ruled by:** Mario ("Yes, sentence case, both apps"), on the measure below and the
+  recommendation put to him. Copy, not doctrine. Finishes what D263 item 3 left ("a Title Case pass is a copy question
+  of its own").
+- **Finding** (`tests/measure/copy_dashes-and-title-case.md` section 5; the generated list's section B): beside D263's
+  sentence case labels, the page holds 80 Title Case labels of the app's own (23 buttons, headings and tabs, 27 options,
+  16 Progress titles, 8 week and phase labels, 6 RPE words) and the beta 85 (its sheets and tab bar hold their own
+  words, so more fall in chrome there); today's Angular screens hold their own copy of the ones their models draw.
+- **Changes, in the page, today's Angular screens and the Expo beta, wherever each is held:** each label keeps a capital
+  on its first word, on the first word after a `·` separator (as `Run · INT · Planned` does, D319), on acronyms and
+  units (RPE, 1RM, FTP, PR, AMRAP, 5K, W1) and on proper names; every other word is lower case. Word for word:
+
+  | Kind | After |
+  |---|---|
+  | Buttons, headings, tabs | + Build new program; Your programs; Program start; Race day; Race taper; Random workout; This week (the tab and every heading of it; "Back to this week"); Report a bug; Bug report; Send bug report; Generate program; Program summary; Building your program; Mark done; Set active; Delete forever; Go back; Heads up; Log this session; Rest timer; Day streak; Done before; My goal; See all; Lift only; Bike / spin; Cycling / spin |
+  | Options (wizard, Programs, the program's details) | Strength support; Athletic support; Injury prevention; Fat loss; Race / event; Strength / physique; Minimal / travel; Commercial gym; Home gym; Home basic; Home full; Home gym · Full; Home gym · Basic; CrossFit box; Half marathon; Full marathon; Build running base; Build cycling base; Build swim base; Hit a pace / time goal; Hit calorie targets; Improve FTP / power; Improve 100 time; Improve 500 time; Century ride; 50-mile ride; Swim a mile; Triathlon swim |
+  | Progress titles | Long run ladder; Is your easy actually easy?; Same effort, more speed; Where this is heading; Recovery pace · Easy-effort trend (its separator is D319's); Mileage · Drift from plan; Weekly running mileage; Weekly cycling time; Weekly swimming volume; Average session RPE; Lift ledger; Main lifts; Range ladder; Other accessory work; Session journal; 1RM estimator |
+  | Week and phase labels | Peak week; Test week; Race week; ↓ Recovery week; Injury week; Maintenance week; Race prep; Peak & hold |
+  | RPE words (the readout's labels) | Very easy; Somewhat hard; Very hard; Very hard+; Max effort; All out |
+
+  The measure's generated list names each one's place in each app; a label it splits out of a longer template is the
+  same label there.
+- **Does not change:** Random Workout's 149 workout names (Fight Gone Bad, The Gauntlet, Deadlift PR Day: names, as a
+  program's name is); proper names and terms (The Asylum, NSW Physical Fitness Guide, CrossFit, IA Next, Rate of
+  Perceived Exertion); a program's name, the fallback `My Program` included (it stands for the name); the engine's 72
+  Title Case names (the run titles `Easy Run`, `Recovery Run`, `Long Run`, `Shakeout Run`, the day labels, the rehab
+  areas): they are part of the program, and wait for the engine queue (`chat/engine-rulings`), so a card can show a
+  sentence case label beside a Title Case run name until then; anything stored. No program output moves.
+- **Expected values:** every After above, word for word, in each place the measure names, in all three apps where each
+  is held; none of the Title Case Before left in those places.
+- **Released:** not yet (queued for a Fable build).
