@@ -49,7 +49,7 @@ count what it prints as a check: gatekeeper proves the build.
 Rules that bite:
 - `cfg` is never mutated; `buildProgram` stays pure. Per-build scratch on cfg is deleted before store.
 - `prog.weeks` is not a record. Trained days are frozen via `ia_hist_`; a pool-membership change re-rolls unbuilt weeks only, and you say so in the handoff.
-- Copy rule: no mid-sentence hyphens or em-dashes in athlete-facing strings. No user-facing "Nike".
+- Copy rule: no mid-sentence hyphens or em-dashes in athlete-facing strings; a hyphenated word (warm-up, single-arm) keeps its hyphen (D321); a label joins its parts with ` · `, never a dash (D319), and reads in sentence case (D320). No user-facing "Nike".
 - Sections that describe an item set are latches; put claims on the item.
 - Every post-build renamer is a swap surface and must respect the same pairing invariants as the draw-time filter.
 - `var`, not `let`, for anything the harness needs to reach at top level.

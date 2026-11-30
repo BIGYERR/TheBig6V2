@@ -91,3 +91,19 @@ rulings that cut across screens. The measure: `tests/measure/copy_dashes-and-tit
 - **Expected values:** every After above, word for word, in each place the measure's generated list names for its
   Before, in all three apps where each is held; no Before left; no em-dash in any of those texts.
 - **Released:** not yet (queued for a Fable build).
+
+## D321 P-HYPHENWORD: a hyphenated word keeps its hyphen (the copy rule's wording)
+
+- **Date:** 2026-11-30. **Ruled by:** Mario ("Yes, keep them, clarify the rule"), on the measure below and the
+  recommendation put to him. A reading of the copy rule, not a change to either app.
+- **Finding** (`tests/measure/copy_dashes-and-title-case.md` section 6): the rule names "mid-sentence hyphens". The
+  prose of the page holds 50 distinct hyphenated words in 99 uses, the beta 46 in 94, and nearly every one is a compound
+  word of the training vocabulary (single-arm 14, L-sit 11, single-leg 9, close-grip, warm-up, cool-down, all-out,
+  sub-max, one-rep); none stands between two clauses the way a dash does. D116 rewrote `re-pace` under the same rule; it
+  was a coined word, not a spelling.
+- **Changes:** the rule's wording, in `CLAUDE.md` (Copy rule), the handoff's section 11b and the builder's checklist
+  (`.claude/agents/builder.md`): a hyphenated word keeps its hyphen; what is barred is a dash or hyphen standing between
+  words or clauses. The same lines carry the copy pass's other two standing rules: a label joins its parts with the
+  middle dot (D319) and reads in sentence case (D320). No string in either app changes.
+- **Does not change:** D316 to D320; D116's `reset the pace of`; anything the athlete reads.
+- **Released:** the wording, Post-v0.263.0 on `chat/copy-rulings` (no build).
