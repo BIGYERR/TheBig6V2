@@ -161,3 +161,28 @@ the history before this file. Tests: `tests/integration/session-edits.test.ts`. 
   red at the first launch after a swap.
 - **Proof:** the whole suite passes in two runs: the unit and integration tests, 105 files and 2,055 tests, and the sweeps, 38 files and 269 tests;
   `tests/snapshots/` untouched; the page's diff is the three hunks above.
+
+## D304 P-EDITSKEEP: a day keeps its skips and adds until that day itself is restored from its snapshot (Mario, 2026-11-29)
+
+- **Finding** (found Post-v0.262.3, `tests/measure/day-edits_skip-lost-at-launch.md`; read again with adds in
+  `tests/measure/day-edits_this-week-calls.md` section 4): the launch drops the day edits (`ia_edits_`) of every week
+  under the freeze cut (`pruneDayEditsBefore`, `core/src/engine/state-refresh.ts`: `_cut = max(_dateCut,
+  _maxTouched + 1)`), on the ground that a touched day's snapshot holds its edits. The freeze is per day (V133), so
+  an untouched day of a touched week is rebuilt with neither. HALF_MANNY week 1, the week's last training day: a skip
+  and an add each kept at the next launch when no day of the week was trained, each **gone** (`ia_edits_` `{}`) when
+  Monday was trained and done first. The beta runs core's launch, so it does the same.
+- **Ruled by Mario, "Yep"**, on the recommendation:
+  1. The launch keeps a day's edits unless the freeze restored that day from its snapshot (`_histRestored`), the rule
+     session swaps already follow (V222 D181 R5); edits are not laid again on a restored day, whose snapshot holds
+     them.
+  2. The prune drops only the edits of days restored from a snapshot, written only when something went, as today.
+  3. Edits already lost are not brought back (nothing holds them).
+- **What does not change:** what a program prescribes, the freeze's cut and its per day rule, the swaps' replay, the
+  shape of `ia_edits_`, the skip and add taps.
+- **Both apps:** the rule is core's launch (`state-refresh.ts`, `state-day-edits.ts`). The golden records of stored
+  state may move where a history edits an untouched day of a touched week: each moved record is reviewed against
+  this ruling and regenerated under it, and every other stays the same to the byte.
+- **Expected:** HALF_MANNY week 1, Monday trained and done, then a move skipped (and, apart, one added) on the week's
+  last training day, then a launch the same evening: the skip (the add) is still on the day and in `ia_edits_`. Once
+  that day is trained and the app launched again, the day reads its snapshot and `ia_edits_` no longer holds it.
+- **Release:** not built (queued for Fable).
