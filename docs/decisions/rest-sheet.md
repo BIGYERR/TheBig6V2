@@ -135,3 +135,27 @@ every sheet takes touches only while it is open. Tests: `tests/integration/rest-
   **His report:** "All good" (no screenshot). Nothing differed and no motion was named, so nothing was fixed from
   it. The coach's mile nudge was not put to him: it rises only after two easy runs in a row off the plan
   (`docs/decisions/mile-anchor.md`), and it stays not yet seen on his phone.
+
+## D303 P-MOVEUNTOUCHED: Move offers only a session with nothing saved on it (Mario, 2026-11-29)
+
+- **Finding** (found v0.261.5; `tests/measure/stored-state_first-touch.md`, `tests/measure/native-rest-sheet_today.md`
+  section D, read again in `tests/measure/day-edits_this-week-calls.md` section 3): Move offers any day of the week
+  with no completion and no logged field (`restMoveCandidates`, today's `rest-day-shell.ts`; the beta's
+  `rest-sheet-model.ts`). A logged lift, a set draft and a part skipped alone are none of those, though each
+  snapshots the day. Move such a session onto a rest day and train it there: at the next launch the freeze restores
+  both snapshots, so the session shows on its old day (open, with its logged lift) and on the new one. HALF_MANNY week
+  1: one lift logged on Monday, moved to Wednesday, trained there, a launch: Monday reads Posterior Chain again. At the
+  end of the first trained week Move offers 32 sessions across the ten seeded programs, 2 holding a snapshot; on the
+  copy of Mario's backup 1 of the 3 offered that week. Nothing stored is lost.
+- **Ruled by Mario, "Yep"**, on the recommendation (put to him with the walk above in four steps):
+  1. Move leaves out every session whose day holds a snapshot (`ia_hist_`), a lift logged against it (`ia_exw_`, by
+     `entryDay`), a set draft or a part skip (`ia_parts_`), besides the completion and the logged fields it leaves
+     out today: the freeze's own test of a touched day.
+  2. When that leaves nothing, the sheet says what it says today ("Nothing left to move", Log cardio instead).
+  3. Moves already stored stay as they are, and the launch is not changed.
+- **What does not change:** what a program prescribes, the rest sheet's words, Training anyway?, Log cardio, the
+  spacing warning (call 9 rules it), `ia_moves_`'s shape.
+- **Both apps:** today's rest sheet and the beta's, held equal. Today's app changes no stored format (a fix).
+- **Expected:** HALF_MANNY week 1, one lift logged on Monday and no status: on Wednesday's rest sheet Move offers
+  tue, thu, fri, sat, not mon. With nothing logged anywhere it offers mon, tue, thu, fri, sat, as today.
+- **Release:** not built (queued for Fable).
