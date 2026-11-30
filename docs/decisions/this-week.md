@@ -775,3 +775,52 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - **Expected:** New York, a program whose first Monday is 2027-01-04: on Monday 2027-03-15 the current week is 11, on
   Tuesday 2027-03-16 it is 11, on Sunday 2027-03-14 it is 10. The measure's six zones read 0 Mondays low.
 - **Release:** not built (queued for Fable).
+
+## D317 P-TIPCOPY: the rest day tips speak without a dash (both apps)
+
+- **Date:** 2026-11-30. **Ruled by:** Mario ("Yes, all 23, both apps"), on the measure below and the recommendation
+  put to him. Copy, not doctrine: the copy rule (no mid-sentence dash in anything the athlete reads; short declarative
+  sentences). Each tip keeps its facts and numbers, paraphrased from the NSW guide as before.
+- **Finding** (`tests/measure/copy_dashes-and-title-case.md` section 2; handoff section 12, Post-v0.255.2): the rest
+  day card of This Week draws one tip a day from two pools of 20; 10 of `STRETCH_TIPS` and 13 of `NUTRITION_TIPS` join
+  two clauses with an em-dash. The page (`js/week-view-sections.ts`) and the beta (`this-week/week-tips.ts`) hold the
+  same 40; today's Angular This Week calls the page's `restDayTip`, so it has no copy of its own.
+- **Changes, in the page and the beta (today's Angular screen follows the page), word for word:** each of the 23 is
+  split at its dash into short sentences.
+
+  | Pool | After |
+  |---|---|
+  | Stretch | Strength and flexibility are interdependent. Every muscle you train hard should get stretched, and the reverse holds too. |
+  | Stretch | The most effective stretches are slow and held 15–30 seconds. That is long enough for the muscle to stop resisting and actually lengthen. |
+  | Stretch | Static stretching is your cool-down tool. Slow, held positions ease post-exercise spasm, fatigue, and soreness. |
+  | Stretch | Save dynamic stretching for before training. Controlled leg and arm swings prime the muscles for what's coming. |
+  | Stretch | Cold muscles don't stretch. Warm up with a few minutes of easy movement first, then stretch. Otherwise you're inviting a tear. |
+  | Stretch | Take a stretch to mild tightness and hold. Never take it to pain. Balanced with strength work, the injury risk is negligible. |
+  | Stretch | Tight calves and Achilles change your stride and load your knees. Give them dedicated time on a rest day. |
+  | Stretch | Keep PNF to three to five sessions a week at most. Like lifting, it needs recovery. |
+  | Stretch | Flexibility is range of motion you can control. It widens the zone where you can actually put out power. |
+  | Stretch | Signals from a held stretch slow down as the muscle adapts. That's why patience, not force, earns new range. |
+  | Nutrition | Carbohydrate refills the muscle glycogen you burned. Make it the backbone of recovery-day meals. |
+  | Nutrition | Protein need tops out around 0.6–0.8 g per pound of bodyweight a day. More won't build extra muscle. It just taxes your kidneys. |
+  | Nutrition | For a 175-lb operator that's roughly 105–140 g of protein a day. A 6-oz can of tuna already brings 48. |
+  | Nutrition | Thirst is a poor hydration gauge. By the time you feel it you're already behind. Drink at regular intervals. |
+  | Nutrition | On any effort past 90 minutes, take in about 8 oz of fluid every 30 minutes. Heat makes it matter more. |
+  | Nutrition | Under load, aim for one to two cups of fluid every 30 minutes. Performance collapses fast once you're dry. |
+  | Nutrition | Training in heat, you can lose 8–10 liters of sweat in a day. Replace it steadily, but no more than about 5 cups an hour. |
+  | Nutrition | Frequent water breaks beat occasional big gulps. Steady intake is what keeps heat stroke off the table. |
+  | Nutrition | Aerobic fitness speeds heat acclimation. It's a head start, not a substitute for training in the heat. |
+  | Nutrition | In the cold, shivering burns glycogen fast. Carbs are your refuel. Hydrate even when you're not thirsty. |
+  | Nutrition | Dry, cold, and high-altitude air pull water out through your breath. Hydrate on a schedule. Thirst won't warn you. |
+  | Nutrition | As you acclimate to heat, sweat turns more dilute to spare electrolytes. You still need to replace salt and fluid. |
+  | Nutrition | Don't out-eat your kidneys. Protein beyond ~0.8 g/lb isn't stored as muscle. It's filtered out as waste. |
+
+  Each After replaces the one tip of the same pool whose words before the dash it begins with; the order of the
+  pools does not change, so the tip a day draws does not change.
+- **Does not change:** the 17 tips with no dash; which tip a day draws (`restDayTip`, the day's index into a pool of
+  20); the card's label and its source line `— NSW Physical Fitness Guide` (an attribution, not a dash inside a
+  sentence); anything stored. No program output moves. The hyphenated words (recovery-day, 175-lb, 6-oz, cool-down,
+  post-exercise, high-altitude, out-eat) stay as they are unless the hyphen call, the last of the copy pass, rules
+  otherwise.
+- **Expected values:** the 23 After texts, word for word, in both pools of the page and of the beta, each at the
+  index its Before held; 40 tips in each app; no em-dash in any tip.
+- **Released:** not yet (queued for a Fable build).

@@ -490,7 +490,7 @@ and still recommend. Refer to his decisions by ruling name (P-ACTIVE, D177), nev
 decisions both numbered in one message, he read decision "#4" as "build 4" (V220).
 
 ## Copy rule (Mario, standing)
-No mid-sentence hyphens or em-dashes in anything the athlete reads. Short declarative sentences. The app sounds like a coach at every touchpoint. Spec separators inside a prescription (`4×5 — RPE 8`) are structural and exempt. No user-facing "Nike" strings.
+No mid-sentence hyphens or em-dashes in anything the athlete reads. Short declarative sentences. The app sounds like a coach at every touchpoint. Spec separators inside a prescription (`4×5 — RPE 8`) are structural and exempt. A hyphenated word (warm-up, single-arm, one-rep) keeps its hyphen: what is barred is a dash or hyphen standing between words or clauses (D321). A label joins its parts with the middle dot, `Run · INT · Planned`, never a dash (D319), and reads in sentence case (D263, D320). No user-facing "Nike" strings.
 
 ## Token discipline
 **Run a command that takes longer than a minute in the background, its output in a file, and read back only the summary.**
