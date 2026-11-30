@@ -52,3 +52,25 @@ and the Expo app's `frontends/native/src/wizard/`. Measures: `tests/measure/nati
   1/6, 2/6, 3/6, 4/6, 5/6, 6/6; the bar 16.7%, 33.3%, 50%, 66.7%, 83.3%, 100% (to the nearest whole, 17 33 50 67 83
   100). Race / Event and Hybrid: 1/7 to 7/7, and 14 29 43 57 71 86 100 to the nearest whole.
 - **Released:** not yet (queued for a Fable build).
+
+## D315 P-NOADVISORY: the rest day step's advisory box is deleted (both apps)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("Yes, delete it"), on the measure below and the recommendation put to him.
+- **Finding** (`tests/measure/wizard_six-reports.md` section 6; `tests/measure/native-wizard_today.md` section G,
+  run again on this tree the same to the byte): the rest day step draws `getDayAdvisories` only while the count of
+  training days is above the floor the step locks (`getMinTrainDays`), and each of its three advisories (lifting days
+  under `MIN_TRAIN_DAYS`, a cardio goal's days under `GOAL_RECOMMENDED_DAYS`, under 3 days for a speed goal's
+  intervals) asks for a count no higher than that floor. Over every set of goals a path offers, each lifting focus and
+  each count of training days, 18,112 states: the advisories come back in 8,648, the count is above the floor in
+  8,392, and never both, so 0 states draw the box. All 3 of its texts carry a mid-sentence em-dash (the copy rule).
+  The Expo app's model keeps the branch, and no walk of taps draws it.
+- **Changes, in both apps (the page, today's Angular screens and the Expo beta):** the advisory box and
+  `getDayAdvisories` are deleted, with whatever only they read: `MIN_TRAIN_DAYS` and `GOAL_RECOMMENDED_DAYS` go once a
+  grep of both apps and core, comments stripped, shows no other reader (today the page's `wizard.ts`, which also
+  exports the second, and the Expo app's `wizard-readers.ts`). `isSpeedGoal`, `sportDayTargets` and `goalLabel` stay:
+  the engine and other screens read them.
+- **Does not change:** what the rest day step draws on any state (the box drew on none); the floor, its toast and the
+  rest day toggle; every program built. A ruling that deletes: no other line of the step goes.
+- **Expected values:** over the 18,112 states the step draws the same markup before and after; no file of either app
+  names `getDayAdvisories`.
+- **Released:** not yet (queued for a Fable build).
