@@ -1,0 +1,35 @@
+# The wizard: decisions
+
+Build New Program walks the wizard: a path, the profile, the equipment, the cardio goals (not on the strength path), the
+lifting focus, the rest days and the name, then Generate. Its race date rulings are in `docs/decisions/race-date.md`,
+its build in the Angular screens and the Expo app in `docs/decisions/angular-screens.md`. Code: the page's
+`frontends/app/src/legacy/src/js/wizard.ts` and `wizard-generate.ts`, the Angular `frontends/app/src/app/screens/wizard/`
+and the Expo app's `frontends/native/src/wizard/`. Measures: `tests/measure/native-wizard_today.md`,
+`tests/measure/native-wizard_cardio-goals.md` and `tests/measure/wizard_six-reports.md`.
+
+## D312 P-SEEDDROP: Generate leaves the seed reader's answer out of the stored config (both apps)
+
+- **Date:** 2026-11-29. **Ruled by:** Mario ("Yes, both apps"), on the measure below and the recommendation put to him.
+- **Finding** (`tests/measure/wizard_six-reports.md`, section 3; first found in `tests/measure/native-wizard_cardio-goals.md`
+  sections F and I): the cardio goals step reads the athlete's earlier runs once per wizard when a run goal is drawn
+  (`seedFromPriorPrograms`) and keeps the answer on the draft as `_seed`, with `_seedApplied` after Use this data and
+  `_seedDismissed` after Start fresh. `buildProgram` copies the whole draft into `prog.cfg`, and `doGenerate` deletes
+  `startDate` alone (`_applyWizardStart`), so all three are stored. On a phone with three weeks of runs logged, 30 of
+  30 programs built by taps store `_seed`, and every one names the earlier program (`_seed` holds `avgRecSec`,
+  `latest`, `maxDist`, `mileSec`, `n`, `progId`, `progName`). Nothing reads any of the three after Generate: 0 of the
+  engine's 6 files that build or refresh a program, and outside the wizard's own files no file of either app. They
+  reach every backup with the program. CLAUDE.md, Architecture invariants: anything computed for one build is
+  deleted before the cfg is stored.
+- **Changes, in both apps (the page, today's Angular screens and the Expo beta):** Generate stores the program's
+  config without `_seed`, `_seedApplied` and `_seedDismissed`, as it stores it without `startDate`. The draft keeps
+  them while the wizard is open, so the offer, its applied line and Start fresh read as they do today.
+- **Does not change:** the offer, its words and when it is drawn; what Use this data writes into the run goal
+  (`baseline`, `mileBestMins`, `mileBestSecs`, `mileBestSrc` with the earlier program's name and its count of runs,
+  `baselineDist`), which the mile's source line reads; the program built (the engine reads none of the three); every
+  program already stored keeps what it holds (nothing rewrites a stored config). No golden file under
+  `tests/snapshots/` holds `_seed` (0 of them).
+- **Expected values:** on the measure's phone, its day 2026-09-23, Hybrid, Build Running Base, Use this data, then
+  Generate: the stored config holds none of `_seed`, `_seedApplied`, `_seedDismissed`; the run goal holds `id`,
+  `label`, `baseline`, `mileBestMins`, `mileBestSecs`, `mileBestSrc`, `baselineDist` as today; the program's weeks are
+  the same to the byte as the same walk's today.
+- **Released:** not yet (queued for a Fable build).
