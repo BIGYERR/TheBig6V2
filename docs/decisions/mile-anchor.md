@@ -123,3 +123,23 @@ what the app does when the logged runs disagree with it. Measure: `tests/measure
   logged card's Log, Back, and the sheet rose over This Week with today's words; Update mile time opened the mile
   pencil on 12:00; the save rebuilt the week (the next long run 14:30 a mile).
 - **Release:** Post-v0.263.0, no build of today's app; on the phone with the beta's next build.
+
+## D307 P-NUDGESKIP: the mile nudge passes over every skipped run (Mario, 2026-11-29)
+
+- **Finding** (found Post-v0.263.0 reading today's code for the Expo app's copy; `MIGRATION.md` section 7; measured in
+  `tests/measure/day-edits_this-week-calls.md` section 7): D274 passes over a skipped card, and `easyCard`
+  (`mile-nudge-model.ts`, today's app and the beta, line for line) tests `comp[key] === 'skipped'`; both screens hand
+  it `readCompleted`, whose values are records (`{status, ts}`), so the test never holds. A run skipped on its own
+  (`ia_parts_`, D284) is not read at all. On HALF_MANNY's first easy run card (w1_tue) with a distance and a time
+  logged: unmarked it counts; with the day skipped as the store holds it, it **counts**; with the bare word the code
+  expects, it does not. No standard history reaches it: it takes a run's fields typed, then the day or the run skipped.
+- **Ruled by Mario, "Yep, both apps"**, on the recommendation:
+  1. A card does not count for the nudge when its day reads skipped (`dayStatus`, a record's `status`, however it
+     was set) or its run is skipped on its own (`ia_parts_` `run`).
+  2. `previousEasyCard` passes over such a card and looks further back, as it does for any card that does not count.
+- **What does not change:** D274's judge otherwise (two easy runs in a row, the offer, the lock, the dismissal
+  record), the sheet's words, what a program prescribes.
+- **Both apps:** today's Angular nudge and the beta's, held equal.
+- **Expected:** on HALF_MANNY w1_tue with `run_dist` 3 and `run_mins` 33: with the day's record `{status:'skipped'}`
+  the card does not count; with `ia_parts_` `{w1_tue:{run:1}}` it does not count; with no mark it counts.
+- **Release:** not built (queued for Fable).

@@ -703,3 +703,75 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - Put to him: the race date moved in the calendar and put back. **His report:** "All good" (no screenshot).
   Nothing differed and no motion was named, so nothing was fixed from it. Program Start was not put to him: his
   active program's row is the race date.
+
+## D302 P-LIFTDONE: the deck's finish closes the lift, not an open run (Mario, 2026-11-29)
+
+- **Recorded first:** pull request 83 on `main` (run 46316970271, merge cc75dab) carried docs commits alone; both
+  TestFlight lanes held, IA Next stays at 133.
+- **Raised by Mario** on IA Next 109 and 111 ("i logged the weightlift and it logged the run too for some reason").
+- **Finding** (`tests/measure/day-edits_this-week-calls.md`, section 1): the deck's finish writes the day `complete`
+  (`deck.ts` and the beta's `deck-writes.ts`, markDay), and This Week's model (both apps, line for line) reads the run
+  done when it is logged **or the day is closed**. So the run card reads "Closed out" with no run logged. 368 of the
+  541 training days of the ten seeded programs carry a run and a lift (68.0%). The store holds a day's status and a
+  part's skip (`ia_parts_`), never a part's done.
+- **Ruled by Mario, "yes, both apps"**, on the recommendation:
+  1. On a day with a run and a lift, Mark the day done on the deck, while the run is neither logged nor skipped,
+     marks **the lift done** and does not close the day. The lift card reads done with its Reopen, as today.
+  2. The run card stays open: its Log button and its Skip pill, its glow (the first card neither done nor skipped).
+  3. The day closes, `complete`, once the run is logged or skipped (D284's rule, Mario's "one part skipped and the rest
+     done counts as done"). The streak, the done tile, the strip's check and the completion pop-up read it then, not
+     before. A run put back after a skip opens the day again; the lift stays done.
+  4. The lift's done mark is stored apart from the skip marks, so no reader takes it for a skip (a key or a field
+     no older reader reads as `ia_parts_` reads its values), and a day's record the parts write carries `parts:1` as
+     today, so it is rewritten or removed as the parts change.
+  5. The deck's finish on a day whose run is already logged or skipped, on a lift only day and on a day with no run
+     closes the day as today. The session sheet's Done and Skip take the day whole, as today (`clearDayParts`).
+- **What does not change:** what a program prescribes, the lift log, the run's hand log, the recorder, Reopen's
+  doors (call 2), D276 item 7's words.
+- **Both apps:** the rule is core's (`state-day-status.ts`), and the two This Week models and decks are held equal.
+  Today's app stores a new mark, so its build is a MINOR (Mario picks the bump at build time).
+- **Expected:** on HALF_MANNY week 1 Monday (a run and a lift), one lift logged and the deck's finish tapped: the
+  day has no `complete` record, the lift card reads done, the run card reads Log the run with Skip run; the run
+  logged, the day reads `complete`; instead the run skipped, the day reads `complete`.
+- **Release:** not built (queued for Fable).
+
+## D278 item 4 stands: Reopen on a done lift opens the session sheet (Mario, 2026-11-29)
+
+- **Raised by Mario** on IA Next 109: Reopen on a done lift opens "the old display", the session sheet.
+- **Read again** (`tests/measure/day-edits_this-week-calls.md`, section 2): the sheet is the one door, in both apps,
+  to undo a closed day (D179), add a move and remove an added one; the deck on a done day reads "Day done" and closes.
+  The beta's Reopen was built as today's and seen on IA Next 117 ("all same as todays").
+- **Ruled by Mario, "yes, keep it":** no change in either app. No new D-code: D278 item 4 is kept as written.
+- **Release:** nothing to build.
+
+## D306 P-CALENDARDAYS: every week count goes by calendar date (Mario, 2026-11-29)
+
+- **Finding** (found by the golden records, 2026-11-11, `MIGRATION.md` section 7 and decision 12; measured in
+  `tests/measure/day-edits_this-week-calls.md` section 6): seven readers count the days from a program's first Monday
+  as milliseconds over 86,400,000 with `Math.floor`. After a spring clock change a local midnight is an hour short of a
+  whole day, so every Monday from then until the autumn change reads as the week before; Tuesday to Sunday read right,
+  and a start in summer time is not touched. The readers: core's `state-refresh.ts:173` (the launch's current week: the
+  freeze cut and which weeks pierce), `state-progress.ts:134` (`programWeekAt`), `state-overlays.ts:55`
+  (`weekOfDate`, an injury's or a trip's weeks); today's page `week-view-sections.ts:53` (`calcCurrentWeek`) and
+  `programs.ts:211` (a listed program's week); the beta's `week-readers.ts:75`. The two This Week models already round
+  (`week-view-model.ts:227`), so on that Monday the strip and the current week disagree. A 14 week program started on
+  each Monday of 2026 and 2027: in New York 25 of 104 programs read a Monday a week low (178 of 1,456 program Mondays,
+  up to 13 in one program); Los Angeles the same, London, Sydney and Auckland 26 of 104, Phoenix 0. Mario's active
+  program has no Monday after a spring change inside it.
+- **Put to Mario** with the arithmetic ("doesnt it just go off the time the phone is on?": it does; the gap between
+  two midnights is an hour short of whole days, and the floor drops a day). **Ruled by Mario, "Yep go"**, on the
+  recommendation:
+  1. Every reader that turns two local dates into a count of days counts calendar days (the two dates' year, month
+     and day, or the gap rounded, as the This Week models and `random-wildcard.ts` already do), never a floor of
+     milliseconds.
+  2. The seven readers above, in core and in both apps; any other reader of the same kind found at build time goes the
+     same way and is named in the build's report.
+  3. The golden record that holds the misread week (`tests/integration/stored-state.test.ts`, New York, Monday
+     2027-03-15: week two for three) is regenerated under this ruling, and every other record stays the same to the
+     byte. The Auckland Monday 2026-10-05 reads week six.
+- **What does not change:** what a program prescribes, the autumn direction, the week a program starts in, the
+  freeze's per day rule, every reader that already rounds.
+- **Both apps:** core and both apps' current week. This decides `MIGRATION.md` section 6 decision 12.
+- **Expected:** New York, a program whose first Monday is 2027-01-04: on Monday 2027-03-15 the current week is 11, on
+  Tuesday 2027-03-16 it is 11, on Sunday 2027-03-14 it is 10. The measure's six zones read 0 Mondays low.
+- **Release:** not built (queued for Fable).

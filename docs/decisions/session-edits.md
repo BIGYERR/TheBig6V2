@@ -161,3 +161,78 @@ the history before this file. Tests: `tests/integration/session-edits.test.ts`. 
   red at the first launch after a swap.
 - **Proof:** the whole suite passes in two runs: the unit and integration tests, 105 files and 2,055 tests, and the sweeps, 38 files and 269 tests;
   `tests/snapshots/` untouched; the page's diff is the three hunks above.
+
+## D304 P-EDITSKEEP: a day keeps its skips and adds until that day itself is restored from its snapshot (Mario, 2026-11-29)
+
+- **Finding** (found Post-v0.262.3, `tests/measure/day-edits_skip-lost-at-launch.md`; read again with adds in
+  `tests/measure/day-edits_this-week-calls.md` section 4): the launch drops the day edits (`ia_edits_`) of every week
+  under the freeze cut (`pruneDayEditsBefore`, `core/src/engine/state-refresh.ts`: `_cut = max(_dateCut,
+  _maxTouched + 1)`), on the ground that a touched day's snapshot holds its edits. The freeze is per day (V133), so
+  an untouched day of a touched week is rebuilt with neither. HALF_MANNY week 1, the week's last training day: a skip
+  and an add each kept at the next launch when no day of the week was trained, each **gone** (`ia_edits_` `{}`) when
+  Monday was trained and done first. The beta runs core's launch, so it does the same.
+- **Ruled by Mario, "Yep"**, on the recommendation:
+  1. The launch keeps a day's edits unless the freeze restored that day from its snapshot (`_histRestored`), the rule
+     session swaps already follow (V222 D181 R5); edits are not laid again on a restored day, whose snapshot holds
+     them.
+  2. The prune drops only the edits of days restored from a snapshot, written only when something went, as today.
+  3. Edits already lost are not brought back (nothing holds them).
+- **What does not change:** what a program prescribes, the freeze's cut and its per day rule, the swaps' replay, the
+  shape of `ia_edits_`, the skip and add taps.
+- **Both apps:** the rule is core's launch (`state-refresh.ts`, `state-day-edits.ts`). The golden records of stored
+  state may move where a history edits an untouched day of a touched week: each moved record is reviewed against
+  this ruling and regenerated under it, and every other stays the same to the byte.
+- **Expected:** HALF_MANNY week 1, Monday trained and done, then a move skipped (and, apart, one added) on the week's
+  last training day, then a launch the same evening: the skip (the add) is still on the day and in `ia_edits_`. Once
+  that day is trained and the app launched again, the day reads its snapshot and `ia_edits_` no longer holds it.
+- **Release:** not built (queued for Fable).
+
+## D305 P-ADDEDLIKEANY: a move the athlete added swaps and skips like any other, and both hold (Mario, 2026-11-29)
+
+- **Finding** (found by the swap sheet's measure, Post-v0.262.3, `tests/measure/native-deck-swap_writes.md`; measured
+  in `tests/measure/day-edits_this-week-calls.md` section 5 and `tests/measure/day-edits_added-move.md`): an added move
+  is a single lift's card on the deck (40 of 40), whose "You added this" chip both decks hide (today's `deck.css` line
+  148, the beta's `Deck.tsx` line 932), so the deck shows no Remove and only Skip. Neither tap holds on an untouched day:
+  on HALF_MANNY's first training day an added Deadlift, skipped, is back unskipped the next morning; swapped to Sumo
+  deadlift, Deadlift is back. At launch the swaps are laid on before the edits add the added block, so a swap of an
+  added move finds nothing, and `applyDayEdits` never marks an added block skipped (`if(sec._added) return;`).
+- **Put to Mario** as a Remove in place of Skip on an added move's card. **His counter:** "Can we not just make sure
+  every workout can be swapped or skipped?" Measured on it (the table above), then **ruled by Mario, "Yeppers"**:
+  1. Every move on the deck, an added one included, can be swapped and skipped, and each tap holds at the next
+     launch. Put it back undoes either, as on any move.
+  2. At launch an added move's skip is laid on it, and a swap of an added move is laid on after the added block is
+     back (the order the replay needs), on every day the freeze did not restore from its snapshot (D304's rule).
+  3. The deck gains no control. The session sheet keeps its Remove ("You added this, remove"), which takes the move
+     off the day for good.
+- **What does not change:** what a program prescribes, the swap sheet's offers, the swap nudge (call 8 rules it), the
+  shape of `ia_swaps_` and `ia_edits_`, Remove.
+- **Both apps:** the rule is core's launch, and the two decks are held equal.
+- **Expected:** HALF_MANNY's first training day, a move added and skipped, then a launch the next morning: the move
+  is on the day, skipped. Added and swapped to the sheet's first offer: the offer stands in its place the next morning.
+  Put it back after either: the added move as added.
+- **Release:** not built (queued for Fable).
+
+## D308 P-SWAPSESSIONS: the swap nudge counts each day once, while its swap stands (Mario, 2026-11-29)
+
+- **Finding** (found by the fifth lift slice's break check, v0.261.6; `MIGRATION.md` section 7; measured in
+  `tests/measure/day-edits_this-week-calls.md` section 8): `countSwap` (`core/src/engine/state-swaps.ts`, both apps)
+  adds one on every swap of a lift to the same replacement and resets on any other choice; an undo takes nothing off
+  and nothing keys the count by day. Its comment says three sessions running make a preference. On HALF_MANNY's first
+  training day, Barbell Romanian deadlift to Deadlift swapped and put back twice, then swapped a third time, all on one
+  day: the count reads 1, 2, 3 and the nudge comes up once. Turning it down marks the pair offered for good. The golden
+  case "a day's swaps and edits, made and undone, and the nudge" holds today's count.
+- **Ruled by Mario, "Yep, both apps"**, on the recommendation (the coaching call: what counts as a session):
+  1. A day counts once for a pair (a lift traded for one replacement), and only while that day's swap stands.
+  2. Put it back on that day takes the day off the pair's count.
+  3. The nudge comes up when the pair stands on its third different day, not yet offered.
+  4. Any other choice for that lift still starts its count over at the day of that choice; once offered, a pair is
+     never offered again, as today.
+- **What does not change:** what the nudge says and what its yes and no do, the swap sheet, `ia_swaps_`, what a program
+  prescribes. The count's record grows the days it counted (an additive change to `ia_swapct_`); a record stored before
+  it reads as its count, with no days.
+- **Both apps:** the rule is core's, and the two decks are held equal. The golden case's `nudged` record moves under
+  this ruling and is regenerated; every other record stays the same to the byte.
+- **Expected:** the walk above: after the third swap the count is 1 and no nudge. The same pair swapped on three
+  different days of HALF_MANNY's program with nothing put back: the nudge on the third. Swapped on two days, put back
+  on the second, then swapped on a third: the count is 2 and no nudge.
+- **Release:** not built (queued for Fable).
