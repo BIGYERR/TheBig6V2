@@ -1143,6 +1143,14 @@ Each with the session's pick first.
     go with the Angular app and the island plugin at the delete step, after decision 24's session. Pick was retire.
     Against: they hold timing rules (keeping the time through a background) the new timer might want back; the code
     stays in git's history.
+26. **The four ruled builds and the cutover's place in the Fable queue.** **Answered 2026-12-01: the Expo app only,
+    after the cutover** ("yeah thats fine"). The order: phase 4's five sessions, then the cutover (whose rehearsal
+    compares two apps that match), then the Wildcard build (D299 to D301), the This Week build (D302 to D309), the
+    wizard build (D310 to D315) and the copy build (D316 to D320), each in the Expo app alone. Amends every one of
+    those rulings that reads "both apps": today's app is not changed for them. So decision 22's test loads into the
+    last Cordova build a file holding keys that build never wrote (`ia_wildlog_`, D302's mark). Pick was this order:
+    no build into code about to be deleted, and he reaches the new app sooner. Against: the This Week fixes reach
+    his phone a week or two later.
 
 ---
 
