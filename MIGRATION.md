@@ -1026,7 +1026,9 @@ Each with the session's pick first.
 9. **The break rule for replacement tests (3.4).** Pick: approve it as written, as a rule for this migration only.
 10. **The Family Controls entitlement.** Pick: ask Apple now for the main app. It is one form, approval can take
     weeks, and the bundle id will not change.
-11. **The old web view storage after cutover.** Pick: leave it untouched for 90 days, then delete on your word.
+11. **The old web view storage after cutover.** **Answered 2026-12-01: yes ("Yessir").** The web view's `ia_` keys
+    under `Library/WebKit` stay untouched for 90 days from the cutover build's install, a second copy nothing reads,
+    and are deleted only on Mario's word after that. Pick: leave it untouched for 90 days, then delete on your word.
 12. **The clocks-forward defect (section 7).** Pick: rule it and fix it inside phase 1's freeze slice, after
     2026-12-06, as its own D-code: that slice rewrites those lines anyway, and nothing reads wrong for you before
     2027-03-14. Against: it is a real defect in the app today, and a southern hemisphere athlete would meet it in
