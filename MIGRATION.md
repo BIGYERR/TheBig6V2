@@ -1101,6 +1101,14 @@ Each with the session's pick first.
     delete step, and its tests (`frontends/app/test/unit/swipe-back.test.ts`) retire with it for this reason. The
     rehearsal sees it as absent and nothing else. Pick was build it before cutover: he uses it today and asked for
     it. Against: a session before the cutover, and decision 14 already cut the motion.
+22. **The kind of backup the Expo app saves from the cutover (D297's open question).** **Answered 2026-12-01: today's
+    kind** ("Today's kind, just make a note we need to test the new wildcard logging"). From the cutover build the
+    Expo app saves `asylum-backup`, format 1, as today's app does, so a backup made in the new app loads into the old
+    build on the way back (phase 5 step 4); it still loads both kinds (D297 item 3). Until the cutover the beta keeps
+    `asylum-next-backup`, as D297 rules. **Owed by the cutover, a test:** a file the Expo app saves holding the
+    Wildcard's log (`ia_wildlog_<program>`, D301) and the done mark D302 stores, loaded into the last Cordova build,
+    and what that build then shows and keeps; red first on a break. Pick was today's kind: the way back can load the
+    new app's backups. Against: the old app loads keys it may never have written, and that was untested.
 
 ---
 
