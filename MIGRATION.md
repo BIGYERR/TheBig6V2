@@ -1086,6 +1086,15 @@ Each with the session's pick first.
     today's app goes: cannot break 5 asks for a replacement, and there will be none yet. Open for when it is
     built: what starts a rest, with the iOS rule in hand (`docs/decisions/rest-timer.md`). Amends decisions 15
     and 18 and D295's "Phase 4 builds its rest timer on the Dynamic Island".
+20. **The bundle id at cutover: move or keep both.** **Answered 2026-12-01: move** ("yeah move it"), on the cutover's
+    measure (`tests/measure/cutover_bundle-move.md`). The Expo app takes `com.bigyerr.ironasylum`, the name The
+    Asylum and today's icon, and installs over the Cordova app as an update; its widget becomes
+    `com.bigyerr.ironasylum.RestTimerWidget`. The Cordova lane stops uploading, and IA Next's record and lane are
+    retired. What follows: once the watch import lands, HealthKit (with background delivery) is ticked again on the
+    real App ID and `IOS_PROFILE_APP` is made again, by Mario's hands; the next lane signs the real ids; the code
+    that names `.next` changes with it (the measure's section 3), and `scripts/ios.mjs` takes the real id on the
+    simulator for the rehearsal's install over the Cordova build. Pick was move: one app, one lane, one record.
+    Against: IA Next would have stayed a place to try a build without touching his real data.
 
 ---
 
