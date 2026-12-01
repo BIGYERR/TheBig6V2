@@ -992,7 +992,8 @@ only person moving, and it leaves a file he holds. The web view's copy stays whe
 
 Each with the session's pick first.
 
-1. **When is 1.0.0?** Pick: the first React Native build that takes the real bundle id, at cutover. By this repo's own
+1. **When is 1.0.0?** **Answered 2026-12-01: at cutover ("Concur"), the first Expo build on the real bundle id
+   (decision 20).** Pick: the first React Native build that takes the real bundle id, at cutover. By this repo's own
    rule a MAJOR is stored data that needs a migration, and that is the day it happens. Against: the App Store launch
    is the public milestone, and 1.0.0 could wait for it.
 2. **The web app: freeze or retire?** Pick: freeze it on 2026-12-07 (fixes only), retire the Cordova build when
