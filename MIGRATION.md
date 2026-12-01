@@ -996,7 +996,15 @@ Each with the session's pick first.
    (decision 20).** Pick: the first React Native build that takes the real bundle id, at cutover. By this repo's own
    rule a MAJOR is stored data that needs a migration, and that is the day it happens. Against: the App Store launch
    is the public milestone, and 1.0.0 could wait for it.
-2. **The web app: freeze or retire?** Pick: freeze it on 2026-12-07 (fixes only), retire the Cordova build when
+2. **The web app: freeze or retire?** **Answered 2026-12-01: keep it, frozen ("Yeah keep it frozen").** The Pages
+   page stays up, at the last page built before phase 5's delete step, and is not taken down at the App Store launch:
+   a free link to show the app, older than his. The Cordova build still retires when cutover holds (decision 20).
+   Nothing is built for the page after the delete step, and the page's source and harness go as phase 5 says; the
+   root `index.html` stays as served. At the delete step the version lines' check stops asking `index.html` to move
+   with the app, and the deploy proof (`tools/deploy-check.mjs`) leaves the pipeline, which also ends its stuck Pages
+   failures. A backup still crosses both ways (decision 22). Pick was freeze, then take Pages down at the App Store
+   launch. Against keeping it: whoever opens it sees an older app.
+   The pick as first written: freeze it on 2026-12-07 (fixes only), retire the Cordova build when
    cutover holds, and take the Pages page down at the App Store launch. Against: Pages is free and is a way to show
    the app without TestFlight.
 3. **May phase 1 slices reach your phone before the race?** **Answered 2026-11-11: yes ("ok"), for v0.261.2, each
