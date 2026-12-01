@@ -1119,6 +1119,13 @@ Each with the session's pick first.
     journeys and the parity collage go only after them. The swipe back (decision 21) and the rest timer (decision
     19) are not in them. Pick was the walkers alone: they already hold every screen and key equal. Against: nothing
     would drive the real app end to end on the simulator.
+24. **When the ledger's tests are re-pointed at core.** **Answered 2026-12-01: its own session, after the cutover's
+    seven days on his phone and before the delete step** ("Concur with you"), on the cutover's gap list (finding 2:
+    44 REPLACE and 41 RE-POINT rows of `tests/measure/rn-migration_test-ledger.md` name no replacement). That session
+    regenerates the ledger, re-points every test that boots the page only to reach the engine, names a replacement
+    or a written reason for every row, and proves each replacement red on a break (cannot break 5); the delete step
+    follows it. The cutover session itself does not touch them. Pick was its own session: the cutover stays small.
+    Against: one more session, and the old app's code stays in the repo longer.
 
 ---
 
