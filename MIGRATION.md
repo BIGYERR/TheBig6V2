@@ -1109,6 +1109,16 @@ Each with the session's pick first.
     Wildcard's log (`ia_wildlog_<program>`, D301) and the done mark D302 stores, loaded into the last Cordova build,
     and what that build then shows and keeps; red first on a break. Pick was today's kind: the way back can load the
     new app's backups. Against: the old app loads keys it may never have written, and that was untested.
+23. **Section 3.3's Maestro journeys and numbers check: build them, or let the walkers stand in.** **Answered
+    2026-12-01: build them too** ("Build maestro too!"), on the cutover's gap list (finding 3). Section 3.3 stands as
+    written: the four Maestro flows (first program, a lift day, a run day, life happens) drive the Expo app on the
+    simulator, and the numbers check compares the old build's visible text (the page, in the harness) to the Expo
+    app's accessibility tree, through Maestro, on one seeded state, every screen, zero differences or a named, ruled
+    one, with the side by side board for Mario's eye. The walkers (`tests/support/native-*.ts`) stay as well. They
+    are built before phase 5's delete step and each is red first on a break (cannot break 5), so the app's Docker
+    journeys and the parity collage go only after them. The swipe back (decision 21) and the rest timer (decision
+    19) are not in them. Pick was the walkers alone: they already hold every screen and key equal. Against: nothing
+    would drive the real app end to end on the simulator.
 
 ---
 
