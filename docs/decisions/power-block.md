@@ -184,8 +184,62 @@ the handoff (V129 the power class, V130 the dose from the budget, V143, V144 D4,
   Built after the cutover, beside D270.
 - **Released:** not yet (queued for a Fable build after the cutover).
 
+## D323 P-PLYOPUSH: Plyo pushups in a power block take the max-intent dose, and a workaround injury keeps them
+
+- **Date:** 2026-11-30. **Ruled by:** coach (the main session in the coach hat), on the item listed below in October.
+  **Mario:** concurred 2026-11-30, "yes", to version 3. **Bump:** not asked; it builds after the cutover, beside D270
+  (a MINOR when built).
+- **The finding:** the bodyweight sweep rewrites a power block's Plyo pushups after `_powerPrescribe`, because
+  `_BW_KEEP_FIXED` exempts jumps, bounds and pogo hops but not `plyo push`. Measure on 0.263.0
+  (`tests/measure/engine-rulings_plyopush.ts`, report `.out.md` beside it; 1,198 builds: the 864 lattice, the 324 NSW
+  programs of `power-block_set-count.js` and the ten seeded programs): 169 Plyo pushups items in power blocks, all with
+  a strength cue: 120 × `N sets — RPE 8 (stop 2 reps short of failure)`, 43 × `N sets — RPE 6 (leave 3 or more in
+  reserve)`, 6 × `N sets — RPE 7 (leave 3 or more in reserve)`.
+- **Sources (read online 2026-11-30, Mario's ask):** NSCA's power rows (D260's source): 3 to 5 sets, 1 to 2 or 3 to 5
+  reps, full rest. Pareja-Blanco et al. 2017 (*Scand J Med Sci Sports*, squat training, 8 weeks): stopping each set at
+  20 percent velocity loss improved the countermovement jump more than 40 percent (9.5 against 3.5 percent) on 40
+  percent fewer reps; a later study of 0 to 40 percent thresholds found no difference. No source names Plyo pushups and
+  RPE 8, and none backs the 10-rep tier for them (coaching sites range from 1 to 5 up to 8 to 10).
+- **Coach's argument:** "A plyo pushup is a jump on your hands. Power is the quality of the rep, and every source we
+  read writes it as 3 to 5 sets of 3 to 5 reps, fully rested. The strength cue has to go, and so does the 10-rep tier,
+  which was our own number. Price it with the jumps. A hip or ankle athlete loses nothing they have today, and a
+  shoulder or elbow injury already takes it away."
+- **What changes (version 3 of three measured):**
+  1. `_BW_KEEP_FIXED` exempts `plyo push|clap push`, so the sweep keeps `_powerPrescribe`'s dose.
+  2. `_POWER_COST` prices `plyo push|clap push` at 1.0 (moved out of the 0.5 row), so they take D260's max-intent
+     dose: `N×3 — max intent, ~2 min rest` in the lead slot, `N×5 — explosive, ~2 min rest` in the second, 3 to 5 sets.
+  3. `_powerAllowed`'s workaround gate (cost above 0.5 banned) lets `plyo push|clap push` through: the landing is on
+     the hands, not the legs.
+- **What deliberately does not change:** the other 0.5-tier moves (Kettlebell swing, Ball slams, Wall ball shots) and
+  their dose; the protect tier (drops all power); the experience and age caps (a beginner and a 55+ athlete still reach
+  cost 1.0); the shoulder and elbow rules that already keep Plyo pushups away (0 items in 9 programs each, measured on
+  0.263.0 with a workaround injury on CrossFit gear and Athletic Support; a hip workaround draws 60 in the same 9).
+- **The three versions measured:** 1, the sweep fix alone: 169 × `N×10 — fast and crisp, 60s rest`. 2, priced at 1.0
+  with the gate as it is: 61 items left (59 × `N×3 — max intent`, 2 × `N×5 — explosive`), 108 dropped from workaround
+  athletes and mostly replaced by Wall ball shots. 3, ruled: 169 items, 59 × `N×3 — max intent, ~2 min rest` and
+  110 × `N×5 — explosive, ~2 min rest`.
+- **Blast radius:** 47 programs move (lattice 10, NSW 35, seeded 2: `marathon, crossfit, athletic support, 36-45` and
+  `run base and bike base, crossfit, balanced`), 169 power days. **HALF_MANNY does not move:** `147f083be4e04e34` on
+  the page and the candidate. Golden files that will move: `tests/snapshots/program-output.json` (those 2 programs) and
+  `tests/snapshots/program-output-lattice.json` (10 cells); the sweeps run whole before the release commit.
+- **Before and after:**
+  - seeded `marathon, crossfit, athletic support, 36-45`, W5 Saturday: `Plyo pushups 4 sets — RPE 8 (stop 2 reps short
+    of failure) | Seated box jumps 3×5 — explosive, ~2 min rest` → `Plyo pushups 4×3 — max intent, ~2 min rest |
+    Seated box jumps 3×5 — explosive, ~2 min rest`.
+  - seeded `run base and bike base, crossfit, balanced`, W5 Saturday: `Trap bar jump 4×3 — light bar, max intent, ~2 min
+    rest | Plyo pushups 4 sets — RPE 8 (stop 2 reps short of failure)` → `… | Plyo pushups 3×5 — explosive, ~2 min rest`.
+  - lattice `hip/workaround crossfit hypertrophy beginner seed=3039`, W1 Saturday: `Plyo pushups 4 sets — RPE 6 (leave
+    3 or more in reserve)` → `Plyo pushups 3×5 — explosive, ~2 min rest`.
+- **Tests to write:** a power block's Plyo pushups lead prints `N×3 — max intent, ~2 min rest` with N from 3 to 5, and
+  as the second move `N×5 — explosive, ~2 min rest`; no power-block Plyo pushups item carries `RPE`; a hip workaround
+  athlete still draws them; a protect-tier athlete draws no power block; a Kettlebell swing lead still prints
+  `4×10 — fast and crisp, 60s rest` (guards what must not move). D322's grouping is unchanged (they stay upper or med
+  ball).
+- **Which app:** core's engine, so the beta after the cutover. Built after the cutover, beside D270.
+- **Released:** not yet (queued for a Fable build after the cutover).
+
 ## Seen in passing (not ruled)
 
 - Plyo pushups in a power block print `N sets — RPE 8 (stop 2 reps short of failure)`: the bodyweight sweep rewrites
   their dose after `_powerPrescribe`, so a power movement carries an effort cue written for strength work (72 items on
-  the lattice at RPE 8). Listed for Mario; not part of D260.
+  the lattice at RPE 8). Listed for Mario; not part of D260. **Ruled by D323 (2026-11-30)**, above.
