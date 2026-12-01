@@ -113,7 +113,7 @@ the handoff (V129 the power class, V130 the dose from the budget, V143, V144 D4,
 ## P-POWERPAIR: two movements from one family in a block (held, no D-code)
 
 - **Date:** 2026-10-27, coach, from the same screenshot (Trap bar jump, then Jump squats). **Status:** held by coach;
-  comes back only if Mario wants it.
+  comes back only if Mario wants it. **Superseded by D322 (2026-11-30)**, below.
 - **The finding:** 190 of 639 two-movement blocks pair two movements from one family (158 two two-leg vertical jumps,
   32 two hip ballistics; families typed by hand in the measure script).
 - **Why held:** the only family table the repo carries is `_POWER_COST`, and its rows are cost classes, not movement
@@ -122,8 +122,124 @@ the handoff (V129 the power class, V130 the dose from the budget, V143, V144 D4,
   pairs. A real rule needs a family table no source here writes. At D260's dose the overlap costs about 3 sets and 6
   minutes, not the 20 it cost before.
 
+## D322 P-POWERPAIR: a power block's second move comes from another training method (amends the hold above)
+
+- **Date:** 2026-11-30. **Ruled by:** coach (the main session in the coach hat), on Mario's ask to bring the held
+  item back (the engine queue, `chat/engine-rulings`). **Mario:** concurred 2026-11-30, "yeah sounds good", after one
+  worked example. **Bump:** not asked; it builds after the cutover, beside D270 (a MINOR when built: it changes what a
+  program prescribes).
+- **How it got here:** a first candidate grouped the moves in six families by jump direction (two-leg vertical, one-leg
+  landing, horizontal, shock, hip ballistic, upper). Mario asked for sourced doctrine. The sources read grouped by
+  method, not direction, and the six-family table counted Trap bar jump + Pogo hops (a loaded slow jump and an unloaded
+  fast hop, the mix the sources recommend) as one family: 158 of its 190 "repeats". Coach withdrew it (standing ruling
+  7), and the measure ran again with groups by method.
+- **Sources (read online 2026-11-30):**
+  - Cormie, McGuigan and Newton, *Sports Medicine* 2011, 41(2):125–146, "Developing maximal neuromuscular power: part
+    2": ballistic, plyometric and weightlifting exercises as distinct primary power methods, and long-term power from
+    integrating several of them (read through the abstract and summaries, not the full text).
+  - Haff and Nimphius, *Strength and Conditioning Journal* 2012, 34(6):2–12, "Training principles for power": each
+    method works a different part of the force-velocity curve, so varying them covers more of it (abstract and excerpts).
+  - The fast and slow stretch-shortening cycle literature: a ground contact of 250 ms or less is fast, longer is slow;
+    in cross-country runners and skiers slow-contact ability correlated weakly with fast, so fast contacts are trained on
+    purpose. A 2024 trial cautions that contact time alone oversimplifies the split.
+  - No source writes a rule for a two-move block. The groups below are coach's reading of these reviews.
+- **Coach's argument:** "A block should train two methods, not one twice. Cormie and Haff treat loaded jumps, Olympic
+  lifts and plyometrics as separate methods, and slow and fast contacts as separate qualities. Keep the lead as drawn
+  and take the second move from another group. Trap bar jump and Pogo hops already do that, so they stay. Keep the
+  trap bar jump and the clean apart, as Cormie does."
+- **What changes:** the power block's second move (both pick sites in `core/src/engine/engine-c.ts`, `+15` and `+18`)
+  is the first move after the lead in the shuffled legal pool whose group differs from the lead's; the lead is unchanged;
+  when no legal move of another group exists, the block is what it is today. Five groups, typed by hand:
+
+  | Group | Moves |
+  |---|---|
+  | loaded jump | Trap bar jump |
+  | lift | Power clean (light & explosive), Dumbbell snatch, Single-arm KB snatch, Kettlebell swing |
+  | slow jump | Jump squats, Broad jumps, Box jumps, Box jumps (high), Single-leg box jumps, Seated box jumps, Split-squat jumps, Bulgarian split squat jumps, Rotational jump to single-leg landing |
+  | fast hop | Pogo hops, Depth fall to single-leg bounds, Skater bounds, Lateral bounds, Tuck jumps |
+  | upper or med ball | Plyo pushups, Wall ball shots, Ball slams |
+
+- **What deliberately does not change:** the lead move, the pool, its legality gates (`_powerAllowed`, prevention's
+  swing alone), the dose (D260), the rest, the cues, and blocks of one move. No preference for a fast hop is written:
+  the rule asks only that the groups differ.
+- **Measure** (`tests/measure/engine-rulings_powermethod.ts`, report `.out.md` beside it; page 0.263.0; 1,198 builds:
+  the 864 lattice, the 324 NSW programs of `power-block_set-count.js` and the ten seeded programs):
+  - two-move blocks 664; both moves one group 116 → 0 (84 two slow jumps, 32 two lifts);
+  - blocks with a fast hop 180 → 214;
+  - programs that move 69 (lattice 1, NSW 66, seeded 2: `marathon, crossfit, athletic support, 36-45`, 10 Saturdays,
+    and `run base and bike base, crossfit, balanced`, 1 Saturday);
+  - merging the loaded jump and the lift into one group would move 9 more blocks; not ruled.
+- **Before and after (seeded `marathon, crossfit, athletic support, 36-45`, W15 Saturday):** before `Jump squats 4×3 —
+  max intent, ~2 min rest | Rotational jump to single-leg landing 3×5 — explosive, ~2 min rest`; after `Jump squats
+  4×3 — max intent, ~2 min rest | Pogo hops 3×5 — explosive, ~2 min rest`. Every changed card of both seeded programs is
+  printed in the report.
+- **HALF_MANNY does not move:** digest `147f083be4e04e34` on the page and on the candidate (it draws no two-move power
+  block).
+- **Golden files that will move:** `tests/snapshots/program-output.json` (the two seeded programs above) and
+  `tests/snapshots/program-output-lattice.json` (1 cell); the sweeps are run whole before the release commit.
+- **Tests to write:** a block whose shuffled pool puts two slow jumps first draws the second from another group (hand
+  pool); Trap bar jump + Pogo hops is left as drawn; a pool of one group keeps today's pair; across the 1,198 builds no
+  two-move block repeats a group.
+- **Which app:** core's engine, so the beta after the cutover (and today's page and Angular screens if it lands first).
+  Built after the cutover, beside D270.
+- **Released:** not yet (queued for a Fable build after the cutover).
+
+## D323 P-PLYOPUSH: Plyo pushups in a power block take the max-intent dose, and a workaround injury keeps them
+
+- **Date:** 2026-11-30. **Ruled by:** coach (the main session in the coach hat), on the item listed below in October.
+  **Mario:** concurred 2026-11-30, "yes", to version 3. **Bump:** not asked; it builds after the cutover, beside D270
+  (a MINOR when built).
+- **The finding:** the bodyweight sweep rewrites a power block's Plyo pushups after `_powerPrescribe`, because
+  `_BW_KEEP_FIXED` exempts jumps, bounds and pogo hops but not `plyo push`. Measure on 0.263.0
+  (`tests/measure/engine-rulings_plyopush.ts`, report `.out.md` beside it; 1,198 builds: the 864 lattice, the 324 NSW
+  programs of `power-block_set-count.js` and the ten seeded programs): 169 Plyo pushups items in power blocks, all with
+  a strength cue: 120 × `N sets — RPE 8 (stop 2 reps short of failure)`, 43 × `N sets — RPE 6 (leave 3 or more in
+  reserve)`, 6 × `N sets — RPE 7 (leave 3 or more in reserve)`.
+- **Sources (read online 2026-11-30, Mario's ask):** NSCA's power rows (D260's source): 3 to 5 sets, 1 to 2 or 3 to 5
+  reps, full rest. Pareja-Blanco et al. 2017 (*Scand J Med Sci Sports*, squat training, 8 weeks): stopping each set at
+  20 percent velocity loss improved the countermovement jump more than 40 percent (9.5 against 3.5 percent) on 40
+  percent fewer reps; a later study of 0 to 40 percent thresholds found no difference. No source names Plyo pushups and
+  RPE 8, and none backs the 10-rep tier for them (coaching sites range from 1 to 5 up to 8 to 10).
+- **Coach's argument:** "A plyo pushup is a jump on your hands. Power is the quality of the rep, and every source we
+  read writes it as 3 to 5 sets of 3 to 5 reps, fully rested. The strength cue has to go, and so does the 10-rep tier,
+  which was our own number. Price it with the jumps. A hip or ankle athlete loses nothing they have today, and a
+  shoulder or elbow injury already takes it away."
+- **What changes (version 3 of three measured):**
+  1. `_BW_KEEP_FIXED` exempts `plyo push|clap push`, so the sweep keeps `_powerPrescribe`'s dose.
+  2. `_POWER_COST` prices `plyo push|clap push` at 1.0 (moved out of the 0.5 row), so they take D260's max-intent
+     dose: `N×3 — max intent, ~2 min rest` in the lead slot, `N×5 — explosive, ~2 min rest` in the second, 3 to 5 sets.
+  3. `_powerAllowed`'s workaround gate (cost above 0.5 banned) lets `plyo push|clap push` through: the landing is on
+     the hands, not the legs.
+- **What deliberately does not change:** the other 0.5-tier moves (Kettlebell swing, Ball slams, Wall ball shots) and
+  their dose; the protect tier (drops all power); the experience and age caps (a beginner and a 55+ athlete still reach
+  cost 1.0); the shoulder and elbow rules that already keep Plyo pushups away (0 items in 9 programs each, measured on
+  0.263.0 with a workaround injury on CrossFit gear and Athletic Support; a hip workaround draws 60 in the same 9).
+- **The three versions measured:** 1, the sweep fix alone: 169 × `N×10 — fast and crisp, 60s rest`. 2, priced at 1.0
+  with the gate as it is: 61 items left (59 × `N×3 — max intent`, 2 × `N×5 — explosive`), 108 dropped from workaround
+  athletes and mostly replaced by Wall ball shots. 3, ruled: 169 items, 59 × `N×3 — max intent, ~2 min rest` and
+  110 × `N×5 — explosive, ~2 min rest`.
+- **Blast radius:** 47 programs move (lattice 10, NSW 35, seeded 2: `marathon, crossfit, athletic support, 36-45` and
+  `run base and bike base, crossfit, balanced`), 169 power days. **HALF_MANNY does not move:** `147f083be4e04e34` on
+  the page and the candidate. Golden files that will move: `tests/snapshots/program-output.json` (those 2 programs) and
+  `tests/snapshots/program-output-lattice.json` (10 cells); the sweeps run whole before the release commit.
+- **Before and after:**
+  - seeded `marathon, crossfit, athletic support, 36-45`, W5 Saturday: `Plyo pushups 4 sets — RPE 8 (stop 2 reps short
+    of failure) | Seated box jumps 3×5 — explosive, ~2 min rest` → `Plyo pushups 4×3 — max intent, ~2 min rest |
+    Seated box jumps 3×5 — explosive, ~2 min rest`.
+  - seeded `run base and bike base, crossfit, balanced`, W5 Saturday: `Trap bar jump 4×3 — light bar, max intent, ~2 min
+    rest | Plyo pushups 4 sets — RPE 8 (stop 2 reps short of failure)` → `… | Plyo pushups 3×5 — explosive, ~2 min rest`.
+  - lattice `hip/workaround crossfit hypertrophy beginner seed=3039`, W1 Saturday: `Plyo pushups 4 sets — RPE 6 (leave
+    3 or more in reserve)` → `Plyo pushups 3×5 — explosive, ~2 min rest`.
+- **Tests to write:** a power block's Plyo pushups lead prints `N×3 — max intent, ~2 min rest` with N from 3 to 5, and
+  as the second move `N×5 — explosive, ~2 min rest`; no power-block Plyo pushups item carries `RPE`; a hip workaround
+  athlete still draws them; a protect-tier athlete draws no power block; a Kettlebell swing lead still prints
+  `4×10 — fast and crisp, 60s rest` (guards what must not move). D322's grouping is unchanged (they stay upper or med
+  ball).
+- **Which app:** core's engine, so the beta after the cutover. Built after the cutover, beside D270.
+- **Released:** not yet (queued for a Fable build after the cutover).
+
 ## Seen in passing (not ruled)
 
 - Plyo pushups in a power block print `N sets — RPE 8 (stop 2 reps short of failure)`: the bodyweight sweep rewrites
   their dose after `_powerPrescribe`, so a power movement carries an effort cue written for strength work (72 items on
-  the lattice at RPE 8). Listed for Mario; not part of D260.
+  the lattice at RPE 8). Listed for Mario; not part of D260. **Ruled by D323 (2026-11-30)**, above.
