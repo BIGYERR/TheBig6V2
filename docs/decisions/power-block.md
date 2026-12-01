@@ -113,7 +113,7 @@ the handoff (V129 the power class, V130 the dose from the budget, V143, V144 D4,
 ## P-POWERPAIR: two movements from one family in a block (held, no D-code)
 
 - **Date:** 2026-10-27, coach, from the same screenshot (Trap bar jump, then Jump squats). **Status:** held by coach;
-  comes back only if Mario wants it.
+  comes back only if Mario wants it. **Superseded by D322 (2026-11-30)**, below.
 - **The finding:** 190 of 639 two-movement blocks pair two movements from one family (158 two two-leg vertical jumps,
   32 two hip ballistics; families typed by hand in the measure script).
 - **Why held:** the only family table the repo carries is `_POWER_COST`, and its rows are cost classes, not movement
@@ -121,6 +121,68 @@ the handoff (V129 the power class, V130 the dose from the budget, V143, V144 D4,
   second slot out of the lead's row stripped the second movement from 108 of 639 blocks and still left 124 same-family
   pairs. A real rule needs a family table no source here writes. At D260's dose the overlap costs about 3 sets and 6
   minutes, not the 20 it cost before.
+
+## D322 P-POWERPAIR: a power block's second move comes from another training method (amends the hold above)
+
+- **Date:** 2026-11-30. **Ruled by:** coach (the main session in the coach hat), on Mario's ask to bring the held
+  item back (the engine queue, `chat/engine-rulings`). **Mario:** concurred 2026-11-30, "yeah sounds good", after one
+  worked example. **Bump:** not asked; it builds after the cutover, beside D270 (a MINOR when built: it changes what a
+  program prescribes).
+- **How it got here:** a first candidate grouped the moves in six families by jump direction (two-leg vertical, one-leg
+  landing, horizontal, shock, hip ballistic, upper). Mario asked for sourced doctrine. The sources read grouped by
+  method, not direction, and the six-family table counted Trap bar jump + Pogo hops (a loaded slow jump and an unloaded
+  fast hop, the mix the sources recommend) as one family: 158 of its 190 "repeats". Coach withdrew it (standing ruling
+  7), and the measure ran again with groups by method.
+- **Sources (read online 2026-11-30):**
+  - Cormie, McGuigan and Newton, *Sports Medicine* 2011, 41(2):125–146, "Developing maximal neuromuscular power: part
+    2": ballistic, plyometric and weightlifting exercises as distinct primary power methods, and long-term power from
+    integrating several of them (read through the abstract and summaries, not the full text).
+  - Haff and Nimphius, *Strength and Conditioning Journal* 2012, 34(6):2–12, "Training principles for power": each
+    method works a different part of the force-velocity curve, so varying them covers more of it (abstract and excerpts).
+  - The fast and slow stretch-shortening cycle literature: a ground contact of 250 ms or less is fast, longer is slow;
+    in cross-country runners and skiers slow-contact ability correlated weakly with fast, so fast contacts are trained on
+    purpose. A 2024 trial cautions that contact time alone oversimplifies the split.
+  - No source writes a rule for a two-move block. The groups below are coach's reading of these reviews.
+- **Coach's argument:** "A block should train two methods, not one twice. Cormie and Haff treat loaded jumps, Olympic
+  lifts and plyometrics as separate methods, and slow and fast contacts as separate qualities. Keep the lead as drawn
+  and take the second move from another group. Trap bar jump and Pogo hops already do that, so they stay. Keep the
+  trap bar jump and the clean apart, as Cormie does."
+- **What changes:** the power block's second move (both pick sites in `core/src/engine/engine-c.ts`, `+15` and `+18`)
+  is the first move after the lead in the shuffled legal pool whose group differs from the lead's; the lead is unchanged;
+  when no legal move of another group exists, the block is what it is today. Five groups, typed by hand:
+
+  | Group | Moves |
+  |---|---|
+  | loaded jump | Trap bar jump |
+  | lift | Power clean (light & explosive), Dumbbell snatch, Single-arm KB snatch, Kettlebell swing |
+  | slow jump | Jump squats, Broad jumps, Box jumps, Box jumps (high), Single-leg box jumps, Seated box jumps, Split-squat jumps, Bulgarian split squat jumps, Rotational jump to single-leg landing |
+  | fast hop | Pogo hops, Depth fall to single-leg bounds, Skater bounds, Lateral bounds, Tuck jumps |
+  | upper or med ball | Plyo pushups, Wall ball shots, Ball slams |
+
+- **What deliberately does not change:** the lead move, the pool, its legality gates (`_powerAllowed`, prevention's
+  swing alone), the dose (D260), the rest, the cues, and blocks of one move. No preference for a fast hop is written:
+  the rule asks only that the groups differ.
+- **Measure** (`tests/measure/engine-rulings_powermethod.ts`, report `.out.md` beside it; page 0.263.0; 1,198 builds:
+  the 864 lattice, the 324 NSW programs of `power-block_set-count.js` and the ten seeded programs):
+  - two-move blocks 664; both moves one group 116 → 0 (84 two slow jumps, 32 two lifts);
+  - blocks with a fast hop 180 → 214;
+  - programs that move 69 (lattice 1, NSW 66, seeded 2: `marathon, crossfit, athletic support, 36-45`, 10 Saturdays,
+    and `run base and bike base, crossfit, balanced`, 1 Saturday);
+  - merging the loaded jump and the lift into one group would move 9 more blocks; not ruled.
+- **Before and after (seeded `marathon, crossfit, athletic support, 36-45`, W15 Saturday):** before `Jump squats 4×3 —
+  max intent, ~2 min rest | Rotational jump to single-leg landing 3×5 — explosive, ~2 min rest`; after `Jump squats
+  4×3 — max intent, ~2 min rest | Pogo hops 3×5 — explosive, ~2 min rest`. Every changed card of both seeded programs is
+  printed in the report.
+- **HALF_MANNY does not move:** digest `147f083be4e04e34` on the page and on the candidate (it draws no two-move power
+  block).
+- **Golden files that will move:** `tests/snapshots/program-output.json` (the two seeded programs above) and
+  `tests/snapshots/program-output-lattice.json` (1 cell); the sweeps are run whole before the release commit.
+- **Tests to write:** a block whose shuffled pool puts two slow jumps first draws the second from another group (hand
+  pool); Trap bar jump + Pogo hops is left as drawn; a pool of one group keeps today's pair; across the 1,198 builds no
+  two-move block repeats a group.
+- **Which app:** core's engine, so the beta after the cutover (and today's page and Angular screens if it lands first).
+  Built after the cutover, beside D270.
+- **Released:** not yet (queued for a Fable build after the cutover).
 
 ## Seen in passing (not ruled)
 
