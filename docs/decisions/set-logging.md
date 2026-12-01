@@ -85,3 +85,27 @@ for what Log stores, `tests/integration/set-logging.test.ts`.
 - **On Mario's phone** (2026-11-15, today's app 0.262.3, run 43720981347): asked for Log on a move. His report
   was of the beta's blank card and of two of today's rulings on This Week (`docs/decisions/swipe-deck.md`, the
   build 109 entry); it says nothing of Log on a move in today's app, so nothing is recorded as seen. Asked again.
+
+## D328 P-YARDSREAD: the log reads `yards` as a distance, the same as `yd`
+
+- **Date:** 2026-11-30. **Ruled by:** coach (the main session in the coach hat), on the item found by V163 and listed
+  in the engine queue. **Mario:** "I concur with your fix", with the engine's two spellings tucked away for a copy
+  review after the migration (handoff section 12). **Bump:** not asked; it rides the engine build after the cutover
+  unless Mario asks for it sooner (it moves no program output, so it could ship alone as a PATCH).
+- **The finding** (`tests/measure/engine-rulings_measure.ts`, its yards section; 0.263.0; 874 builds): the engine writes
+  a carry two ways, `3×40 yd each` and `3×40 yards each, heavy`. `parseRx` (`frontends/app/src/legacy/src/js/week-view-sections.ts`,
+  which the page and today's Angular screens read) takes a whole word `yd` as a distance, so `yards` falls through to
+  reps: the log asks for `40/side` reps. 669 programs hold a `yards` prescription: 1,033 × `3×40 yards each, heavy`,
+  1,019 × `2×30 yards` (Tiptoe walks), 567 × `3×40 yards, heavy`. HALF_MANNY holds both spellings (`Suitcase carry
+  3×40 yards each, heavy` three times, `Suitcase carry 3×40 yd each` three times, `Farmer carry 3×40 yd` twice).
+- **Coach's argument:** "A carry is a distance. Asking for reps on it is just wrong. Fix the reader, and leave the
+  program's words alone."
+- **What changes:** the strict rule's unit token reads `yd`, `yard` and `yards` as a distance (`kind:'dist'`,
+  `unit:'yd'`), in `parseRx` and in the beta's copy (`frontends/native/src/deck/deck-readers.ts`), so both apps' logs
+  and the add sheet's dose inheritance (`swaps-edits.ts`, which already returns null for a distance) agree.
+- **What deliberately does not change:** the engine's words (both spellings stay until the post-migration copy review);
+  program output (HALF_MANNY `147f083be4e04e34`); stored logs (a carry logged as 40 reads back as 40 yd).
+- **Tests to write:** `3×40 yards each, heavy` parses to 3 sets, a distance of 40 yd a side; `2×30 yards` to 2 sets
+  of 30 yd; `3×40 yd each` as today; a reps line (`3×12`) as today; in both apps' readers, each red on 0.263.0.
+- **Which app:** today's page and Angular screens (one reader) and the beta's deck reader.
+- **Released:** not yet (queued with the engine build after the cutover, or sooner on Mario's word).
