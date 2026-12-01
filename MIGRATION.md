@@ -1095,6 +1095,12 @@ Each with the session's pick first.
     that names `.next` changes with it (the measure's section 3), and `scripts/ios.mjs` takes the real id on the
     simulator for the rehearsal's install over the Cordova build. Pick was move: one app, one lane, one record.
     Against: IA Next would have stayed a place to try a build without touching his real data.
+21. **The edge swipe back (D277) in the Expo app.** **Answered 2026-12-01: drop it** ("Drop it"), on the cutover's
+    gap list (`tests/measure/cutover_gap-list.md`, finding 1). The Expo app has no edge swipe: every page closes by
+    its own Back, and from the cutover his phone has none. Today's swipe back goes with the Angular app at phase 5's
+    delete step, and its tests (`frontends/app/test/unit/swipe-back.test.ts`) retire with it for this reason. The
+    rehearsal sees it as absent and nothing else. Pick was build it before cutover: he uses it today and asked for
+    it. Against: a session before the cutover, and decision 14 already cut the motion.
 
 ---
 
