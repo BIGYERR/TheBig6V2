@@ -451,3 +451,13 @@ out by a ruling.
   of the loaded tiers move to the D241 census (bodyweight keeps 330), written beside the old values in
   `tests/support/session-budget.ts`. No code change. Mario may push back: the alternative is to keep the seated press
   off the no-barbell shoulder list, which costs a dumbbell gym its only strict vertical press.
+
+## The ab wheel on a bodyweight swap sheet: left as it is (Mario, 2026-11-30, no D-code)
+
+- **The item** (handoff section 12, found by D241): F2 stopped drawing `Ab wheel rollouts` for a bodyweight athlete,
+  but `_auxGearOK` (`core/src/engine/region-caps.ts`) has no wheel token, so the swap sheet still offers it. Measure on
+  0.263.0 (`tests/measure/engine-rulings_measure.ts`): 3,034 of 5,769 core and trunk swap sheets on the bodyweight
+  programs of the lattice and the seeded set offer it; a one-token gate would make it 0; no program output moves.
+- **Coach recommended** the gate ("if we don't prescribe it because they don't own one, we shouldn't offer it").
+- **Mario, 2026-11-30:** "Leave it, it's an option they don't have to take." Nothing changes. The small-gear step
+  (queued, section 12) still owns the wheel's tick.
