@@ -1126,6 +1126,12 @@ Each with the session's pick first.
     or a written reason for every row, and proves each replacement red on a break (cannot break 5); the delete step
     follows it. The cutover session itself does not touch them. Pick was its own session: the cutover stays small.
     Against: one more session, and the old app's code stays in the repo longer.
+25. **The rest timer's tests at the delete step (decision 19 left them to phase 5).** **Answered 2026-12-01: retire
+    them** ("Concur"), with the reason written in the ledger's row for each: no rest timer until after the
+    migration, and that timer is a new build with its own rules (what starts a rest), so it gets its own tests. They
+    go with the Angular app and the island plugin at the delete step, after decision 24's session. Pick was retire.
+    Against: they hold timing rules (keeping the time through a background) the new timer might want back; the code
+    stays in git's history.
 
 ---
 
