@@ -461,3 +461,34 @@ out by a ruling.
 - **Coach recommended** the gate ("if we don't prescribe it because they don't own one, we shouldn't offer it").
 - **Mario, 2026-11-30:** "Leave it, it's an option they don't have to take." Nothing changes. The small-gear step
   (queued, section 12) still owns the wheel's tick.
+
+## D326 P-HIPHALF: the bodyweight hip drills cost half in the session budget, like the other prehab rails
+
+- **Date:** 2026-11-30. **Ruled by:** coach (the main session in the coach hat), on the item D239 found (handoff
+  section 12). **Mario:** "Yes", after a plain restatement. **Bump:** not asked; it builds after the cutover, beside
+  D270 (a MINOR when built: it changes what a program prescribes).
+- **The finding:** `capSessionBudget` (`core/src/engine/budget-engine-d.ts:232`) prices a prehab rail at half through
+  `_prehabHalf`, built from `EXLIB.hip_stability`, `knee_stability`, `foot_ankle` and `foot_ankle_bw`. The bodyweight
+  list in `buildHipSection` (`core/src/engine/prehab.ts`) is not in those pools, so of its four bodyweight-only drills
+  `Fire hydrants` and `Standing hip abduction` cost full (`Side-lying leg raises` and `Clamshells (bodyweight)` already
+  cost half through `_isHalf`). On a day at the cap, the full price spends a leg exercise.
+- **Coach's argument:** "A fire hydrant is a fire hydrant in any gym. It should cost what the other hip drills cost.
+  Pricing it full is why bodyweight leg days lose their hip thrust."
+- **What changes:** `_prehabHalf` also holds `Side-lying leg raises`, `Clamshells (bodyweight)`, `Fire hydrants` and
+  `Standing hip abduction` (the first two change nothing; naming all four keeps the bodyweight list in one place).
+- **What deliberately does not change:** the cap, the trim order, the hip block's own drills and doses, every other
+  tier (none draws the two drills).
+- **Measure** (`tests/measure/engine-rulings_hipcost.ts`, report `.out.md` beside it; 0.263.0; 874 builds, the 864
+  lattice and the ten seeded programs): 29 programs move (lattice 28, all bodyweight; seeded 1: `run base, bodyweight,
+  balanced`), 76 days. Nothing is dropped; each changed day gains the item the cap had cut: Single-leg hip thrust 25,
+  Wall sit 24 (plus 3 in Leg superset A), Bodyweight back extension 9, Nordic hamstring curl (anchored) 8, Single-leg
+  wall sit 3, Side plank 2, Windshield wipers 2, Single-leg glute bridge 1.
+- **Before and after:** lattice `healthy bodyweight hypertrophy beginner seed=3039`, W1 Thursday: the hip block as it
+  is, and `Single-leg hip thrust` added in Leg isolation.
+- **HALF_MANNY does not move:** `147f083be4e04e34`. Golden files that will move: `tests/snapshots/program-output.json`
+  (`run base, bodyweight, balanced`) and `tests/snapshots/program-output-lattice.json` (28 cells); the sweeps run whole
+  before the release commit (the session budget's census moves).
+- **Tests to write:** on that lattice day the Single-leg hip thrust is drawn; `Fire hydrants` and `Standing hip
+  abduction` price at half in the budget (hand: 2 sets cost 1); a commercial day's budget does not move.
+- **Which app:** core's engine, so the beta after the cutover. Built after the cutover, beside D270.
+- **Released:** not yet (queued for a Fable build after the cutover).
