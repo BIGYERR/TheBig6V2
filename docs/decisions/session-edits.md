@@ -236,3 +236,33 @@ the history before this file. Tests: `tests/integration/session-edits.test.ts`. 
   different days of HALF_MANNY's program with nothing put back: the nudge on the third. Swapped on two days, put back
   on the second, then swapped on a third: the count is 2 and no nudge.
 - **Release:** not built (queued for Fable).
+
+## D325 P-BWPREFHOLDS: on the bodyweight tier a swap preference holds after the bodyweight substitutions (coach, Mario concurred 2026-11-30)
+
+- **Date:** 2026-11-30. **Ruled by:** coach (the main session in the coach hat), on the item D291's entry carried to
+  the handoff's section 12. **Mario:** "Concur". **Bump:** not asked; it builds after the cutover, beside D270 (a
+  PATCH-sized change, but it rides the engine build, whose class Mario picks then).
+- **The finding** (`tests/measure/engine-rulings_bwpref.ts`, report `.out.md` beside it; 0.263.0): engine D applies
+  `cfg.exSwapPrefs` per week (`budget-engine-d.ts:642`) and then, on the bodyweight tier, `bodyweightSweep` renames
+  moves by `_BW_SUBS`, so a preference for a move the sweep writes never reaches it. Over the 145 bodyweight programs
+  of the 864 lattice and the ten seeded ones, 1,202 preferences tried (each move a substitution writes, traded for
+  Dead bugs, or Bird dogs for Dead bugs): the traded-away move is still drawn in 193 on the page (Hip 90/90 stretch,
+  Squat (slow 3s tempo), Inverted row (under a table); in Main, Primer, Pull superset A, Hip stability and Post-run
+  mobility sections, and 80 items on days that already hold the preferred move).
+- **Coach's argument:** "A swap is the athlete's choice, and it should hold everywhere the move is lifted. Run the
+  preferences again after the sweep. Leave the post-long-run mobility block as its ruling wrote it: it is a fixed
+  cool-down after the long run, not a lift."
+- **What changes:** after `bodyweightSweep(...)` on the bodyweight tier, `applySwapPrefs(day.sections,
+  cfg.exSwapPrefs)` runs again over every day, with the same injury follow-up the first pass has. With it, 54 of the
+  1,202 still draw the traded-away move, every one Hip 90/90 stretch in `Post-run mobility` (`_d18MobilityBlock`,
+  added later and verbatim by D18), which stays.
+- **What deliberately does not change:** the tier A post-run mobility block; `_BW_SUBS` and the sweep's doses;
+  `state-swaps.ts`'s re-application to a stored grid; any program without a preference. Program output without
+  preferences: 0 of 874 programs move; **HALF_MANNY does not move** (`147f083be4e04e34`). No golden file moves unless
+  a golden record of stored state holds a bodyweight preference (counted at the build).
+- **Expected values:** on the seeded bodyweight program, a preference trading Squat (slow 3s tempo) for another move
+  leaves no Squat (slow 3s tempo) on any card; a preference trading Hip 90/90 stretch leaves it only in `Post-run
+  mobility`; the sweep's substitutions still land where no preference names them.
+- **Tests to write:** the three expected values above, in `tests/integration/session-edits.test.ts`, each red on 0.263.0.
+- **Which app:** core's engine, so the beta after the cutover. Built after the cutover, beside D270.
+- **Released:** not yet (queued for a Fable build after the cutover).
