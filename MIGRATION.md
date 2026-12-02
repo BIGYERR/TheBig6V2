@@ -992,10 +992,19 @@ only person moving, and it leaves a file he holds. The web view's copy stays whe
 
 Each with the session's pick first.
 
-1. **When is 1.0.0?** Pick: the first React Native build that takes the real bundle id, at cutover. By this repo's own
+1. **When is 1.0.0?** **Answered 2026-12-01: at cutover ("Concur"), the first Expo build on the real bundle id
+   (decision 20).** Pick: the first React Native build that takes the real bundle id, at cutover. By this repo's own
    rule a MAJOR is stored data that needs a migration, and that is the day it happens. Against: the App Store launch
    is the public milestone, and 1.0.0 could wait for it.
-2. **The web app: freeze or retire?** Pick: freeze it on 2026-12-07 (fixes only), retire the Cordova build when
+2. **The web app: freeze or retire?** **Answered 2026-12-01: keep it, frozen ("Yeah keep it frozen").** The Pages
+   page stays up, at the last page built before phase 5's delete step, and is not taken down at the App Store launch:
+   a free link to show the app, older than his. The Cordova build still retires when cutover holds (decision 20).
+   Nothing is built for the page after the delete step, and the page's source and harness go as phase 5 says; the
+   root `index.html` stays as served. At the delete step the version lines' check stops asking `index.html` to move
+   with the app, and the deploy proof (`tools/deploy-check.mjs`) leaves the pipeline, which also ends its stuck Pages
+   failures. A backup still crosses both ways (decision 22). Pick was freeze, then take Pages down at the App Store
+   launch. Against keeping it: whoever opens it sees an older app.
+   The pick as first written: freeze it on 2026-12-07 (fixes only), retire the Cordova build when
    cutover holds, and take the Pages page down at the App Store launch. Against: Pages is free and is a way to show
    the app without TestFlight.
 3. **May phase 1 slices reach your phone before the race?** **Answered 2026-11-11: yes ("ok"), for v0.261.2, each
@@ -1017,7 +1026,9 @@ Each with the session's pick first.
 9. **The break rule for replacement tests (3.4).** Pick: approve it as written, as a rule for this migration only.
 10. **The Family Controls entitlement.** Pick: ask Apple now for the main app. It is one form, approval can take
     weeks, and the bundle id will not change.
-11. **The old web view storage after cutover.** Pick: leave it untouched for 90 days, then delete on your word.
+11. **The old web view storage after cutover.** **Answered 2026-12-01: yes ("Yessir").** The web view's `ia_` keys
+    under `Library/WebKit` stay untouched for 90 days from the cutover build's install, a second copy nothing reads,
+    and are deleted only on Mario's word after that. Pick: leave it untouched for 90 days, then delete on your word.
 12. **The clocks-forward defect (section 7).** Pick: rule it and fix it inside phase 1's freeze slice, after
     2026-12-06, as its own D-code: that slice rewrites those lines anyway, and nothing reads wrong for you before
     2027-03-14. Against: it is a real defect in the app today, and a southern hemisphere athlete would meet it in
@@ -1086,6 +1097,60 @@ Each with the session's pick first.
     today's app goes: cannot break 5 asks for a replacement, and there will be none yet. Open for when it is
     built: what starts a rest, with the iOS rule in hand (`docs/decisions/rest-timer.md`). Amends decisions 15
     and 18 and D295's "Phase 4 builds its rest timer on the Dynamic Island".
+20. **The bundle id at cutover: move or keep both.** **Answered 2026-12-01: move** ("yeah move it"), on the cutover's
+    measure (`tests/measure/cutover_bundle-move.md`). The Expo app takes `com.bigyerr.ironasylum`, the name The
+    Asylum and today's icon, and installs over the Cordova app as an update; its widget becomes
+    `com.bigyerr.ironasylum.RestTimerWidget`. The Cordova lane stops uploading, and IA Next's record and lane are
+    retired. What follows: once the watch import lands, HealthKit (with background delivery) is ticked again on the
+    real App ID and `IOS_PROFILE_APP` is made again, by Mario's hands; the next lane signs the real ids; the code
+    that names `.next` changes with it (the measure's section 3), and `scripts/ios.mjs` takes the real id on the
+    simulator for the rehearsal's install over the Cordova build. Pick was move: one app, one lane, one record.
+    Against: IA Next would have stayed a place to try a build without touching his real data.
+21. **The edge swipe back (D277) in the Expo app.** **Answered 2026-12-01: drop it** ("Drop it"), on the cutover's
+    gap list (`tests/measure/cutover_gap-list.md`, finding 1). The Expo app has no edge swipe: every page closes by
+    its own Back, and from the cutover his phone has none. Today's swipe back goes with the Angular app at phase 5's
+    delete step, and its tests (`frontends/app/test/unit/swipe-back.test.ts`) retire with it for this reason. The
+    rehearsal sees it as absent and nothing else. Pick was build it before cutover: he uses it today and asked for
+    it. Against: a session before the cutover, and decision 14 already cut the motion.
+22. **The kind of backup the Expo app saves from the cutover (D297's open question).** **Answered 2026-12-01: today's
+    kind** ("Today's kind, just make a note we need to test the new wildcard logging"). From the cutover build the
+    Expo app saves `asylum-backup`, format 1, as today's app does, so a backup made in the new app loads into the old
+    build on the way back (phase 5 step 4); it still loads both kinds (D297 item 3). Until the cutover the beta keeps
+    `asylum-next-backup`, as D297 rules. **Owed by the cutover, a test:** a file the Expo app saves holding the
+    Wildcard's log (`ia_wildlog_<program>`, D301) and the done mark D302 stores, loaded into the last Cordova build,
+    and what that build then shows and keeps; red first on a break. Pick was today's kind: the way back can load the
+    new app's backups. Against: the old app loads keys it may never have written, and that was untested.
+23. **Section 3.3's Maestro journeys and numbers check: build them, or let the walkers stand in.** **Answered
+    2026-12-01: build them too** ("Build maestro too!"), on the cutover's gap list (finding 3). Section 3.3 stands as
+    written: the four Maestro flows (first program, a lift day, a run day, life happens) drive the Expo app on the
+    simulator, and the numbers check compares the old build's visible text (the page, in the harness) to the Expo
+    app's accessibility tree, through Maestro, on one seeded state, every screen, zero differences or a named, ruled
+    one, with the side by side board for Mario's eye. The walkers (`tests/support/native-*.ts`) stay as well. They
+    are built before phase 5's delete step and each is red first on a break (cannot break 5), so the app's Docker
+    journeys and the parity collage go only after them. The swipe back (decision 21) and the rest timer (decision
+    19) are not in them. Pick was the walkers alone: they already hold every screen and key equal. Against: nothing
+    would drive the real app end to end on the simulator.
+24. **When the ledger's tests are re-pointed at core.** **Answered 2026-12-01: its own session, after the cutover's
+    seven days on his phone and before the delete step** ("Concur with you"), on the cutover's gap list (finding 2:
+    44 REPLACE and 41 RE-POINT rows of `tests/measure/rn-migration_test-ledger.md` name no replacement). That session
+    regenerates the ledger, re-points every test that boots the page only to reach the engine, names a replacement
+    or a written reason for every row, and proves each replacement red on a break (cannot break 5); the delete step
+    follows it. The cutover session itself does not touch them. Pick was its own session: the cutover stays small.
+    Against: one more session, and the old app's code stays in the repo longer.
+25. **The rest timer's tests at the delete step (decision 19 left them to phase 5).** **Answered 2026-12-01: retire
+    them** ("Concur"), with the reason written in the ledger's row for each: no rest timer until after the
+    migration, and that timer is a new build with its own rules (what starts a rest), so it gets its own tests. They
+    go with the Angular app and the island plugin at the delete step, after decision 24's session. Pick was retire.
+    Against: they hold timing rules (keeping the time through a background) the new timer might want back; the code
+    stays in git's history.
+26. **The four ruled builds and the cutover's place in the Fable queue.** **Answered 2026-12-01: the Expo app only,
+    after the cutover** ("yeah thats fine"). The order: phase 4's five sessions, then the cutover (whose rehearsal
+    compares two apps that match), then the Wildcard build (D299 to D301), the This Week build (D302 to D309), the
+    wizard build (D310 to D315) and the copy build (D316 to D320), each in the Expo app alone. Amends every one of
+    those rulings that reads "both apps": today's app is not changed for them. So decision 22's test loads into the
+    last Cordova build a file holding keys that build never wrote (`ia_wildlog_`, D302's mark). Pick was this order:
+    no build into code about to be deleted, and he reaches the new app sooner. Against: the This Week fixes reach
+    his phone a week or two later.
 
 ---
 
