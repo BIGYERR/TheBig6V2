@@ -107,3 +107,44 @@ rulings that cut across screens. The measure: `tests/measure/copy_dashes-and-tit
   middle dot (D319) and reads in sentence case (D320). No string in either app changes.
 - **Does not change:** D316 to D320; D116's `reset the pace of`; anything the athlete reads.
 - **Released:** the wording, Post-v0.263.0 on `chat/copy-rulings` (no build).
+
+## D329 P-NUDGENAMES: the swap nudge names the move it replaces, never a pattern's code (the Expo app, after the cutover)
+
+- **Date:** 2026-12-02. **Ruled by:** coach (the main session in the coach hat), on the measure below. Copy, not
+  doctrine. **Mario:** asked, with the recommendation; his word goes here when given. **Bump:** not asked; it builds
+  after the cutover in the Expo app alone (`MIGRATION.md` section 6, decision 26), and that build asks for it.
+- **Finding** (`tests/measure/swap-nudge_pattern-words.ts`, report `.out.md` beside it; 0.263.0, 874 programs: the 864
+  lattice and the ten seeded, 318,651 items drawn without cardio): the nudge prints the move's pattern code where a
+  word belongs, in its offer ("Want me to make <to> your <word> from here on?") and in its toast ("Done. <to> is your
+  <word> from here."). `<word>` is `_pattern(from)` with `_` read as a space, or `main` with no pattern
+  (`day-status.ts` `acceptSwapNudge`; the beta's `swap-nudge-model.ts` `nudgeSlot` and `nudgeText`). Nine of the
+  thirteen codes are not words an athlete reads: hpress (11.6% of items), vpress (6.4%), hip ext (4.3%), delt iso
+  (3.7%), vpull (3.6%), calf iso (2.2%), tri iso (1.6%), bi iso (1.4%), leg iso (66 items), together 111,330 items,
+  34.9%. A further 47.1% (150,072 items: core, mobility, carries, prehab) have no pattern and print "main", so a Bird
+  dogs swap would read "is your main from here", which says what it is not. Row, hinge, squat and lunge read
+  (17.9%). Raised to Mario Post-v0.262.3; D316 to D321 and the post-migration copy review do not cover it.
+- **Coach's argument:** "The athlete traded one move for another three times. Tell them which move goes and which
+  comes in. They never see the engine's pattern names, and a name like 'hpress' sounds like a bug, not a coach. Naming
+  both moves needs no word list to keep in step with the engine, and it reads right for the half of the moves that
+  have no pattern at all."
+- **Changes (the Expo app; the page and today's Angular screens stay as they are under decision 26), word for word:**
+
+  | Where | Before | After |
+  |---|---|---|
+  | The nudge's offer | Want me to make <to> your <word> from here on? I will rebuild the rest of the block around it. | Want me to put <to> in place of <from> from here on? I will rebuild the rest of the block around it. |
+  | Make the change's toast | Done. <To> is your <word> from here. | Done. <To> takes the place of <From> from here. |
+
+  `<to>` and `<from>` are lower case in the offer, as the offer's first sentence already writes them; in the toast
+  they keep the names' own case, as today's toast does. `nudgeSlot` goes if nothing else reads it.
+- **Does not change:** the nudge's first sentence ("That is three sessions running you have traded <from> for
+  <to>."); when the nudge rises (the third pick running of one pair; three picks on one day put back between still
+  count, today's behaviour, not ruled); what Make the change writes (`ia_programs`, `ia_swapct_`); `_pattern`, the
+  region caps and anything a program prescribes; HALF_MANNY and the lattice.
+- **Expected values:** a swap of Dumbbell bench press for Barbell bench press accepted reads "Done. Barbell bench
+  press takes the place of Dumbbell bench press from here."; its offer reads "Want me to put barbell bench press in
+  place of dumbbell bench press from here on? I will rebuild the rest of the block around it." A Bird dogs for Dead
+  bugs swap reads "Done. Dead bugs takes the place of Bird dogs from here." No pattern code (vpull, hpress, vpress,
+  row, hinge, hip ext, lunge, squat, leg iso, calf iso, bi iso, tri iso, delt iso) and no "your main" in either text.
+- **Tests to write:** in `tests/unit/` for the swap nudge's model, the two After texts held as written for a move with
+  a pattern and one without; red on the release before (which prints the code).
+- **Released:** not built.
