@@ -111,7 +111,7 @@ rulings that cut across screens. The measure: `tests/measure/copy_dashes-and-tit
 ## D329 P-NUDGENAMES: the swap nudge names the move it replaces, never a pattern's code (the Expo app, after the cutover)
 
 - **Date:** 2026-12-02. **Ruled by:** coach (the main session in the coach hat), on the measure below. Copy, not
-  doctrine. **Mario:** asked, with the recommendation; his word goes here when given. **Bump:** not asked; it builds
+  doctrine. **Mario:** "Concur, push it" (2026-12-02), after asking why the Expo app alone (decision 26: today's app stops at the cutover). **Bump:** not asked; it builds
   after the cutover in the Expo app alone (`MIGRATION.md` section 6, decision 26), and that build asks for it.
 - **Finding** (`tests/measure/swap-nudge_pattern-words.ts`, report `.out.md` beside it; 0.263.0, 874 programs: the 864
   lattice and the ten seeded, 318,651 items drawn without cardio): the nudge prints the move's pattern code where a
