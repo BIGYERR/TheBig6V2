@@ -736,5 +736,5 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   the secret `IOS_PROFILE_NEXT_APP` replaced (updated 2026-12-04T21:50:08Z by `gh secret list`, which shows names and
   dates and never contents). The profile he downloaded names `com.apple.developer.healthkit` on 3 lines, by his own
   run of `security cms -D` piped to `grep -c`.
-- **Release:** committed on `chat/watch-read`, 2026-12-04; not pushed. No version moves; the merge uploads the next
-  IA Next build.
+- **Release:** pushed to `dev` on Mario's word (2026-12-04, "Push": dev 9778162, pipeline runs 47433146697 and 47433451450 on that commit, both green) and merged the same day as pull request 93 (main 3ca590c, pipeline run 47442018885, still running when this was written; the beta's build number counts to 138). No version moves. Not yet on
+  his phone.

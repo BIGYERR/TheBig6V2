@@ -436,6 +436,7 @@ Each phase starts only on Mario's GO, one phase step per session.
   writer; the watch's numbers over a phone's Save and a hand log over both; one key of its own, `ia_watch`; From your
   watch on the run card and Your run is in.; a plain Your watch block first on Bugs, whose Allow opens iOS's Health
   sheet. Seen on the simulator, a run read out of Health itself end to end (`tests/measure/native-watch-import_look.md`);
+  merged 2026-12-04 (pull request 93, main 3ca590c, pipeline run 47442018885, IA Next 138 expected);
   not yet on his phone, where the workout check with a pause in the run is the first step
   (`tests/measure/watch-import_beta-read.md`, section C). His three HealthKit profile steps
   (`frontends/native/README.md`, HealthKit on the App ID) are done, 2026-12-04: the app's profile secret is replaced and
