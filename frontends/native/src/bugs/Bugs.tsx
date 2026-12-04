@@ -19,6 +19,7 @@ import { SWIFT_ANSWER } from '../native-spike';
 import { swiftLine } from '../spike-line';
 import { RecorderRow } from '../run-recorder/RunRecorder';
 import { DISPLAY, type Palette, TEXT } from '../theme';
+import { BarSpace } from '../run-recorder/LiveBar';
 import { Glow } from '../this-week/marks';
 import { BUGS_WORDS as W, type DataBlock, type Look, OWN_COPY, betaContext, buildLabel, cancelLoad, choose, newDataBlock } from './bugs-screen';
 import { BACKUP_TOASTS, type BugForm, loadIt, newBugForm, saveBackup, sendBug } from './bugs-writes';
@@ -167,6 +168,8 @@ export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAf
         {onRecorder && <RecorderRow palette={p} onOpen={onRecorder} />}
         <Text testID="bug-version" style={[s.version, { color: p.muted }]}>{buildLabel(VERSION)}</Text>
       </View>
+        {/* The live bar's room over the tab bar, while a run is going (D272 Amendment 4). */}
+        <BarSpace />
       </ScrollView>
     </View>
   );

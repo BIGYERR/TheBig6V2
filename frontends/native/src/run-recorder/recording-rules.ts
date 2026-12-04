@@ -11,7 +11,7 @@ import type { CardioDay } from '../day-detail/sheet-readers';
 import { clearRunDay, keepRunDay, readRunDay, runOfDay, saveRun } from './record-writes';
 import { type RecorderDeps, type RecorderState, recorderOpened, recorderPress } from './recorder-screen';
 import { DAY_NAME, RECORDING_COPY, type RecordDay } from './recording-model';
-import { type GpsBridge, parseRecording } from './run-recorder-model';
+import { type GpsBridge, type GpsLine, parseRecording } from './run-recorder-model';
 
 /** What follows the recorder's close into its card: a toast, and the day whose log was just saved, if one was. */
 export interface RecordAfter { toast: string; logged: { prog: string; week: number; key: string } | null }
@@ -53,6 +53,14 @@ export function recordingOpened(st: RecorderState, d: RecordingDeps): void {
 /** After each draw: a run the module is recording, once it has named it, is kept with this day. */
 export function recordingKept(st: RecorderState, d: RecordingDeps): void {
   if (st.live && st.runId) keepRunDay(d.store, { id: st.runId, ...here(d) });
+}
+
+/**
+ * What Minimize hands the app for the live bar (D272 Amendment 4): the lines of the run the module is recording,
+ * once it has named it. None before Start and none on a summary: Back from those leaves no run going.
+ */
+export function goingLines(st: RecorderState): readonly GpsLine[] | null {
+  return st.live && st.runId ? st.lines : null;
 }
 
 /**

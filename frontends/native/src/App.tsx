@@ -19,10 +19,14 @@
 // Week's first week. The cardio goals' forms are the row's second session.
 // Random Workout (random-workout/RandomWorkout.tsx) opens from This Week's button on a fresh draw, over the whole
 // screen; Complete writes the Wildcard's record, and its own pop-up follows 380 ms on.
+// A run still going with the recorder minimized shows as the live bar over the tab bar, on every tab (D272 Amendment
+// 4, run-recorder/LiveBar.tsx): the shell holds the run, tells every screen of it through one context (the room the
+// bar takes, the run for its card's button, the recorder's way to hand its run over), and opens the recorder out of
+// the bar (run-recorder/BarOpening.tsx).
 // The floating rest timer is not here: it comes back on the Dynamic Island (D295, phase 4).
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Appearance, Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, AppState, Appearance, Pressable, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { asyIcon } from '@ia/core/engine/icons.ts';
@@ -57,11 +61,14 @@ import { RestSheet } from './rest-sheet/RestSheet';
 import { type RestAsk, type RestDraft, type RestLogs, type RestProgram, openRest } from './rest-sheet/rest-sheet-model';
 import type { PopView } from './pop-up/pop-up-model';
 import { type PopSession, type Reminder, fireCompletionPopup, maybeShowReminder, popOf, resolveReminder } from './pop-up/pop-ups';
+import { BarOpening } from './run-recorder/BarOpening';
 import { GPS } from './run-recorder/gps';
+import { LiveBar, LiveContext, type LiveShell, useBarRoom } from './run-recorder/LiveBar';
+import { type CardPlaces, type LiveRun, barBottom, barBox, barRoom, barShows, cardPlaceNow, liveOf, readLiveRun, recordFromBar, weekUnder } from './run-recorder/live-run';
 import { RecordOpening } from './run-recorder/RecordOpening';
 import { settleRunDay } from './run-recorder/record-writes';
 import type { RecordFrom } from './run-recorder/recorder-screen';
-import { recordDoor } from './run-recorder/recording-rules';
+import { type RecordAfter, recordDoor } from './run-recorder/recording-rules';
 import { RunRecorder } from './run-recorder/RunRecorder';
 import { phoneStore } from './store/phone-store';
 import { DAY, DISPLAY, NIGHT, type Palette } from './theme';
@@ -229,6 +236,37 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   // The program in hand is This Week's (today's activeProg), read where the tap lands, so a second date picked in
   // an open calendar writes on the program the first one handed back.
   const hand = useRef<WeekHand>({ prog: null, own: null }).current;
+  // ── The live bar and Back to your run (D272 item 3, Amendment 4; ./run-recorder/live-run.ts) ──
+  // A run still going with the recorder minimized. The recorder hands it over as it starts to close (`going`), and
+  // the module is asked for it as the shell is built, on each return to the front and as the test bench closes;
+  // the bench can pause or finish any run, so what was held is let go while it is open.
+  const [live, setLive] = useState<LiveRun | null>(null);
+  const readLive = useCallback((): void => { if (GPS) readLiveRun(phoneStore, GPS, () => hand.prog, setLive); }, [hand]);
+  useEffect(() => { if (bench) setLive(null); else readLive(); }, [bench, readLive]);
+  useEffect(() => {
+    const front = AppState.addEventListener('change', (s) => { if (s === 'active') readLive(); });
+    return () => front.remove();
+  }, [readLive]);
+  // The recorder open out of the bar, on the run going, or none.
+  const [fromBar, setFromBar] = useState<RecordFrom | null>(null);
+  const barOn = barShows(live, !!record || !!fromBar, bench);
+  const { width: vw, height: vh } = useWindowDimensions();
+  // Where This Week answers for the run card it is showing, while it is the tab shown.
+  const places = useRef<CardPlaces>({ ask: null }).current;
+  // What every screen is told: the bar's room under a tab, the run for its card's button, and the recorder's way to hand its run over.
+  const shell = useMemo<LiveShell>(() => ({
+    room: barRoom(barOn), live, places,
+    going: (lines) => setLive(lines ? liveOf(phoneStore, hand.prog, lines) : null),
+  }), [barOn, live, places, hand]);
+  /** Saved or deleted from the recorder the bar opened, and closed: the toast, and a saved run judged for the mile nudge, as from its card. */
+  const afterBar = ({ toast: words, logged: day }: RecordAfter): void => {
+    say(words);
+    if (day) logged(day.prog, day.week, day.key);
+  };
+  /** A tap on the bar: the recorder opens out of it, on the run's day as its card would hand it over. */
+  const openFromBar = (): void => {
+    if (live) setFromBar(recordFromBar(phoneStore, hand.prog, live.run, new Date(), () => {}));
+  };
   // ── Random Workout (random-wildcard.ts; ./random-workout) ──
   // What a day's open leaves behind for the app's life (the page's currentDayKey, _unitLabel and stale warning): the
   // deck and the session sheet set it as they open, a program made active clears its day, and a Wildcard's cards
@@ -302,6 +340,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   };
 
   return (
+    <LiveContext.Provider value={shell}>
     <View style={[styles.root, { backgroundColor: p.bg }]}>
       <StatusBar style={p === NIGHT ? 'light' : 'dark'} />
       {tab === 'home' ? (
@@ -322,6 +361,8 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
         <TabButton id="tab-progress" label="Progress" on={tab === 'progress'} palette={p} onPress={() => go('progress')} icon={(c) => <Bars color={c} />} />
         <TabButton id="tab-bugs" label="Bugs" on={tab === 'bugs'} palette={p} onPress={() => go('bugs')} icon={(c) => <Bug color={c} />} />
       </View>
+      {/* The live bar: the tab bar's sibling, so whatever covers or dims the tab bar covers or dims it. */}
+      {barOn && live && <LiveBar palette={p} live={live} calm={calm} bottom={barBottom(insets.bottom)} onOpen={openFromBar} />}
       {deck && (
         <DeckOpening palette={p} store={phoneStore} open={deck.open} from={deck.from} calm={calm} under={under} onClose={() => setDeck(null)} onProgram={setHeld} onOver={setOver} say={say}
           onDone={(prog, week, dayKey) => { setDeck(null); complete({ store: phoneStore, prog } as unknown as PopSession, week, dayKey); }} />
@@ -329,6 +370,11 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
       {record && GPS && (
         <RecordOpening palette={p} gps={GPS} store={phoneStore} rec={record.rec} from={record.from} calm={calm} under={under} onClose={() => setRecord(null)}
           onAfter={(after) => { say(after.toast); if (after.logged) logged(after.logged.prog, after.logged.week, after.logged.key); }} />
+      )}
+      {fromBar && GPS && (
+        <BarOpening palette={p} gps={GPS} store={phoneStore} rec={fromBar} box={barBox(vw, vh, insets.bottom)} calm={calm} under={under} onClose={() => setFromBar(null)}
+          into={(done) => cardPlaceNow(tab === 'week' ? places.ask : null, { prog: fromBar.prog.id, week: fromBar.week, key: fromBar.key }, { vw, vh, scale: weekUnder() }, done)}
+          onAfter={afterBar} />
       )}
       {sheet && (
         <SessionSheet palette={p} store={phoneStore} open={sheet} inHand={inHand} calm={calm} onClose={() => setSheet(null)} onProgram={setHeld} onOver={setOver} say={say}
@@ -380,12 +426,15 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
       {nudge && <MileNudge palette={p} text={nudgeText(nudge.offer)} calm={calm} onUpdate={() => answered(true)} onKeep={() => answered(false)} />}
       {pop && <PopUp key={'pop' + pop.n} palette={p} view={pop.view} calm={calm} onAct={answer} onClose={() => setPop(null)} />}
     </View>
+    </LiveContext.Provider>
   );
 }
 
 /** The toast (overlays-components.css .toast with look.css): the run colour, ink type, fading in and out over 0.2 s. */
 function Toast({ text, icon, palette: p, bottom, onDone }: { text: string; icon: string | null; palette: Palette; bottom: number; onDone: () => void }) {
   const shown = useRef(new Animated.Value(0)).current;
+  // While the live bar shows the toast stands over it, not across it (D272 Amendment 4: the bar's 64).
+  const room = useBarRoom();
   useEffect(() => {
     Animated.timing(shown, { toValue: 1, duration: 200, useNativeDriver: true }).start();
     const out = setTimeout(() => Animated.timing(shown, { toValue: 0, duration: 200, useNativeDriver: true }).start(onDone), 2200);
@@ -393,7 +442,7 @@ function Toast({ text, icon, palette: p, bottom, onDone }: { text: string; icon:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <View pointerEvents="none" style={[styles.toastWrap, { bottom }]}>
+    <View pointerEvents="none" style={[styles.toastWrap, { bottom: bottom + room }]}>
       <Animated.View testID="toast" accessibilityLiveRegion="polite" style={[styles.toast, { backgroundColor: p.run, opacity: shown }]}>
         {/* Today's toast is one line that may run past the screen's edges; here a long one takes a second line, so its words are read whole. */}
         {icon !== null && <SvgXml xml={asyIcon(icon, 13).replace(/ style="[^"]*"/, '')} color="#0a0a0a" width={13} height={13} />}

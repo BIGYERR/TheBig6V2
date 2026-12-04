@@ -23,6 +23,7 @@ import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { GoalSheet } from '../goal-sheet/GoalSheet';
 import { MileSheet } from '../mile-sheet/MileSheet';
 import { DISPLAY, type Palette, TEXT } from '../theme';
+import { BarSpace } from '../run-recorder/LiveBar';
 import { Glow } from '../this-week/marks';
 import {
   LIST_WORDS, type ListCard, type ListState, type Run, activeId, archiveQuestion, askArchive, askPurge, cancelConfirm, copyText, endRename, listView, markupLines,
@@ -245,6 +246,8 @@ export function Programs({ palette: p, store, state: st, calm, say, onSwitch, on
         </View>
         {/* The wizard is not built yet (row 6): the button is drawn and takes no press. */}
         <Pressable testID="build-new" accessibilityRole="button" onPress={onBuild} style={({ pressed }) => [s.build, { borderColor: p.border2 }, pressed && { transform: [{ scale: 0.98 }] }]}><Text style={[s.buildText, { color: p.text }]}>{LIST_WORDS.build}</Text></Pressable>
+        {/* The live bar's room over the tab bar, while a run is going (D272 Amendment 4). */}
+        <BarSpace />
       </ScrollView>
     </View>
   );

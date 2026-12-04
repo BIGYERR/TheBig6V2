@@ -217,9 +217,10 @@ describe('native shell: the engine check is core\'s, as it is', () => {
     // The Run recorder's clock is the one exception to never timing by it, and is today's: a run's lines carry the
     // wall clock's stamps, which the module wrote, so the clock over them is the wall clock's too (run-recorder.ts,
     // its now signal). The span itself is taken in core (gpsSummary), from the stamps. The recording screen a run
-    // card opens reads it the same way, and stamps Save to the day with it, as the hand log stamps its Log.
+    // card opens reads it the same way, and stamps Save to the day with it, as the hand log stamps its Log. The live
+    // bar and the run card's Back to your run read the same clock over the same marks, once a second (LiveBar.tsx).
     const dated = files.filter((f) => /Date\.now\(\)/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(NATIVE.length + 1)).sort();
-    assert.deepStrictEqual(dated, [join('src', 'App.tsx'), join('src', 'change-sheet', 'ChangeSheet.tsx'), join('src', 'day-detail', 'SessionSheet.tsx'), join('src', 'deck', 'Deck.tsx'), join('src', 'goal-sheet', 'GoalSheet.tsx'), join('src', 'mile-sheet', 'MileSheet.tsx'), join('src', 'program-list', 'Programs.tsx'), join('src', 'progress', 'Progress.tsx'), join('src', 'random-workout', 'RandomWorkout.tsx'), join('src', 'rest-sheet', 'RestSheet.tsx'), join('src', 'run-recorder', 'RecordingScreen.tsx'), join('src', 'run-recorder', 'RunRecorder.tsx'), join('src', 'this-week', 'ThisWeek.tsx'), join('src', 'wizard', 'Wizard.tsx')]);
+    assert.deepStrictEqual(dated, [join('src', 'App.tsx'), join('src', 'change-sheet', 'ChangeSheet.tsx'), join('src', 'day-detail', 'SessionSheet.tsx'), join('src', 'deck', 'Deck.tsx'), join('src', 'goal-sheet', 'GoalSheet.tsx'), join('src', 'mile-sheet', 'MileSheet.tsx'), join('src', 'program-list', 'Programs.tsx'), join('src', 'progress', 'Progress.tsx'), join('src', 'random-workout', 'RandomWorkout.tsx'), join('src', 'rest-sheet', 'RestSheet.tsx'), join('src', 'run-recorder', 'LiveBar.tsx'), join('src', 'run-recorder', 'RecordingScreen.tsx'), join('src', 'run-recorder', 'RunRecorder.tsx'), join('src', 'this-week', 'ThisWeek.tsx'), join('src', 'wizard', 'Wizard.tsx')]);
     assert.doesNotMatch(all, /Date\.now\(\)\s*-|-\s*Date\.now\(\)/, 'no span of time is taken from the date');
   });
 });

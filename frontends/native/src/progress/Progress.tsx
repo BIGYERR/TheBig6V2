@@ -13,6 +13,7 @@ import { asyIcon } from '@ia/core/engine/icons.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';
+import { BarSpace } from '../run-recorder/LiveBar';
 import { Glow } from '../this-week/marks';
 import { CardTitle, DotChartCard, LedgerCards, RunCard } from './ChartCards';
 import { paint } from './paint';
@@ -80,6 +81,8 @@ export function Progress({ palette: p, store, state: st, say }: {
             {v.estimator && <Estimator palette={p} state={st} unit={estimatorUnit(store)} />}
           </>
         )}
+        {/* The live bar's room over the tab bar, while a run is going (D272 Amendment 4). */}
+        <BarSpace />
       </ScrollView>
     </View>
   );

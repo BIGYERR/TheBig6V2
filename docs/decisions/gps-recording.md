@@ -107,7 +107,7 @@
   ("i like A lets try that one out"), the recording screen as R2 with R3's splits underneath ("i concur"), and "we dont
   need any cardio cards if we are going with A since the cardio and lift blocks are seperate and we are placing the
   record button on it". Awaiting Mario on the calls at the end. **Bump:** Mario picks at the build (MINOR recommended:
-  a new capability, no program output moves). **Shipped:** items 1, 2, 6 and 7 as Amendments 1 and 2 left them in v0.258.0 (2026-11-08, with D276: the run card and the lift card, Record run opening D267's recorder); items 3 to 5 (R2 over R3, Save, the gate) are built in the Expo app alone (Post-v0.263.0, 2026-12-03, the entry at this file's end), but the live bar and "Back to your run", which are its second session's. This is D267's stage 2.
+  a new capability, no program output moves). **Shipped:** items 1, 2, 6 and 7 as Amendments 1 and 2 left them in v0.258.0 (2026-11-08, with D276: the run card and the lift card, Record run opening D267's recorder); items 3 to 5 (R2 over R3, Save, the gate) are built in the Expo app alone (Post-v0.263.0, 2026-12-03, its first session's entry near this file's end), and the live bar and "Back to your run" in its second session (Post-v0.263.0, 2026-12-04, the entry at this file's end). This is D267's stage 2.
 - **The designs:** the canvas "This Week hero drafts" (https://claude.ai/artifact/1km7jKQuQTDrdVQ71roHaH), board A
   (clickable, the recorder inside it) and boards R2 and R3; week 10 Friday of HALF_MANNY.
 - **The measure (2026-11-05, on v0.255.2):**
@@ -318,7 +318,7 @@
 - **Tests (when built, hand oracles):** the bar shows for `recording` and `paused` with the recorder minimized and for
   no other state; its words for a run named Recovery Run at 754 s are "Recording", "Recovery Run", "12:34", and paused
   "Paused" with the same time; 3,725 s reads "1:02:05"; the room under This Week's cards is 96 with no bar and 160 with it.
-- **Shipped:** not yet (the recording screen's second build session, phase 4).
+- **Shipped:** built in the Expo app, Post-v0.263.0 (2026-12-04, the recording screen's second build session, the entry at this file's end); committed on `chat/live-bar`, not yet pushed.
 
 ## D293 P-GPSSMOOTH: the recorder counts a fix only once it stands 10 m from the last one kept (proposed 2026-11-17, revised the same day, concurred 2026-11-18)
 
@@ -664,3 +664,83 @@
   them, and put back: `278ba57f3f6a…575af3` again. The three run files the session left were deleted and the beta's
   location and motion permissions on the simulator reset. Nothing of his reached a tracked file.
 - **Release:** pushed to `dev` on Mario's word (2026-12-03, "resolve friction and push"); merged 2026-12-03 as pull request 91 (main a291b67, pipeline run 47256062677). No version moves; the merge uploaded IA Next 0.263.0 (136), processed. Mario's word on 136 on his phone, 2026-12-04: "All good!".
+
+## The recording screen in the Expo app, its second session: the live bar and "Back to your run" (D272 item 3 with Amendments 2 and 4, carried; 2026-12-04)
+
+- **Date:** 2026-12-04, Post-v0.263.0, phase 4 of the React Native migration (`MIGRATION.md`), the recording
+  screen's second of two build sessions. **Ruled by:** nothing new is ruled, and no D-code is issued. D272 item 3's
+  bar and card button, Amendment 2's opening and Amendment 4's look are built as ruled. What the rulings left to the
+  session is listed below, each the session's own call, put to Mario with the measure
+  (`tests/measure/native-live-bar_today.md`) and his to overrule: "Concur, build it". **Bump:** none: `index.html`
+  and `ia-version` do not move.
+- **What is built:**
+  1. **The live bar** (`frontends/native/src/run-recorder/LiveBar.tsx`, its rules `live-run.ts`): a pill over the
+     tab bar, Quiet, on every tab while a run is recording or paused with the recorder minimized, and nowhere else.
+     52 high with corners of 26, its sides in line with the tab bar's and its foot 12 above the tab bar's top; the
+     dot, or paused the pause mark, the state word, the run's name cut with an ellipsis when long, the moving time
+     and a chevron, in the amendment's sizes; the tab bar's own ground, edge and shadow, the dot the only signal.
+     It comes in over 240 ms from 8 below and clear once the recorder's close has ended, the dot pulses to 35% and
+     back every 1.2 s, a press scales it to 0.98, and under Reduce Motion it does neither. Its label: "Back to your
+     run. Recording, 12:34."
+  2. **The card's button** on the day whose run is going reads **"Back to your run · 12:34"**, the time the bar's
+     own second. Every other card keeps its own words. Can't run? (D249) is built in neither app, so there is
+     nothing to take off the card while it records.
+  3. **A tap opens the recorder out of the bar** (`BarOpening.tsx`) with Amendment 2's numbers and no card copy:
+     the bar's own box, on the bar's ground and corners, lifts for 168 ms and opens over 420 ms. **Minimize closes
+     it into the run card** where This Week shows that card, under a copy of it, and the bar comes in again.
+  4. **The room under each tab grows by 64 while the bar shows:** This Week's 96 becomes 160, and Programs,
+     Progress and Bugs take the same 64 at the foot of their scrolls.
+  5. **How the app learns a run is going.** The recording screen tells the app as it starts to close: Minimize
+     hands over the run's lines, Back from any other screen, Save and Delete hand over none. Where no screen was
+     open to tell it, the module is asked (`status`, then the run's file): as the shell is built, which is the
+     launch with a run still going, on each return to the front, and as the Bugs tab's test bench closes. The bar
+     keeps the file's Start, Pause and Resume marks alone: core takes the run's state and its moving time from the
+     marks and the clock, so the bar's clock is the recorder's own.
+- **What the session sited, and why:**
+  - *Opened from the bar with no card to close into* (another tab, another day or week of This Week, the card
+    scrolled off the screen), the recorder closes where it opened, into the bar's place. The amendment's words are
+    for the card This Week shows.
+  - *The toast rises by the bar's 64* while the bar shows, so it stands over the bar and not across it.
+  - *A run the test bench started shows no bar.* It has no day and no name; the bench's row on Bugs is its way
+    back. The bar is the kept run's (`ia_run_day`), and only while the module records that run.
+  - *The recorder a card opens is left as it was built* (`RecordOpening.tsx`): it opens out of its card and closes
+    into it. The bar's recorder has an opening of its own, the same motion line for line.
+  - *The run's name is read, not stored:* the card's own title for the kept day (`runName`), off the program in
+    hand, or the stored program of the kept id when another is in hand.
+  - *A run kept on a day This Week draws no card for* (a start date moved after the run began) still opens, under
+    its name, with no when line.
+  - *The bar's ground lets a little through,* as the tab bar's does: both are the token `nav`.
+- **Does not change:** today's app and the page (`index.html` is the build of its sources, unmoved);
+  `core/` (nothing under it is edited; `core/src/gps/track.ts` and `tests/measure/gps-recording_*` are the open GPS
+  chat's); every golden record of stored state (the bar stores nothing); the recorder's screens, its rules and its
+  writes; the recorder a card opens; the Bugs row's test bench; the signing profiles and the secrets.
+- **The words that are new:** Recording and Paused on the bar (the recorder's own pill words, without its dot),
+  "Back to your run · 12:34" on the card's button, and the bar's label "Back to your run. Recording, 12:34." (or
+  "Paused"). All three are the board's and the amendment's.
+- **Tests:** `tests/unit/native-live-bar.test.ts` and `tests/integration/native-live-bar.test.ts` (new; the
+  amendment's oracles typed by hand: Recovery Run at 754 s, the same paused, 3,725 s as 1:02:05, the room 96 and
+  160; the bar's and the card's name held equal on real programs through the beta's own launch); one changed
+  assertion in `tests/unit/native-shell.test.ts` (the files that read the date now count `LiveBar.tsx`, whose
+  clock is the recorder's own). A break per rule: `tests/measure/native-live-bar_breaks.md`.
+- **The look:** `tests/measure/native-live-bar_look.md`. Every state was read beside the board's bar drawn by
+  WebKit before a setting was changed, and none was: one build. The bar's box is the board's exactly, and every
+  part stands within 0.7 of a point of the board's, by day and by night.
+- **Not yet seen:** the phone. The simulator has no switch for Reduce Motion, and does not lock.
+- **Proof:** the unit and integration run holds 130 files and 2,909 tests, 2,907 passing and 2 skipped; the two
+  new files hold 48 and 17. On the commit before (564d422, a copy of its tree): the two new files cannot load
+  (`live-run.ts` and `LiveBar.tsx` are not there), and the one assertion changed in `tests/unit/native-shell.test.ts`
+  is red, the file's other 27 tests green. Where the Expo app's packages are not installed (a copy of the tree with
+  the tests' packages alone) the three files pass, 93 tests, and the type check is clean. A break per rule
+  (`tests/measure/native-live-bar_breaks.md`): 280 breaks. One part first, alone (70): 1 let through, any stored
+  program naming the run, closed by a test with two programs stored and red when run again alone. Then the other
+  three parts in three copies at once (210): 2 let through, both of what the module answers (a run it names and no
+  longer records; another run it records while the kept run's file is still on the phone), closed by two more
+  cases of one test that reads `live-run.ts` alone; that file's 121 breaks run again, 121 red. As it stands: 280 of
+  280 red. Every older list of the app's breaks reads clean against the code (`--check`: 15 lists, 0 texts lost).
+- **The simulator's store:** saved aside before the build (sha256 `278ba57f3f6a…575af3`); the session ran on test
+  phones' keys alone (a fresh HALF_MANNY, then a test plan whose run is named Long Slow Distance (LSD));
+  `fa3acb894f44…da9ee6` after them, and put back: `278ba57f3f6a…575af3` again. Both test runs were deleted in the
+  app, no run file was left, and the beta's location and motion permissions on the simulator were reset. Nothing of
+  Mario's was read.
+- **Release:** committed on `chat/live-bar` (2026-12-04); not yet pushed. No version moves; the merge uploads the
+  next IA Next build.
