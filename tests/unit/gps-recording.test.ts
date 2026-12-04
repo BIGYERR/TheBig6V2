@@ -352,6 +352,8 @@ describe('the pace guard a session gives (D272 item 3, Amendment 3)', () => {
 
   test('a target with no ceiling gives the target only, on Race Day and on any other run', () => {
     assert.deepEqual(runGuard('RACE DAY — Half Marathon', { k: 'dist', mi: 13.1, tgt: 540 } as never), { kind: 'tgt', tgt: 540, cap: null });
+    // The engine names a race plan's last run "Long Run — RACE DAY": no ceiling, so the target only, Long Run or not.
+    assert.deepEqual(runGuard('Long Run — RACE DAY', { k: 'dist', mi: 13.1, tgt: 730 } as never), { kind: 'tgt', tgt: 730, cap: null });
     assert.deepEqual(runGuard('Steady Run', { k: 'dist', mi: 3, tgt: 800 } as never), { kind: 'tgt', tgt: 800, cap: null });
     assert.deepEqual(runGuard('Long Run', { k: 'dist', mi: 8, tgt: 800 } as never), { kind: 'tgt', tgt: 800, cap: null });
   });
