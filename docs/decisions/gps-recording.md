@@ -281,7 +281,7 @@
 - **Tests (when built, hand oracles in `tests/unit/gps-recording.test.ts`):** `{k:'dist', mi:3, tgt:800}` on a steady
   run gives the target guard at 800 with no ceiling; `{k:'reps_dist', reps:6, m:400, tgt:500}` gives no guard and no
   Save; no dose gives no guard and log fields of `run_dist` and a `M:SS` `run_pace` with no `run_mins`.
-- **Shipped:** built in the Expo app, Post-v0.263.0 (2026-12-03, the recording screen's first build session, the entry at this file's end); pushed to `dev`, not yet merged.
+- **Shipped:** built in the Expo app, Post-v0.263.0 (2026-12-03, the recording screen's first build session, the entry at this file's end); merged as pull request 91 (main a291b67), IA Next 136.
 
 ## D272 Amendment 4: the live bar's look, above the tab bar and quiet (Mario, 2026-11-29)
 
@@ -663,4 +663,4 @@
   fresh HALF_MANNY) for the guard, the summary, Delete, the kept run and a Speed Run; `829603b2c1e6…219678` after
   them, and put back: `278ba57f3f6a…575af3` again. The three run files the session left were deleted and the beta's
   location and motion permissions on the simulator reset. Nothing of his reached a tracked file.
-- **Release:** pushed to `dev` on Mario's word (2026-12-03, "resolve friction and push"); not yet merged. No version moves; the merge uploads the next IA Next build.
+- **Release:** pushed to `dev` on Mario's word (2026-12-03, "resolve friction and push"); merged 2026-12-03 as pull request 91 (main a291b67, pipeline run 47256062677). No version moves; the merge uploaded IA Next 0.263.0 (136), processed. Mario's word on 136 on his phone, 2026-12-04: "All good!".

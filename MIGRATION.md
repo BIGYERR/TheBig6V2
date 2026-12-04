@@ -418,7 +418,8 @@ Each phase starts only on Mario's GO, one phase step per session.
   them (`docs/decisions/gps-recording.md`, the entry at its end). Core holds the guard's kind and the log fields
   (`core/src/gps/run-log.ts`); the entry keeps the run's file id (`run_gps`); the day a run belongs to is kept under
   `ia_run_day` in the beta's own store. The Bugs row stays the test bench. Seen on the simulator beside THE MOCKUP
-  drawn by WebKit; not yet on his phone. Phase 4: two of its six sessions built, four left (the live bar, the watch
+  drawn by WebKit. Merged 2026-12-03 (pull request 91, main a291b67, pipeline run 47256062677, IA Next 136
+  processed); his phone on 136, 2026-12-04: "All good!". Phase 4: two of its six sessions built, four left (the live bar, the watch
   import's read and its guided setup, the Profile page), then its exit gate.
 - **Next:** phase 4's next session, the recording screen's second: the live bar and "Back to your run" (D272
   Amendment 4). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
