@@ -418,10 +418,18 @@ Each phase starts only on Mario's GO, one phase step per session.
   them (`docs/decisions/gps-recording.md`, the entry at its end). Core holds the guard's kind and the log fields
   (`core/src/gps/run-log.ts`); the entry keeps the run's file id (`run_gps`); the day a run belongs to is kept under
   `ia_run_day` in the beta's own store. The Bugs row stays the test bench. Seen on the simulator beside THE MOCKUP
-  drawn by WebKit; not yet on his phone. Phase 4: two of its six sessions built, four left (the live bar, the watch
-  import's read and its guided setup, the Profile page), then its exit gate.
-- **Next:** phase 4's next session, the recording screen's second: the live bar and "Back to your run" (D272
-  Amendment 4). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+  drawn by WebKit. Merged 2026-12-03 (pull request 91, main a291b67, pipeline run 47256062677, IA Next 136
+  processed); his phone on 136, 2026-12-04: "All good!".
+- **The recording screen's second session built (Post-v0.263.0, no version; 2026-12-04, `chat/live-bar`):** the
+  live bar and "Back to your run", as D272 item 3 with Amendments 2 and 4 rule them (`docs/decisions/gps-recording.md`,
+  the entry at its end). A pill over the tab bar on every tab while a run is recording or paused with the recorder
+  minimized; the card's button reads Back to your run with the bar's own time; a tap opens the recorder out of the
+  bar and Minimize closes it into the run card; each tab's room grows by 64. Nothing under `core/` is edited and
+  the bar stores nothing. Seen on the simulator beside the board's bar drawn by WebKit, on one build with no
+  setting changed (`tests/measure/native-live-bar_look.md`); not yet on his phone. Pushed to `dev`
+  2026-12-04, not yet merged. Phase 4: three of its six sessions built, three left (the watch import's read and its guided setup,
+  the Profile page), then its exit gate.
+- **Next:** phase 4's next session, the watch import's read (`docs/decisions/watch-import.md`). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its

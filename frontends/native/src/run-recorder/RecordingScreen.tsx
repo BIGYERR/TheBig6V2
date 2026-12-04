@@ -10,7 +10,7 @@
 // test bench) and recording-rules.ts (what a run opened from a day's card adds), the stored writes record-writes.ts.
 // This file draws, keeps the clock's second, reads the run back when the app returns to the front, hands a GPX to
 // the share sheet and asks the system's question before a run is deleted, as RunRecorder.tsx does for the bench.
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Alert, Animated, AppState, Easing, Pressable, ScrollView, Share as SystemShare, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
@@ -23,9 +23,10 @@ import { doseFromCardio } from '../day-detail/sheet-readers';
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import { Glow, Play } from '../this-week/marks';
 import type { AppGps } from './gps-bridge';
+import { LiveContext } from './LiveBar';
 import { type RecordFrom, type Share, newRecorderState, offersHandLog, recorderGone, recorderPress, recorderResync } from './recorder-screen';
 import { DAY_NAME, RECORDING_COPY, RECORDING_LABEL, type GuardView, type RecordDay, type RecordingButton, type RecordingState, type SplitRow, recordingView } from './recording-model';
-import { type RecordAfter, type RecordingDeps, recordingBack, recordingDelete, recordingKept, recordingOpened, recordingSave } from './recording-rules';
+import { type RecordAfter, type RecordingDeps, goingLines, recordingBack, recordingDelete, recordingKept, recordingOpened, recordingSave } from './recording-rules';
 import { RECORDER_COPY } from './run-recorder-model';
 import { ASK_TITLE } from './RunRecorder';
 
@@ -64,8 +65,12 @@ export function RecordingScreen({ palette: p, gps, store, rec, calm, onClose, on
   const [now, setNow] = useState(() => Date.now());
   // The effort as the athlete set it, or null while the slider is untouched: untouched stores nothing (D219).
   const [effort, setEffort] = useState<number | null>(null);
-  const way = useRef({ onClose, onLeave });
-  way.current = { onClose, onLeave };
+  // As it starts to close the screen tells the app whether its run is still going (D272 Amendment 4): Minimize
+  // hands over the run's lines for the live bar and the card's button; Back from any other screen, Save and Delete
+  // hand over none.
+  const { going } = useContext(LiveContext);
+  const way = useRef({ onClose, onLeave, going });
+  way.current = { onClose, onLeave, going };
   // A call the module answers after the screen has gone changes what the screen held and draws nothing.
   const shown = useRef(true);
   const deps = useRef<RecordingDeps | null>(null);
@@ -88,12 +93,12 @@ export function RecordingScreen({ palette: p, gps, store, rec, calm, onClose, on
       share,
       ask: (text, yes) => Alert.alert(ASK_TITLE, text, [{ text: 'Cancel', style: 'cancel' }, { text: 'OK', onPress: yes }]),
       draw: () => { recordingKept(st, d); if (shown.current) setDraws((n) => n + 1); },
-      closed: () => way.current.onClose(),
+      closed: () => { way.current.going(goingLines(st)); way.current.onClose(); },
       store,
       session: { store, prog: rec.prog, week: rec.week, dayKey: rec.key },
       cardio: rec.cardio,
       day: recordDay(rec),
-      left: (after) => way.current.onLeave(after),
+      left: (after) => { way.current.going(null); way.current.onLeave(after); },
     };
     deps.current = d;
   }

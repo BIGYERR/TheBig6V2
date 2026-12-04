@@ -10,7 +10,7 @@
 // (change-sheet/ChangeChips.tsx: I'm back, the ✕, the check in), the race date and Program Start are handed up to
 // the app as asks (WeekAsk), which draws their sheets over the screen and writes to this app's own store. Random
 // Workout's button carries its counter, read from the store at each draw, and asks the app for its sheet.
-import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,6 +27,9 @@ import { type DayInHand, type DeckOpen, type DeckProgram, deckView, openedDay } 
 import { type RandProgram, randCounter } from '../random-workout/random-screen';
 import type { GrowBox } from '../deck/grow-motion';
 import type { RestAsk, RestProgram } from '../rest-sheet/rest-sheet-model';
+import { BackToRun, LiveContext } from '../run-recorder/LiveBar';
+import { goingOn } from '../run-recorder/live-run';
+import type { GpsLine } from '../run-recorder/run-recorder-model';
 import type { RecordFrom } from '../run-recorder/recorder-screen';
 import { currentWeek } from './week-readers';
 import { BLANK, PLAN_CHANGE_FAILED, type ScreenProgram, drawWeek, launch, launchTitle, midnight, pillArrow, pillParts, tokenOf } from './week-screen';
@@ -247,11 +250,28 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
     if (view) onDeck({ prog: grid, week, dayKey: key, view, warn }, from); else openSheet(week, key);
   };
 
+  // ── The run going with the recorder minimized (D272 item 3 and Amendment 4; run-recorder/live-run.ts) ──
+  // The app tells the screen of it: the room under the cards grows by the live bar's 64, and the card of the run's
+  // own day reads Back to your run with the time. The run card on the screen sets `runCard` as it draws, and the
+  // app asks here for that card's place, so the recorder the bar opened closes into it. Any other day, or another
+  // program, answers with none.
+  const shell = useContext(LiveContext);
+  const runCard = useRef<CardHold | null>(null);
+  runCard.current = null;
+  shell.places.ask = (run, done) => {
+    const at = runCard.current;
+    if (!at || progId !== run.prog || at.k.week !== run.week || at.k.key !== run.key) { done(null); return; }
+    at.measure(done);
+  };
+  const places = shell.places;
+  useEffect(() => () => { places.ask = null; }, [places]);
+  const cardShell: CardShell = { hold: runCard, going: (k) => (k.kind === 'run' ? goingOn(shell.live, progId, k.week, k.key) : null) };
+
   const pillInk = view.pill.cls.includes('recovery');
   const pillWords = pillArrow(pill.text);
   const s = styles;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: p.bg }} contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_ROOM + insets.bottom }} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never">
+    <ScrollView style={{ flex: 1, backgroundColor: p.bg }} contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_ROOM + shell.room + insets.bottom }} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never">
       <View testID="week-header" onLayout={(e: LayoutChangeEvent) => setHeadH(e.nativeEvent.layout.height)} style={{ backgroundColor: p.bg, overflow: 'hidden' }}>
         <Glow width={width} height={headH} top={0} rgb={p.signalRgb} alpha={view.injuryWeek ? 0 : p.glowAlpha} />
         {view.injuryWeek && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(' + p.redRgb + ',0.07)', borderTopWidth: 3, borderTopColor: p.red }]} />}
@@ -322,9 +342,11 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
           <Text testID="week-launch-failed" style={[s.failed, { color: p.muted }]}>{PLAN_CHANGE_FAILED}</Text>
         )}
 
+        <CardContext.Provider value={cardShell}>
         <View style={s.days}>
           {view.days && <Days d={view.days} p={p} onPick={pickDay} onStart={startDeck} onReopen={openSheet} onCardio={openSheet} onRecord={record} onRest={(week, key, view) => { if (prog) { hand.own = week; onRest({ prog: prog as unknown as RestProgram, week, dayKey: key, view }); } }} />}
         </View>
+        </CardContext.Provider>
 
         <View style={s.settings}>
           <View style={s.actions}>
@@ -437,6 +459,15 @@ function Col({ c, i, p, onPick }: { c: Column; i: number; p: Palette; onPick: (c
 /** The card a deck opens out of (D275 call 16): where it sits on the screen, and what it shows. */
 export interface DeckFrom { box: GrowBox; card: DayCard }
 
+/** The run card on the screen: what it shows, and its place when asked. */
+interface CardHold { k: DayCard; measure: (done: (from: DeckFrom | null) => void) => void }
+/**
+ * What This Week tells the cards of a run going (D272 item 3, Amendment 4): where the run card leaves its place,
+ * and the marks of the run going on a card's day, or null. A copy of a card, drawn outside This Week, is told nothing.
+ */
+interface CardShell { hold: { current: CardHold | null } | null; going: (k: DayCard) => readonly GpsLine[] | null }
+const CardContext = createContext<CardShell>({ hold: null, going: () => null });
+
 /**
  * A card of the day. With `copy` it is the copy the deck opens out of (grow-motion.ts growCopy): its label, name and
  * summary on no ground of its own, without its skip pill, its button or Reopen.
@@ -468,6 +499,19 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
     if (!el) { onRecord(k.week, k.key, head, null); return; }
     el.measureInWindow((x, y, w, h) => onRecord(k.week, k.key, head, w > 0 && h > 0 ? { box: { t: y, l: x, w, h }, card: k } : null));
   };
+  // The run card leaves its place where This Week can hand it to the app, and learns whether its run is going.
+  const told = useContext(CardContext);
+  const going = copy ? null : told.going(k);
+  if (told.hold && !copy && k.kind === 'run') {
+    told.hold.current = {
+      k,
+      measure: (done) => {
+        const el = box.current;
+        if (!el) { done(null); return; }
+        el.measureInWindow((x, y, w, h) => done(w > 0 && h > 0 ? { box: { t: y, l: x, w, h }, card: k } : null));
+      },
+    };
+  }
   const off = !!(k.skip && k.skip.on);
   const bt = k.button;
   const btColor = bt ? (bt.sunk ? p.muted : bt.glow ? p.onSignal : p.text) : p.text;
@@ -533,7 +577,7 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
             ]}
           >
             {bt.act === 'record' ? <RecDot color={btColor} /> : bt.act === 'deck' ? <Play color={btColor} /> : null}
-            <Text style={[bt.glow ? s.btnGlowText : s.btnText, { color: btColor }]}>{bt.text}</Text>
+            <Text style={[bt.glow ? s.btnGlowText : s.btnText, { color: btColor }]}>{going && bt.act === 'record' && starts ? <BackToRun marks={going} or={bt.text} /> : bt.text}</Text>
           </Pressable>
         )}
       </View>
