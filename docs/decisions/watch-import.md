@@ -732,5 +732,9 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
 - **Not yet seen:** the phone, and the signed release under a profile that allows HealthKit.
 - **Not built, the second session's:** the guided setup (Amendment 3: the card on This Week, Steps, the Checklist,
   the pick of the watch). **After it:** the Profile page (D298).
+- **The profile steps, done by Mario 2026-12-04** ("done!"): HealthKit ticked on the App ID, the profile made again,
+  the secret `IOS_PROFILE_NEXT_APP` replaced (updated 2026-12-04T21:50:08Z by `gh secret list`, which shows names and
+  dates and never contents). The profile he downloaded names `com.apple.developer.healthkit` on 3 lines, by his own
+  run of `security cms -D` piped to `grep -c`.
 - **Release:** committed on `chat/watch-read`, 2026-12-04; not pushed. No version moves; the merge uploads the next
-  IA Next build once the app's profile allows HealthKit.
+  IA Next build.

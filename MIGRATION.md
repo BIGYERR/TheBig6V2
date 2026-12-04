@@ -437,8 +437,9 @@ Each phase starts only on Mario's GO, one phase step per session.
   watch on the run card and Your run is in.; a plain Your watch block first on Bugs, whose Allow opens iOS's Health
   sheet. Seen on the simulator, a run read out of Health itself end to end (`tests/measure/native-watch-import_look.md`);
   not yet on his phone, where the workout check with a pause in the run is the first step
-  (`tests/measure/watch-import_beta-read.md`, section C). **Before the merge:** his three HealthKit profile steps
-  (`frontends/native/README.md`, HealthKit on the App ID), or the beta's upload job stops and names them. Phase 4:
+  (`tests/measure/watch-import_beta-read.md`, section C). His three HealthKit profile steps
+  (`frontends/native/README.md`, HealthKit on the App ID) are done, 2026-12-04: the app's profile secret is replaced and
+  the profile names HealthKit. Phase 4:
   four of its six sessions built, two left (the guided setup, the Profile page), then its exit gate.
 - **Next:** phase 4's next session, the watch import's guided setup (D292 Amendment 3, `docs/decisions/watch-import.md`). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
