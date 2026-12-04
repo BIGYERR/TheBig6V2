@@ -150,148 +150,141 @@ Written by `node tests/measure/native-run-recorder_breaks.mjs` (read-only here; 
 | 141 | `RunRecorder.tsx` | Back presses nothing | **1** | 1 | unit/native-run-recorder 1 |
 | 142 | `RunRecorder.tsx` | a button presses Start whatever it is | **1** | 1 | unit/native-run-recorder 1 |
 | 143 | `RunRecorder.tsx` | a past run opens nothing | **1** | 1 | unit/native-run-recorder 1 |
-| 144 | `RunRecorder.tsx` | Ran without the phone? goes nowhere | **1** | 1 | unit/native-run-recorder 1 |
-| 145 | `RunRecorder.tsx` | Ran without the phone? is always drawn | **1** | 1 | unit/native-run-recorder 1 |
-| 146 | `RunRecorder.tsx` | the message line is always drawn | **1** | 1 | unit/native-run-recorder 1 |
-| 147 | `RunRecorder.tsx` | the splits are drawn with none | **1** | 1 | unit/native-run-recorder 1 |
-| 148 | `RunRecorder.tsx` | the past runs are drawn with none | **1** | 1 | unit/native-run-recorder 1 |
-| 149 | `RunRecorder.tsx` | the workout is not drawn above the clock | **1** | 2 | unit/native-run-recorder 2 |
-| 150 | `RunRecorder.tsx` | the when line is not the rule's | **1** | 1 | unit/native-run-recorder 1 |
-| 151 | `RunRecorder.tsx` | the title is not the rule's | **1** | 1 | unit/native-run-recorder 1 |
-| 152 | `RunRecorder.tsx` | the hand log link reads other words | **1** | 1 | unit/native-run-recorder 1 |
-| 153 | `RunRecorder.tsx` | the draw is not the model's | **1** | 1 | unit/native-run-recorder 1 |
-| 154 | `RunRecorder.tsx` | the screen does not open the channel | **1** | 1 | unit/native-run-recorder 1 |
-| 155 | `RunRecorder.tsx` | the clock ticks twice a second | **1** | 1 | unit/native-run-recorder 1 |
-| 156 | `RunRecorder.tsx` | the run is read back as the app goes behind | **1** | 1 | unit/native-run-recorder 1 |
-| 157 | `RunRecorder.tsx` | the run is not read back on the app's return | **1** | 1 | unit/native-run-recorder 1 |
-| 158 | `RunRecorder.tsx` | the clock ticks on after the screen | **1** | 1 | unit/native-run-recorder 1 |
-| 159 | `RunRecorder.tsx` | the app's return is listened for after the screen | **1** | 1 | unit/native-run-recorder 1 |
-| 160 | `RunRecorder.tsx` | the channel stays open after the screen | **1** | 1 | unit/native-run-recorder 1 |
-| 161 | `RunRecorder.tsx` | location stays on after the screen | **1** | 1 | unit/native-run-recorder 1 |
-| 162 | `RunRecorder.tsx` | an answer after the screen is drawn | **1** | 1 | unit/native-run-recorder 1 |
-| 163 | `RunRecorder.tsx` | the question stands under another name | **1** | 1 | unit/native-run-recorder 1 |
-| 164 | `RunRecorder.tsx` | the question puts OK first | **1** | 1 | unit/native-run-recorder 1 |
-| 165 | `RunRecorder.tsx` | Cancel deletes | **1** | 1 | unit/native-run-recorder 1 |
-| 166 | `RunRecorder.tsx` | the shared run is written outside the cache | **2** | 2 | unit/native-run-recorder 1, unit/native-shell 1 |
-| 167 | `RunRecorder.tsx` | the shared run is not written | **2** | 2 | unit/native-run-recorder 1, unit/native-shell 1 |
-| 168 | `RunRecorder.tsx` | the share sheet is handed no file | **2** | 2 | unit/native-run-recorder 1, unit/native-shell 1 |
-| 169 | `RunRecorder.tsx` | a share is never said to have ended | **1** | 1 | unit/native-run-recorder 1 |
-| 170 | `RunRecorder.tsx` | a share that throws is not said to have failed | **1** | 1 | unit/native-run-recorder 1 |
-| 171 | `RunRecorder.tsx` | the band's edge stands 13 under the title | **1** | 1 | unit/native-run-recorder 1 |
-| 172 | `RunRecorder.tsx` | Back's word stands on its own line height | **1** | 1 | unit/native-run-recorder 1 |
-| 173 | `RunRecorder.tsx` | Back is no pill | **1** | 1 | unit/native-run-recorder 1 |
-| 174 | `RunRecorder.tsx` | the title stands hard under the when line | **1** | 1 | unit/native-run-recorder 1 |
-| 175 | `RunRecorder.tsx` | the clock is 48 | **1** | 1 | unit/native-run-recorder 1 |
-| 176 | `RunRecorder.tsx` | the clock stands 5 high in its line | **1** | 1 | unit/native-run-recorder 1 |
-| 177 | `RunRecorder.tsx` | the first row's figures are 18 | **1** | 2 | unit/native-run-recorder 2 |
-| 178 | `RunRecorder.tsx` | the first row stands 2 short | **1** | 1 | unit/native-run-recorder 1 |
-| 179 | `RunRecorder.tsx` | the second row's figures are 24 | **1** | 2 | unit/native-run-recorder 2 |
-| 180 | `RunRecorder.tsx` | the buttons are 48 tall | **1** | 1 | unit/native-run-recorder 1 |
-| 181 | `RunRecorder.tsx` | the buttons have 11 of room | **1** | 1 | unit/native-run-recorder 1 |
-| 182 | `RunRecorder.tsx` | the parts stand 16 apart | **1** | 1 | unit/native-run-recorder 1 |
-| 183 | `RunRecorder.tsx` | the figures stand 14 apart | **1** | 1 | unit/native-run-recorder 1 |
-| 184 | `RunRecorder.tsx` | a label stands hard over its figure | **1** | 1 | unit/native-run-recorder 1 |
-| 185 | `RunRecorder.tsx` | the hand log link is short of 44 | **1** | 2 | unit/native-run-recorder 2 |
-| 186 | `RunRecorder.tsx` | the hand log link is not underlined | **1** | 2 | unit/native-run-recorder 2 |
-| 187 | `RunRecorder.tsx` | a split's line is the face's own | **1** | 1 | unit/native-run-recorder 1 |
-| 188 | `RunRecorder.tsx` | a past run's pill is 39.7 tall | **1** | 1 | unit/native-run-recorder 1 |
-| 189 | `RunRecorder.tsx` | Back's pill is clear | **1** | 1 | unit/native-run-recorder 1 |
-| 190 | `RunRecorder.tsx` | the when line is as bright as the title | **1** | 2 | unit/native-run-recorder 2 |
-| 191 | `RunRecorder.tsx` | the header is the page's ground | **1** | 1 | unit/native-run-recorder 1 |
-| 192 | `RunRecorder.tsx` | the scroll ends hard on the last line | **1** | 1 | unit/native-run-recorder 1 |
-| 193 | `RunRecorder.tsx` | the Bugs row reads another name | **1** | 1 | unit/native-run-recorder 1 |
-| 194 | `RunRecorder.tsx` | the Bugs row has no note | **1** | 1 | unit/native-run-recorder 1 |
-| 195 | `RunRecorder.tsx` | the Bugs row's button says Start | **1** | 1 | unit/native-run-recorder 1 |
-| 196 | `RunRecorder.tsx` | the Bugs row's button opens nothing | **1** | 1 | unit/native-run-recorder 1 |
-| 197 | `RecordOpening.tsx` | a way out is taken while it still opens | **1** | 1 | unit/native-run-recorder 1 |
-| 198 | `RecordOpening.tsx` | the hand log opens before the recorder has gone | **1** | 1 | unit/native-run-recorder 1 |
-| 199 | `RecordOpening.tsx` | the hand log never opens | **1** | 1 | unit/native-run-recorder 1 |
-| 200 | `RecordOpening.tsx` | the app is never told it closed | **1** | 1 | unit/native-run-recorder 1 |
-| 201 | `RecordOpening.tsx` | a still recorder plays the close | **1** | 1 | unit/native-run-recorder 1 |
-| 202 | `RecordOpening.tsx` | the close is not played | **1** | 1 | unit/native-run-recorder 1 |
-| 203 | `RecordOpening.tsx` | it moves under Reduce Motion | **1** | 1 | unit/native-run-recorder 1 |
-| 204 | `RecordOpening.tsx` | it moves with no card to open out of | **1** | 1 | unit/native-run-recorder 1 |
-| 205 | `RecordOpening.tsx` | Ran without the phone? closes and no more | **1** | 1 | unit/native-run-recorder 1 |
-| 206 | `RecordOpening.tsx` | Back does not close into the card | **1** | 1 | unit/native-run-recorder 1 |
-| 207 | `RecordOpening.tsx` | the recorder opens under the test bench's words | **1** | 1 | unit/native-run-recorder 1 |
-| 208 | `RecordOpening.tsx` | the recorder opens without the run's workout | **1** | 1 | unit/native-run-recorder 1 |
-| 209 | `RecordOpening.tsx` | the words over it are another run's title | **1** | 1 | unit/native-run-recorder 1 |
-| 210 | `RecordOpening.tsx` | a tap lands while it moves | **1** | 1 | unit/native-run-recorder 1 |
-| 211 | `RecordOpening.tsx` | the lift waits 16 ms | **1** | 1 | unit/native-run-recorder 1 |
-| 212 | `RecordOpening.tsx` | it opens before it lifts | **1** | 1 | unit/native-run-recorder 1 |
-| 213 | `RecordOpening.tsx` | the frame opens from the screen's corner | **1** | 1 | unit/native-run-recorder 1 |
-| 214 | `RecordOpening.tsx` | the copy of the card draws its buttons | **1** | 1 | unit/native-run-recorder 1 |
-| 215 | `RecordOpening.tsx` | the copy of the card stays over the open recorder | **1** | 1 | unit/native-run-recorder 1 |
-| 216 | `RecordOpening.tsx` | a still recorder is drawn on no ground | **1** | 1 | unit/native-run-recorder 1 |
-| 217 | `ThisWeek.tsx` | Record run is offered on a build with no recorder | **1** | 1 | unit/native-run-recorder 1 |
-| 218 | `ThisWeek.tsx` | Record run opens the hand log | **2** | 2 | unit/native-cardio-sheet 1, unit/native-run-recorder 1 |
-| 219 | `ThisWeek.tsx` | Record run opens the deck | **2** | 2 | unit/native-cardio-sheet 1, unit/native-run-recorder 1 |
-| 220 | `ThisWeek.tsx` | the recorder opens under the card's label | **1** | 1 | unit/native-run-recorder 1 |
-| 221 | `ThisWeek.tsx` | the recorder opens with no when line | **1** | 1 | unit/native-run-recorder 1 |
-| 222 | `ThisWeek.tsx` | a card with no place records nothing | **1** | 1 | unit/native-run-recorder 1 |
-| 223 | `ThisWeek.tsx` | Record run hands on no place for the card | **1** | 1 | unit/native-run-recorder 1 |
-| 224 | `ThisWeek.tsx` | the day's cards are handed no recorder | **1** | 1 | unit/native-run-recorder 1 |
-| 225 | `ThisWeek.tsx` | a card is handed no recorder | **1** | 1 | unit/native-run-recorder 1 |
-| 226 | `ThisWeek.tsx` | the run recorded carries no workout | **1** | 1 | unit/native-run-recorder 1 |
-| 227 | `ThisWeek.tsx` | Ran without the phone? opens the whole day | **1** | 1 | unit/native-run-recorder 1 |
-| 228 | `ThisWeek.tsx` | the run recorded carries another week's day | **1** | 1 | unit/native-run-recorder 1 |
-| 229 | `ThisWeek.tsx` | Record run records with no program in hand | **1** | 1 | unit/native-run-recorder 1 |
-| 230 | `App.tsx` | This Week is handed a recorder on a build with none | **1** | 1 | unit/native-run-recorder 1 |
-| 231 | `App.tsx` | Record run opens nothing | **1** | 1 | unit/native-run-recorder 1 |
-| 232 | `App.tsx` | the recorder forgets the card it opened out of | **1** | 1 | unit/native-run-recorder 1 |
-| 233 | `App.tsx` | the recorder out of a card moves under Reduce Motion | **1** | 1 | unit/native-run-recorder 1 |
-| 234 | `App.tsx` | the recorder out of a card is never taken away | **1** | 1 | unit/native-run-recorder 1 |
-| 235 | `App.tsx` | This Week does not shrink under the recorder | **1** | 1 | unit/native-run-recorder 1 |
-| 236 | `App.tsx` | the recorder out of a card is drawn under the tab bar's screens | **1** | 1 | unit/native-run-recorder 1 |
-| 237 | `App.tsx` | the Bugs row is drawn on a build with no recorder | **1** | 1 | unit/native-run-recorder 1 |
-| 238 | `App.tsx` | the Bugs row opens nothing | **1** | 1 | unit/native-run-recorder 1 |
-| 239 | `App.tsx` | the test bench opens under a card's words | **1** | 1 | unit/native-run-recorder 1 |
-| 240 | `App.tsx` | the test bench cannot be closed | **1** | 1 | unit/native-run-recorder 1 |
-| 241 | `Bugs.tsx` | the Bugs row is drawn with no recorder to open | **2** | 2 | unit/native-bugs-tab 1, unit/native-run-recorder 1 |
-| 242 | `Bugs.tsx` | the Bugs row stands above Engine | **2** | 2 | unit/native-bugs-tab 1, unit/native-run-recorder 1 |
-| 243 | `IAGps.swift` | a run stops when the phone locks | **1** | 1 | unit/native-run-recorder 1 |
-| 244 | `IAGps.swift` | iOS may pause the fixes by itself | **1** | 2 | unit/native-run-recorder 2 |
-| 245 | `IAGps.swift` | the fixes are coarse | **1** | 2 | unit/native-run-recorder 2 |
-| 246 | `IAGps.swift` | a fix every 10 m only | **1** | 2 | unit/native-run-recorder 2 |
-| 247 | `IAGps.swift` | location is asked for always | **1** | 2 | unit/native-run-recorder 2 |
-| 248 | `IAGps.swift` | a fix is not written to the run's file | **1** | 1 | unit/native-run-recorder 1 |
-| 249 | `IAGps.swift` | fixes are sent while the app is behind | **1** | 2 | unit/native-run-recorder 2 |
-| 250 | `IAGps.swift` | a step reading is written with no run | **1** | 1 | unit/native-run-recorder 1 |
-| 251 | `IAGps.swift` | the steps are counted from the phone's day | **1** | 2 | unit/native-run-recorder 2 |
-| 252 | `IAGps.swift` | the pause mark is written twice | **1** | 2 | unit/native-run-recorder 2 |
-| 253 | `IAGps.swift` | the finish mark is not written | **1** | 1 | unit/native-run-recorder 1 |
-| 254 | `IAGps.swift` | the sensors run on after Finish | **1** | 1 | unit/native-run-recorder 1 |
-| 255 | `IAGps.swift` | the file stays open after Finish | **1** | 1 | unit/native-run-recorder 1 |
-| 256 | `IAGps.swift` | the blue pill stays after Finish | **1** | 1 | unit/native-run-recorder 1 |
-| 257 | `IAGps.swift` | a run is kept in another folder | **1** | 2 | unit/native-run-recorder 2 |
-| 258 | `IAGps.swift` | a run is kept in Documents | **1** | 2 | unit/native-run-recorder 2 |
-| 259 | `IAGps.swift` | a call can name any file | **1** | 2 | unit/native-run-recorder 2 |
-| 260 | `IAGps.swift` | a run id may hold a path | **1** | 2 | unit/native-run-recorder 2 |
-| 261 | `IAGps.swift` | the run recording can be deleted | **1** | 1 | unit/native-run-recorder 1 |
-| 262 | `IAGps.swift` | the lines run together in the file | **1** | 1 | unit/native-run-recorder 1 |
-| 263 | `IAGps.swift` | a refusal answers ok | **1** | 1 | unit/native-run-recorder 1 |
-| 264 | `IAGps.swift` | Finish answers with no id | **1** | 1 | unit/native-run-recorder 1 |
-| 265 | `IAGps.swift` | a read answers with no text | **1** | 1 | unit/native-run-recorder 1 |
-| 266 | `IAGps.swift` | a status names no run | **1** | 2 | unit/native-run-recorder 2 |
-| 267 | `IAGps.swift` | the run starts before permission is given | **1** | 2 | unit/native-run-recorder 2 |
-| 268 | `IAGps.swift` | a refused permission is not told | **1** | 1 | unit/native-run-recorder 1 |
-| 269 | `IAGps.swift` | the events go nowhere | **1** | 1 | unit/native-run-recorder 1 |
-| 270 | `IAGpsModule.swift` | a call runs off the main queue | **1** | 1 | unit/native-run-recorder 1 |
-| 271 | `IAGpsModule.swift` | a call has another name | **1** | 1 | unit/native-run-recorder 1 |
-| 272 | `IAGpsModule.swift` | Resume is wired to Pause | **1** | 1 | unit/native-run-recorder 1 |
-| 273 | `IAGpsModule.swift` | the event has another name | **1** | 1 | unit/native-run-recorder 1 |
-| 274 | `IAGpsModule.swift` | the event is sent under another name | **1** | 1 | unit/native-run-recorder 1 |
-| 275 | `IAGpsModule.swift` | the module has another name | **1** | 1 | unit/native-run-recorder 1 |
-| 276 | `IAGpsModule.swift` | read takes no id | **1** | 1 | unit/native-run-recorder 1 |
-| 277 | `expo-module.config.json` | Expo is told of another module | **1** | 1 | unit/native-run-recorder 1 |
-| 278 | `IAGps.podspec` | the module links no Core Motion | **1** | 1 | unit/native-run-recorder 1 |
-| 279 | `IAGps.podspec` | the module asks for iOS 17 | **1** | 1 | unit/native-run-recorder 1 |
-| 280 | `IAGps.podspec` | the module does not depend on Expo's core | **1** | 1 | unit/native-run-recorder 1 |
-| 281 | `app.config.js` | the app gives no reason for location | **1** | 1 | unit/native-run-recorder 1 |
-| 282 | `app.config.js` | the app gives another reason for location | **1** | 1 | unit/native-run-recorder 1 |
-| 283 | `app.config.js` | the app gives no reason for motion | **1** | 1 | unit/native-run-recorder 1 |
-| 284 | `app.config.js` | the app has no location background mode | **1** | 1 | unit/native-run-recorder 1 |
-| 285 | `app.config.js` | the app asks for another background mode too | **1** | 1 | unit/native-run-recorder 1 |
-| 286 | `app.config.js` | the app asks for an entitlement | **1** | 1 | unit/native-run-recorder 1 |
+| 144 | `RunRecorder.tsx` | the message line is always drawn | **1** | 1 | unit/native-run-recorder 1 |
+| 145 | `RunRecorder.tsx` | the splits are drawn with none | **1** | 1 | unit/native-run-recorder 1 |
+| 146 | `RunRecorder.tsx` | the past runs are drawn with none | **1** | 1 | unit/native-run-recorder 1 |
+| 147 | `RunRecorder.tsx` | the when line is not the rule's | **1** | 1 | unit/native-run-recorder 1 |
+| 148 | `RunRecorder.tsx` | the title is not the rule's | **1** | 1 | unit/native-run-recorder 1 |
+| 149 | `RunRecorder.tsx` | the draw is not the model's | **1** | 1 | unit/native-run-recorder 1 |
+| 150 | `RunRecorder.tsx` | the screen does not open the channel | **1** | 1 | unit/native-run-recorder 1 |
+| 151 | `RunRecorder.tsx` | the clock ticks twice a second | **1** | 1 | unit/native-run-recorder 1 |
+| 152 | `RunRecorder.tsx` | the run is read back as the app goes behind | **1** | 1 | unit/native-run-recorder 1 |
+| 153 | `RunRecorder.tsx` | the run is not read back on the app's return | **1** | 1 | unit/native-run-recorder 1 |
+| 154 | `RunRecorder.tsx` | the clock ticks on after the screen | **1** | 1 | unit/native-run-recorder 1 |
+| 155 | `RunRecorder.tsx` | the app's return is listened for after the screen | **1** | 1 | unit/native-run-recorder 1 |
+| 156 | `RunRecorder.tsx` | the channel stays open after the screen | **1** | 1 | unit/native-run-recorder 1 |
+| 157 | `RunRecorder.tsx` | location stays on after the screen | **1** | 1 | unit/native-run-recorder 1 |
+| 158 | `RunRecorder.tsx` | an answer after the screen is drawn | **1** | 1 | unit/native-run-recorder 1 |
+| 159 | `RunRecorder.tsx` | the question stands under another name | **1** | 1 | unit/native-run-recorder 1 |
+| 160 | `RunRecorder.tsx` | the question puts OK first | **1** | 1 | unit/native-run-recorder 1 |
+| 161 | `RunRecorder.tsx` | Cancel deletes | **1** | 1 | unit/native-run-recorder 1 |
+| 162 | `RunRecorder.tsx` | the shared run is written outside the cache | **2** | 2 | unit/native-run-recorder 1, unit/native-shell 1 |
+| 163 | `RunRecorder.tsx` | the shared run is not written | **2** | 2 | unit/native-run-recorder 1, unit/native-shell 1 |
+| 164 | `RunRecorder.tsx` | the share sheet is handed no file | **2** | 2 | unit/native-run-recorder 1, unit/native-shell 1 |
+| 165 | `RunRecorder.tsx` | a share is never said to have ended | **1** | 1 | unit/native-run-recorder 1 |
+| 166 | `RunRecorder.tsx` | a share that throws is not said to have failed | **1** | 1 | unit/native-run-recorder 1 |
+| 167 | `RunRecorder.tsx` | the band's edge stands 13 under the title | **1** | 1 | unit/native-run-recorder 1 |
+| 168 | `RunRecorder.tsx` | Back's word stands on its own line height | **1** | 1 | unit/native-run-recorder 1 |
+| 169 | `RunRecorder.tsx` | Back is no pill | **1** | 1 | unit/native-run-recorder 1 |
+| 170 | `RunRecorder.tsx` | the title stands hard under the when line | **1** | 1 | unit/native-run-recorder 1 |
+| 171 | `RunRecorder.tsx` | the clock is 48 | **1** | 1 | unit/native-run-recorder 1 |
+| 172 | `RunRecorder.tsx` | the clock stands 5 high in its line | **1** | 1 | unit/native-run-recorder 1 |
+| 173 | `RunRecorder.tsx` | the first row's figures are 18 | **1** | 2 | unit/native-run-recorder 2 |
+| 174 | `RunRecorder.tsx` | the first row stands 2 short | **1** | 1 | unit/native-run-recorder 1 |
+| 175 | `RunRecorder.tsx` | the second row's figures are 24 | **1** | 2 | unit/native-run-recorder 2 |
+| 176 | `RunRecorder.tsx` | the buttons are 48 tall | **1** | 1 | unit/native-run-recorder 1 |
+| 177 | `RunRecorder.tsx` | the buttons have 11 of room | **1** | 1 | unit/native-run-recorder 1 |
+| 178 | `RunRecorder.tsx` | the parts stand 16 apart | **1** | 1 | unit/native-run-recorder 1 |
+| 179 | `RunRecorder.tsx` | the figures stand 14 apart | **1** | 1 | unit/native-run-recorder 1 |
+| 180 | `RunRecorder.tsx` | a label stands hard over its figure | **1** | 1 | unit/native-run-recorder 1 |
+| 181 | `RunRecorder.tsx` | a split's line is the face's own | **1** | 1 | unit/native-run-recorder 1 |
+| 182 | `RunRecorder.tsx` | a past run's pill is 39.7 tall | **1** | 1 | unit/native-run-recorder 1 |
+| 183 | `RunRecorder.tsx` | Back's pill is clear | **1** | 1 | unit/native-run-recorder 1 |
+| 184 | `RunRecorder.tsx` | the when line is as bright as the title | **1** | 2 | unit/native-run-recorder 2 |
+| 185 | `RunRecorder.tsx` | the header is the page's ground | **1** | 1 | unit/native-run-recorder 1 |
+| 186 | `RunRecorder.tsx` | the scroll ends hard on the last line | **1** | 1 | unit/native-run-recorder 1 |
+| 187 | `RunRecorder.tsx` | the Bugs row reads another name | **1** | 1 | unit/native-run-recorder 1 |
+| 188 | `RunRecorder.tsx` | the Bugs row has no note | **1** | 1 | unit/native-run-recorder 1 |
+| 189 | `RunRecorder.tsx` | the Bugs row's button says Start | **1** | 1 | unit/native-run-recorder 1 |
+| 190 | `RunRecorder.tsx` | the Bugs row's button opens nothing | **1** | 1 | unit/native-run-recorder 1 |
+| 191 | `RecordOpening.tsx` | a way out is taken while it still opens | **1** | 1 | unit/native-run-recorder 1 |
+| 192 | `RecordOpening.tsx` | the hand log opens before the recorder has gone | **1** | 1 | unit/native-run-recorder 1 |
+| 193 | `RecordOpening.tsx` | the hand log never opens | **1** | 1 | unit/native-run-recorder 1 |
+| 194 | `RecordOpening.tsx` | the app is never told it closed | **1** | 1 | unit/native-run-recorder 1 |
+| 195 | `RecordOpening.tsx` | a still recorder plays the close | **1** | 1 | unit/native-run-recorder 1 |
+| 196 | `RecordOpening.tsx` | the close is not played | **1** | 1 | unit/native-run-recorder 1 |
+| 197 | `RecordOpening.tsx` | it moves under Reduce Motion | **1** | 1 | unit/native-run-recorder 1 |
+| 198 | `RecordOpening.tsx` | it moves with no card to open out of | **1** | 1 | unit/native-run-recorder 1 |
+| 199 | `RecordOpening.tsx` | Ran without the phone? closes and no more | **1** | 1 | unit/native-run-recorder 1 |
+| 200 | `RecordOpening.tsx` | Back does not close into the card | **1** | 1 | unit/native-run-recorder 1 |
+| 201 | `RecordOpening.tsx` | the recorder opens under the test bench's words | **1** | 1 | unit/native-run-recorder 1 |
+| 202 | `RecordOpening.tsx` | the recorder opens without the run's workout | **1** | 1 | unit/native-run-recorder 1 |
+| 203 | `RecordOpening.tsx` | the words over it are another run's title | **1** | 1 | unit/native-run-recorder 1 |
+| 204 | `RecordOpening.tsx` | a tap lands while it moves | **1** | 1 | unit/native-run-recorder 1 |
+| 205 | `RecordOpening.tsx` | the lift waits 16 ms | **1** | 1 | unit/native-run-recorder 1 |
+| 206 | `RecordOpening.tsx` | it opens before it lifts | **1** | 1 | unit/native-run-recorder 1 |
+| 207 | `RecordOpening.tsx` | the frame opens from the screen's corner | **1** | 1 | unit/native-run-recorder 1 |
+| 208 | `RecordOpening.tsx` | the copy of the card draws its buttons | **1** | 1 | unit/native-run-recorder 1 |
+| 209 | `RecordOpening.tsx` | the copy of the card stays over the open recorder | **1** | 1 | unit/native-run-recorder 1 |
+| 210 | `RecordOpening.tsx` | a still recorder is drawn on no ground | **1** | 1 | unit/native-run-recorder 1 |
+| 211 | `ThisWeek.tsx` | Record run is offered on a build with no recorder | **1** | 1 | unit/native-run-recorder 1 |
+| 212 | `ThisWeek.tsx` | Record run opens the hand log | **2** | 2 | unit/native-cardio-sheet 1, unit/native-run-recorder 1 |
+| 213 | `ThisWeek.tsx` | Record run opens the deck | **2** | 2 | unit/native-cardio-sheet 1, unit/native-run-recorder 1 |
+| 214 | `ThisWeek.tsx` | the recorder opens under the card's label | **1** | 1 | unit/native-run-recorder 1 |
+| 215 | `ThisWeek.tsx` | the recorder opens with no when line | **1** | 1 | unit/native-run-recorder 1 |
+| 216 | `ThisWeek.tsx` | a card with no place records nothing | **1** | 1 | unit/native-run-recorder 1 |
+| 217 | `ThisWeek.tsx` | Record run hands on no place for the card | **1** | 1 | unit/native-run-recorder 1 |
+| 218 | `ThisWeek.tsx` | the day's cards are handed no recorder | **1** | 1 | unit/native-run-recorder 1 |
+| 219 | `ThisWeek.tsx` | a card is handed no recorder | **1** | 1 | unit/native-run-recorder 1 |
+| 220 | `ThisWeek.tsx` | the run recorded carries no workout | **1** | 1 | unit/native-run-recorder 1 |
+| 221 | `ThisWeek.tsx` | Ran without the phone? opens the whole day | **1** | 1 | unit/native-run-recorder 1 |
+| 222 | `ThisWeek.tsx` | the run recorded carries another week's day | **1** | 1 | unit/native-run-recorder 1 |
+| 223 | `ThisWeek.tsx` | Record run records with no program in hand | **1** | 1 | unit/native-run-recorder 1 |
+| 224 | `App.tsx` | This Week is handed a recorder on a build with none | **1** | 1 | unit/native-run-recorder 1 |
+| 225 | `App.tsx` | Record run opens nothing | **1** | 1 | unit/native-run-recorder 1 |
+| 226 | `App.tsx` | the recorder forgets the card it opened out of | **1** | 1 | unit/native-run-recorder 1 |
+| 227 | `App.tsx` | the recorder out of a card moves under Reduce Motion | **1** | 1 | unit/native-run-recorder 1 |
+| 228 | `App.tsx` | the recorder out of a card is never taken away | **1** | 1 | unit/native-run-recorder 1 |
+| 229 | `App.tsx` | This Week does not shrink under the recorder | **1** | 1 | unit/native-run-recorder 1 |
+| 230 | `App.tsx` | the recorder out of a card is drawn under the tab bar's screens | **1** | 1 | unit/native-run-recorder 1 |
+| 231 | `App.tsx` | the Bugs row is drawn on a build with no recorder | **1** | 1 | unit/native-run-recorder 1 |
+| 232 | `App.tsx` | the Bugs row opens nothing | **1** | 1 | unit/native-run-recorder 1 |
+| 233 | `App.tsx` | the test bench cannot be closed | **1** | 1 | unit/native-run-recorder 1 |
+| 234 | `Bugs.tsx` | the Bugs row is drawn with no recorder to open | **2** | 2 | unit/native-bugs-tab 1, unit/native-run-recorder 1 |
+| 235 | `Bugs.tsx` | the Bugs row stands above Engine | **2** | 2 | unit/native-bugs-tab 1, unit/native-run-recorder 1 |
+| 236 | `IAGps.swift` | a run stops when the phone locks | **1** | 1 | unit/native-run-recorder 1 |
+| 237 | `IAGps.swift` | iOS may pause the fixes by itself | **1** | 2 | unit/native-run-recorder 2 |
+| 238 | `IAGps.swift` | the fixes are coarse | **1** | 2 | unit/native-run-recorder 2 |
+| 239 | `IAGps.swift` | a fix every 10 m only | **1** | 2 | unit/native-run-recorder 2 |
+| 240 | `IAGps.swift` | location is asked for always | **1** | 2 | unit/native-run-recorder 2 |
+| 241 | `IAGps.swift` | a fix is not written to the run's file | **1** | 1 | unit/native-run-recorder 1 |
+| 242 | `IAGps.swift` | fixes are sent while the app is behind | **1** | 2 | unit/native-run-recorder 2 |
+| 243 | `IAGps.swift` | a step reading is written with no run | **1** | 1 | unit/native-run-recorder 1 |
+| 244 | `IAGps.swift` | the steps are counted from the phone's day | **1** | 2 | unit/native-run-recorder 2 |
+| 245 | `IAGps.swift` | the pause mark is written twice | **1** | 2 | unit/native-run-recorder 2 |
+| 246 | `IAGps.swift` | the finish mark is not written | **1** | 1 | unit/native-run-recorder 1 |
+| 247 | `IAGps.swift` | the sensors run on after Finish | **1** | 1 | unit/native-run-recorder 1 |
+| 248 | `IAGps.swift` | the file stays open after Finish | **1** | 1 | unit/native-run-recorder 1 |
+| 249 | `IAGps.swift` | the blue pill stays after Finish | **1** | 1 | unit/native-run-recorder 1 |
+| 250 | `IAGps.swift` | a run is kept in another folder | **1** | 2 | unit/native-run-recorder 2 |
+| 251 | `IAGps.swift` | a run is kept in Documents | **1** | 2 | unit/native-run-recorder 2 |
+| 252 | `IAGps.swift` | a call can name any file | **1** | 2 | unit/native-run-recorder 2 |
+| 253 | `IAGps.swift` | a run id may hold a path | **1** | 2 | unit/native-run-recorder 2 |
+| 254 | `IAGps.swift` | the run recording can be deleted | **1** | 1 | unit/native-run-recorder 1 |
+| 255 | `IAGps.swift` | the lines run together in the file | **1** | 1 | unit/native-run-recorder 1 |
+| 256 | `IAGps.swift` | a refusal answers ok | **1** | 1 | unit/native-run-recorder 1 |
+| 257 | `IAGps.swift` | Finish answers with no id | **1** | 1 | unit/native-run-recorder 1 |
+| 258 | `IAGps.swift` | a read answers with no text | **1** | 1 | unit/native-run-recorder 1 |
+| 259 | `IAGps.swift` | a status names no run | **1** | 2 | unit/native-run-recorder 2 |
+| 260 | `IAGps.swift` | the run starts before permission is given | **1** | 2 | unit/native-run-recorder 2 |
+| 261 | `IAGps.swift` | a refused permission is not told | **1** | 1 | unit/native-run-recorder 1 |
+| 262 | `IAGps.swift` | the events go nowhere | **1** | 1 | unit/native-run-recorder 1 |
+| 263 | `IAGpsModule.swift` | a call runs off the main queue | **1** | 1 | unit/native-run-recorder 1 |
+| 264 | `IAGpsModule.swift` | a call has another name | **1** | 1 | unit/native-run-recorder 1 |
+| 265 | `IAGpsModule.swift` | Resume is wired to Pause | **1** | 1 | unit/native-run-recorder 1 |
+| 266 | `IAGpsModule.swift` | the event has another name | **1** | 1 | unit/native-run-recorder 1 |
+| 267 | `IAGpsModule.swift` | the event is sent under another name | **1** | 1 | unit/native-run-recorder 1 |
+| 268 | `IAGpsModule.swift` | the module has another name | **1** | 1 | unit/native-run-recorder 1 |
+| 269 | `IAGpsModule.swift` | read takes no id | **1** | 1 | unit/native-run-recorder 1 |
+| 270 | `expo-module.config.json` | Expo is told of another module | **1** | 1 | unit/native-run-recorder 1 |
+| 271 | `IAGps.podspec` | the module links no Core Motion | **1** | 1 | unit/native-run-recorder 1 |
+| 272 | `IAGps.podspec` | the module asks for iOS 17 | **1** | 1 | unit/native-run-recorder 1 |
+| 273 | `IAGps.podspec` | the module does not depend on Expo's core | **1** | 1 | unit/native-run-recorder 1 |
+| 274 | `app.config.js` | the app gives no reason for location | **1** | 1 | unit/native-run-recorder 1 |
+| 275 | `app.config.js` | the app gives another reason for location | **1** | 1 | unit/native-run-recorder 1 |
+| 276 | `app.config.js` | the app gives no reason for motion | **1** | 1 | unit/native-run-recorder 1 |
+| 277 | `app.config.js` | the app has no location background mode | **1** | 1 | unit/native-run-recorder 1 |
+| 278 | `app.config.js` | the app asks for another background mode too | **1** | 1 | unit/native-run-recorder 1 |
+| 279 | `app.config.js` | the app asks for an entitlement | **1** | 1 | unit/native-run-recorder 1 |
 
-- Breaks made: **286** of 286. Let through by every file: **0**.
+- Breaks made: **279** of 279. Let through by every file: **0**.

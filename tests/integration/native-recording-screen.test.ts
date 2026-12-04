@@ -11,7 +11,7 @@
 import '../support/native-launch.ts';
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
-import type { Cfg } from '@ia/core';
+import { type Cfg, runLogFields } from '@ia/core';
 import { dayStoreKey, readDayLogs, writeDayLogs } from '@ia/core/engine/state-day-log.ts';
 import { type StateStore, memoryStore } from '@ia/core/engine/state-store.ts';
 import { cardioLogOf, logCardio, setNode, swapSport } from '../../frontends/native/src/day-detail/cardio-log.ts';
@@ -106,6 +106,32 @@ describe('Save to the day writes the hand log\'s own entry', () => {
     sameButTheId(s, hand);
     // The run card's done row reads it as it reads a typed run.
     assert.equal(runLine(e as never), '3.38 mi · 45:00 · 13:19/mi');
+    assert.equal(runLogFields(2700, 3.379 * MILE, cardio.dose as never)!.run_pace, e['run_pace'], 'core names the pace the writer derives');
+  });
+
+  test('the stored pace is the one the hand log derives from the stored fields', () => {
+    // 2,700 s over 3.3749 mi: 45.00 and 3.37 are stored, and 2,700 / 3.37 is 801.2 s a mile, 13:21.
+    const { cardio, s } = onRun(fixtures.HALF_MANNY, byTime);
+    assert.equal(saveRun(s, cardio, { movingS: 2700, distanceM: 3.3749 * MILE }, null, RUN, NOW), true);
+    assert.deepStrictEqual([entry(s)['run_dist'], entry(s)['run_mins'], entry(s)['run_pace']], ['3.37', '45.00', '13:21/mi']);
+    assert.equal(runLogFields(2700, 3.3749 * MILE, cardio.dose as never)!.run_pace, '13:21/mi');
+  });
+
+  test('a day whose stored grid carries no dose saves by the dose the hand log reads from its text', () => {
+    // A grid built before the engine wrote doses: the hand log parses "N min" out of the session's words, shows Time
+    // and Miles, and Save fills those two.
+    const { cardio, s } = onRun(fixtures.HALF_MANNY, byTime);
+    const old = { ...cardio, dose: null };
+    assert.equal(saveRun(s, old, { movingS: 2700, distanceM: 3.379 * MILE }, null, RUN, NOW), true);
+    const e = entry(s);
+    assert.deepStrictEqual([e['run_mins'], e['run_dist'], e['run_pace']], ['45.00', '3.38', '13:19/mi']);
+  });
+
+  test('a day saved a second time carries the second run\'s file', () => {
+    const { cardio, s } = onRun(fixtures.HALF_MANNY, byTime);
+    saveRun(s, cardio, { movingS: 2700, distanceM: 3.379 * MILE }, null, RUN, NOW);
+    saveRun(s, cardio, { movingS: 1800, distanceM: 2.25 * MILE }, null, 'run-1764600000000', NOW + 1000);
+    assert.deepStrictEqual([entry(s)['run_gps'], entry(s)['run_mins'], entry(s)['run_dist']], ['run-1764600000000', '30.00', '2.25']);
   });
 
   test('a Long Run by distance saves the same three', () => {

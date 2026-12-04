@@ -206,7 +206,8 @@ function guardView(g: RunGuard, day: RecordDay, run: GpsSummary, state: Recordin
   const part = partMi >= PART_KNOWN_MI ? pacePerMile(run.partM, run.partS) : null;
   const sec = done ? avg : !active ? null : g.kind === 'mile' ? part : miles >= AVG_GUARD_MI ? avg : null;
   const cap = g.cap;
-  const tooFast = (x: number): boolean => cap !== null && x < cap;
+  // Judged on the whole second the screen shows, so a pace that reads as the ceiling is never called too fast.
+  const tooFast = (x: number): boolean => cap !== null && Math.round(x) < cap;
   const t = formatClock(g.tgt);
   let line: string;
   if (done) {
@@ -244,7 +245,7 @@ function splitRows(g: RunGuard | null, run: GpsSummary, state: RecordingState): 
     time: formatClock(sp.seconds),
     climb: formatFeetChange(sp.climbM),
     vs: g ? vsTarget(sp.seconds, g.tgt) : '',
-    tone: cap !== null && sp.seconds < cap ? 'fast' : 'easy',
+    tone: cap !== null && Math.round(sp.seconds) < cap ? 'fast' : 'easy',
     live: false,
     progress: 0,
   }));

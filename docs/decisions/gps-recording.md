@@ -107,7 +107,7 @@
   ("i like A lets try that one out"), the recording screen as R2 with R3's splits underneath ("i concur"), and "we dont
   need any cardio cards if we are going with A since the cardio and lift blocks are seperate and we are placing the
   record button on it". Awaiting Mario on the calls at the end. **Bump:** Mario picks at the build (MINOR recommended:
-  a new capability, no program output moves). **Shipped:** items 1, 2, 6 and 7 as Amendments 1 and 2 left them in v0.258.0 (2026-11-08, with D276: the run card and the lift card, Record run opening D267's recorder); items 3 to 5 (R2 over R3, Save, the gate) build next. This is D267's stage 2.
+  a new capability, no program output moves). **Shipped:** items 1, 2, 6 and 7 as Amendments 1 and 2 left them in v0.258.0 (2026-11-08, with D276: the run card and the lift card, Record run opening D267's recorder); items 3 to 5 (R2 over R3, Save, the gate) are built in the Expo app alone (Post-v0.263.0, 2026-12-03, the entry at this file's end), but the live bar and "Back to your run", which are its second session's. This is D267's stage 2.
 - **The designs:** the canvas "This Week hero drafts" (https://claude.ai/artifact/1km7jKQuQTDrdVQ71roHaH), board A
   (clickable, the recorder inside it) and boards R2 and R3; week 10 Friday of HALF_MANNY.
 - **The measure (2026-11-05, on v0.255.2):**
@@ -281,7 +281,7 @@
 - **Tests (when built, hand oracles in `tests/unit/gps-recording.test.ts`):** `{k:'dist', mi:3, tgt:800}` on a steady
   run gives the target guard at 800 with no ceiling; `{k:'reps_dist', reps:6, m:400, tgt:500}` gives no guard and no
   Save; no dose gives no guard and log fields of `run_dist` and a `M:SS` `run_pace` with no `run_mins`.
-- **Shipped:** not yet (the recording screen's first build session, phase 4).
+- **Shipped:** built in the Expo app, Post-v0.263.0 (2026-12-03, the recording screen's first build session, the entry at this file's end); not yet pushed.
 
 ## D272 Amendment 4: the live bar's look, above the tab bar and quiet (Mario, 2026-11-29)
 
@@ -552,3 +552,115 @@
 - **On Mario's phone, build 133** (his report, 2026-11-28, one line, no screenshot): **"All good"**. He was asked
   five steps: the Bugs row's Open with iOS's two questions and the GPS line; Start and a few minutes on foot, with the clock, the miles, both paces and Climb, Cadence and Steps; the phone locked for a minute mid run; Pause, Resume, Finish, Share and Delete; Record run on a run card, Back into the card, and Ran without the phone?. He named nothing to fix, so nothing was changed from it. What the simulator could not show (the step
   counter, the barometer, a locked screen) was his phone's to show, and he reported no fault in it.
+
+## The recording screen in the Expo app, its first session: R2 over R3, and Save to the day (D272 items 3 to 5 with Amendments 1 to 3, D293 item 5, D296, D219, D278 item 2 and D274, carried; 2026-12-03)
+
+- **Date:** 2026-12-03, Post-v0.263.0, phase 4 of the React Native migration (`MIGRATION.md`), the recording
+  screen's first of two build sessions (Mario, 2026-11-28, "Two sessions"). **Ruled by:** nothing new is ruled, and
+  no D-code is issued. D272 items 3 to 5, its Amendments 1 to 3 and Mario's answers are built as ruled; D296's
+  figures, D278's workout above the clock, D219's effort and D274's mile nudge are carried into the new screen and
+  keep their D-codes. What the rulings left to the session (siting, form, the words of a state the board does not
+  draw) is listed below, each the session's own call, his to overrule. **Bump:** none: `index.html` and
+  `ia-version` do not move.
+- **What is built:**
+  1. **Core** (`core/src/gps/run-log.ts`, beside `track.ts`, which is not edited): `runGuard`, the guard's kind
+     from the session's kind and its dose; `runSaves` and `runLogFields`, the hand log's own fields from the moving
+     seconds, the metres and the dose. `LogEntry` gains the optional `run_gps`, the id of the run's file, with its
+     shape.
+  2. **The screen** (`frontends/native/src/run-recorder/RecordingScreen.tsx`, its words `recording-model.ts`):
+     Record run on a run card opens R2 over R3 as THE MOCKUP draws it: Back, reading Minimize while the run goes,
+     and the state pill (Waiting, Ready, ● Recording, Paused, Finished); the when line, the run's name and the GPS
+     chip in D267's words; the ring round the moving time, filling toward the dose, with "of 45:00", "of 8 mi" or
+     "Totals only" under it; Miles and Avg pace; the pace guard by D272's four kinds and Amendment 3's two; the
+     splits, a mile a row, the mile in progress live with its dot and its bar, and the "vs" column when the session
+     names a target; Pause, Resume and Finish.
+  3. **The summary:** Finished, the splits with the last part of a mile as a quiet row, the Effort slider reading
+     "Not set" until it is moved (D219: untouched stores nothing), Save to the day, Share and Delete.
+  4. **Save to the day** (`record-writes.ts` `saveRun`) goes through `persistLog` as `logCardio` does, by Amendment
+     3's kinds: a run dosed by time or distance saves `run_mins` and `run_dist` to two places and the pace the hand
+     log derives; a run with no dose saves `run_dist` and a typed `run_pace` and no time; a run dosed by reps
+     offers no Save. The entry keeps `run_gps`; `persistLog` keeps it through a later edit; a sport swap parks it
+     with the run's fields and brings it back (`sheet-writes.ts`).
+  5. **Every way out closes into the run card** (Amendment 2): Back and Minimize, Save, and Delete after its
+     question. Save's done row and its toast, and Delete's toast, land after the close.
+  6. **The day a run belongs to** is kept in the beta's own store under **`ia_run_day`** (`{id, prog, week, key}`),
+     written once the module has named a recording run, removed at Save or Delete, and read at launch.
+- **What the session sited, and why:**
+  - *Two screens.* The Bugs tab's row keeps today's screen (`RunRecorder.tsx`), untouched but for the run card's
+    pieces it no longer needs: D272 says the row "stays the test bench", and the open GPS chat records its
+    comparison runs there. It offers no Save: a run opened from it has no day.
+  - *What the board predates.* The run's workout stands above the clock (D278 item 2), between the name and the
+    ring. Climb, Cadence and Steps (D296) are a card under the splits, and a mile's row carries its climb beside
+    its time. Ran without the phone? (D272's open item) stands under Start.
+  - *Start waits for the first fix,* as the board draws it: sunk while the pill reads Waiting, glowing once it
+    reads Ready. The test bench's Start does not wait.
+  - *A summary that saves has no Back,* as the board draws it: its ways out are Save, Share and Delete. A summary
+    with no Save (a run by reps) keeps Back, which closes into the card and lets the run go of its day; its file
+    stays on the phone, in the Bugs row's Past runs.
+  - *Delete asks the system's question* (D267's confirm, as carried into the beta on 2026-11-28), not the board's
+    own sheet.
+  - *The kept run.* `ia_run_day` names one run: the last one a card started. Record run on that day's card opens
+    it again: still recording, or, when iOS ended the app or the summary was left unsaved, as its summary with
+    Save. A run kept for another day that is still recording stays that day's: Record run on any other card says
+    whose run is going and opens nothing (the board's own words, below). At launch a kept run whose program is
+    gone, or whose file the module no longer lists, is let go. The key rides the beta's backup with the other
+    `ia_` keys; on another phone it names a file that is not there and is let go at the first launch.
+  - *Nothing to log.* A finished run with no hundredth of a mile, or no whole second, saves nothing and says the
+    hand log's own "Nothing to log yet.": saved, the hand log's writer would have filled the planned miles in.
+  - *Too fast is judged on the whole second the screen shows,* so a pace that reads as the ceiling is never called
+    too fast.
+  - *A finished run on a mile ceiling judges its last part of a mile with its full miles,* where the board judges
+    the full miles alone and so praised a run with none.
+  - *The mile nudge (D274) is judged on a saved run as on a logged one:* its rule is "after the log is saved".
+  - *The done row's pace is the hand log's* (item 4: "derived as the hand log derives it"), from the two fields as
+    stored. On a run of a tenth of a mile it can read ten seconds off the summary's average; on a run of miles
+    they agree to a second or two.
+  - *The look* is the board's sizes in the app's own face and tokens (Helvetica Neue at 700, the Track look by day
+    and by night, the glowing button's words in the app's ink on signal).
+- **The words that are new, each from the board unless marked:** Minimize; Waiting, Ready, ● Recording, Paused,
+  Finished; "of 45:00", "of 8 mi", Totals only, "A speed session records the whole run. Effort by effort comes
+  later."; "This mile · Mile 2", Your average, Too fast, Faster, Easy; "Your pace shows here once you start.",
+  "Easy, right where it should be. Keep talking.", "Too fast. Ease back toward 13:20.", "Start slower, finish
+  faster. Average 13:20.", "Hold 13:20. Run your own race." on Race Day and **"Hold 13:20."** on any other run with
+  a target and no ceiling (Amendment 3, call 1), "Paused. The clock waits for you."; "Every mile slower than 12:40.
+  Easy, done right.", "A mile ran faster than 12:40. Ease off next time.", "Averaged slower than 12:40.
+  Comfortable, as planned.", "Averaged faster than 12:40. Hold back next time.", "Your average against the 13:20
+  target."; Split, Time, "vs 13:20", "Splits land here, one row a mile.", "13:05 pace"; Effort, Not set, 1 easy, 10
+  all out; "Start when you are ready.", "That is the dose. Finish when you are ready.", "Save it to Saturday. The
+  miles and the time fill in for you." (**"the pace"** on a run with no dose, the session's, since no time is
+  saved there), "Save to Saturday", "Saved to Saturday.", "Run deleted.", "Saturday’s run is still going.". The
+  session's own: **"Kept on this phone. Log the reps by hand for now."** on a summary with no Save (Amendment 3,
+  call 2: "its summary says to log the reps by hand"), after the board's "Kept for the watch comparison. Log the
+  run by hand for now.".
+- **Does not change:** today's app and the page (`index.html` is the build of its sources, unmoved);
+  `core/src/gps/track.ts` and `tests/measure/gps-recording_*`, which the open GPS chat holds; every golden record of
+  stored state (the new field and the new key are written only by the recorder, which no history makes); the hand
+  log, held equal to today's page key for key as before; the Bugs row's recorder; the signing profiles and the
+  secrets. The live bar and "Back to your run" (D272 Amendment 4) are the second session's.
+- **Not built, as ruled:** THE MOCKUP's other arm (Keep for the test): the gate is met (D293 item 5), so Save shows
+  on every finished run a card opened, but one dosed by reps.
+- **Tests:** `tests/unit/gps-recording.test.ts` (D272's oracles and Amendment 3's, typed by hand);
+  `tests/unit/native-recording-screen.test.ts` and `tests/integration/native-recording-screen.test.ts` (new; Save's
+  entry is typed by hand and held equal to the hand log's own write of the same numbers on a second copy of the
+  phone, every key but the file id); `tests/integration/program-shape.test.ts` (the field's shape); changed
+  assertions in `tests/unit/native-run-recorder.test.ts`, `native-shell.test.ts` and `native-pop-ups.test.ts`. A
+  break per rule: `tests/measure/native-recording-screen_breaks.md`.
+- **The look:** `tests/measure/native-recording-screen_look.md`. Every state was read beside the board drawn by
+  WebKit before a setting was changed; the differences were fixed in one build and the last in a third. Every line
+  stands within 0.7 of a point of the board's.
+- **Not yet seen:** the phone. The simulator has no step counter and no barometer, does not lock, and does not end
+  the app during a long run.
+- **Proof:** the unit and integration run holds 128 files and 2,844 tests, 2,842 passing and 2 skipped. On the
+  commit before (`dev` 83fd1c9, a copy of its tree): the two new test files cannot load (`record-writes.ts`,
+  `recording-model.ts` and `recording-rules.ts` are not there, nor is `core/src/gps/run-log.ts`); the 14 tests added
+  to `tests/unit/gps-recording.test.ts` and the one added to `tests/integration/program-shape.test.ts` are red, the
+  other 55 of those two files green; and the 10 tests whose assertions changed in `native-run-recorder.test.ts` (7),
+  `native-shell.test.ts` (2) and `native-pop-ups.test.ts` (1) are red, the other 92 green. Two tests of
+  `native-run-recorder.test.ts` only lost lines (the hand log link's sizes, which moved with it) and pass on both.
+  A break per rule (`tests/measure/native-recording-screen_breaks.md`): 325 breaks. One part first, alone (81): 0 let through. Then the other three parts in three copies at once (243) and the one row appended to the first part: 1 let through, too fast judged on a part of a second, closed by a test of a pace that reads as the ceiling; that file's 135 breaks run again, all red. As it stands: 325 of 325 red. The test bench's list (`native-run-recorder_breaks.mjs`), whose files this session changed: `--check` named 25 breaks whose text was gone. 18 were pointed at the code as it stands; 7 left the list (6 are the run card's pieces, whose rules the new list holds, and 1 can no longer be made, since the test bench takes no heading). The list's 279 breaks then ran whole in four copies: 279 of 279 red.
+- **The simulator's store:** saved aside before the first build (sha256 `278ba57f3f6a…575af3`); the session ran on
+  his copy for one run (a Long Run recorded and saved, to see Save end to end), then on a test phone's keys (a
+  fresh HALF_MANNY) for the guard, the summary, Delete, the kept run and a Speed Run; `829603b2c1e6…219678` after
+  them, and put back: `278ba57f3f6a…575af3` again. The three run files the session left were deleted and the beta's
+  location and motion permissions on the simulator reset. Nothing of his reached a tracked file.
+- **Release:** not yet pushed. No version moves; the merge uploads the next IA Next build.

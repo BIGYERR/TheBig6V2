@@ -383,6 +383,11 @@ describe('the log fields a recorded run saves (D272 item 4, Amendment 3)', () =>
     assert.deepEqual(runLogFields(4800, 6.2 * MILE, { k: 'dist', mi: 6, tgt: 800 } as never), { run_dist: '6.20', run_mins: '80.00', run_pace: '12:54/mi' });
   });
 
+  test('the pace is derived from the two fields as stored, as the hand log derives it, not from the run itself', () => {
+    // 2,700 s over 3.3749 mi went at 800.0 s a mile, 13:20. It stores 45.00 and 3.37, and 2,700 / 3.37 is 801.2: 13:21.
+    assert.deepEqual(runLogFields(2700, 3.3749 * MILE, { k: 'time', mins: 45, tgt: 800 } as never), { run_dist: '3.37', run_mins: '45.00', run_pace: '13:21/mi' });
+  });
+
   test('the moving time counts in whole seconds, as the time wheel stores it', () => {
     assert.equal(runLogFields(2700.4, 3.379 * MILE, { k: 'time', mins: 45 } as never)!.run_mins, '45.00');
     assert.equal(runLogFields(2729.6, 3.379 * MILE, { k: 'time', mins: 45 } as never)!.run_mins, '45.50');

@@ -21,7 +21,7 @@ import { writePrograms } from '@ia/core/engine/state-programs.ts';
 import { type StateStore, memoryStore } from '@ia/core/engine/state-store.ts';
 import { RUN_DAY_KEY, clearRunDay, keepRunDay, readRunDay, runOfDay, settleRunDay } from '../../frontends/native/src/run-recorder/record-writes.ts';
 import { type RecorderState, newRecorderState, recorderEvent } from '../../frontends/native/src/run-recorder/recorder-screen.ts';
-import { type RecordDay, type RecordingContext, bandAt, dayGuard, recordingView, vsTarget } from '../../frontends/native/src/run-recorder/recording-model.ts';
+import { DAY_NAME, PILL, RECORDING_COPY, RECORDING_LABEL, type RecordDay, type RecordingContext, bandAt, dayGuard, recordingView, vsTarget } from '../../frontends/native/src/run-recorder/recording-model.ts';
 import { type RecordAfter, type RecordingDeps, recordDoor, recordingBack, recordingDelete, recordingKept, recordingOpened, recordingSave, stillGoing } from '../../frontends/native/src/run-recorder/recording-rules.ts';
 import type { GpsBridge, GpsEvent, GpsLine } from '../../frontends/native/src/run-recorder/run-recorder-model.ts';
 import { REPO } from '../support/app.ts';
@@ -82,6 +82,27 @@ describe('native recording screen: before Start', () => {
   });
 });
 
+describe('native recording screen: its own words', () => {
+  test('every word the screen says that is not a number', () => {
+    assert.deepStrictEqual(RECORDING_COPY, {
+      minimize: 'Minimize', back: '‹ Back', totals: 'Totals only', totalsNote: 'A speed session records the whole run. Effort by effort comes later.',
+      noSplits: 'Splits land here, one row a mile.', paused: 'Paused', guardPaused: 'Paused. The clock waits for you.', guardWaiting: 'Your pace shows here once you start.',
+      guardEasy: 'Easy, right where it should be. Keep talking.', doseDone: 'That is the dose. Finish when you are ready.', ready: 'Start when you are ready.',
+      noSave: 'Kept on this phone. Log the reps by hand for now.', nothing: 'Nothing to log yet.', deleted: 'Run deleted.',
+      effort: 'Effort', effortUnset: 'Not set', effortLow: '1 easy', effortHigh: '10 all out', effortLabel: 'Effort, 1 to 10',
+    });
+    assert.deepStrictEqual(RECORDING_LABEL, { start: 'Start', pause: 'Pause', resume: 'Resume', finish: 'Finish', share: 'Share', delete: 'Delete' });
+    assert.deepStrictEqual(PILL, { waiting: 'Waiting', ready: 'Ready', recording: '● Recording', paused: 'Paused', finished: 'Finished' });
+    assert.deepStrictEqual(DAY_NAME, { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' });
+  });
+
+  test('the chip reads the newest fix iOS gave, before the run\'s own last one', () => {
+    const v = recordingView(going(800, 100), { auth: 'granted', lastFix: { t: T0 + 100000, lat: 0, lon: 0, ha: 9 }, live: true, now: T0 + 100000 }, RECOVERY);
+    assert.equal(v.gps, 'GPS ±9 m');
+    assert.equal(recordingView(going(800, 100), live(100), RECOVERY).gps, 'GPS ±5 m');
+  });
+});
+
 describe('native recording screen: the ring and its dose line', () => {
   test('a dose by time fills by the moving time: 1,000 s of 45 min', () => {
     const v = recordingView(going(800, 1000), live(1000), RECOVERY);
@@ -102,7 +123,8 @@ describe('native recording screen: the ring and its dose line', () => {
   });
 
   test('no dose and a dose by reps have nothing to fill toward: Totals only, and the card that says so', () => {
-    for (const day of [SPEED, REPS]) {
+    const BY_TIME: RecordDay = { dayName: 'Wednesday', kind: 'Tempo', race: false, dose: { k: 'reps_time', reps: 3, mins: 8, tgt: 600 } };
+    for (const day of [SPEED, REPS, BY_TIME]) {
       const v = recordingView(going(800, 1000), live(1000), day);
       assert.deepStrictEqual([v.of, v.ring, v.totalsOnly, v.guard, v.coach], ['Totals only', 0, true, null, ''], day.kind);
     }
@@ -118,6 +140,9 @@ describe('native recording screen: the ring and its dose line', () => {
     const lines: GpsLine[] = [...going(800, 600), { t: T0 + 600000, mark: 'pause' }];
     const v = recordingView(lines, live(900), RECOVERY);
     assert.deepStrictEqual([v.state, v.pill, v.time, v.dim, v.back, v.buttons], ['paused', 'Paused', '10:00', true, 'Minimize', ['finish', 'resume']]);
+    // 600 s moving of 900 elapsed: the ring and the average count the moving time (0.75 mi in 10:00 is 13:20).
+    assert.ok(Math.abs(v.ring - 600 / 2700) < 1e-6);
+    assert.equal(v.avgPace, '13:20');
     assert.equal(recordingView(going(800, 600), live(600), RECOVERY).dim, false);
   });
 });
@@ -150,6 +175,20 @@ describe('native recording screen: the pace guard (D272 item 3, Amendment 3)', (
   test('a mile ceiling: a mile under it is too fast, and the mark stops at the band\'s end', () => {
     const g = recordingView(going(700, 350), live(350), RECOVERY).guard!;
     assert.deepStrictEqual([g.label, g.pace, g.mark, g.line], ['This mile · Mile 1', '11:40', 3, 'Too fast. Ease back toward 13:20.']);
+  });
+
+  test('a pace is judged on the whole second the screen shows: at the ceiling it is not too fast', () => {
+    // 12:40 a mile, the ceiling itself: 380 s is half a mile, and 1,525 s is two miles and 5 s more.
+    const at = recordingView(going(760, 380), live(380), RECOVERY).guard!;
+    assert.deepStrictEqual([at.pace, at.line], ['12:40', 'Easy, right where it should be. Keep talking.']);
+    assert.deepStrictEqual(recordingView(finished(760, 1525), over, RECOVERY).splits.map((r) => [r.time, r.tone]), [['12:40', 'easy'], ['12:40', 'easy']]);
+    assert.equal(recordingView(finished(760, 1525), over, RECOVERY).guard!.line, 'Every mile slower than 12:40. Easy, done right.');
+    // 12:39.6 reads 12:40 on the screen, so it is not too fast either: 380 s at that pace is half a mile.
+    const near = recordingView(going(759.6, 380), live(380), RECOVERY).guard!;
+    assert.deepStrictEqual([near.pace, near.line], ['12:40', 'Easy, right where it should be. Keep talking.']);
+    assert.deepStrictEqual(recordingView(finished(759.6, 1525), over, RECOVERY).splits.map((r) => [r.time, r.tone]), [['12:40', 'easy'], ['12:40', 'easy']]);
+    // One second under it is.
+    assert.deepStrictEqual(recordingView(finished(759, 1525), over, RECOVERY).splits.map((r) => [r.time, r.tone]), [['12:39', 'fast'], ['12:39', 'fast']]);
   });
 
   test('a mile ceiling: no pace until the mile in progress has a twentieth of a mile, and each new mile starts blank', () => {
@@ -200,7 +239,7 @@ describe('native recording screen: the pace guard (D272 item 3, Amendment 3)', (
   });
 
   test('a pace against the target reads signed, and the band holds a pace between 3 and 97', () => {
-    assert.deepStrictEqual([vsTarget(806, 800), vsTarget(789, 800), vsTarget(800.4, 800), vsTarget(865, 800), vsTarget(700, 800)], ['+0:06', '−0:11', '±0:00', '+1:05', '−1:40']);
+    assert.deepStrictEqual([vsTarget(806, 800), vsTarget(789, 800), vsTarget(800.4, 800), vsTarget(799.6, 800), vsTarget(865, 800), vsTarget(700, 800)], ['+0:06', '−0:11', '±0:00', '±0:00', '+1:05', '−1:40']);
     assert.deepStrictEqual([bandAt(800, 800), bandAt(760, 800), bandAt(840, 800), bandAt(600, 800), bandAt(1000, 800)], [50, 25, 75, 3, 97]);
   });
 });
@@ -249,7 +288,8 @@ describe('native recording screen: the splits', () => {
     // The barometer reads 0 at the start and 3.048 m (10 ft) from 400 s on; the step counter 0, then 1,500 at 600 s.
     const lines: GpsLine[] = [...going(800, 1000), { t: T0 + 1000, ralt: 0 }, { t: T0 + 400000, ralt: 3.048 }, { t: T0 + 2000, steps: 0 }, { t: T0 + 600000, steps: 1500 }].sort((a, b) => a.t - b.t);
     const v = recordingView(lines, live(1000), RECOVERY);
-    assert.deepStrictEqual([v.splits[0]!.climb, v.climb, v.steps], ['+10 ft', '10 ft', '1,500']);
+    // 1,500 steps over the 1,000 moving seconds is 90 a minute.
+    assert.deepStrictEqual([v.splits[0]!.climb, v.climb, v.steps, v.cadence], ['+10 ft', '10 ft', '1,500', '90 spm']);
     const bare = recordingView(going(800, 1000), live(1000), RECOVERY);
     assert.deepStrictEqual([bare.climb, bare.cadence, bare.steps, bare.splits[0]!.climb], ['—', '—', '—', '']);
   });
@@ -438,6 +478,15 @@ describe('native recording screen: a run kept with its day', () => {
     assert.deepStrictEqual(readRunDay(store), { id: RUN, prog: 'p1', week: 3, key: 'sat' });
   });
 
+  test('a finished run on the screen is not kept again by a later draw', () => {
+    const p = plugin({ [RUN]: file(finished(800, 2400)) });
+    const { st, d, store } = screen(p);
+    recordingOpened(st, d);
+    st.runId = RUN; st.lines = finished(800, 2400);
+    d.draw();
+    assert.deepStrictEqual(store.keys(), []);
+  });
+
   test('a run kept for this day and no longer recording opens as its summary, read from its file', () => {
     const store = memoryStore();
     keepRunDay(store, SAT);
@@ -623,7 +672,7 @@ describe('native recording screen: the screen, top to bottom, as R2 over R3', ()
     for (const part of [
       "  back: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },",
       "  pill: { marginLeft: 'auto', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999 },",
-      "  time: { fontFamily: DISPLAY, fontSize: 54, fontWeight: '700', letterSpacing: -2.7, lineHeight: 51.3, fontVariant: ['tabular-nums'] },",
+      "  time: { fontFamily: DISPLAY, fontSize: 54, fontWeight: '700', letterSpacing: -2.7, lineHeight: 51.3, paddingTop: 5.7, marginBottom: -5.7, fontVariant: ['tabular-nums'] },",
       "  card: { borderRadius: 24 },",
       "  bar: { flexDirection: 'row', height: 12, borderRadius: 999, overflow: 'hidden' },",
       "  dot: { position: 'absolute', top: -5, width: 22, height: 22, marginLeft: -11, borderRadius: 11, borderWidth: 4 },",
@@ -633,6 +682,29 @@ describe('native recording screen: the screen, top to bottom, as R2 over R3', ()
       "  ghost: { flex: 1, height: 56, borderRadius: 28, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },",
     ]) assert.ok(rec.includes(part), part);
     assert.doesNotMatch(rec, /fontWeight: '(600|800)'/);
+  });
+
+  test('each line stands where WebKit lays the board\'s, as measured beside it (tests/measure/native-recording-screen_look.md)', () => {
+    // Typed from the measure: the top row 44 with or without Back, the state pill 35 tall, the name 3.7 and the clock
+    // 5.7 lower in their lines, a figure 3.6 lower under its label, 1.3 more under the guard's head, over its line and
+    // under the splits' heading, and the slider taking 24 of its card.
+    for (const part of [
+      "  top: { paddingHorizontal: 20 },",
+      "  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },",
+      "  pillText: { fontFamily: DISPLAY, fontSize: 14, fontWeight: '700', lineHeight: 19 },",
+      "  title: { fontFamily: DISPLAY, fontSize: 30, fontWeight: '700', letterSpacing: -0.9, lineHeight: 31.5, marginTop: 2, paddingTop: 3.7, marginBottom: -3.7 },",
+      "  num: { fontFamily: DISPLAY, fontSize: 30, fontWeight: '700', letterSpacing: -0.9, lineHeight: 30, marginTop: 4, paddingTop: 3.6, marginBottom: -2.3, fontVariant: ['tabular-nums'] },",
+      "  guardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 1.3 },",
+      "  guardLine: { marginTop: 9.3 },",
+      "  colsHead: { paddingBottom: 9.4 },",
+      "  noSplits: { fontFamily: TEXT, fontSize: 15, paddingTop: 11, paddingBottom: 15.1 },",
+      // Ran without the phone?, as the test bench's screen drew it for a run card: at least 44 tall, underlined.
+      "  nophone: { alignSelf: 'center', minHeight: 44, paddingVertical: 10, paddingHorizontal: 4, justifyContent: 'center' },",
+      "  nophoneText: { fontFamily: TEXT, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },",
+      "  effort: { paddingTop: 16, paddingHorizontal: 20, paddingBottom: 19.4 },",
+      "  sliderRow: { flexDirection: 'row', marginTop: -9, marginBottom: -7 },",
+    ]) assert.ok(rec.includes(part), part);
+    assert.ok(rec.includes('        <View style={s.topRow}>\n          {view.back !== null && ('), 'Back and the pill stand in the row of 44, under the safe area\'s room');
   });
 
   test('the state pill: signal while it records, green when ready and when done, quiet while it waits and while paused', () => {

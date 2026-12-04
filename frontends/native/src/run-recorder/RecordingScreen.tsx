@@ -126,12 +126,15 @@ export function RecordingScreen({ palette: p, gps, store, rec, calm, onClose, on
     <View testID="recording-screen" accessibilityViewIsModal accessibilityLabel={rec.title} style={[StyleSheet.absoluteFill, { backgroundColor: p.bg }]}>
       <Glow width={width} height={200} top={0} rgb={p.signalRgb} alpha={p.glowAlpha} />
       <View testID="rec-top" style={[s.top, { paddingTop: insets.top + 8 }]}>
-        {view.back !== null && (
-          <Pressable testID="rec-back" accessibilityRole="button" hitSlop={8} onPress={() => recordingBack(st, d)} style={[s.back, { borderColor: p.border2 }]}>
-            <Text style={[s.backText, { color: p.text }]}>{view.back}</Text>
-          </Pressable>
-        )}
-        <View testID="rec-pill" style={[s.pill, { backgroundColor: pill.bg }]}><Text style={[s.pillText, { color: pill.fg }]}>{view.pill}</Text></View>
+        {/* The row keeps its 44 with or without Back, so the summary's words do not jump when Back goes. */}
+        <View style={s.topRow}>
+          {view.back !== null && (
+            <Pressable testID="rec-back" accessibilityRole="button" hitSlop={8} onPress={() => recordingBack(st, d)} style={[s.back, { borderColor: p.border2 }]}>
+              <Text style={[s.backText, { color: p.text }]}>{view.back}</Text>
+            </Pressable>
+          )}
+          <View testID="rec-pill" style={[s.pill, { backgroundColor: pill.bg }]}><Text style={[s.pillText, { color: pill.fg }]}>{view.pill}</Text></View>
+        </View>
       </View>
       <ScrollView testID="rec-scroll" contentContainerStyle={s.body}>
         <View style={s.head}>
@@ -325,17 +328,21 @@ function Pulse({ color, calm }: { color: string; calm: boolean }) {
 
 const s = StyleSheet.create({
   // Each size below is the board's (AllTogether.dc.html, the recorder), read beside it drawn by WebKit in the
-  // simulator's Safari (tests/measure/native-recording-screen_look.md).
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, minHeight: 44 },
+  // simulator's Safari (tests/measure/native-recording-screen_look.md): WebKit lays some lines taller than iOS draws
+  // them and sets large figures lower in their line, and the difference is given back here where it was measured.
+  top: { paddingHorizontal: 20 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
   back: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },
   backText: { fontFamily: DISPLAY, fontSize: 15, fontWeight: '700' },
   pill: { marginLeft: 'auto', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999 },
-  pillText: { fontFamily: DISPLAY, fontSize: 14, fontWeight: '700' },
+  // WebKit's pill is 35 tall: 8 above and below a line of 19.
+  pillText: { fontFamily: DISPLAY, fontSize: 14, fontWeight: '700', lineHeight: 19 },
   body: { paddingHorizontal: 16, paddingBottom: 8 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', paddingTop: 14, paddingHorizontal: 4 },
   names: { flexShrink: 1 },
   over: { fontFamily: TEXT, fontSize: 15, fontWeight: '700' },
-  title: { fontFamily: DISPLAY, fontSize: 30, fontWeight: '700', letterSpacing: -0.9, lineHeight: 31.5, marginTop: 2 },
+  // WebKit sets the name 3.7 lower in its line than iOS does.
+  title: { fontFamily: DISPLAY, fontSize: 30, fontWeight: '700', letterSpacing: -0.9, lineHeight: 31.5, marginTop: 2, paddingTop: 3.7, marginBottom: -3.7 },
   gps: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   gpsText: { fontFamily: TEXT, fontSize: 14, fontWeight: '700' },
   note: { fontFamily: TEXT, fontSize: 15, lineHeight: 21, marginTop: 8, marginHorizontal: 4 },
@@ -343,17 +350,19 @@ const s = StyleSheet.create({
   ring: { width: RING.size, height: RING.size, alignSelf: 'center', marginTop: 14 },
   clock: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: 0.45 },
-  time: { fontFamily: DISPLAY, fontSize: 54, fontWeight: '700', letterSpacing: -2.7, lineHeight: 51.3, fontVariant: ['tabular-nums'] },
+  // The clock: 54 on a line of 51.3. WebKit sets the figures 5.7 lower in that line than iOS does.
+  time: { fontFamily: DISPLAY, fontSize: 54, fontWeight: '700', letterSpacing: -2.7, lineHeight: 51.3, paddingTop: 5.7, marginBottom: -5.7, fontVariant: ['tabular-nums'] },
   of: { fontFamily: TEXT, fontSize: 14, fontWeight: '700', marginTop: 6 },
   cards: { gap: 10, marginTop: 16 },
   card: { borderRadius: 24 },
   pair: { flexDirection: 'row', paddingTop: 16, paddingHorizontal: 20, paddingBottom: 18 },
   half: { flex: 1 },
   label: { fontFamily: TEXT, fontSize: 13, fontWeight: '500' },
-  num: { fontFamily: DISPLAY, fontSize: 30, fontWeight: '700', letterSpacing: -0.9, lineHeight: 30, marginTop: 4, fontVariant: ['tabular-nums'] },
+  // WebKit sets a figure 3.6 lower in its line of 30 than iOS does, and its label's line 1.3 taller.
+  num: { fontFamily: DISPLAY, fontSize: 30, fontWeight: '700', letterSpacing: -0.9, lineHeight: 30, marginTop: 4, paddingTop: 3.6, marginBottom: -2.3, fontVariant: ['tabular-nums'] },
   small: { fontFamily: DISPLAY, fontSize: 20, fontWeight: '700', letterSpacing: -0.6, lineHeight: 22, marginTop: 4, fontVariant: ['tabular-nums'] },
   guard: { padding: 16, paddingHorizontal: 20 },
-  guardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  guardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 1.3 },
   guardPace: { fontFamily: DISPLAY, fontSize: 22, fontWeight: '700', letterSpacing: -0.66, fontVariant: ['tabular-nums'] },
   band: { marginTop: 24 },
   bar: { flexDirection: 'row', height: 12, borderRadius: 999, overflow: 'hidden' },
@@ -365,13 +374,13 @@ const s = StyleSheet.create({
   bandWords: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
   bandWord: { fontFamily: TEXT, fontSize: 12, fontWeight: '700' },
   line: { fontFamily: TEXT, fontSize: 15, lineHeight: 21 },
-  guardLine: { marginTop: 8 },
+  guardLine: { marginTop: 9.3 },
   totals: { padding: 16, paddingHorizontal: 20 },
   totalsTitle: { fontFamily: DISPLAY, fontSize: 16, fontWeight: '700' },
   totalsNote: { marginTop: 6 },
   splits: { paddingTop: 14, paddingHorizontal: 20, paddingBottom: 8 },
   cols: { flexDirection: 'row', alignItems: 'center' },
-  colsHead: { paddingBottom: 8 },
+  colsHead: { paddingBottom: 9.4 },
   col1: { flex: 1.1 },
   col2: { flex: 1 },
   col3: { flex: 1, textAlign: 'right' },
@@ -384,12 +393,14 @@ const s = StyleSheet.create({
   rowVs: { fontFamily: DISPLAY, fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   pulse: { width: 9, height: 9, borderRadius: 4.5, marginRight: 8 },
   progress: { height: 4, marginTop: -6, marginBottom: 10, borderRadius: 999, overflow: 'hidden' },
-  noSplits: { fontFamily: TEXT, fontSize: 15, paddingTop: 10, paddingBottom: 14 },
-  effort: { paddingTop: 16, paddingHorizontal: 20, paddingBottom: 18 },
+  // WebKit lays this line a point lower and a point taller than iOS does.
+  noSplits: { fontFamily: TEXT, fontSize: 15, paddingTop: 11, paddingBottom: 15.1 },
+  effort: { paddingTop: 16, paddingHorizontal: 20, paddingBottom: 19.4 },
   effortHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   effortTitle: { fontFamily: DISPLAY, fontSize: 17, fontWeight: '700' },
   effortValue: { fontFamily: DISPLAY, fontSize: 22, fontWeight: '700' },
-  sliderRow: { flexDirection: 'row' },
+  // The hand log's slider is 40 tall for the thumb; WebKit's range input takes 24 of the card, so the rest overlaps.
+  sliderRow: { flexDirection: 'row', marginTop: -9, marginBottom: -7 },
   effortEnds: { flexDirection: 'row', justifyContent: 'space-between' },
   effortEnd: { fontFamily: TEXT, fontSize: 12, fontWeight: '700' },
   coach: { marginTop: 12, marginHorizontal: 4 },
