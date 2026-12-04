@@ -87,8 +87,11 @@ export function cardioLive(s: Session, f: LogForm): boolean {
  * and distance land on the old keys when the form holds none. The effort is stored only once the slider was moved
  * (D219); untouched, the entry's own is carried. The set drafts, the parked sports and a rest day's jog ride the
  * rewrite. Then the day's skipped parts settle (D284).
+ *
+ * This app's own, beyond the page (D272 item 4): the id of the GPS recording a run was saved from (`run_gps`) rides
+ * the rewrite too, so a recorded entry edited by hand keeps its file. `runGps` is the recorder's Save naming it.
  */
-export function persistLog(s: Session, f: LogForm, dose: Dose | null, commit: boolean, now: number): void {
+export function persistLog(s: Session, f: LogForm, dose: Dose | null, commit: boolean, now: number, runGps?: string): void {
   snapshotDay(s);
   const logs = readDayLogs(s.store, s.prog.id) as unknown as Record<string, Record<string, unknown>>;
   const key = dayStoreKey(s.week, s.dayKey);
@@ -101,6 +104,7 @@ export function persistLog(s: Session, f: LogForm, dose: Dose | null, commit: bo
   const _keepSets = (logs[key] && logs[key]!['sets']) || null;
   const _keepParked = (logs[key] && logs[key]!['parked']) || null;
   const _keepRest = (logs[key] && logs[key]!['restLog']) || null;
+  const _keepGps = runGps || (logs[key] && logs[key]!['run_gps']) || null;
   const _rpe = f.touched ? g('log_rpe') : ((logs[key] && logs[key]!['rpe'] != null) ? logs[key]!['rpe'] : '');
   logs[key] = {
     rpe: _rpe,
@@ -114,6 +118,7 @@ export function persistLog(s: Session, f: LogForm, dose: Dose | null, commit: bo
   if (_keepSets) logs[key]!['sets'] = _keepSets;
   if (_keepParked) logs[key]!['parked'] = _keepParked;
   if (_keepRest) logs[key]!['restLog'] = _keepRest;
+  if (_keepGps) logs[key]!['run_gps'] = _keepGps;
   if (_live) {
     const _dd = doseDerived(dose, { mins: g('log_run_mins'), dist: g('log_run_dist'), reps: g('log_run_reps'), rep: g('log_run_rep_time') });
     if (_dd) {
@@ -130,6 +135,9 @@ export function persistLog(s: Session, f: LogForm, dose: Dose | null, commit: bo
  * back; when the sport changes, the leaving sport's numbers park on the entry and leave its top level, the arriving
  * sport's come back from the park, and the entry is stored. A tap on the sport the card is on stores nothing.
  * Returns the entry, which the new sport's fields are then drawn from (cardio-log.ts swapSport).
+ *
+ * This app's own, beyond the page (D272 item 4): a saved run's recording id (`run_gps`) parks with the run's fields
+ * and comes back with them, so a run swapped away and back keeps its file.
  */
 export function parkSport(s: Session, leaving: string, sport: string): Record<string, unknown> {
   const logs = readDayLogs(s.store, s.prog.id) as unknown as Record<string, Record<string, unknown>>;
@@ -139,9 +147,11 @@ export function parkSport(s: Session, leaving: string, sport: string): Record<st
     const P: Record<string, Record<string, unknown>> = Object.assign({}, (e['parked'] as Record<string, Record<string, unknown>>) || {});
     const out: Record<string, string> = {};
     (CARDIO_PARK_FIELDS[leaving] || []).forEach((f) => { out[f] = (e[f] == null ? '' : String(e[f])); e[f] = ''; });
+    if (leaving === 'run' && e['run_gps']) { out['run_gps'] = String(e['run_gps']); delete e['run_gps']; }
     if (Object.keys(out).some((f) => out[f] !== '')) P[leaving] = out; else delete P[leaving];
     const back = P[sport] || null;
     (CARDIO_PARK_FIELDS[sport] || []).forEach((f) => { e[f] = (back && back[f] != null) ? back[f] : ''; });
+    if (sport === 'run' && back && back['run_gps']) e['run_gps'] = back['run_gps'];
     delete P[sport];
     if (Object.keys(P).length) e['parked'] = P; else delete e['parked'];
     logs[key] = e;

@@ -643,11 +643,14 @@ describe('native run recorder: the screen\'s rules, as today\'s', () => {
 describe('native run recorder: the screen, top to bottom, as today\'s', () => {
   const rec = read('src', 'run-recorder', 'RunRecorder.tsx');
   test('the parts stand in today\'s order', () => {
-    const order = ['testID="rec-header"', 'testID="rec-back"', '‹ Back', 'testID="rec-over"', 'testID="rec-title"', 'testID="rec-scroll"', 'testID="rec-workout"', '<Note id="rec-gps"', 'testID="rec-time"',
-      'big.map(', 'small.map(', '<Seg id="rec-buttons">', 'testID="rec-nophone"', '<Note id="rec-message"', '<Row id="rec-splits" label={W.splits}', '<Row id="rec-past" label={W.past}'];
+    const order = ['testID="rec-header"', 'testID="rec-back"', '‹ Back', 'testID="rec-over"', 'testID="rec-title"', 'testID="rec-scroll"', '<Note id="rec-gps"', 'testID="rec-time"',
+      'big.map(', 'small.map(', '<Seg id="rec-buttons">', '<Note id="rec-message"', '<Row id="rec-splits" label={W.splits}', '<Row id="rec-past" label={W.past}'];
     const at = order.map((o) => rec.indexOf(o));
     at.forEach((i, n) => assert.ok(i > 0, 'the screen draws ' + order[n]));
     assert.deepStrictEqual([...at].sort((a, b) => a - b), at, 'in today\'s order');
+    // The run's workout and Ran without the phone? are drawn by the screen a run card opens (RecordingScreen.tsx,
+    // tests/unit/native-recording-screen.test.ts): the Bugs tab's row is the test bench and has no day.
+    for (const gone of ['rec-workout', 'rec-nophone', 'onHandLog', 'offersHandLog']) assert.ok(!rec.includes(gone), 'the test bench draws no ' + gone);
     // Today's template, part for part (a guard: this passes on the release before too).
     const theirs = today('src', 'app', 'screens', 'run-recorder', 'run-recorder.ts');
     const theirOrder = ['class="back-btn"', 'class="detail-day-name"', 'class="detail-day-title"', 'class="rec-workout"', '{{ view().gps }}', '{{ view().time }}', '>Miles<', '>Avg pace<', '>This mile<', '>Climb<', '>Cadence<', '>Steps<',
@@ -669,11 +672,11 @@ describe('native run recorder: the screen, top to bottom, as today\'s', () => {
 
   test('each tap goes to its rule, and the parts that come and go follow the rules', () => {
     for (const part of [
-      'onPress={() => recorderBack(st, d)}', 'onPress={() => recorderPress(st, d, b)}', 'onPress={() => recorderOpenRun(st, d, r.id)}', 'onPress={onHandLog}',
-      '{offersHandLog(st, heading) && (', "{st.message !== '' && <Note id=\"rec-message\"", '{view.splits.length > 0 && (', '{st.past.length > 0 && (', '{workout && <View testID="rec-workout"><Cardio c={workout} p={p} /></View>}',
-      '<Text testID="rec-over" style={[s.over, { color: on(0.6) }]}>{recorderOver(st, heading)}</Text>',
-      '<Text testID="rec-title" accessibilityRole="header" style={[s.title, { color: p.onBand }]}>{recorderTitle(heading)}</Text>',
-      'accessibilityLabel={recorderTitle(heading)}', '{RECORDER_COPY.noPhone}', 'const view = recorderDrawn(st, now);',
+      'onPress={() => recorderBack(st, d)}', 'onPress={() => recorderPress(st, d, b)}', 'onPress={() => recorderOpenRun(st, d, r.id)}',
+      "{st.message !== '' && <Note id=\"rec-message\"", '{view.splits.length > 0 && (', '{st.past.length > 0 && (',
+      '<Text testID="rec-over" style={[s.over, { color: on(0.6) }]}>{recorderOver(st, null)}</Text>',
+      '<Text testID="rec-title" accessibilityRole="header" style={[s.title, { color: p.onBand }]}>{recorderTitle(null)}</Text>',
+      'accessibilityLabel={recorderTitle(null)}', 'const view = recorderDrawn(st, now);',
     ]) assert.ok(rec.includes(part), part);
   });
 
@@ -702,8 +705,6 @@ describe('native run recorder: the screen, top to bottom, as today\'s', () => {
     assert.match(rec, /  pressText: \{ fontFamily: DISPLAY, fontSize: 15, fontWeight: '700'[^}]*\},/);
     assert.match(rec, /  body: \{ paddingTop: 16, paddingHorizontal: 16, gap: 14 \},/);
     assert.match(rec, /  figures: \{ flexDirection: 'row', gap: 8 \},/);
-    assert.match(rec, /  nophone: \{ alignSelf: 'center', minHeight: 44, /);
-    assert.match(rec, /  nophoneText: \{ [^}]*fontSize: 14, [^}]*textDecorationLine: 'underline'[^}]*\},/);
     assert.match(rec, /  splitText: \{ [^}]*fontSize: 14, [^}]*\},/);
   });
 
@@ -721,8 +722,6 @@ describe('native run recorder: the screen, top to bottom, as today\'s', () => {
       "  big: { fontFamily: DISPLAY, fontSize: 24, fontWeight: '700', paddingBottom: 2, fontVariant: ['tabular-nums'] },",
       "  small: { fontFamily: DISPLAY, fontSize: 18, fontWeight: '700', paddingBottom: 0.7, fontVariant: ['tabular-nums'] },",
       "  pressText: { fontFamily: DISPLAY, fontSize: 15, fontWeight: '700', lineHeight: 20 },",
-      "  nophone: { alignSelf: 'center', minHeight: 44, paddingVertical: 10, paddingHorizontal: 4, justifyContent: 'center' },",
-      "  nophoneText: { fontFamily: TEXT, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },",
       "  split: { flexDirection: 'row', justifyContent: 'space-between' },",
       "  splitText: { fontFamily: TEXT, fontSize: 14, lineHeight: 18, fontVariant: ['tabular-nums'] },",
       "  run: { borderWidth: 1, borderRadius: 999, paddingVertical: 11 },",
@@ -733,7 +732,7 @@ describe('native run recorder: the screen, top to bottom, as today\'s', () => {
       "style={[s.header, { backgroundColor: p.bandHeader, borderBottomColor: p.border, paddingTop: insets.top }]}",
       "style={[s.back, { backgroundColor: p.surface, borderColor: p.border2 }]}", "<Text style={[s.backText, { color: p.onBand }]}>‹ Back</Text>",
       "style={[s.over, { color: on(0.6) }]}", "style={[s.title, { color: p.onBand }]}", "style={[s.time, { color: p.text }]}", "style={[s.label, { color: p.muted }]}",
-      "style={[s.press, { borderColor: p.border2 }]}", "style={[s.pressText, { color: p.muted }]}", "style={[s.nophoneText, { color: p.muted, textDecorationColor: p.border2 }]}",
+      "style={[s.press, { borderColor: p.border2 }]}", "style={[s.pressText, { color: p.muted }]}",
       "style={[s.run, { borderColor: p.border2 }]}", "style={[s.runText, { color: p.muted }]}", "style={[StyleSheet.absoluteFill, { backgroundColor: p.bg }]}",
       "contentContainerStyle={[s.body, { paddingBottom: 20 + insets.bottom }]}", "const on = (a: number): string => 'rgba(255,255,255,' + a + ')';",
     ]) assert.ok(rec.includes(part), part);
@@ -744,7 +743,7 @@ describe('native run recorder: Record run opens it out of the run card (D272 ite
   const week = read('src', 'this-week', 'ThisWeek.tsx'), app = read('src', 'App.tsx'), opening = read('src', 'run-recorder', 'RecordOpening.tsx');
 
   test('Record run is offered only where the build holds the recorder, as today\'s page offers it only with its plugin', () => {
-    assert.ok(app.includes('onRecord={GPS ? (rec, from) => setRecord({ rec, from }) : null}'));
+    assert.ok(app.includes('onRecord={GPS ? (rec, from) => recordDoor(phoneStore, GPS!, { prog: rec.prog.id, week: rec.week, key: rec.key }, () => setRecord({ rec, from }), say) : null}'));
     assert.ok(week.includes('const screen = prog ? drawWeek(store, prog, now, { shown: shownNow, picked: picks.current.get(shownNow) ?? null }, !!onRecord) : null;'));
     assert.ok(week.includes('  onRecord: ((rec: RecordFrom, from: DeckFrom | null) => void) | null;'));
     // Today's: the model is handed whether window.iaGps is there (a guard: this passes on the release before too).
@@ -762,9 +761,10 @@ describe('native run recorder: Record run opens it out of the run card (D272 ite
   test('the run it records carries its day, its words, its workout as the session sheet draws it, and the way to its own hand log', () => {
     assert.ok(week.includes("  const record = (week: number, key: string, head: CardioOnly, from: DeckFrom | null): void => {\n    if (!prog || !onRecord) return;\n"));
     assert.ok(week.includes('    const day = weeks && weeks[week] ? weeks[week]![key] : null;\n'
-      + '    onRecord({ week, key, over: head.over, title: head.title, workout: recordWorkout(day), handLog: () => openSheet(week, key, head) }, from);'));
+      + '    onRecord({ week, key, over: head.over, title: head.title, workout: recordWorkout(day), handLog: () => openSheet(week, key, head), prog: prog as unknown as DeckProgram, cardio: (day && day.cardio) || null }, from);'));
+    // And, for Save to the day (D272 item 4), the program in hand and the day's own cardio.
     const rules = read('src', 'run-recorder', 'recorder-screen.ts');
-    assert.ok(rules.includes('export interface RecordFrom { week: number; key: string; over: string; title: string; workout: CardioCardView | null; handLog: () => void }'));
+    assert.ok(rules.includes('export interface RecordFrom {\n  week: number; key: string; over: string; title: string; workout: CardioCardView | null; handLog: () => void;\n  prog: DeckProgram;\n  cardio: CardioDay | null;\n}'));
     // Today's record() and its openDay (a guard: this passes on the release before too).
     const theirs = today('src', 'app', 'screens', 'week-view', 'week-view.ts');
     assert.ok(theirs.includes('const from: RecordFrom = { week: k.week, key: k.key, over: when, title: k.title, workout: recordWorkout(day) };'));
@@ -773,14 +773,14 @@ describe('native run recorder: Record run opens it out of the run card (D272 ite
 
   test('the app draws it over This Week and the tab bar, under a sheet, and takes it away once it has closed', () => {
     assert.ok(app.includes('const [record, setRecord] = useState<{ rec: RecordFrom; from: DeckFrom | null } | null>(null);'));
-    const line = '{record && GPS && <RecordOpening palette={p} gps={GPS} rec={record.rec} from={record.from} calm={calm} under={under} onClose={() => setRecord(null)} />}';
+    const line = '{record && GPS && (\n        <RecordOpening palette={p} gps={GPS} store={phoneStore} rec={record.rec} from={record.from} calm={calm} under={under} onClose={() => setRecord(null)}';
     assert.ok(app.includes(line));
     assert.ok(app.indexOf('testID="tab-bar"') < app.indexOf(line) && app.indexOf(line) < app.indexOf('{sheet && ('), 'the hand log it opens is drawn over where it stood');
   });
 
-  test('the recorder is drawn once inside the frame, with the card\'s words and workout, and both ways out close into the card first', () => {
-    assert.ok(opening.includes("  const heading = useMemo(() => ({ over: rec.over, title: rec.title }), [rec.over, rec.title]);"));
-    assert.ok(opening.includes("    <RunRecorder palette={p} gps={gps} heading={heading} workout={rec.workout}\n      onClose={() => way.current.close()}\n      onHandLog={() => way.current.close(way.current.rec.handLog)} />\n  ), [p, gps, heading, rec.workout]);"));
+  test('the recording screen is drawn once inside the frame, for the card\'s run, and every way out closes into the card first', () => {
+    assert.ok(opening.includes("    <RecordingScreen palette={p} gps={gps} store={store} rec={rec} calm={calm}\n      onClose={() => way.current.close()}\n      onLeave={(after) => way.current.close(() => way.current.onAfter(after))}\n      onHandLog={() => way.current.close(way.current.rec.handLog)} />\n  ), [p, gps, store, rec, calm]);"));
+    assert.ok(!opening.includes('RunRecorder'), 'the test bench\'s screen is not the one a run card opens');
     // The close: only once it is open; the app takes it away, then the hand log opens; at once where nothing moves.
     assert.ok(opening.includes("  const close = (then?: () => void): void => {\n    if (stageNow.current !== 'open') return;\n    const done = (): void => { onClose(); if (then) then(); };\n    if (!moves) { done(); return; }\n    setStage('out');\n    run(growPlan().close, done);\n  };"));
     assert.ok(opening.includes('  const [moves] = useState(!calm && !!from);'), 'at once under Reduce Motion, or when the card\'s place is not known');
@@ -836,7 +836,7 @@ describe('native run recorder: the Bugs tab\'s row', () => {
 
   test('the row is drawn only where the build holds the module, and Open draws the recorder over the tab bar with the test bench\'s words', () => {
     assert.ok(app.includes('onRecorder={GPS ? () => setBench(true) : null}'));
-    assert.ok(app.includes('{bench && GPS && <RunRecorder palette={p} gps={GPS} heading={null} workout={null} onClose={() => setBench(false)}'));
+    assert.ok(app.includes('{bench && GPS && <RunRecorder palette={p} gps={GPS} onClose={() => setBench(false)} />}'));
     assert.ok(app.indexOf('testID="tab-bar"') < app.indexOf('{bench && GPS && <RunRecorder'), 'drawn after the tab bar, so over it');
     assert.ok(existsSync(join(NATIVE, 'src', 'run-recorder', 'gps.ts')));
   });

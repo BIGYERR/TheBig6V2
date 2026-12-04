@@ -5,6 +5,8 @@
 // The module writes every fix to the run's file itself, so the screen can close, the phone can lock and the app can
 // sleep without losing a second. On its return the screen reads the file back.
 import type { CardioCardView } from '../day-detail/cardio-card-model';
+import type { CardioDay } from '../day-detail/sheet-readers';
+import type { DeckProgram } from '../deck/deck-screen';
 import {
   RECORDER_COPY,
   type GpsAuth,
@@ -46,9 +48,14 @@ export interface RecorderHeading { over: string; title: string }
 /**
  * The run a run card records (today's RecordFrom, record-host.ts): its day, the words over the recorder, the run's
  * workout drawn above the clock (D278 item 2), and the way to the run's own hand log, which Ran without the phone?
- * takes once the recorder has closed (today's RecordState.openDay).
+ * takes once the recorder has closed (today's RecordState.openDay). Save to the day (D272 item 4) writes to that
+ * day of the program in hand, and reads the run's dose and kind off the day's cardio.
  */
-export interface RecordFrom { week: number; key: string; over: string; title: string; workout: CardioCardView | null; handLog: () => void }
+export interface RecordFrom {
+  week: number; key: string; over: string; title: string; workout: CardioCardView | null; handLog: () => void;
+  prog: DeckProgram;
+  cardio: CardioDay | null;
+}
 
 export interface RecorderDeps {
   gps: GpsBridge | null;
@@ -59,6 +66,8 @@ export interface RecorderDeps {
   draw: () => void;
   /** Back from the start or from a live run: the screen closes. */
   closed: () => void;
+  /** A run's file has been deleted: what the recording screen does next (it closes into its card). The test bench has none. */
+  deleted?: () => void;
 }
 
 /**
@@ -196,6 +205,7 @@ export function recorderPress(st: RecorderState, d: RecorderDeps, b: RecorderBut
         () => {
           clear(st);
           refreshPast(st, d, null);
+          if (d.deleted) d.deleted();
           d.draw();
         },
         (why) => { st.message = why; d.draw(); },

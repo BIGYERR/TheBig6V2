@@ -234,7 +234,7 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
     if (!prog || !onRecord) return;
     const weeks = (prog as unknown as { weeks?: Record<number, Record<string, { cardio?: CardioRx | null } | null> | undefined> }).weeks;
     const day = weeks && weeks[week] ? weeks[week]![key] : null;
-    onRecord({ week, key, over: head.over, title: head.title, workout: recordWorkout(day), handLog: () => openSheet(week, key, head) }, from);
+    onRecord({ week, key, over: head.over, title: head.title, workout: recordWorkout(day), handLog: () => openSheet(week, key, head), prog: prog as unknown as DeckProgram, cardio: (day && day.cardio) || null }, from);
   };
   // Start lift, Start session: the day opened as a deck, or as its session sheet where today's app opens that instead
   // (a day whose only card is its cool down; deck.ts open()).
