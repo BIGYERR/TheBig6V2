@@ -12,6 +12,11 @@
 //
 // D293 (the 10 m rule) and D296 (steps and climb) added the tests from "the 10 m rule" on. A straight line at a steady
 // speed keeps every fix that stands 10 m or more on, so the D267 tests above it keep their oracles.
+//
+// D272 items 3 and 4 with Amendment 3 added the last two groups: the pace guard's kind and the fields a recorded run
+// saves. Their doses are typed from the ruling's own tests, and each pace is worked here: 45.00 min over 3.38 mi is
+// 2,700 / 3.38 = 798.8 s a mile, 13:19; 80.00 min over 6.20 mi is 4,800 / 6.2 = 774.2 s, 12:54; 1,800 s over 3.3 mi
+// is 545.5 s, 9:05. A mile is 1,609.344 m, so 3.379 mi is 5,437.973 m, 6.2 mi 9,977.933 m and 3.3 mi 5,310.835 m.
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import {
@@ -22,6 +27,9 @@ import {
   gpsSummary,
   parseRecording,
   recordingGpx,
+  runGuard,
+  runLogFields,
+  runSaves,
   type GpsLine,
 } from '@ia/core';
 
@@ -324,5 +332,91 @@ describe('the GPX the Run recorder shares', () => {
 
   test('names the run, escaped, and starts at the start mark', () => {
     assert.ok(gpx.includes('<metadata><name>Run &lt;test&gt; &amp; co</name><time>2026-10-26T12:00:00.000Z</time></metadata>'));
+  });
+});
+
+describe('the pace guard a session gives (D272 item 3, Amendment 3)', () => {
+  test('a mile ceiling and a target put the mile in progress against both', () => {
+    assert.deepEqual(runGuard('Recovery Run', { k: 'time', mins: 45, tgt: 800, cap: 760 } as never), { kind: 'mile', tgt: 800, cap: 760 });
+    assert.deepEqual(runGuard('Recovery Run', { k: 'dist', mi: 3, tgt: 800, cap: 760 } as never), { kind: 'mile', tgt: 800, cap: 760 });
+  });
+
+  test('the same dose on a Long Run gives the average guard, whatever its phase', () => {
+    assert.deepEqual(runGuard('Long Run', { k: 'dist', mi: 8, tgt: 800, cap: 760 } as never), { kind: 'avg', tgt: 800, cap: 760 });
+    assert.deepEqual(runGuard('Long Run — Peak', { k: 'time', mins: 90, tgt: 800, cap: 760 } as never), { kind: 'avg', tgt: 800, cap: 760 });
+  });
+
+  test('a base plan\'s longer easy run keeps a mile ceiling: its text says "Do not run faster than"', () => {
+    assert.deepEqual(runGuard('Easy Run — Long', { k: 'time', mins: 60, tgt: 800, cap: 760 } as never), { kind: 'mile', tgt: 800, cap: 760 });
+  });
+
+  test('a target with no ceiling gives the target only, on Race Day and on any other run', () => {
+    assert.deepEqual(runGuard('RACE DAY — Half Marathon', { k: 'dist', mi: 13.1, tgt: 540 } as never), { kind: 'tgt', tgt: 540, cap: null });
+    assert.deepEqual(runGuard('Steady Run', { k: 'dist', mi: 3, tgt: 800 } as never), { kind: 'tgt', tgt: 800, cap: null });
+    assert.deepEqual(runGuard('Long Run', { k: 'dist', mi: 8, tgt: 800 } as never), { kind: 'tgt', tgt: 800, cap: null });
+  });
+
+  test('no dose, a dose that names no target, and a dose by reps give no guard', () => {
+    assert.equal(runGuard('Speed Run — Intervals', null), null);
+    assert.equal(runGuard('Recovery Run', undefined), null);
+    assert.equal(runGuard('Long Run', { k: 'dist', mi: 6 } as never), null);
+    assert.equal(runGuard('Long Run', { k: 'dist', mi: 6, cap: 760 } as never), null);
+    assert.equal(runGuard('Interval (INT)', { k: 'reps_dist', reps: 6, m: 400, tgt: 500 } as never), null);
+    assert.equal(runGuard('Interval (INT)', { k: 'reps_dist', reps: 6, m: 400, tgt: 500, cap: 460 } as never), null);
+    assert.equal(runGuard('Tempo', { k: 'reps_time', reps: 3, mins: 8, tgt: 600 } as never), null);
+  });
+
+  test('a session with no kind named still reads its dose', () => {
+    assert.deepEqual(runGuard(null, { k: 'time', mins: 30, tgt: 800, cap: 760 } as never), { kind: 'mile', tgt: 800, cap: 760 });
+    assert.deepEqual(runGuard('', { k: 'time', mins: 30, tgt: 800 } as never), { kind: 'tgt', tgt: 800, cap: null });
+  });
+});
+
+describe('the log fields a recorded run saves (D272 item 4, Amendment 3)', () => {
+  const MILE = 1609.344;
+
+  test('a run dosed by time saves its minutes and miles to two places, and the pace the hand log derives from them', () => {
+    assert.deepEqual(runLogFields(2700, 3.379 * MILE, { k: 'time', mins: 45, tgt: 800, cap: 760 } as never), { run_dist: '3.38', run_mins: '45.00', run_pace: '13:19/mi' });
+  });
+
+  test('a run dosed by distance saves the same three', () => {
+    assert.deepEqual(runLogFields(4800, 6.2 * MILE, { k: 'dist', mi: 6, tgt: 800 } as never), { run_dist: '6.20', run_mins: '80.00', run_pace: '12:54/mi' });
+  });
+
+  test('the moving time counts in whole seconds, as the time wheel stores it', () => {
+    assert.equal(runLogFields(2700.4, 3.379 * MILE, { k: 'time', mins: 45 } as never)!.run_mins, '45.00');
+    assert.equal(runLogFields(2729.6, 3.379 * MILE, { k: 'time', mins: 45 } as never)!.run_mins, '45.50');
+  });
+
+  test('a run with no dose saves its miles and a typed pace, and no time', () => {
+    const f = runLogFields(1800, 3.3 * MILE, null);
+    assert.deepEqual(f, { run_dist: '3.30', run_pace: '9:05' });
+    assert.ok(!('run_mins' in f!));
+  });
+
+  test('a run dosed by reps is not saved, and every other run is', () => {
+    assert.equal(runSaves({ k: 'reps_dist', reps: 6, m: 400, tgt: 500 } as never), false);
+    assert.equal(runSaves({ k: 'reps_time', reps: 3, mins: 8 } as never), false);
+    assert.equal(runSaves({ k: 'time', mins: 45 } as never), true);
+    assert.equal(runSaves({ k: 'dist', mi: 8 } as never), true);
+    assert.equal(runSaves(null), true);
+    assert.equal(runLogFields(1800, 3.3 * MILE, { k: 'reps_dist', reps: 6, m: 400, tgt: 500 } as never), null);
+    assert.equal(runLogFields(1800, 3.3 * MILE, { k: 'reps_time', reps: 3, mins: 8 } as never), null);
+  });
+
+  test('a run with no hundredth of a mile, or no whole second, has nothing to log', () => {
+    assert.equal(runLogFields(600, 5, { k: 'time', mins: 45 } as never), null);
+    assert.equal(runLogFields(600, 5, null), null);
+    assert.equal(runLogFields(0.4, 3.3 * MILE, { k: 'time', mins: 45 } as never), null);
+    assert.equal(runLogFields(0, 3.3 * MILE, null), null);
+    // 9 m is 0.0056 mi, which reads 0.01: the first hundredth is there.
+    assert.equal(runLogFields(600, 9, null)!.run_dist, '0.01');
+  });
+
+  test('a pace never reads a sixty in its seconds', () => {
+    // 3,599.6 s over one mile is 59:59.6, which rounds whole to 60:00.
+    assert.equal(runLogFields(3599.6, MILE, null)!.run_pace, '60:00');
+    // 59.99 min over 1.00 mi is 3,599.4 s a mile: 59:59.
+    assert.equal(runLogFields(3599.4, MILE, { k: 'dist', mi: 1 } as never)!.run_pace, '59:59/mi');
   });
 });

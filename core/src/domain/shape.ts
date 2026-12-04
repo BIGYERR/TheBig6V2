@@ -250,7 +250,7 @@ const PARKED_SPORT = recordOf(anyKey, 'a field', str);
 const LOG_ENTRY = object<LogEntry>('logEntry', {
   week: opt(int), ts: opt(num), rpe: opt(either(str, num)),
   run_dist: opt(str), run_pace: opt(str), run_mins: opt(str), run_reps: opt(str), run_rep_time: opt(str),
-  bike_mins: opt(str), swim_yards: opt(str), notes: opt(str), swapFrom: opt(str), swapTo: opt(str),
+  bike_mins: opt(str), swim_yards: opt(str), run_gps: opt(str), notes: opt(str), swapFrom: opt(str), swapTo: opt(str),
   sets: opt(recordOf(anyKey, 'an exercise key', SET_DRAFT)),
   parked: opt(object<NonNullable<LogEntry['parked']>>('parked', { run: opt(PARKED_SPORT), bike: opt(PARKED_SPORT), swim: opt(PARKED_SPORT) })),
   restLog: opt(recordOf(anyKey, 'an activity', REST_LOG_ENTRY)),

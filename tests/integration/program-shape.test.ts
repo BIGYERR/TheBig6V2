@@ -131,6 +131,12 @@ describe('the session log the app writes has the LogEntry shape', () => {
     ]);
     assert.deepEqual(checkLogBook({ 'week1-mon': {} }).problems, ['log: key "week1-mon" is not w<week>_<day>']);
   });
+
+  test('a saved run keeps its recording\'s id as text (D272 item 4), on the entry and parked with a swapped sport', () => {
+    assert.deepEqual(checkLogEntry({ week: 1, run_dist: '3.38', run_mins: '45.00', run_pace: '13:19/mi', run_gps: 'run-1764000000000' }).problems, []);
+    assert.deepEqual(checkLogEntry({ week: 1, bike_mins: '40.00', parked: { run: { run_dist: '3.38', run_gps: 'run-1764000000000' } } }).problems, []);
+    assert.deepEqual(checkLogEntry({ week: 1, run_gps: 1764000000000 }).problems, ['entry.run_gps: want a string, got number 1764000000000']);
+  });
 });
 
 // D291 P-OWNITEMS (docs/decisions/session-edits.md): a built program hands every day items of its own. The core block
