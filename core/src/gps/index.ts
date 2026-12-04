@@ -3,3 +3,4 @@ export * from './track.ts';
 export * from './format.ts';
 export * from './gpx.ts';
 export * from './fit.ts';
+export * from './run-log.ts';

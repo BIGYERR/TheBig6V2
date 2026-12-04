@@ -39,6 +39,11 @@ export interface LogEntry {
   run_rep_time?: string;
   bike_mins?: string;
   swim_yards?: string;
+  /**
+   * The id of the GPS recording a saved run came from (`run-<ms since 1970>`, the file on the phone; D272 item 4).
+   * Written by the Expo app's recorder alone, kept through a later edit, parked with the run's fields on a sport swap.
+   */
+  run_gps?: string;
   notes?: string;
   /** The planned sport when the athlete logged another one, else ''. */
   swapFrom?: string;

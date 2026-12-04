@@ -428,7 +428,7 @@ export function SessionSheet({ palette: p, store, open, inHand, calm, onClose, o
                     <Text accessibilityRole="button" accessibilityLabel="What is RPE?" onPress={() => setInfo(true)} style={[s.logLabel, { color: p.muted }]}> ⓘ</Text>
                   </View>
                   <View style={s.rpeRow}>
-                    <Slider p={p} value={+form.rpe || 5} onChange={slid} />
+                    <Slider testID="sheet-slider" p={p} value={+form.rpe || 5} onChange={slid} />
                     <Text testID="sheet-rpe" style={[s.rpeWords, { color: p.text }]}>{rpeText}</Text>
                   </View>
                   {log.view.cardio && form.wrap && (
@@ -599,8 +599,11 @@ function Foot({ btn, big, p, onPress }: { btn: FootButton; big: boolean; p: Pale
   );
 }
 
-/** The effort slider, 1 to 10 (the page's range input): a drag or a tap places it. */
-function Slider({ p, value, onChange }: { p: Palette; value: number; onChange: (v: number) => void }) {
+/**
+ * The effort slider, 1 to 10 (the page's range input): a drag or a tap places it. The recording screen's Effort is
+ * the same slider under its own name (run-recorder/RecordingScreen.tsx, D272 item 4).
+ */
+export function Slider({ p, value, onChange, testID, label = 'How hard was it, 1 to 10' }: { p: Palette; value: number; onChange: (v: number) => void; testID: string; label?: string }) {
   const s = styles;
   const width = useRef(0), x0 = useRef(0);
   const change = useRef(onChange);
@@ -616,7 +619,7 @@ function Slider({ p, value, onChange }: { p: Palette; value: number; onChange: (
   }), []);
   const fill = ((value - 1) / 9) * 100;
   return (
-    <View testID="sheet-slider" accessible accessibilityRole="adjustable" accessibilityLabel="How hard was it, 1 to 10" accessibilityValue={{ min: 1, max: 10, now: value }}
+    <View testID={testID} accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{ min: 1, max: 10, now: value }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => onChange(Math.min(10, Math.max(1, value + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}
       onLayout={(e) => { width.current = e.nativeEvent.layout.width; }} style={s.slider} {...drag.panHandlers}>
       <View pointerEvents="none" style={[s.track, { backgroundColor: p.border2 }]} />

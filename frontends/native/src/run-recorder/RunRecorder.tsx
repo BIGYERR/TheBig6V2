@@ -1,8 +1,10 @@
 // The Run recorder of the Expo app (MIGRATION.md phase 4; D267 P-GPSTEST, D293, D296, docs/decisions/gps-recording.md),
 // drawn as today's (frontends/app/src/app/screens/run-recorder/run-recorder.ts, element for element): Back, the when
-// line and the title on the header band; the run's workout when a run card opened it; the GPS line; the clock; Miles,
-// Avg pace, This mile; Climb, Cadence, Steps (D296's second row); the buttons; Ran without the phone? before Start
-// from a run card; the message; the splits, each with its climb; the past runs.
+// line and the title on the header band; the GPS line; the clock; Miles, Avg pace, This mile; Climb, Cadence, Steps
+// (D296's second row); the buttons; the message; the splits, each with its climb; the past runs.
+// It is the Bugs tab's test bench (D267, D272: "stays the test bench"), and offers no Save. Record run on a day's
+// card opens the recording screen instead (RecordingScreen.tsx, D272 items 3 and 4), which carries the run's
+// workout and Ran without the phone? that this screen drew for a run card until then.
 // The rules are recorder-screen.ts, the words run-recorder-model.ts (today's file). This file draws, keeps the clock's
 // second, reads the run back when the app returns to the front, hands a GPX to the share sheet (the one file it
 // writes, into this app's own cache) and asks the system's question before a run is deleted.
@@ -13,12 +15,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Note, Opt, Row, Seg } from '../bugs/rows';
-import type { CardioCardView } from '../day-detail/cardio-card-model';
-import { Cardio } from '../day-detail/SessionSheet';
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import type { AppGps } from './gps-bridge';
 import {
-  type RecorderDeps, type RecorderHeading, type Share, newRecorderState, offersHandLog, recorderBack, recorderDrawn, recorderGone, recorderOpenRun, recorderOpened,
+  type RecorderDeps, type Share, newRecorderState, recorderBack, recorderDrawn, recorderGone, recorderOpenRun, recorderOpened,
   recorderOver, recorderPress, recorderResync, recorderTitle,
 } from './recorder-screen';
 import { BUTTON_LABEL, RECORDER_COPY } from './run-recorder-model';
@@ -29,16 +29,10 @@ export const ASK_TITLE = 'IA Next';
 export interface RunRecorderProps {
   palette: Palette;
   gps: AppGps;
-  /** Opened from a day's run card (D272, D276): its when line and the run's name, in place of the test bench's. */
-  heading: RecorderHeading | null;
-  /** The run's workout, drawn above the clock when Record run opens it from a run card (D278 item 2). */
-  workout: CardioCardView | null;
   onClose: () => void;
-  /** Ran without the phone? (D272's open item): the day's hand log, offered before Start. */
-  onHandLog: () => void;
 }
 
-export function RunRecorder({ palette: p, gps, heading, workout, onClose, onHandLog }: RunRecorderProps) {
+export function RunRecorder({ palette: p, gps, onClose }: RunRecorderProps) {
   const insets = useSafeAreaInsets();
   const st = useRef(newRecorderState()).current;
   const [, setDraws] = useState(0);
@@ -92,7 +86,7 @@ export function RunRecorder({ palette: p, gps, heading, workout, onClose, onHand
   const big = [[W.miles, view.distance], [W.avg, view.avgPace], [W.mile, view.milePace]] as const;
   const small = [[W.climb, view.climb], [W.cadence, view.cadence], [W.steps, view.steps]] as const;
   return (
-    <View testID="run-recorder" accessibilityViewIsModal accessibilityLabel={recorderTitle(heading)} style={[StyleSheet.absoluteFill, { backgroundColor: p.bg }]}>
+    <View testID="run-recorder" accessibilityViewIsModal accessibilityLabel={recorderTitle(null)} style={[StyleSheet.absoluteFill, { backgroundColor: p.bg }]}>
       {/* The header's band is dark by day and by night, so the clock over it is light while the recorder is up. */}
       <StatusBar style="light" />
       <View testID="rec-header" style={[s.header, { backgroundColor: p.bandHeader, borderBottomColor: p.border, paddingTop: insets.top }]}>
@@ -100,12 +94,11 @@ export function RunRecorder({ palette: p, gps, heading, workout, onClose, onHand
           <Text style={[s.backText, { color: p.onBand }]}>‹ Back</Text>
         </Pressable>
         <View>
-          <Text testID="rec-over" style={[s.over, { color: on(0.6) }]}>{recorderOver(st, heading)}</Text>
-          <Text testID="rec-title" accessibilityRole="header" style={[s.title, { color: p.onBand }]}>{recorderTitle(heading)}</Text>
+          <Text testID="rec-over" style={[s.over, { color: on(0.6) }]}>{recorderOver(st, null)}</Text>
+          <Text testID="rec-title" accessibilityRole="header" style={[s.title, { color: p.onBand }]}>{recorderTitle(null)}</Text>
         </View>
       </View>
       <ScrollView testID="rec-scroll" contentContainerStyle={[s.body, { paddingBottom: 20 + insets.bottom }]}>
-        {workout && <View testID="rec-workout"><Cardio c={workout} p={p} /></View>}
         <Note id="rec-gps" palette={p}>{view.gps}</Note>
         <Text testID="rec-time" style={[s.time, { color: p.text }]}>{view.time}</Text>
         <View style={s.figures}>
@@ -131,11 +124,6 @@ export function RunRecorder({ palette: p, gps, heading, workout, onClose, onHand
             </Pressable>
           ))}
         </Seg>
-        {offersHandLog(st, heading) && (
-          <Pressable testID="rec-nophone" accessibilityRole="button" onPress={onHandLog} style={s.nophone}>
-            <Text style={[s.nophoneText, { color: p.muted, textDecorationColor: p.border2 }]}>{RECORDER_COPY.noPhone}</Text>
-          </Pressable>
-        )}
         {st.message !== '' && <Note id="rec-message" palette={p}>{st.message}</Note>}
         {view.splits.length > 0 && (
           <Row id="rec-splits" label={W.splits} palette={p}>
@@ -205,9 +193,6 @@ const s = StyleSheet.create({
   // .look-opt with the template's own padding of 14 and type of 15: 50 tall in WebKit.
   press: { flex: 1, alignItems: 'center', borderWidth: 1, borderRadius: 999, padding: 14 },
   pressText: { fontFamily: DISPLAY, fontSize: 15, fontWeight: '700', lineHeight: 20 },
-  // .rec-nophone (week-view.css): centred, 10 by 4, at least 44 tall, 14 at 600, underlined 3 under in the second border.
-  nophone: { alignSelf: 'center', minHeight: 44, paddingVertical: 10, paddingHorizontal: 4, justifyContent: 'center' },
-  nophoneText: { fontFamily: TEXT, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
   split: { flexDirection: 'row', justifyContent: 'space-between' },
   splitText: { fontFamily: TEXT, fontSize: 14, lineHeight: 18, fontVariant: ['tabular-nums'] },
   // A past run: .look-opt with its words at the left, hard against the pill's edge as today's are (41 tall).

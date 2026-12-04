@@ -1,8 +1,9 @@
 // Record run (D272 P-RECORDRUN as amended; today's frontends/app/src/app/screens/run-recorder/record-host.ts): the
-// Run recorder grown out of the run card with the deck's motion (Amendment 2, P-DECK call 16: drawn at the card
+// recording screen (RecordingScreen.tsx, D272 items 3 and 4) grown out of the run card with the deck's motion (Amendment 2, P-DECK call 16: drawn at the card
 // under a copy of it, the card lifts for 168 ms, opens over 420 ms, closes over 357 ms, and opens and closes at once
-// under Reduce Motion or when the card's place is not known). Every way out closes back into the card, and Ran
-// without the phone? (D272's open item) opens the run's own hand log once it has closed.
+// under Reduce Motion or when the card's place is not known). Every way out closes back into the card: Back and
+// Minimize, Save and Delete, whose toast and done row land once it has closed, and Ran without the phone? (D272's
+// open item), which then opens the run's own hand log.
 //
 // The layers and their motion are the deck's own (deck/DeckOpening.tsx, whose notes say why each part moves as it
 // does; deck/grow-motion.ts has every number): This Week shrunk to 96% under it, a black scrim, the frame that cuts
@@ -12,11 +13,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { GROW_LAYOUT, GROW_START, GROW_STILL, type GrowPart, type GrowStep, growCurve, growFrames, growPlan } from '../deck/grow-motion';
+import type { StateStore } from '@ia/core/engine/state-store.ts';
+
 import type { Palette } from '../theme';
 import { Card, type DeckFrom } from '../this-week/ThisWeek';
 import type { AppGps } from './gps-bridge';
 import type { RecordFrom } from './recorder-screen';
-import { RunRecorder } from './RunRecorder';
+import type { RecordAfter } from './recording-rules';
+import { RecordingScreen } from './RecordingScreen';
 
 /** Opening (drawn under the copy, lifting, opening), open, or closing. */
 type Stage = 'opening' | 'open' | 'out';
@@ -25,9 +29,11 @@ const PARTS: readonly GrowPart[] = ['frame', 'shut', 'scrim', 'week', 'copyFade'
 /** A colour with no strength, to fade a fill in from: '#242424' as 'rgba(36,36,36,0)'. */
 const clear = (hex: string): string => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',0)'; };
 
-export function RecordOpening({ palette: p, gps, rec, from, calm, under, onClose }: {
+export function RecordOpening({ palette: p, gps, store, rec, from, calm, under, onClose, onAfter }: {
   palette: Palette;
   gps: AppGps;
+  /** This app's own store: the run's day is kept there, and Save writes the day's log to it. */
+  store: StateStore;
   /** The run being recorded: its day's words, its workout, and the way to its hand log. */
   rec: RecordFrom;
   /** The run card on This Week the recorder opens out of. None when its place is not known. */
@@ -37,6 +43,8 @@ export function RecordOpening({ palette: p, gps, rec, from, calm, under, onClose
   under: Animated.Value;
   /** The recorder has closed into its card: the app takes it away. */
   onClose: () => void;
+  /** Saved or deleted, and closed: the toast, and the day whose log was saved. */
+  onAfter: (after: RecordAfter) => void;
 }) {
   const { width: vw, height: vh } = useWindowDimensions();
   // Settled as the recorder opens: it either plays the motion or it does not, for as long as it is open.
@@ -76,15 +84,15 @@ export function RecordOpening({ palette: p, gps, rec, from, calm, under, onClose
     run(growPlan().close, done);
   };
 
-  // The recorder, drawn once: its two ways out go by the close as it stands now.
-  const way = useRef({ close, rec });
-  way.current = { close, rec };
-  const heading = useMemo(() => ({ over: rec.over, title: rec.title }), [rec.over, rec.title]);
+  // The recorder, drawn once: its ways out go by the close as it stands now.
+  const way = useRef({ close, rec, onAfter });
+  way.current = { close, rec, onAfter };
   const body = useMemo(() => (
-    <RunRecorder palette={p} gps={gps} heading={heading} workout={rec.workout}
+    <RecordingScreen palette={p} gps={gps} store={store} rec={rec} calm={calm}
       onClose={() => way.current.close()}
+      onLeave={(after) => way.current.close(() => way.current.onAfter(after))}
       onHandLog={() => way.current.close(way.current.rec.handLog)} />
-  ), [p, gps, heading, rec.workout]);
+  ), [p, gps, store, rec, calm]);
   if (!moves || !from) {
     return <View testID="record-opening" style={[StyleSheet.absoluteFill, { backgroundColor: p.bg }]}>{body}</View>;
   }

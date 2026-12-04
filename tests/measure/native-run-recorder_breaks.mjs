@@ -45,7 +45,7 @@ const DRAWN = "return recorderView(st.lines, { auth: st.auth, lastFix: st.lastFi
 const BACK = "if (!st.live && st.runId) { clear(st); d.draw(); } else d.closed();";
 const CLEAR = "  st.runId = null;\n  st.lines = [];\n  st.message = '';\n}";
 const FIN_OK = "        st.live = false;\n        st.runId = done;\n        gps.read(done, (text) => { st.lines = parseRecording(text); d.draw(); });\n        refreshPast(st, d, null);\n        d.draw();";
-const DEL_OK = "          clear(st);\n          refreshPast(st, d, null);\n          d.draw();";
+const DEL_OK = "          clear(st);\n          refreshPast(st, d, null);\n          if (d.deleted) d.deleted();\n          d.draw();";
 const RESYNC = "      st.live = true;\n      st.runId = id;\n      gps.read(id, (text) => { st.lines = parseRecording(text); d.draw(); });";
 const OPENRUN = "    st.message = '';\n    st.runId = id;\n    st.lines = parseRecording(text);\n    d.draw();";
 const PAST_SET = "if (rows.size === ids.length) { st.past = ids.map((i) => ({ id: i, label: drawnLabel(runLabel(i)), line: rows.get(i) ?? '' })); d.draw(); }";
@@ -57,9 +57,11 @@ const R_EFFECT = "      shown.current = false;\n      clearInterval(tick);\n    
 const R_SHARE = "          const file = new File(Paths.cache, fileName);\n          file.create({ overwrite: true });\n          await file.write(text);\n          await SystemShare.share({ url: file.uri });\n          done();";
 const O_CLOSE = "    if (stageNow.current !== 'open') return;\n    const done = (): void => { onClose(); if (then) then(); };\n    if (!moves) { done(); return; }\n    setStage('out');\n    run(growPlan().close, done);";
 const W_CARD = "    const head = { over: when || '', title: k.title };\n    const el = box.current;\n    if (!el) { onRecord(k.week, k.key, head, null); return; }\n    el.measureInWindow((x, y, w, h) => onRecord(k.week, k.key, head, w > 0 && h > 0 ? { box: { t: y, l: x, w, h }, card: k } : null));";
-const W_REC = "onRecord({ week, key, over: head.over, title: head.title, workout: recordWorkout(day), handLog: () => openSheet(week, key, head) }, from);";
-const A_OPEN = "{record && GPS && <RecordOpening palette={p} gps={GPS} rec={record.rec} from={record.from} calm={calm} under={under} onClose={() => setRecord(null)} />}";
-const A_BENCH = "{bench && GPS && <RunRecorder palette={p} gps={GPS} heading={null} workout={null} onClose={() => setBench(false)} onHandLog={() => setBench(false)} />}";
+const W_REC = "onRecord({ week, key, over: head.over, title: head.title, workout: recordWorkout(day), handLog: () => openSheet(week, key, head), prog: prog as unknown as DeckProgram, cardio: (day && day.cardio) || null }, from);";
+// Since the recording screen (D272 items 3 and 4) the opening is handed the store and what follows Save and Delete: its first two lines.
+const A_OPEN = "{record && GPS && (\n        <RecordOpening palette={p} gps={GPS} store={phoneStore} rec={record.rec} from={record.from} calm={calm} under={under} onClose={() => setRecord(null)}";
+const A_DOOR = "onRecord={GPS ? (rec, from) => recordDoor(phoneStore, GPS!, { prog: rec.prog.id, week: rec.week, key: rec.key }, () => setRecord({ rec, from }), say) : null}";
+const A_BENCH = "{bench && GPS && <RunRecorder palette={p} gps={GPS} onClose={() => setBench(false)} />}";
 
 // [file, the rule broken (its name), the text in the file, what it becomes]
 const BREAKS = [
@@ -211,15 +213,13 @@ const BREAKS = [
   [REC, 'Back presses nothing', "onPress={() => recorderBack(st, d)}", "onPress={() => {}}"],
   [REC, 'a button presses Start whatever it is', "onPress={() => recorderPress(st, d, b)}", "onPress={() => recorderPress(st, d, 'start')}"],
   [REC, 'a past run opens nothing', "onPress={() => recorderOpenRun(st, d, r.id)}", "onPress={() => {}}"],
-  [REC, 'Ran without the phone? goes nowhere', "onPress={onHandLog}", "onPress={() => {}}"],
-  [REC, 'Ran without the phone? is always drawn', "{offersHandLog(st, heading) && (", "{(st as unknown) && ("],
+  // Ran without the phone?, the run's workout above the clock and the link's look left this screen for the one a run
+  // card opens (RecordingScreen.tsx): their breaks stand in tests/measure/native-recording-screen_breaks.mjs.
   [REC, 'the message line is always drawn', "{st.message !== '' && <Note id=\"rec-message\"", "{<Note id=\"rec-message\""],
   [REC, 'the splits are drawn with none', "{view.splits.length > 0 && (", "{(view as unknown) && ("],
   [REC, 'the past runs are drawn with none', "{st.past.length > 0 && (", "{(st as unknown) && ("],
-  [REC, 'the workout is not drawn above the clock', "{workout && <View testID=\"rec-workout\"><Cardio c={workout} p={p} /></View>}", ""],
-  [REC, 'the when line is not the rule\'s', "{recorderOver(st, heading)}", "{RECORDER_COPY.rowNote}"],
-  [REC, 'the title is not the rule\'s', ">{recorderTitle(heading)}</Text>", ">{RECORDER_COPY.row}</Text>"],
-  [REC, 'the hand log link reads other words', "{RECORDER_COPY.noPhone}", "{'Log by hand'}"],
+  [REC, 'the when line is not the rule\'s', "{recorderOver(st, null)}", "{RECORDER_COPY.rowNote}"],
+  [REC, 'the title is not the rule\'s', ">{recorderTitle(null)}</Text>", ">{RECORDER_COPY.row}</Text>"],
   [REC, 'the draw is not the model\'s', "const view = recorderDrawn(st, now);", "const view = recorderDrawn(st, 0);"],
   [REC, 'the screen does not open the channel', "    recorderOpened(st, d);\n    const tick", "    const tick"],
   [REC, 'the clock ticks twice a second', "const tick = setInterval(() => setNow(Date.now()), 1000);", "const tick = setInterval(() => setNow(Date.now()), 500);"],
@@ -252,8 +252,6 @@ const BREAKS = [
   [REC, 'the parts stand 16 apart', "body: { paddingTop: 16, paddingHorizontal: 16, gap: 14 },", "body: { paddingTop: 16, paddingHorizontal: 16, gap: 16 },"],
   [REC, 'the figures stand 14 apart', "figures: { flexDirection: 'row', gap: 8 },", "figures: { flexDirection: 'row', gap: 14 },"],
   [REC, 'a label stands hard over its figure', "figure: { flex: 1, gap: 8 },", "figure: { flex: 1 },"],
-  [REC, 'the hand log link is short of 44', "nophone: { alignSelf: 'center', minHeight: 44,", "nophone: { alignSelf: 'center', minHeight: 30,"],
-  [REC, 'the hand log link is not underlined', ", textDecorationLine: 'underline' },", " },"],
   [REC, 'a split\'s line is the face\'s own', "splitText: { fontFamily: TEXT, fontSize: 14, lineHeight: 18,", "splitText: { fontFamily: TEXT, fontSize: 14,"],
   [REC, 'a past run\'s pill is 39.7 tall', "textAlign: 'left', paddingBottom: 1.5 },", "textAlign: 'left' },"],
   [REC, 'Back\'s pill is clear', "style={[s.back, { backgroundColor: p.surface, borderColor: p.border2 }]}", "style={[s.back, { borderColor: p.border2 }]}"],
@@ -276,9 +274,9 @@ const BREAKS = [
   [OPEN, 'it moves with no card to open out of', "useState(!calm && !!from);", "useState(!calm);"],
   [OPEN, 'Ran without the phone? closes and no more', "onHandLog={() => way.current.close(way.current.rec.handLog)}", "onHandLog={() => way.current.close()}"],
   [OPEN, 'Back does not close into the card', "onClose={() => way.current.close()}", "onClose={() => {}}"],
-  [OPEN, 'the recorder opens under the test bench\'s words', "<RunRecorder palette={p} gps={gps} heading={heading} workout={rec.workout}", "<RunRecorder palette={p} gps={gps} heading={null} workout={rec.workout}"],
-  [OPEN, 'the recorder opens without the run\'s workout', "heading={heading} workout={rec.workout}", "heading={heading} workout={null}"],
-  [OPEN, 'the words over it are another run\'s title', "({ over: rec.over, title: rec.title })", "({ over: rec.over, title: rec.over })"],
+  [OPEN, 'the recorder opens under the test bench\'s words', "store={store} rec={rec} calm={calm}", "store={store} rec={{ ...rec, over: '', title: '' }} calm={calm}"],
+  [OPEN, 'the recorder opens without the run\'s workout', "store={store} rec={rec} calm={calm}", "store={store} rec={{ ...rec, workout: null }} calm={calm}"],
+  [OPEN, 'the words over it are another run\'s title', "store={store} rec={rec} calm={calm}", "store={store} rec={{ ...rec, title: rec.over }} calm={calm}"],
   [OPEN, 'a tap lands while it moves', "pointerEvents={stage === 'open' ? 'auto' : 'none'}", "pointerEvents=\"auto\""],
   [OPEN, 'the lift waits 16 ms', "held: setTimeout(lift, 64) };", "held: setTimeout(lift, 16) };"],
   [OPEN, 'it opens before it lifts', "run(plan.lift, () => run(plan.open, () => setStage('open')));", "run(plan.open, () => run(plan.lift, () => setStage('open')));"],
@@ -299,16 +297,15 @@ const BREAKS = [
   [WEEK, 'Ran without the phone? opens the whole day', W_REC, W_REC.replace("handLog: () => openSheet(week, key, head)", "handLog: () => openSheet(week, key)")],
   [WEEK, 'the run recorded carries another week\'s day', "const day = weeks && weeks[week] ? weeks[week]![key] : null;", "const day = weeks && weeks[1] ? weeks[1]![key] : null;"],
   [WEEK, 'Record run records with no program in hand', "    if (!prog || !onRecord) return;\n    const weeks", "    if (!onRecord) return;\n    const weeks"],
-  [APP, 'This Week is handed a recorder on a build with none', "onRecord={GPS ? (rec, from) => setRecord({ rec, from }) : null}", "onRecord={(rec, from) => setRecord({ rec, from })}"],
-  [APP, 'Record run opens nothing', "onRecord={GPS ? (rec, from) => setRecord({ rec, from }) : null}", "onRecord={GPS ? () => {} : null}"],
-  [APP, 'the recorder forgets the card it opened out of', "(rec, from) => setRecord({ rec, from })", "(rec) => setRecord({ rec, from: null })"],
+  [APP, 'This Week is handed a recorder on a build with none', A_DOOR, A_DOOR.replace("GPS ? (rec, from)", "true ? (rec, from)")],
+  [APP, 'Record run opens nothing', A_DOOR, "onRecord={GPS ? () => {} : null}"],
+  [APP, 'the recorder forgets the card it opened out of', A_DOOR, A_DOOR.replace("() => setRecord({ rec, from })", "() => setRecord({ rec, from: null })")],
   [APP, 'the recorder out of a card moves under Reduce Motion', A_OPEN, A_OPEN.replace("calm={calm}", "calm={false}")],
   [APP, 'the recorder out of a card is never taken away', A_OPEN, A_OPEN.replace("onClose={() => setRecord(null)}", "onClose={() => {}}")],
   [APP, 'This Week does not shrink under the recorder', A_OPEN, A_OPEN.replace("under={under}", "under={new Animated.Value(1)}")],
-  [APP, 'the recorder out of a card is drawn under the tab bar\'s screens', "      " + A_OPEN + "\n      {sheet && (", "      {sheet && " + A_OPEN.slice(1, -1) + "}\n      {sheet && ("],
+  [APP, 'the recorder out of a card is drawn under the tab bar\'s screens', "      {record && GPS && (\n", "      {sheet && (null)}\n      {record && GPS && (\n"],
   [APP, 'the Bugs row is drawn on a build with no recorder', "onRecorder={GPS ? () => setBench(true) : null}", "onRecorder={() => setBench(true)}"],
   [APP, 'the Bugs row opens nothing', "onRecorder={GPS ? () => setBench(true) : null}", "onRecorder={GPS ? () => {} : null}"],
-  [APP, 'the test bench opens under a card\'s words', A_BENCH, A_BENCH.replace("heading={null}", "heading={{ over: '', title: '' }}")],
   [APP, 'the test bench cannot be closed', A_BENCH, A_BENCH.replace("onClose={() => setBench(false)}", "onClose={() => {}}")],
   [BUGS, 'the Bugs row is drawn with no recorder to open', "{onRecorder && <RecorderRow palette={p} onOpen={onRecorder} />}", "{<RecorderRow palette={p} onOpen={onRecorder || (() => {})} />}"],
   [BUGS, 'the Bugs row stands above Engine', "        <EngineCheck palette={p} state={engine} />\n        {onRecorder && <RecorderRow palette={p} onOpen={onRecorder} />}", "        {onRecorder && <RecorderRow palette={p} onOpen={onRecorder} />}\n        <EngineCheck palette={p} state={engine} />"],
