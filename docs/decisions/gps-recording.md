@@ -318,7 +318,7 @@
 - **Tests (when built, hand oracles):** the bar shows for `recording` and `paused` with the recorder minimized and for
   no other state; its words for a run named Recovery Run at 754 s are "Recording", "Recovery Run", "12:34", and paused
   "Paused" with the same time; 3,725 s reads "1:02:05"; the room under This Week's cards is 96 with no bar and 160 with it.
-- **Shipped:** built in the Expo app, Post-v0.263.0 (2026-12-04, the recording screen's second build session, the entry at this file's end); committed on `chat/live-bar`, not yet pushed.
+- **Shipped:** built in the Expo app, Post-v0.263.0 (2026-12-04, the recording screen's second build session, the entry at this file's end); pushed to `dev`, not yet merged.
 
 ## D293 P-GPSSMOOTH: the recorder counts a fix only once it stands 10 m from the last one kept (proposed 2026-11-17, revised the same day, concurred 2026-11-18)
 
@@ -742,5 +742,5 @@
   `fa3acb894f44…da9ee6` after them, and put back: `278ba57f3f6a…575af3` again. Both test runs were deleted in the
   app, no run file was left, and the beta's location and motion permissions on the simulator were reset. Nothing of
   Mario's was read.
-- **Release:** committed on `chat/live-bar` (2026-12-04); not yet pushed. No version moves; the merge uploads the
-  next IA Next build.
+- **Release:** pushed to `dev` on Mario's word (2026-12-04, "Resolve friction and push"); not yet merged. No version
+  moves; the merge uploads the next IA Next build.
