@@ -426,8 +426,8 @@ Each phase starts only on Mario's GO, one phase step per session.
   minimized; the card's button reads Back to your run with the bar's own time; a tap opens the recorder out of the
   bar and Minimize closes it into the run card; each tab's room grows by 64. Nothing under `core/` is edited and
   the bar stores nothing. Seen on the simulator beside the board's bar drawn by WebKit, on one build with no
-  setting changed (`tests/measure/native-live-bar_look.md`); not yet on his phone. Pushed to `dev`
-  2026-12-04, not yet merged. Phase 4: three of its six sessions built, three left (the watch import's read and its guided setup,
+  setting changed (`tests/measure/native-live-bar_look.md`); pushed to `dev` 2026-12-04. Merged 2026-12-04 (pull request 92, main eef11f6, pipeline run 47401571054, IA Next 137
+  processed); his phone on 137, 2026-12-04: "All good on 137!". Phase 4: three of its six sessions built, three left (the watch import's read and its guided setup,
   the Profile page), then its exit gate.
 - **Next:** phase 4's next session, the watch import's read (`docs/decisions/watch-import.md`). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
