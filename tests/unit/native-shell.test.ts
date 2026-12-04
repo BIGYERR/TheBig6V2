@@ -75,9 +75,11 @@ describe('native shell: the native spike, a widget target and a Swift module wit
   const all = files.map((f) => readFileSync(f, 'utf8')).join('\n');
 
   // @bacons/apple-targets 5.0.0 (2026-07-17, the newest; its peer is expo >=52), read from the registry 2026-11-13.
-  test('the widget plugin is pinned exactly, and it is the config\'s one plugin', () => {
+  // The watch import (D292) added the config's second plugin, HealthKit's; tests/unit/native-watch-import.test.ts
+  // holds its package's pin and what it writes.
+  test('the widget plugin is pinned exactly, and the config\'s plugins are it and HealthKit\'s', () => {
     assert.equal(pkg.dependencies['@bacons/apple-targets'], '5.0.0');
-    assert.deepEqual(config.plugins, ['@bacons/apple-targets']);
+    assert.deepEqual((config.plugins || []).map((p: unknown) => (Array.isArray(p) ? p[0] : p)), ['@bacons/apple-targets', '@kingstinct/react-native-healthkit']);
   });
 
   // The release reads and writes the generated project with it (scripts/ios.mjs release), so it is the app's own

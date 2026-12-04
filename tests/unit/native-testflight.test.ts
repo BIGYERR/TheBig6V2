@@ -32,6 +32,9 @@ interface Lane {
   nextLegLine(facts: { run: number; sha: string; completed: boolean; jobs: Array<{ name: string; conclusion: string | null }>; notices: string[] }): string;
   archiveProblems(want: { bundleId: string; widget: string; version: string; build: string }, got: { app: Bundle; widget: Bundle }): string[];
   currentBuild(repo?: string): string;
+  profileAllows(profile: string, entitlement: string): boolean;
+  HEALTHKIT: string;
+  healthkitProblem(profile: { name: string; text: string }): string | null;
   nextRelease(): { bundleId: string; version: string };
 }
 interface Today { SECRETS: string[] }
@@ -218,6 +221,40 @@ describe('beta lane: an archive that is not the release is never uploaded', () =
   test('an app that kept the version as its build number is refused', () => {
     assert.deepEqual(L.archiveProblems(want, { app: { ...app, build: '0.262.0' }, widget }),
       ['the app has the build number 0.262.0, not 101']);
+  });
+});
+
+describe('beta lane: the app\'s profile must allow HealthKit before anything is archived (D292)', () => {
+  // A profile as `security cms -D` prints it, cut to its entitlements.
+  const profile = (keys: string): string => '<plist version="1.0"><dict>\n\t<key>Entitlements</key>\n\t<dict>\n' + keys + '\t\t<key>application-identifier</key>\n\t\t<string>TEAM123456.com.bigyerr.ironasylum.next</string>\n\t</dict>\n</dict></plist>';
+  const HEALTH = '\t\t<key>com.apple.developer.healthkit</key>\n\t\t<true/>\n';
+  const DELIVERY = '\t\t<key>com.apple.developer.healthkit.background-delivery</key>\n\t\t<true/>\n';
+
+  test('the entitlement the app asks for is HealthKit\'s', () => {
+    assert.equal(L.HEALTHKIT, 'com.apple.developer.healthkit');
+  });
+
+  test('a profile made after HealthKit was ticked on the App ID allows it', () => {
+    assert.equal(L.profileAllows(profile(HEALTH + DELIVERY), 'com.apple.developer.healthkit'), true);
+    assert.equal(L.profileAllows(profile(HEALTH + DELIVERY), 'com.apple.developer.healthkit.background-delivery'), true);
+    assert.equal(L.healthkitProblem({ name: 'Asylum Next App Store', text: profile(HEALTH + DELIVERY) }), null);
+  });
+
+  test('a profile made before does not, and the lane says which three steps are left', () => {
+    assert.equal(L.profileAllows(profile(''), 'com.apple.developer.healthkit'), false);
+    assert.equal(L.profileAllows(profile(DELIVERY), 'com.apple.developer.healthkit'), false, 'background delivery alone is not HealthKit');
+    assert.equal(L.profileAllows(profile('\t\t<key>com.apple.developer.healthkit</key>\n\t\t<false/>\n'), 'com.apple.developer.healthkit'), false);
+    assert.equal(
+      L.healthkitProblem({ name: 'Asylum Next App Store', text: profile('') }),
+      'the profile "Asylum Next App Store" does not allow HealthKit, which the app asks for: tick HealthKit on the App ID com.bigyerr.ironasylum.next, make the profile again and replace the secret IOS_PROFILE_NEXT_APP (frontends/native/README.md, HealthKit on the App ID)',
+    );
+  });
+
+  test('the release checks the app\'s profile, never the widget\'s, before it archives', () => {
+    const ios = readFileSync(join(NATIVE, 'scripts', 'ios.mjs'), 'utf8');
+    assert.match(ios, /return \{ \.\.\.profile, path, text \};/);
+    assert.match(ios, /const health = profiles\.filter\(\(p\) => p\.bundleId === nextRelease\(\)\.bundleId\)\.map\(\(p\) => healthkitProblem\(p\)\)\.find\(Boolean\);\s*if \(health\) fail\(health\);/);
+    assert.ok(ios.indexOf('if (health) fail(health);') < ios.indexOf('function archive('), 'in installProfiles, which the release runs first');
   });
 });
 

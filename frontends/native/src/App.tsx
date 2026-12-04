@@ -75,6 +75,10 @@ import { DAY, DISPLAY, NIGHT, type Palette } from './theme';
 import { Bars, Bug, Calendar, Home } from './this-week/marks';
 import { type DeckFrom, ThisWeek, type WeekAsk, type WeekHand } from './this-week/ThisWeek';
 import { type DatedProgram, setProgRace, setProgStart, titleAfterDate } from './week-dates/week-dates';
+import { WatchContext, type WatchShell } from './watch-import/FromWatch';
+import { HEALTH } from './watch-import/health';
+import { allowWatch, programFor, tellWhenClear, watchReader } from './watch-import/watch-read';
+import { readWatch, watchShows } from './watch-import/watch-store';
 import { Wizard } from './wizard/Wizard';
 import { landingTitle } from './wizard/wizard-screen';
 import { midnight } from './this-week/week-screen';
@@ -267,6 +271,48 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   const openFromBar = (): void => {
     if (live) setFromBar(recordFromBar(phoneStore, hand.prog, live.run, new Date(), () => {}));
   };
+  // ── The watch import (D292 with Amendments 1 and 4; ./watch-import) ──
+  // Health is read as the shell is built, on each return to the front, and when Health wakes the app for a new
+  // workout, once the athlete has answered iOS's sheet (Your watch, on Bugs). A run placed draws This Week again, and
+  // the athlete is told once, with the app in front and nothing over the screen (a pop-up or a toast is waited out).
+  // Every screen learns which run cards still show a watch's numbers.
+  const [watchOn, setWatchOn] = useState(() => !!readWatch(phoneStore).since);
+  // iOS keeps its own word on whether its Health sheet was shown to this app on this phone. A backup loaded on a new
+  // phone brings the day connected with it and not that word: until iOS has asked, nothing is read and nothing
+  // listens, and Your watch offers Allow again.
+  const [healthAsked, setHealthAsked] = useState<boolean | null>(null);
+  useEffect(() => { if (HEALTH) HEALTH.asked().then(setHealthAsked, () => setHealthAsked(false)); }, []);
+  const sayRef = useRef(say);
+  sayRef.current = say;
+  const coveredRef = useRef(false);
+  coveredRef.current = !!pop || !!toast;
+  const tellWatch = useCallback((): void => tellWhenClear({
+    store: phoneStore,
+    front: () => AppState.currentState === 'active',
+    covered: () => coveredRef.current,
+    say: (words) => sayRef.current(words),
+    later: (run, ms) => { timers.current.push(setTimeout(run, ms)); },
+  }), []);
+  const readHealth = useMemo(() => (HEALTH ? watchReader(
+    { store: phoneStore, health: HEALTH, gps: GPS, program: () => programFor(phoneStore, hand.prog, Date.now()), now: () => Date.now() },
+    () => { setWrites((n) => n + 1); tellWatch(); },
+  ) : null), [hand, tellWatch]);
+  useEffect(() => {
+    if (!HEALTH || !readHealth || !watchOn || healthAsked !== true) return;
+    readHealth();
+    tellWatch();
+    const stop = HEALTH.watch(readHealth);
+    const front = AppState.addEventListener('change', (s) => { if (s === 'active') { readHealth(); tellWatch(); } });
+    return () => { front.remove(); stop(); };
+  }, [readHealth, tellWatch, watchOn, healthAsked]);
+  /** Allow on Your watch: iOS's sheet; once answered the day is kept, and the effect above reads Health and listens. */
+  const allowHealth = (): Promise<boolean> => (HEALTH ? allowWatch(phoneStore, HEALTH, Date.now()) : Promise.resolve(false)).then((ok) => {
+    if (ok) { setWatchOn(true); setHealthAsked(true); setWrites((n) => n + 1); }
+    return ok;
+  });
+  const watchShell = useMemo<WatchShell>(() => ({
+    shows: (week, key) => !!hand.prog && watchShows(phoneStore, hand.prog.id, week, key),
+  }), [hand]);
   // ── Random Workout (random-wildcard.ts; ./random-workout) ──
   // What a day's open leaves behind for the app's life (the page's currentDayKey, _unitLabel and stale warning): the
   // deck and the session sheet set it as they open, a program made active clears its day, and a Wildcard's cards
@@ -348,11 +394,14 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
           onGone={(id) => { if (progress.viewId === id) progress.viewId = null; if (hand.prog && hand.prog.id === id) inHand.dayKey = null; }} onCover={setCover} onBuild={() => setWizard(++wizardN.current)} />
       ) : tab === 'week' ? (
         <Animated.View testID="week-under" style={{ flex: 1, transform: [{ scale: under }] }}>
+          <WatchContext.Provider value={watchShell}>
           <ThisWeek palette={p} store={phoneStore} tick={tick} held={held} hand={hand} inHand={inHand} resets={resets} onAsk={asked} onDeck={(open, from) => setDeck({ open, from })} onSheet={(s) => { setGoing(false); setSheet(s); }} onRecord={GPS ? (rec, from) => recordDoor(phoneStore, GPS!, { prog: rec.prog.id, week: rec.week, key: rec.key }, () => setRecord({ rec, from }), say) : null} onRest={(ask) => askRest(ask)} onLaunch={launched} />
+          </WatchContext.Provider>
         </Animated.View>
       ) : tab === 'progress' ? <Progress key={'progress' + progressTaps} palette={p} store={phoneStore} state={progress} say={say} /> : (
         <Bugs palette={p} state={bugs} store={phoneStore} look={look} say={say} onAfresh={onAfresh} onRecorder={GPS ? () => setBench(true) : null}
           onLook={(l) => { setLook(phoneStore, l); setLookNow(readLook(phoneStore)); }}
+          onWatch={HEALTH ? allowHealth : null} watchAsked={healthAsked !== false}
           inHand={() => ({ program: hand.prog as { name?: string; goal?: string; id?: string } | null, week: hand.own || 1 })} />
       )}
       <View testID="tab-bar" style={[styles.tabbar, { bottom: Math.max(12, insets.bottom), backgroundColor: p.nav, borderColor: p.navEdge }]}>

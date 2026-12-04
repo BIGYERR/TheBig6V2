@@ -88,6 +88,30 @@ export function archiveProblems(want, got) {
   return problems;
 }
 
+/** The entitlement the app asks for since the watch import (D292, docs/decisions/watch-import.md): HealthKit, a capability on the App ID. */
+export const HEALTHKIT = 'com.apple.developer.healthkit';
+
+/**
+ * Whether a provisioning profile, as `security cms -D` prints it, allows an entitlement: its key, set true.
+ * @param {string} profile
+ * @param {string} entitlement
+ */
+export function profileAllows(profile, entitlement) {
+  return new RegExp('<key>' + entitlement.replace(/[.]/g, '[.]') + '</key>\\s*<true/>').test(profile);
+}
+
+/**
+ * Why the app's profile cannot sign a build that asks for HealthKit, in the steps that mend it; null when it can.
+ * A profile made before HealthKit was ticked on the App ID does not allow it, and Xcode then refuses to sign.
+ * @param {{ name: string, text: string }} profile
+ */
+export function healthkitProblem(profile) {
+  if (profileAllows(profile.text, HEALTHKIT)) return null;
+  return `the profile "${profile.name}" does not allow HealthKit, which the app asks for: tick HealthKit on the App ID ` +
+    'com.bigyerr.ironasylum.next, make the profile again and replace the secret IOS_PROFILE_NEXT_APP ' +
+    '(frontends/native/README.md, HealthKit on the App ID)';
+}
+
 /** How a processing state reads in a notice (today's lane's words). */
 const STATE_WORDS = { VALID: 'processed', PROCESSING: 'processing', FAILED: 'failed processing', INVALID: 'invalid' };
 const stateWord = (state) => STATE_WORDS[state] ?? String(state).toLowerCase();

@@ -628,3 +628,113 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
 - **Garmin's taps** stay unchecked: checked on a Garmin phone before the guided setup ships them, or left out.
 - **Where Your watch lives after the guided setup:** first on the Profile page (D298 P-PROFILE,
   `docs/decisions/profile-page.md`).
+
+## D292: the read built in the Expo app (2026-12-04)
+
+- **Date:** 2026-12-04, Post-v0.263.0, `chat/watch-read`. **Built by:** the main session, on Mario's prompt for phase
+  4's next session (the build cut in two, above: the read). **No new D-code** (a ruling carried into a frontend keeps
+  its own); **no version** (`index.html` and `ia-version` do not move; nothing of today's app or the page changes).
+  **Measure first:** `tests/measure/watch-import_beta-read.md`, section I (the report read again against the code).
+- **Recorded first** (`docs: Post-v0.263.0 pull request 92 recorded`, 92e2af7): pull request 92 merged (main eef11f6,
+  pipeline run 47401571054, IA Next 0.263.0 (137) processed), Mario's phone on 137, 2026-12-04: "All good on 137!",
+  and the dev push run 47392377304, whose native (iOS simulator) job GitHub cancelled for want of a macOS runner and
+  which passed when run again.
+- **What is built.**
+  1. **The package and what it writes** (section A): `@kingstinct/react-native-healthkit` 16.2.0 on
+     `react-native-nitro-modules` 0.37.2, both pinned exactly, with the package's plugin in `app.config.js`. It writes
+     the read string ("The Asylum reads the runs your watch saves to Health, so they fill your run cards. It stays on
+     this phone.") and the app's two entitlements, `com.apple.developer.healthkit` and
+     `com.apple.developer.healthkit.background-delivery`. No write string is set and the app asks to share no type.
+     One file of the app names the package (`src/watch-import/health.ts`); a build or a device without Health has no
+     Your watch block and reads nothing.
+  2. **The rule** (`core/src/watch/import.ts`, `src/watch-import/watch-rules.ts`): the phone's date of a workout,
+     the program day that date is (calendar days from the Monday of the start's week, so the Monday after the clocks
+     go forward stays in its own week), which sessions the watch's totals fit, the runs of one date as one run, and
+     the fields, which are the hand log's own as a recorded run saves them (`runLogFields`).
+  3. **The writes** (`watch-writes.ts`): a run card through the hand log's own writer (`persistLog`, as the recorder's
+     Save calls it), a rest day as the rest sheet writes it (`restLog.run`). No effort, no note, no status, no skip.
+  4. **Amendment 4, both orders.** The watch over a phone's Save: the entry carries the run's file id and its run
+     fields are still the recording's own, read back from the run's file through the recorder's module; the file id
+     and the effort stay. Save on a card the watch filled first: the watch's time, distance and pace stay, and Save
+     adds the effort (only once moved) and the file (`run-recorder/record-writes.ts`, one added line).
+  5. **What is kept** (`watch-store.ts`): one key of its own, `ia_watch`: the day connected, the watch app read, the
+     day of the last read, every workout id handled (the newest 400) and the imports (the newest 30), each with its
+     ids, its date, its seconds and metres, its day, where it went, why not, and what it wrote. Ids and numbers, no
+     token. It is an `ia_` key, so this app's backup carries it (D297).
+  6. **From your watch** (`FromWatch.tsx`): under a run card's done row while the entry's run fields are still what
+     the import wrote; an edit of a run field drops it. **Your run is in.**, once, with the app in front and nothing
+     over the screen (a pop-up or another toast is waited out).
+  7. **Your watch on Bugs** (`YourWatch.tsx`), the first row, above Look, drawn as the other rows: "Not set up. Runs
+     from your watch can fill your run cards by themselves." and **Allow**, which opens iOS's Health sheet; then
+     "COROS through Apple Health." with "Waiting for your first run." until one is read, and the last five runs read,
+     each as its day, miles and time and where it went.
+  8. **When it reads** (`watch-read.ts`, `App.tsx`): as the app launches, on each return to the front (the shell's
+     listener), and when Health wakes the app for a new workout (background delivery, at once). One read at a time.
+- **The build's readings, each his to overrule.**
+  - *Two runs on one date, handed over one at a time.* Health wakes the app about 15 s after each run ends, so the
+    second run of a date can land after the first is written. D292 item 3 rules both that two runs on one date are
+    one run and that an earlier import is not written over. Read together: the second is added to the first while
+    the card (or the rest day's record) is still exactly what the first import wrote, and the two become one import.
+    Once the athlete has edited a run field, the second is not placed.
+  - *How far back a read asks: thirty days, never before the day connected.* D292 item 2 rules "from the day before
+    its last read". A watch hands its runs to its own app only when that app is opened, so a run can reach Health
+    days after it was run, under the day it was run, and the ruled window would never read it. The ids kept make each
+    run written once however often it is read. A read Health does not answer (a locked phone) writes nothing, the
+    day of the last read included.
+  - *A phone's Save is told by its file.* An entry with a file id whose file is gone, or in a build with no
+    recorder, cannot be told from a hand log, and the watch leaves it alone.
+  - *A store that says connected on a phone where iOS has never shown its sheet* (a backup loaded on a new phone,
+    the cutover's new app): the day connected travels in the backup and iOS's word does not. Nothing is read and
+    nothing listens until iOS has asked, and Your watch offers Allow again.
+  - *The watch app read is matched by its name,* "COROS" until the guided setup lets the athlete pick (Amendment 1).
+    A workout from any other app is not read and is not listed.
+  - *A workout with no distance or no duration is not handled,* so one whose distance lands later is read then.
+  - *A day marked done with no run logged is filled,* and its status stays as it was. *A run swapped to another
+    sport* has no run card that day.
+  - *A rest day's record* holds the minutes and the miles to two places, as numbers; an effort the athlete set on
+    it stays.
+  - *The local simulator build is signed to run locally* (ad hoc, no certificate and no profile): Health refuses an
+    app with no HealthKit entitlement, and an unsigned build carries none. CI's simulator build stays unsigned.
+  - *The release stops before it archives when the app's profile does not allow HealthKit,* naming the three steps
+    (`scripts/testflight.mjs` `healthkitProblem`), instead of failing inside Xcode's signing.
+- **The words that are new** (D292's and Amendment 3's own apart): **You skipped this run.**, **Indoor runs are
+  logged by hand.**, **Health did not open. Try again.** (when iOS refuses the ask), and a run's line in the block,
+  "Fri, Nov 20 · 4.66 mi · 45:00".
+- **A correction carried from the measure:** D292's expected values type "no `run_pace`" on a time dose. The hand
+  log's writer derives the pace on every live write, so the entry holds `run_pace` "9:39/mi", as a typed one does
+  (`tests/measure/watch-import_beta-read.md`, section D).
+- **Does not change:** today's app and the page (`index.html` is the build of its sources, unmoved); what any program
+  prescribes; the log's fields and their format; every golden record of stored state; the recorder, its rules and its
+  Save on a card the watch did not fill; the widget's profile and today's TestFlight lane. `core/src/gps/track.ts` and
+  `tests/measure/gps-recording_*` are the open GPS chat's and are not edited.
+- **Tests:** `tests/unit/watch-import.test.ts` (core's rule, D292's and Amendment 1's values typed by hand, the
+  calendar counted in UTC beside it), `tests/unit/native-watch-import.test.ts` (where a run goes, what is kept, what
+  Health is asked, the block's words, the package and its plugin, the wiring) and
+  `tests/integration/native-watch-import.test.ts` (real programs through the beta's own launch: each written day
+  typed by hand from the ruling and held equal, key for key but the import's own, to the hand log or the rest sheet
+  typing the same numbers on a second copy of the phone; Amendment 4's values both ways round). Changed:
+  `tests/unit/native-shell.test.ts` (the config's plugins are the widget's and HealthKit's),
+  `tests/unit/native-run-recorder.test.ts` (the recorder asks for nothing signing holds; the app's entitlements are
+  HealthKit's two), `tests/unit/native-testflight.test.ts` (the profile's HealthKit check).
+- **The look:** `tests/measure/native-watch-import_look.md`. Every screen read before a setting was changed, and
+  none was. A run added by hand in the simulator's Health app was read through HealthKit end to end.
+- **Proof:** the unit and integration run holds 133 files and 3,035 tests, 3,033 passing and 2 skipped; the
+  three new files hold 24, 52 and 46. On the commit before (92e2af7, a copy of its tree): the two new
+  files of the Expo app cannot load (`frontends/native/src/watch-import/` is not there; `git cat-file -e`), all 24
+  tests of `tests/unit/watch-import.test.ts` are red, the changed assertion of `native-shell` is red, the four new
+  tests of `native-testflight` are red, and the loosened assertion of `native-run-recorder` is green on both: a guard.
+  Where the Expo app's packages are not installed the new and changed files pass and the type check is clean. A break
+  per rule (`tests/measure/native-watch-import_breaks.md`): 432 breaks. One part first, alone (108): 4 let through. Two were gaps, closed by tests (an entry that names the run as its own sport; the workouts a pass handles, asked directly before the athlete has connected), and two were breaks that changed nothing (a rest day's grid day carries no cardio; a launch with no active program hands back none by itself), each replaced in place by another break. Then the other three parts in three copies at once (324): 5 let through (a watch app other than the one read by default, stored and read back, twice; a rest day's import whose record holds a card's fields; the ids of a run that goes over a phone's Save while an older import stands; a second tap on Allow while the first ask is out), closed by five tests. One of those walks several files, so the whole set ran again on the tests as they stand, four parts at once: 432 of 432 red. Every older list of the
+  app's breaks reads clean against the code (`--check`: 16 lists, 0 texts lost).
+- **The simulator's store:** saved aside before the first build (sha256 `278ba57f3f6a…575af3`); the session ran on
+  a test phone's keys alone (`d6b37b11647c…7ec0135a` at its end), and put back: `278ba57f3f6a…575af3` again. Left on
+  the simulator: one made up run in its Health app and the beta's Health permission. Nothing of Mario's was read.
+- **Not yet seen:** the phone, and the signed release under a profile that allows HealthKit.
+- **Not built, the second session's:** the guided setup (Amendment 3: the card on This Week, Steps, the Checklist,
+  the pick of the watch). **After it:** the Profile page (D298).
+- **The profile steps, done by Mario 2026-12-04** ("done!"): HealthKit ticked on the App ID, the profile made again,
+  the secret `IOS_PROFILE_NEXT_APP` replaced (updated 2026-12-04T21:50:08Z by `gh secret list`, which shows names and
+  dates and never contents). The profile he downloaded names `com.apple.developer.healthkit` on 3 lines, by his own
+  run of `security cms -D` piped to `grep -c`.
+- **Release:** committed on `chat/watch-read`, 2026-12-04; not pushed. No version moves; the merge uploads the next
+  IA Next build.

@@ -6,6 +6,9 @@
 //                                  build for the simulator with the JavaScript bundled in as Hermes bytecode: CI's
 //                                  `native (Expo)` job. The built app must hold its widget extension and its Swift module.
 //   node scripts/ios.mjs sim       build, then install on the booted simulator and launch it. The simulator only.
+//                                  This build alone is signed to run locally (ad hoc, no certificate and no profile),
+//                                  so the simulator finds the app's entitlements: Health refuses an app that carries
+//                                  no HealthKit entitlement, and an unsigned build carries none (D292).
 //                                  `--fast` on build or sim skips prebuild and its pod install while ios/ is current:
 //                                  no native input changed since the prebuild that made it (scripts/prebuild-stamp.mjs).
 //                                  Otherwise it runs prebuild and says why. CI never passes it.
@@ -29,7 +32,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exportOptions, profileProblems, readProfile, signForRelease } from '../../app/scripts/signing.mjs';
 import { STAMP, nativeInputsDigest, prebuildDecision } from './prebuild-stamp.mjs';
-import { NOTICE_TITLE, archiveProblems, buildLabel, currentBuild, nextRelease } from './testflight.mjs';
+import { NOTICE_TITLE, archiveProblems, buildLabel, currentBuild, healthkitProblem, nextRelease } from './testflight.mjs';
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(APP, '..', '..');
@@ -39,6 +42,9 @@ const WIDGET = 'RestTimerWidget';
 const ENV = { ...process.env, LANG: 'en_US.UTF-8' };
 const cmd = process.argv[2];
 const has = (name) => process.argv.includes(`--${name}`);
+// The simulator build a developer runs is signed to run locally (ad hoc: no certificate, no profile), so the simulator
+// finds the app's entitlements; CI's `build` stays unsigned.
+const LOCAL = cmd === 'sim';
 if (!['build', 'sim', 'archive', 'release'].includes(cmd)) {
   console.error('usage: node scripts/ios.mjs build|sim [--fast] | archive | release [--no-upload]');
   process.exit(2);
@@ -120,8 +126,8 @@ function build() {
   xcodebuild('xcodebuild', [
     '-workspace', join('ios', workspace), '-scheme', scheme, '-configuration', 'Release',
     '-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', DERIVED,
-    'CODE_SIGNING_ALLOWED=NO', 'build',
-  ], `${scheme}, Release, iphonesimulator, unsigned`);
+    ...(LOCAL ? ['CODE_SIGN_IDENTITY=-', 'CODE_SIGNING_REQUIRED=NO'] : ['CODE_SIGNING_ALLOWED=NO']), 'build',
+  ], `${scheme}, Release, iphonesimulator, ${LOCAL ? 'signed to run locally' : 'unsigned'}`);
 
   const products = join(DERIVED, 'Build', 'Products', 'Release-iphonesimulator');
   const app = readdirSync(products).find((f) => f.endsWith('.app'));
@@ -196,8 +202,11 @@ function installProfiles() {
     const { errors, warnings } = profileProblems(profile, now);
     if (errors.length) fail(`${basename(path)}: ${errors.join('; ')}`);
     warnings.forEach(warn);
-    return { ...profile, path };
+    return { ...profile, path, text };
   });
+  // The app asks for HealthKit (the watch import, D292): a profile made before the capability was ticked cannot sign it.
+  const health = profiles.filter((p) => p.bundleId === nextRelease().bundleId).map((p) => healthkitProblem(p)).find(Boolean);
+  if (health) fail(health);
   const teams = [...new Set(profiles.map((p) => p.team))];
   if (teams.length !== 1) fail(`the profiles belong to ${teams.length} teams (${teams.join(', ')}); they must share one`);
   for (const dir of PROFILE_DIRS) {
