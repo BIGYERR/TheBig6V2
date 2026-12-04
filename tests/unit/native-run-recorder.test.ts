@@ -202,8 +202,10 @@ describe('native run recorder: the Swift is today\'s, its Cordova plumbing repla
       NSMotionUsageDescription: 'The Asylum counts your steps and your climb while you record a run. It stays on this phone.',
       UIBackgroundModes: ['location'],
     });
-    assert.equal(config.ios.entitlements, undefined, 'no entitlement: the signing profiles do not change');
-    assert.doesNotMatch(read('app.config.js'), /entitlements|associatedDomains|usesAppleSignIn|NSLocationAlways/);
+    assert.equal(config.ios.entitlements, undefined, 'no entitlement of the recorder\'s: the config sets none itself');
+    // The app's only entitlements are HealthKit's two, which the watch import's plugin writes (D292;
+    // tests/unit/native-watch-import.test.ts). The recorder asks for nothing that signing holds.
+    assert.doesNotMatch(read('app.config.js'), /associatedDomains|usesAppleSignIn|NSLocationAlways/);
     // Today's plugin still says the same (a guard: this passes on the release before too).
     const xml = today('plugins-src', 'ia-gps', 'plugin.xml');
     assert.ok(xml.includes('<string>The Asylum records your route while you run. It stays on this phone.</string>'));

@@ -28,6 +28,7 @@ import { type RandProgram, randCounter } from '../random-workout/random-screen';
 import type { GrowBox } from '../deck/grow-motion';
 import type { RestAsk, RestProgram } from '../rest-sheet/rest-sheet-model';
 import { BackToRun, LiveContext } from '../run-recorder/LiveBar';
+import { FromWatch } from '../watch-import/FromWatch';
 import { goingOn } from '../run-recorder/live-run';
 import type { GpsLine } from '../run-recorder/run-recorder-model';
 import type { RecordFrom } from '../run-recorder/recorder-screen';
@@ -562,6 +563,8 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
             {!copy && <Text testID={'week-reopen-' + k.kind} accessibilityRole="button" suppressHighlighting onPress={() => tap('reopen')} style={[s.reopen, { color: p.signal }]}>Reopen</Text>}
           </View>
         )}
+        {/* A run a watch filled says so under its done row, while its numbers are still the watch's (D292 item 5). */}
+        {k.done && k.kind === 'run' && <FromWatch week={k.week} dayKey={k.key} palette={p} />}
         {bt && !copy && (
           <Pressable
             testID={'week-button-' + k.kind}

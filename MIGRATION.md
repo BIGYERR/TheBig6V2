@@ -429,7 +429,18 @@ Each phase starts only on Mario's GO, one phase step per session.
   setting changed (`tests/measure/native-live-bar_look.md`); pushed to `dev` 2026-12-04. Merged 2026-12-04 (pull request 92, main eef11f6, pipeline run 47401571054, IA Next 137
   processed); his phone on 137, 2026-12-04: "All good on 137!". Phase 4: three of its six sessions built, three left (the watch import's read and its guided setup,
   the Profile page), then its exit gate.
-- **Next:** phase 4's next session, the watch import's read (`docs/decisions/watch-import.md`). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+- **The watch import's read built (Post-v0.263.0, no version; 2026-12-04, `chat/watch-read`):** a run a watch
+  saves to Apple Health fills its run card or its rest day with nothing tapped, as D292 with Amendments 1, 2 and 4
+  rule it (`docs/decisions/watch-import.md`, the read built). The HealthKit package with its read string and two
+  entitlements, the app's first; the rule in core (`core/src/watch/import.ts`); the writes through the hand log's own
+  writer; the watch's numbers over a phone's Save and a hand log over both; one key of its own, `ia_watch`; From your
+  watch on the run card and Your run is in.; a plain Your watch block first on Bugs, whose Allow opens iOS's Health
+  sheet. Seen on the simulator, a run read out of Health itself end to end (`tests/measure/native-watch-import_look.md`);
+  not yet on his phone, where the workout check with a pause in the run is the first step
+  (`tests/measure/watch-import_beta-read.md`, section C). **Before the merge:** his three HealthKit profile steps
+  (`frontends/native/README.md`, HealthKit on the App ID), or the beta's upload job stops and names them. Phase 4:
+  four of its six sessions built, two left (the guided setup, the Profile page), then its exit gate.
+- **Next:** phase 4's next session, the watch import's guided setup (D292 Amendment 3, `docs/decisions/watch-import.md`). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its

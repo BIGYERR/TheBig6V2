@@ -12,6 +12,8 @@ const { join } = require('node:path');
 const SV = require('../../tests/semver.js');
 
 const BUNDLE_ID = 'com.bigyerr.ironasylum.next';
+// What iOS shows on its Health sheet (D292 Amendment 3: we read runs only).
+const HEALTH_READ = 'The Asylum reads the runs your watch saves to Health, so they fill your run cards. It stays on this phone.';
 
 function coreVersion() {
   const text = readFileSync(join(__dirname, '..', '..', 'core', 'src', 'version.ts'), 'utf8');
@@ -56,7 +58,20 @@ module.exports = () => {
       },
     },
     // The widget target (targets/RestTimerWidget), added to the generated project on every prebuild.
-    plugins: ['@bacons/apple-targets'],
+    // The watch import (D292, docs/decisions/watch-import.md) reads runs out of Apple Health. The HealthKit package's
+    // plugin writes the read string and two entitlements, the app's first: com.apple.developer.healthkit, and
+    // background delivery, so Health can wake the app for a new workout. HealthKit is a capability on the App ID, so
+    // the app's signing profile carries it (README, TestFlight from CI). Nothing is written to Health: no write
+    // string is set, and the app asks to share no type.
+    plugins: [
+      '@bacons/apple-targets',
+      ['@kingstinct/react-native-healthkit', {
+        NSHealthShareUsageDescription: HEALTH_READ,
+        NSHealthUpdateUsageDescription: false,
+        background: true,
+      }],
+    ],
   };
 };
 module.exports.BUNDLE_ID = BUNDLE_ID;
+module.exports.HEALTH_READ = HEALTH_READ;

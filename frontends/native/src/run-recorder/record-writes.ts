@@ -10,7 +10,8 @@
 // Save to the day goes through the hand log's own writer (day-detail/sheet-writes.ts persistLog, as cardio-log.ts
 // logCardio calls it): the day's form drawn from its stored entry, the recorded numbers put into the fields the form
 // shows (core/src/gps/run-log.ts runLogFields), the effort only once the slider was moved (D219), and the run's file
-// id kept on the entry. A day whose log had been swapped to another sport is brought back to the run first, as the
+// id kept on the entry. On a card a watch's run already filled, the watch's numbers stay and Save adds the effort and
+// the file (D292 Amendment 4). A day whose log had been swapped to another sport is brought back to the run first, as the
 // sport picker does it (parkSport), so the other sport's numbers park and are not lost.
 import { runLogFields, type RunDose } from '@ia/core';
 import { dayStoreKey, readDayLogs } from '@ia/core/engine/state-day-log.ts';
@@ -22,6 +23,7 @@ import { cardioFields } from '../day-detail/cardio-fields-model';
 import { type CardioDay, IAW_SPEC, doseFromCardio, fmtPaceMi } from '../day-detail/sheet-readers';
 import { type LogForm, nodesOf, parkSport, persistLog } from '../day-detail/sheet-writes';
 import { runSessionCode } from '../this-week/week-readers';
+import { readWatch, fromWatch } from '../watch-import/watch-store';
 import type { GpsBridge } from './run-recorder-model';
 
 /** The key the day of a run is kept under, in this app's own store. */
@@ -96,6 +98,9 @@ export function saveRun(s: Session, cardio: CardioDay | null | undefined, run: R
   const nodes = nodesOf(drawn);
   const got = fields as unknown as Record<string, string | undefined>;
   for (const node of Object.keys(nodes)) nodes[node] = got[node.slice('log_'.length)] ?? '';
+  // A card a watch's run filled first keeps the watch's time, distance and pace (D292 Amendment 4): the fields go
+  // back to the ones drawn from the entry, and Save adds what the watch has no number for, the effort and the run's file.
+  if (fromWatch(readWatch(s.store), s.prog.id, s.week, s.dayKey, e)) Object.assign(nodes, nodesOf(drawn));
   const form: LogForm = {
     rpe: effort === null ? String(e['rpe'] || 5) : String(effort),
     touched: effort !== null,

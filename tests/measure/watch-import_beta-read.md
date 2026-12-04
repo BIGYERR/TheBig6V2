@@ -153,3 +153,29 @@ ruling goes back to coach. Seen before the build, it costs one screenshot instea
    **Answered 2026-11-29:** the watch's numbers win, whichever arrives first (D292 Amendment 4).
 2. **The cut:** the read alone, or with the guided setup, and where the setup card and Your watch go, with the Profile
    page after.
+
+## I. Read again against the code as it stands (2026-12-04, `dev` c5e9f4a, before the read was built)
+
+Read only. Since this report was written the recording screen was built in two sessions (pull requests 91 and 92).
+
+- **Section A, when it reads:** the shell now listens for the return to the front (`App.tsx`, the live bar's
+  `readLive`), so the import's read joins a listener that exists. No screen reads on a background wake, as before.
+- **Section D, the writer:** `persistLog` carries a recording's file id (`run_gps`) through every rewrite, and
+  `parkSport` parks it with the run's fields. An import over a phone's Save therefore keeps the file with no code of
+  its own.
+- **Section F, last line:** Save is built (`run-recorder/record-writes.ts` `saveRun`). The kept run is `ia_run_day`,
+  held from the moment the module names the run until it is saved or deleted.
+- **Section G and Amendment 4, what the entry does not hold.** The entry carries the file's id, not the recording's
+  numbers. "An entry with a file id and fields equal to the recording's" is told by reading the run's file back
+  through the recorder's module (`GpsBridge.read`, core's `gpsSummary`) and deriving the fields as Save derives them
+  (`runLogFields`). A file that is gone, or a build with no recorder, leaves the entry the athlete's.
+- **Amendment 4, the watch first:** `saveRun` writes the recording's numbers into the form's nodes whatever the entry
+  holds, so Save needs one branch: on a card the watch filled, the nodes go back to the ones drawn from the entry.
+- **Two runs on one date, handed over one at a time.** Health wakes the app about 15 s after each run ends, so the
+  second run of a date can land after the first is written. D292 item 3 lists "an earlier import" among what is not
+  written, and rules that two runs on one date are one run. Read together, the second is added to the first while
+  the entry is still what the first import wrote (`docs/decisions/watch-import.md`, the read built).
+- **The package:** `@kingstinct/react-native-healthkit` is 16.2.0 on npm and `react-native-nitro-modules` 0.37.2, as
+  section A read them. Its plugin takes `NSHealthUpdateUsageDescription: false`, which leaves the write string out.
+- **Asked of Mario:** whether the three steps of section B are done. The build does not wait on the answer; the merge
+  does.

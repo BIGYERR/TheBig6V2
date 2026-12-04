@@ -123,6 +123,19 @@ runs it).
   `xcrun simctl location booted run "City Run"`; it has no step counter and no barometer. The build's binary check
   names this module beside the spike's. `tests/unit/native-run-recorder.test.ts` holds it.
 
+- **Apple Health** (phase 4, the watch import, D292, `docs/decisions/watch-import.md`): the package
+  `@kingstinct/react-native-healthkit` 16.2.0 on `react-native-nitro-modules` 0.37.2, with its config plugin in
+  `app.config.js`. The plugin writes one Info.plist line, the read string iOS shows on its Health sheet, and the
+  app's two entitlements: `com.apple.developer.healthkit` and `com.apple.developer.healthkit.background-delivery`.
+  No write string is set and the app asks to share no type: it reads runs and writes nothing to Health. The app's
+  side is `src/watch-import/`: `health.ts` is the one file that names the package, `health-bridge.ts` is the
+  import's own five calls over it. HealthKit is a capability, so the App ID and the app's profile carry it (below).
+  `npm run sim-ios` signs its build to run locally, so the simulator finds the entitlements; an unsigned build
+  (`npm run build-ios`, CI's) is refused by Health with "Missing com.apple.developer.healthkit entitlement", and
+  Your watch then says Health did not open. The simulator's Health app adds a run by hand (Browse, Activity,
+  Workouts, the plus): it is saved by "Health", and `tests/measure/native-watch-import_seed.ts --source Health`
+  makes the import read it. `tests/unit/native-watch-import.test.ts` holds it.
+
 `tests/unit/native-shell.test.ts` holds both.
 
 ## TestFlight from CI (one time)
@@ -221,6 +234,22 @@ another name. Afterwards the two downloaded files can go to the Trash.
 3. In the group, beside Testers click **+**, tick your own name, **Add**.
 
 It is fine that there is no build yet.
+
+### HealthKit on the App ID (2026-12, the watch import)
+
+The app asks for HealthKit from the watch import on (D292). A profile made before the capability was ticked cannot
+sign it: the upload job stops before it archives and names these steps. Done in this order they are safe at any time,
+since a profile that allows HealthKit still signs a build that does not ask for it.
+
+1. developer.apple.com/account/resources/identifiers/list, the App ID `com.bigyerr.ironasylum.next` (not the
+   RestTimerWidget one): tick **HealthKit**, Save. Of its two boxes, Background Delivery only, where the page offers
+   them apart; never Clinical Health Records.
+2. Profiles: the old `Asylum Next App Store` now reads Invalid. Make it again as Part 4, steps 1 to 5, with the same
+   certificate, and download it.
+3. Replace the secret `IOS_PROFILE_NEXT_APP` with the new file, as Part 5, steps 1 and 2 (on an existing secret the
+   button reads Update).
+
+The widget's profile (`IOS_PROFILE_NEXT_WIDGET`) and today's lane do not change.
 
 ### After
 

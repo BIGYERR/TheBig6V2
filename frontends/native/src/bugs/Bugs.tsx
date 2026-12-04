@@ -20,6 +20,7 @@ import { swiftLine } from '../spike-line';
 import { RecorderRow } from '../run-recorder/RunRecorder';
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import { BarSpace } from '../run-recorder/LiveBar';
+import { YourWatch } from '../watch-import/YourWatch';
 import { Glow } from '../this-week/marks';
 import { BUGS_WORDS as W, type DataBlock, type Look, OWN_COPY, betaContext, buildLabel, cancelLoad, choose, newDataBlock } from './bugs-screen';
 import { BACKUP_TOASTS, type BugForm, loadIt, newBugForm, saveBackup, sendBug } from './bugs-writes';
@@ -52,9 +53,13 @@ export interface BugsProps {
   onAfresh: () => void;
   /** Open on the Run recorder's row, or null where the build has no GPS module: no row, as today's has none in a browser. */
   onRecorder: (() => void) | null;
+  /** Allow on Your watch (D292): iOS's Health sheet, then the app reads Health. Null where the build or the device has no Health: no block. */
+  onWatch: (() => Promise<boolean>) | null;
+  /** iOS has shown its Health sheet to this app on this phone (Your watch offers Allow again when it has not). */
+  watchAsked: boolean;
 }
 
-export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAfresh, onRecorder }: BugsProps) {
+export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAfresh, onRecorder, onWatch, watchAsked }: BugsProps) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [headH, setHeadH] = useState(0);
@@ -141,6 +146,8 @@ export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAf
         </Pressable>
         <Text testID="bug-status" accessibilityLiveRegion="polite" style={[s.status, { color: tint }]}>{form.status.text}</Text>
         <Text style={[s.attached, { color: p.muted }]}>{W.attached}</Text>
+        {/* Your watch, first among the rows (D292 Amendment 3's place; the plain block of the read session). */}
+        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} onAllow={onWatch} say={say} />}
         <Row id="look-row" label={W.look} palette={p}>
           <Seg>
             <Opt id="look-auto" label={W.auto} on={look === 'auto'} palette={p} onPress={() => onLook('auto')} />
