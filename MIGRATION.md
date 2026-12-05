@@ -451,8 +451,8 @@ Each phase starts only on Mario's GO, one phase step per session.
   six taps in the COROS app, what the check found) and the Checklist after (three rows that tick themselves); the
   check, which counts the watch app's runs in Health over thirty days and writes nothing; and Your watch on Bugs
   with one button, Set it up and then Open. Seen on the simulator against the preview drawn by WebKit, each of the
-  three answers read through HealthKit itself (`tests/measure/native-watch-setup_look.md`). Committed on its branch,
-  not pushed; not yet on his phone. Phase 4: five of its six sessions built, one left (the Profile page), then its
+  three answers read through HealthKit itself (`tests/measure/native-watch-setup_look.md`). Pushed to `dev` on his
+  word (2026-12-05); not yet merged, not yet on his phone. Phase 4: five of its six sessions built, one left (the Profile page), then its
   exit gate.
 - **Next:** phase 4's last session, the Profile page (D298 P-PROFILE, `docs/decisions/profile-page.md`), its shape picked from a mockup first. Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which

@@ -851,10 +851,17 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   read through HealthKit itself.
 - **The simulator's store:** saved aside before the first build (sha256 `278ba57f3f6a…575af3`); the session ran on a
   test phone's keys alone (`fb640c8d6d6b…dacb42` at its end), and put back: `278ba57f3f6a…575af3` again. The one
-  made up run the read's look had left in the simulator's Health was deleted for the nothing answer and one was
-  added again by hand. Nothing of Mario's was read.
+  made up run the read's look had left in the simulator's Health was deleted for the nothing answer, one was
+  added again by hand for almost there, and that one was deleted at the session's end: the simulator's Health holds
+  no workout. Nothing of Mario's was read.
 - **Not yet seen:** the phone: iOS's own sheet out of Step 1, the COROS app's taps as the athlete follows them, a
   check that finds COROS's own runs, and Health's Apps row under Privacy naming IA Next.
 - **Not built:** Garmin, Apple Watch and Another watch (each once checked on a phone). **After it:** the Profile
   page (D298).
-- **Release:** committed on `chat/watch-setup`, not pushed. No version moves.
+- **Release:** committed on `chat/watch-setup` (7f3460e) and pushed to `dev` on Mario's word (2026-12-05, "Resolve
+  friction and push"), with the friction's wording pass. No version moves. Not yet merged, not yet on his phone.
+- **Friction resolved (Mario, 2026-12-05: "Resolve friction and push").** One wording in CLAUDE.md (Native): a run a
+  session adds to the simulator's Health app for a look is deleted before the session ends, and the look's record
+  says so. Two items needed no wording: the brief's "additions only" to the app's shell met the live bar's test of
+  the shell's first and last lines, which the whole run after the first wiring caught as the rule says it should;
+  and the brief counted 27 older breaks to re-point where `--check` named 24.

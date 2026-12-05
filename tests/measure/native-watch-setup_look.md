@@ -116,8 +116,9 @@ app itself.
   (`fb640c8d6d6ba8dc22b4f066457d9b80c2f9aa0b8c7986a7c99327bb76dacb42` at its end); and it was put back:
   `278ba57f3f6a382bb13cffaac9beb9d3c35c0078f7aca3fd4cb6699d7a575af3` again. Nothing of Mario's was read.
 - **Health:** the one made up run the read's look had left was deleted for the nothing answer, and one was added
-  again by hand after it (Running, 3.1 mi, one hour, today), which the beta read as almost there. Left on the
-  simulator: that one made up run and the beta's Health permission, as before.
+  again by hand after it (Running, 3.1 mi, one hour, today), which the beta read as almost there. That run was
+  deleted with its data when the session's friction was resolved (CLAUDE.md, Native: a run added for a look is
+  deleted before the session ends). Left on the simulator: the beta's Health permission, and no workout.
 
 ## 6. Not seen on the simulator
 
