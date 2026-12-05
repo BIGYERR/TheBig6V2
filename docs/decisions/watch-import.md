@@ -749,3 +749,21 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
 - **What deliberately does not change.** The read as built: which runs are filled, the distance, the ids, the key
   `ia_watch`, the words. No D-code is issued: nothing is ruled yet.
 - **Release:** none. A known bug in IA Next from build 139, carried in the handoff's section 12.
+
+## D292 Amendment 3: COROS alone for the first build (Mario, 2026-12-05)
+
+- **Date:** 2026-12-05, Post-v0.263.0, `chat/watch-setup-brief`. **Ruled by:** Mario, on the session's
+  recommendation. No new D-code. **Amends:** Amendment 3 item 2 (the pick of the watch). **Measure:**
+  `tests/measure/watch-import_guided-setup.md`. **Shipped:** not built.
+- **The finding.** The read matches a workout to the watch by the name of the app that saved it (core's
+  `watchReads`). Only COROS's name in Health is proved (`COROS`, the workout check of 2026-11-29). Garmin Connect's
+  name and its taps are not seen; an Apple Watch saves under the name its owner gives it; Another watch has no name.
+- **Asked:** "Build the setup for COROS alone, and add the other watches once each is checked on a phone?"
+  **Mario:** "Yes, COROS alone".
+- **What changes.** The pick screen keeps its title and its line, with **COROS** its one choice, already picked.
+  Garmin, Apple Watch and Another watch come back as tiles once each is checked on a phone; their words stay in
+  Amendment 3 and the preview.
+- **A reading, his to overrule.** Health lists the beta as **IA Next** (`app.config.js`), not The Asylum. The tap path
+  in the "Turned access off?" line names the app by its own name: **Under Privacy, tap Apps, then IA Next.** in the
+  beta, The Asylum after the cutover. Every other line keeps The Asylum.
+- **Does not change:** the rest of Amendment 3 with its corrections of 2026-11-29; the read; core's matcher.
