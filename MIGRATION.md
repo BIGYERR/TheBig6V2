@@ -438,9 +438,10 @@ Each phase starts only on Mario's GO, one phase step per session.
   sheet. Seen on the simulator, a run read out of Health itself end to end (`tests/measure/native-watch-import_look.md`);
   merged 2026-12-04 (pull request 93, main 3ca590c, pipeline run 47442018885). That run's upload was refused: App
   Store Connect asks for a Health write string of any build that links HealthKit. The plugin is handed one now
-  (committed on `chat/watch-read`, not pushed), and the next merge uploads the build;
-  not yet on his phone, where the workout check with a pause in the run is the first step
-  (`tests/measure/watch-import_beta-read.md`, section C). His three HealthKit profile steps
+  (pull request 94, main fc0ddfd, pipeline run 47461229672, IA Next 139 processed). His phone on 139, 2026-12-05:
+  the read works and the distance matches COROS's own. **Known bug, parked by him for after the migration:** a run he
+  paused comes in with the pause counted in its time, since COROS hands Health the total time alone
+  (`docs/decisions/watch-import.md`, the paused run seen). His three HealthKit profile steps
   (`frontends/native/README.md`, HealthKit on the App ID) are done, 2026-12-04: the app's profile secret is replaced and
   the profile names HealthKit. Phase 4:
   four of its six sessions built, two left (the guided setup, the Profile page), then its exit gate.
