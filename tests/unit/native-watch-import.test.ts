@@ -513,17 +513,19 @@ describe('native watch import: the package, the read string and the two entitlem
     assert.equal(pkg.dependencies['react-native-nitro-modules'], '0.37.2');
   });
 
-  test('its plugin is handed the read string and background delivery, and no write string', () => {
+  // App Store Connect refused the first upload (pipeline run 47442018885): a build that links HealthKit must carry
+  // a write string too, whether or not it writes. The app still asks to share no type (the bridge's test above).
+  test('its plugin is handed the read string, a write string that says nothing is written, and background delivery', () => {
     assert.deepStrictEqual(config.plugins[1], ['@kingstinct/react-native-healthkit', {
       NSHealthShareUsageDescription: 'The Asylum reads the runs your watch saves to Health, so they fill your run cards. It stays on this phone.',
-      NSHealthUpdateUsageDescription: false,
+      NSHealthUpdateUsageDescription: 'The Asylum does not write to Health. It only reads the runs your watch saves.',
       background: true,
     }]);
     assert.equal(config.plugins.length, 2);
     // The config sets no HealthKit line itself: the plugin writes the read string and the two entitlements at prebuild.
     assert.equal(config.ios.entitlements, undefined);
     assert.equal(Object.keys(config.ios.infoPlist).some((k) => /Health/.test(k)), false);
-    assert.doesNotMatch(readFileSync(join(NATIVE, 'app.config.js'), 'utf8'), /NSHealthUpdateUsageDescription: '/);
+    assert.doesNotMatch(readFileSync(join(NATIVE, 'app.config.js'), 'utf8'), /NSHealthUpdateUsageDescription: (false|undefined|'')/);
   });
 
   test('the package is named in one file of the app, which finds it once and stands in for a build without it', () => {
