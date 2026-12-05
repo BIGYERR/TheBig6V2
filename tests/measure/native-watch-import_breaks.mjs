@@ -521,8 +521,8 @@ const BREAKS = [
   [SAVE, 'Save reads the watch\'s import against no entry', V_KEEP, V_KEEP.replace("s.dayKey, e)", "s.dayKey, null)")],
   // ── the package, the read string and the two entitlements (app.config.js, package.json, health.ts) ──
   [CFG, 'the read string is another', "const HEALTH_READ = 'The Asylum reads the runs your watch saves to Health, so they fill your run cards. It stays on this phone.';", "const HEALTH_READ = 'IA Next wants to read your health data';"],
-  [CFG, 'a write string is set', "        NSHealthUpdateUsageDescription: false,", "        NSHealthUpdateUsageDescription: 'The Asylum saves your runs to Health.',"],
-  [CFG, 'the write string is left to the plugin', "        NSHealthUpdateUsageDescription: false,\n", ""],
+  [CFG, 'the write string is left out, which App Store Connect refuses', "        NSHealthUpdateUsageDescription: HEALTH_WRITE,", "        NSHealthUpdateUsageDescription: false,"],
+  [CFG, 'the write string is left to the plugin', "        NSHealthUpdateUsageDescription: HEALTH_WRITE,\n", ""],
   [CFG, 'background delivery is off', "        background: true,", "        background: false,"],
   [CFG, 'the plugin is not HealthKit\'s', "      ['@kingstinct/react-native-healthkit', {", "      ['expo-health', {"],
   [CFG, 'the read string is not handed to the plugin', "        NSHealthShareUsageDescription: HEALTH_READ,\n", ""],

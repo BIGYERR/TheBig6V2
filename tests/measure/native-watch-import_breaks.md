@@ -372,7 +372,7 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 363 | `record-writes.ts` | Save reads the watch's import of another week | **2** | 4 | integration/native-watch-import 3, unit/native-watch-import 1 |
 | 364 | `record-writes.ts` | Save reads the watch's import against no entry | **2** | 4 | unit/native-watch-import 1, integration/native-watch-import 3 |
 | 365 | `app.config.js` | the read string is another | **1** | 1 | unit/native-watch-import 1 |
-| 366 | `app.config.js` | a write string is set | **1** | 1 | unit/native-watch-import 1 |
+| 366 | `app.config.js` | the write string is left out, which App Store Connect refuses | **1** | 1 | unit/native-watch-import 1 |
 | 367 | `app.config.js` | the write string is left to the plugin | **1** | 1 | unit/native-watch-import 1 |
 | 368 | `app.config.js` | background delivery is off | **1** | 1 | unit/native-watch-import 1 |
 | 369 | `app.config.js` | the plugin is not HealthKit's | **2** | 2 | unit/native-shell 1, unit/native-watch-import 1 |

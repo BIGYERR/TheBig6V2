@@ -644,7 +644,8 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
      `react-native-nitro-modules` 0.37.2, both pinned exactly, with the package's plugin in `app.config.js`. It writes
      the read string ("The Asylum reads the runs your watch saves to Health, so they fill your run cards. It stays on
      this phone.") and the app's two entitlements, `com.apple.developer.healthkit` and
-     `com.apple.developer.healthkit.background-delivery`. No write string is set and the app asks to share no type.
+     `com.apple.developer.healthkit.background-delivery`. The app asks to share no type. It was built with no write
+     string; the first upload showed App Store Connect asks for one all the same (below, the first upload).
      One file of the app names the package (`src/watch-import/health.ts`); a build or a device without Health has no
      Your watch block and reads nothing.
   2. **The rule** (`core/src/watch/import.ts`, `src/watch-import/watch-rules.ts`): the phone's date of a workout,
@@ -736,5 +737,6 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   the secret `IOS_PROFILE_NEXT_APP` replaced (updated 2026-12-04T21:50:08Z by `gh secret list`, which shows names and
   dates and never contents). The profile he downloaded names `com.apple.developer.healthkit` on 3 lines, by his own
   run of `security cms -D` piped to `grep -c`.
-- **Release:** committed on `chat/watch-read`, 2026-12-04; not pushed. No version moves; the merge uploads the next
-  IA Next build.
+- **Release:** pushed to `dev` on Mario's word (2026-12-04, "Push": dev 9778162, pipeline runs 47433146697 and 47433451450 on that commit, both green) and merged the same day as pull request 93 (main 3ca590c, pipeline run 47442018885, still running when this was written; the beta's build number counts to 138). No version moves. Not yet on
+  his phone.
+- **The first upload (2026-12-04).** **The first upload failed, and no build 138 went up.** Run 47442018885 ended red on one job, next TestFlight (upload): the archive signed (the profile's HealthKit steps held), and App Store Connect then refused the export, "Missing purpose string in Info.plist": a build that links HealthKit must carry `NSHealthUpdateUsageDescription` too, whether or not the app writes. Every other job of the run passed or skipped as it should; Pages and its deploy proof are green. The measure had read the plugin's `NSHealthUpdateUsageDescription: false` as enough, and the upload is the one place that shows it is not. **Fixed on `chat/watch-read`:** the plugin is handed a write string, "The Asylum does not write to Health. It only reads the runs your watch saves."; the app still asks to share no type, so iOS never shows it. The config after its plugins (`npx expo config --type introspect`) carries both strings and both entitlements; the test that held "no write string" now holds this one and is red on the commit before; the break list's two breaks of that line are pointed at it (432 still, both red). Committed, not pushed.

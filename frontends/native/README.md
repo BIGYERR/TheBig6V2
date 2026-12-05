@@ -125,9 +125,11 @@ runs it).
 
 - **Apple Health** (phase 4, the watch import, D292, `docs/decisions/watch-import.md`): the package
   `@kingstinct/react-native-healthkit` 16.2.0 on `react-native-nitro-modules` 0.37.2, with its config plugin in
-  `app.config.js`. The plugin writes one Info.plist line, the read string iOS shows on its Health sheet, and the
-  app's two entitlements: `com.apple.developer.healthkit` and `com.apple.developer.healthkit.background-delivery`.
-  No write string is set and the app asks to share no type: it reads runs and writes nothing to Health. The app's
+  `app.config.js`. The plugin writes two Info.plist lines and the app's two entitlements, `com.apple.developer.healthkit` and
+  `com.apple.developer.healthkit.background-delivery`. The lines are the read string iOS shows on its Health sheet and
+  a write string: App Store Connect refuses a build that links HealthKit without one ("Missing purpose string",
+  pipeline run 47442018885), whether or not the app writes. The app asks to share no type, so iOS never shows it: it
+  reads runs and writes nothing to Health. The app's
   side is `src/watch-import/`: `health.ts` is the one file that names the package, `health-bridge.ts` is the
   import's own five calls over it. HealthKit is a capability, so the App ID and the app's profile carry it (below).
   `npm run sim-ios` signs its build to run locally, so the simulator finds the entitlements; an unsigned build

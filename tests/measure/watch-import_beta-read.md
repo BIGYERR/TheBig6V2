@@ -176,6 +176,9 @@ Read only. Since this report was written the recording screen was built in two s
   written, and rules that two runs on one date are one run. Read together, the second is added to the first while
   the entry is still what the first import wrote (`docs/decisions/watch-import.md`, the read built).
 - **The package:** `@kingstinct/react-native-healthkit` is 16.2.0 on npm and `react-native-nitro-modules` 0.37.2, as
-  section A read them. Its plugin takes `NSHealthUpdateUsageDescription: false`, which leaves the write string out.
+  section A read them. Its plugin takes `NSHealthUpdateUsageDescription: false`, which leaves the write string out. **Refuted by the first
+  upload (pipeline run 47442018885):** App Store Connect refuses a build that links HealthKit and has no write string,
+  so the plugin is handed one that says nothing is written; section A's "no `NSHealthUpdateUsageDescription`" falls
+  with it. The app still asks to share no type.
 - **Asked of Mario:** whether the three steps of section B are done. The build does not wait on the answer; the merge
   does.
