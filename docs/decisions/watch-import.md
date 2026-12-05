@@ -767,3 +767,94 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   in the "Turned access off?" line names the app by its own name: **Under Privacy, tap Apps, then IA Next.** in the
   beta, The Asylum after the cutover. Every other line keeps The Asylum.
 - **Does not change:** the rest of Amendment 3 with its corrections of 2026-11-29; the read; core's matcher.
+
+## D292 Amendment 3: the guided setup built in the Expo app (2026-12-05)
+
+- **Date:** 2026-12-05, Post-v0.263.0, `chat/watch-setup`. **Built by:** the main session, on Mario's prompt for phase
+  4's next session (the build cut in two, above: the guided setup). **No new D-code** (a ruling carried into a
+  frontend keeps its own); **no version** (`index.html` and `ia-version` do not move; nothing of today's app, the
+  page or core changes). **The brief it builds from:** pull request 96 (main af3382e), which carried the measure
+  (`tests/measure/watch-import_guided-setup.md`) and "COROS alone for the first build", above. Nothing was measured
+  again.
+- **What is built** (`frontends/native/src/watch-import/`).
+  1. **The words and what each screen draws** (`watch-setup-model.ts`): every line of Amendment 3 with its
+     corrections of 2026-11-29, typed once; the watch, COROS alone; the check's three answers (`answerOf`); the
+     Checklist's three rows, its foot and its buttons (`checklist`); when the card stands (`inviteShows`). A count
+     of one reads "1 run".
+  2. **The check** (`watch-check.ts`, `checkWatch`): the running workouts Health hands back from the phone's
+     midnight thirty days ago to now, counted by the app that saved them as the read matches them (core's
+     `watchReads`), and whether Health handed back anything at all: a run of any app, else one walking and running
+     distance entry (`health-bridge.ts`, `moved`, one call added; no new type is asked, so iOS's sheet, the profile
+     and the entitlements do not move). It writes nothing. The shell keeps what it found in memory.
+  3. **The card on This Week** (`WatchInvite.tsx`): above the day strip while no watch is set up. **Set it up**
+     opens the setup; **Not now** hides the card for good, kept in a key of its own, `ia_watch_invite` = "1"
+     (`watch-store.ts`, two functions added). `ia_watch` and its readers are not touched.
+  4. **The setup** (`WatchSetup.tsx`): a cover over the whole screen, as the wizard is. Steps the first time: the
+     pick, then 1 Allow (iOS's own sheet), 2 the six taps in the COROS app and the two types to turn on, 3 what the
+     check found. The Checklist on every visit after: three rows that tick themselves, How (which shows Step 2's
+     taps and reads Hide while open), Check again, Done. With the Checklist open, a return to the front checks
+     again by itself and the rows follow.
+  5. **Your watch on Bugs** (`your-watch-model.ts`, `YourWatch.tsx`): its own Allow is gone. One button, **Set it
+     up** until the watch is set up, then **Open**. Its line gains " 6 runs found. Checked just now." when the check
+     found some. The listed runs stay as built.
+  6. **The wiring** (`setup-context.ts`, `App.tsx`): the shell provides the setup to every screen through one
+     context (how to open it, the last check, the card's hide, and whether the build holds Health and iOS has
+     asked), holds the cover beside the wizard's, and runs the check beside each read: as the shell is built, on
+     each return to the front, and when the setup asks. `ThisWeek.tsx` gains one import and one line; `Bugs.tsx`'s
+     one Your watch line drops two props.
+- **The build's readings, each his to overrule.**
+  - *Set up means a day connected and iOS's own word, both.* A backup's day connected on a phone iOS has never
+    asked is not set up: the card stands again there, the block reads Set it up, and the cover opens on Steps.
+  - *The Checklist's first row before iOS has asked is built and no path reaches it.* The cover opens on the
+    Checklist only once iOS has asked, so the row with its Allow pill ("iOS asks you once.") is never drawn. Its
+    words and its button are tested, ready for a first time layout that starts on the Checklist.
+  - *A check not yet made, and a check Health does not answer, read as nothing at all:* "No runs in Health yet." and
+    the warning row. The next return to the front checks again.
+  - *The check runs only once the watch is set up,* as the read does, and when the setup asks. Its window is the
+    last thirty days whatever the day connected: a run from before the setup proves COROS sends to Health, though
+    the read never places it.
+  - *"Checked just now." is said of the last check, however long the app has stood in front since.* A return to the
+    front checks again.
+  - *The steps say COROS, the block names the app the store reads.* They are the same until another watch is built.
+  - *Check again and Done raise no toast* (the preview's "Checked just now" and "We check each time you open the
+    app." toasts): the foot and Step 3's hint say both.
+  - *Step 1's Allow on a phone iOS has already asked shows no sheet* and goes on to Step 2, the day connected kept.
+  - *No Open the COROS app or Open Health button* (Amendment 3's measure: neither scheme is confirmed).
+  - *The cover has no entry motion,* and draws the app's own glow, not the preview's wider one.
+  - *The taps under How stand on the second surface with their circles and chips on the first,* so each shows; the
+    preview draws both on the second.
+  - *A title that wraps leaves no word alone on its last line;* the preview balances its two lines.
+  - *The setup's context carries two words the brief did not name* (whether the build holds Health, and whether iOS
+    has asked): the card needs both and This Week hands it nothing but its palette and its store.
+  - *The door the cover was opened through* (This Week or Bugs) is carried to the cover and names it for a test and
+    for the simulator; nothing the athlete sees depends on it, since the cover closes onto the screen it covered.
+- **The words that are new:** none. Every line is Amendment 3's with its corrections, and "Health did not open. Try
+  again." is the read's.
+- **Does not change:** today's app and the page (`index.html` is the build of its sources, unmoved); core; the
+  native modules; `app.config.js`, the profile and the entitlements; the read, its window, its ids and the shape of
+  `ia_watch`; what any program prescribes; every golden record of stored state. `core/src/gps/track.ts` and
+  `tests/measure/gps-recording_*` are the open GPS chat's and are not edited.
+- **Tests:** `tests/unit/native-watch-setup.test.ts` (41: every word as one typed object, the name Health lists
+  held equal to the config's, the three answers, the Checklist in four states, the block's line and button in six,
+  when the card stands, the hide's one key, the check's window and its counts with a stand in for Health, `moved`,
+  and the wiring) and `tests/integration/native-watch-setup.test.ts` (8: a test phone through the beta's own
+  launch: the card on a fresh store, gone after Not now and a relaunch, gone once Allow has run; and what the
+  setup's own calls write, key by key). Changed: `tests/unit/native-watch-import.test.ts` (the block's words, its
+  answer and its wiring: 13 assertions), `tests/unit/native-live-bar.test.ts` (two assertions on the shell's root,
+  which the setup's provider now stands round: wiring only), `tests/integration/native-watch-import.test.ts` (its
+  stand in for Health gains `moved`: wiring only, no assertion changed).
+- **Proof:** the unit and integration run holds 135 files and 3,084 tests, 3,082 passing and 2 skipped; the two new files hold 41 and 8. On the commit before (e1820db, a copy of its tree): the two new files cannot load (`frontends/native/src/watch-import/watch-setup-model.ts` is not there; `git cat-file -e`); each of the 15 changed assertions of `native-watch-import` and `native-live-bar`, copied alone into a scratch file, is red there and green on a copy of the working tree, and one guard (iOS having asked is the block's default) is green on both. Where the Expo app's packages are not installed (`tools/tree-at.mjs --working`) the new and changed files pass and the type check is clean. A break per rule (`tests/measure/native-watch-setup_breaks.md`), written and run after the look: 315 breaks. Before its first part the tests were read against the kinds of gap a part lets through, and one was closed first (lines the cover draws that no test read: one test, and eleven breaks of those lines). One part first, alone (79): none let through. Then the other three parts in three copies at once (236): none let through. In the watch import's own list (`tests/measure/native-watch-import_breaks.mjs`, 432), 24 breaks named text the build changed: 15 are pointed at the code with their rule kept and 9 are replaced in place by a break of the block's one button, since Allow on the block is gone; every break of the three files they stand in was run again (59): 59 red, their rows replaced in that report. Every list of the app's breaks reads clean against the code (`--check`: 18 lists, 0 texts lost).
+- **The look:** `tests/measure/native-watch-setup_look.md`. Two builds. Every screen was read against the preview
+  drawn by WebKit before a setting was changed; the differences (a point or two of line height and padding, one
+  title's wrap, a long Checklist sliding behind the clock) were fixed in one build. On the second build every line
+  of every screen stands within 0.7 of a point of the preview's, by night and by day. The three answers were each
+  read through HealthKit itself.
+- **The simulator's store:** saved aside before the first build (sha256 `278ba57f3f6a…575af3`); the session ran on a
+  test phone's keys alone (`fb640c8d6d6b…dacb42` at its end), and put back: `278ba57f3f6a…575af3` again. The one
+  made up run the read's look had left in the simulator's Health was deleted for the nothing answer and one was
+  added again by hand. Nothing of Mario's was read.
+- **Not yet seen:** the phone: iOS's own sheet out of Step 1, the COROS app's taps as the athlete follows them, a
+  check that finds COROS's own runs, and Health's Apps row under Privacy naming IA Next.
+- **Not built:** Garmin, Apple Watch and Another watch (each once checked on a phone). **After it:** the Profile
+  page (D298).
+- **Release:** committed on `chat/watch-setup`, not pushed. No version moves.

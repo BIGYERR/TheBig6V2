@@ -58,6 +58,8 @@ export interface HealthBridge {
   allow(): Promise<boolean>;
   /** The running workouts that started between two instants, oldest first, each with its distance. Null when Health does not answer (a locked phone): not the same as none. */
   runs(from: Date, to: Date): Promise<WatchRun[] | null>;
+  /** Whether Health hands back one walking and running distance entry between two instants, from any app: the phone writes them from its own steps, so one says Health is open to us (the guided setup's check). False when it hands back none, or does not answer. */
+  moved(from: Date, to: Date): Promise<boolean>;
   /** Health wakes the app for a new workout, and `on` is called while the app runs. Returns the way to stop listening. */
   watch(on: () => void): () => void;
 }
@@ -114,6 +116,11 @@ export function healthOver(calls: HealthCalls): HealthBridge | null {
       const runs: WatchRun[] = [];
       for (const w of found) runs.push(await runOf(calls, w));
       return runs.filter((r) => r.startMs >= from.getTime()).sort((a, b) => a.startMs - b.startMs);
+    },
+    async moved(from, to) {
+      try {
+        return (await calls.queryQuantitySamples(DISTANCE, { filter: { date: { startDate: from, endDate: to } }, unit: 'm', limit: 1 })).length > 0;
+      } catch { return false; }
     },
     watch(on) {
       calls.configureBackgroundTypes([WORKOUT], AT_ONCE).catch(() => { /* no wake: the app still reads as it opens */ });

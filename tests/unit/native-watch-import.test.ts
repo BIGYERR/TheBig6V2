@@ -437,10 +437,12 @@ describe('native watch import: what Health is asked (D292 Amendment 1; read only
 
 describe('native watch import: the Your watch block and the run card\'s line (D292 item 5, Amendment 3)', () => {
   test('the words', () => {
-    assert.deepStrictEqual(WATCH_COPY, {
+    // The line that carries a count is a function, read beside it; JSON leaves it out.
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(WATCH_COPY)), {
       label: 'Your watch',
       off: 'Not set up. Runs from your watch can fill your run cards by themselves.',
-      allow: 'Allow',
+      setUp: 'Set it up',
+      open: 'Open',
       via: ' through Apple Health.',
       waiting: ' Waiting for your first run.',
       refused: 'Health did not open. Try again.',
@@ -456,10 +458,13 @@ describe('native watch import: the Your watch block and the run card\'s line (D2
       indoor: 'Indoor runs are logged by hand.',
     });
     assert.equal(FROM_WATCH, 'From your watch');
+    assert.equal(WATCH_COPY.found(6), ' 6 runs found. Checked just now.');
   });
 
   test('no line the athlete reads holds a dash between words', () => {
-    for (const line of [...Object.values(WATCH_COPY), ...Object.values(WATCH_WHY), FROM_WATCH]) assert.doesNotMatch(line, / [-–—] |—|–/, line);
+    const lines = Object.values(WATCH_COPY).map((v) => (typeof v === 'function' ? v(6) : v));
+    assert.equal(lines.length, 11);
+    for (const line of [...lines, ...Object.values(WATCH_WHY), FROM_WATCH]) assert.doesNotMatch(line, / [-–—] |—|–/, line);
   });
 
   test('a run in one line: its day, its miles and its time', () => {
@@ -484,18 +489,18 @@ describe('native watch import: the Your watch block and the run card\'s line (D2
     assert.equal(watchWhere({ to: 'none' }), 'Not placed. No run on this day.');
   });
 
-  test('the block: Allow until iOS\'s sheet is answered, then the app read and the last five runs', () => {
-    assert.deepStrictEqual(watchBlock(state({ since: null })), { note: 'Not set up. Runs from your watch can fill your run cards by themselves.', allow: true, runs: [] });
+  test('the block: Set it up until the watch is set up, then Open, the app read and the last five runs', () => {
+    assert.deepStrictEqual(watchBlock(state({ since: null })), { note: 'Not set up. Runs from your watch can fill your run cards by themselves.', button: 'Set it up', runs: [] });
     assert.deepStrictEqual(watchBlock(state({ since: null, runs: [rec()] })).runs, [], 'nothing is listed before the athlete connects');
-    assert.deepStrictEqual(watchBlock(state()), { note: 'COROS through Apple Health. Waiting for your first run.', allow: false, runs: [] });
-    assert.deepStrictEqual(watchBlock(state(), true), watchBlock(state()));
+    assert.deepStrictEqual(watchBlock(state()), { note: 'COROS through Apple Health. Waiting for your first run.', button: 'Open', runs: [] });
+    assert.deepStrictEqual(watchBlock(state(), true, null), watchBlock(state()));
     // A backup loaded on a new phone: the store says connected, and iOS has never shown its sheet to this app.
-    assert.deepStrictEqual(watchBlock(state({ runs: [rec()] }), false), { note: 'Not set up. Runs from your watch can fill your run cards by themselves.', allow: true, runs: [] });
+    assert.deepStrictEqual(watchBlock(state({ runs: [rec()] }), false), { note: 'Not set up. Runs from your watch can fill your run cards by themselves.', button: 'Set it up', runs: [] });
     assert.equal(WATCH_LISTED, 5);
     const seven = Array.from({ length: 7 }, (_, i) => rec({ ids: ['r' + i, 's' + i], date: '2026-11-2' + i }));
     const b = watchBlock(state({ source: 'Garmin Connect', runs: [rec({ ids: ['x'], to: 'none', why: 'indoor' }), ...seven] }));
     assert.equal(b.note, 'Garmin Connect through Apple Health.');
-    assert.equal(b.allow, false);
+    assert.equal(b.button, 'Open');
     assert.deepStrictEqual(b.runs.map((r) => r.id), ['x', 'r0+s0', 'r1+s1', 'r2+s2', 'r3+s3']);
     assert.deepStrictEqual(b.runs[0], { id: 'x', head: 'Fri, Nov 20 · 4.66 mi · 45:00', where: 'Not placed. Indoor runs are logged by hand.' });
     assert.deepStrictEqual(b.runs[1], { id: 'r0+s0', head: 'Fri, Nov 20 · 4.66 mi · 45:00', where: 'On your run card.' });
@@ -562,8 +567,8 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
     assert.match(app, /const \[healthAsked, setHealthAsked\] = useState<boolean \| null>\(null\);\s*useEffect\(\(\) => \{ if \(HEALTH\) HEALTH\.asked\(\)\.then\(setHealthAsked, \(\) => setHealthAsked\(false\)\); \}, \[\]\);/);
     assert.match(app, /onWatch=\{HEALTH \? allowHealth : null\} watchAsked=\{healthAsked !== false\}/);
     const bugs = src('bugs', 'Bugs.tsx');
-    assert.match(bugs, /<YourWatch palette=\{p\} store=\{store\} asked=\{watchAsked\} onAllow=\{onWatch\} say=\{say\} \/>/);
-    assert.match(src('watch-import', 'YourWatch.tsx'), /const b = watchBlock\(readWatch\(store\), asked\);/);
+    assert.match(bugs, /<YourWatch palette=\{p\} store=\{store\} asked=\{watchAsked\} \/>/);
+    assert.match(src('watch-import', 'YourWatch.tsx'), /const b = watchBlock\(readWatch\(store\), asked, setup\.check\);/);
   });
 
   test('the athlete is told only with the app in front, and once no pop-up and no toast stands over the screen', () => {
@@ -590,14 +595,17 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
     assert.match(line, /<Text testID="week-from-watch" style=\{\[s\.line, \{ color: p\.muted \}\]\}>\{FROM_WATCH\}<\/Text>/);
   });
 
-  test('Your watch is the first row on Bugs, above Look, where the build holds Health', () => {
+  test('Your watch is the first row on Bugs, above Look, where the build holds Health, and its one button opens the setup', () => {
     const bugs = src('bugs', 'Bugs.tsx');
-    assert.match(bugs, /\{W\.attached\}<\/Text>\s*\{\/\*[^\n]*\*\/\}\s*\{onWatch && <YourWatch palette=\{p\} store=\{store\} asked=\{watchAsked\} onAllow=\{onWatch\} say=\{say\} \/>\}\s*<Row id="look-row"/);
+    assert.match(bugs, /\{W\.attached\}<\/Text>\s*\{\/\*[^\n]*\*\/\}\s*\{onWatch && <YourWatch palette=\{p\} store=\{store\} asked=\{watchAsked\} \/>\}\s*<Row id="look-row"/);
     const block = src('watch-import', 'YourWatch.tsx');
-    assert.match(block, /const b = watchBlock\(readWatch\(store\), asked\);/);
+    assert.match(block, /const b = watchBlock\(readWatch\(store\), asked, setup\.check\);/);
     assert.match(block, /<Row id="watch-row" label=\{W\.label\} palette=\{p\}>\s*<Note id="watch-note" palette=\{p\}>\{b\.note\}<\/Note>/);
-    assert.match(block, /\{b\.allow && \(\s*<Seg>\s*<Opt id="watch-allow" label=\{W\.allow\} disabled=\{busy\} palette=\{p\} onPress=\{allow\} \/>\s*<\/Seg>\s*\)\}/);
-    assert.match(block, /const allow = \(\): void => \{\s*if \(busy\) return;\s*setBusy\(true\);\s*onAllow\(\)\.then\(\(ok\) => \{\s*setBusy\(false\);\s*if \(!ok\) say\(W\.refused\);\s*\}, \(\) => setBusy\(false\)\);\s*\};/, 'one ask at a time');
+    // One button, always there: Set it up until the watch is set up, Open after. Both open the guided setup, which
+    // holds Allow (tests/unit/native-watch-setup.test.ts); the block asks iOS for nothing itself.
+    assert.match(block, /<\/View>\s*\)\)\}\s*<Seg>\s*<Opt id="watch-open" label=\{b\.button\} palette=\{p\} onPress=\{\(\) => setup\.open\('bugs'\)\} \/>\s*<\/Seg>\s*<\/Row>/);
+    assert.match(block, /const setup = useContext\(SetupContext\);/);
+    assert.doesNotMatch(block, /onAllow|busy|requestAuthorization|W\.refused/, 'Allow is the setup\'s, not the block\'s');
     assert.match(block, /<Text style=\{\[s\.head, \{ color: p\.text \}\]\}>\{r\.head\}<\/Text>\s*<Text style=\{\[s\.where, \{ color: p\.muted \}\]\}>\{r\.where\}<\/Text>/);
   });
 

@@ -542,6 +542,7 @@ describe('the read: when, how far back, one at a time, and what the athlete is t
       asked: async () => true,
       allow: async () => true,
       runs: async (from, to) => { asks.push({ from, to }); return runs.filter((r) => r.startMs >= from.getTime() && r.startMs <= to.getTime()); },
+      moved: async () => false,
       watch: () => () => {},
     };
   }

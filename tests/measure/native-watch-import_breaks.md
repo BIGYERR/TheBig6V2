@@ -308,12 +308,12 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 299 | `health-bridge.ts` | a build that cannot listen throws | **1** | 1 | unit/native-watch-import 1 |
 | 300 | `your-watch-model.ts` | the block's label is another | **1** | 1 | unit/native-watch-import 1 |
 | 301 | `your-watch-model.ts` | the line before Allow is another | **1** | 2 | unit/native-watch-import 2 |
-| 302 | `your-watch-model.ts` | the button is Connect | **1** | 1 | unit/native-watch-import 1 |
+| 302 | `your-watch-model.ts` | the button is Connect | **1** | 2 | unit/native-watch-import 2 |
 | 303 | `your-watch-model.ts` | the route is not named | **1** | 2 | unit/native-watch-import 2 |
 | 304 | `your-watch-model.ts` | the waiting line is another | **1** | 2 | unit/native-watch-import 2 |
 | 305 | `your-watch-model.ts` | the refusal's words are others | **1** | 1 | unit/native-watch-import 1 |
 | 306 | `your-watch-model.ts` | a card's words are others | **2** | 5 | integration/native-watch-import 2, unit/native-watch-import 3 |
-| 307 | `your-watch-model.ts` | a rest day's words are others | **2** | 3 | unit/native-watch-import 2, integration/native-watch-import 1 |
+| 307 | `your-watch-model.ts` | a rest day's words are others | **2** | 3 | integration/native-watch-import 1, unit/native-watch-import 2 |
 | 308 | `your-watch-model.ts` | not placed is said another way | **2** | 7 | integration/native-watch-import 4, unit/native-watch-import 3 |
 | 309 | `your-watch-model.ts` | the card's line is another | **1** | 1 | unit/native-watch-import 1 |
 | 310 | `your-watch-model.ts` | logged already is said another way | **2** | 3 | integration/native-watch-import 1, unit/native-watch-import 2 |
@@ -336,31 +336,31 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 327 | `your-watch-model.ts` | a rest day's run reads as not placed | **2** | 2 | integration/native-watch-import 1, unit/native-watch-import 1 |
 | 328 | `your-watch-model.ts` | a run not placed gives no reason | **2** | 6 | integration/native-watch-import 4, unit/native-watch-import 2 |
 | 329 | `your-watch-model.ts` | a run not placed with no reason kept reads as logged | **1** | 1 | unit/native-watch-import 1 |
-| 330 | `your-watch-model.ts` | Allow is not offered before the connect | **1** | 1 | unit/native-watch-import 1 |
+| 330 | `your-watch-model.ts` | the button reads Open before the watch is set up | **1** | 1 | unit/native-watch-import 1 |
 | 331 | `your-watch-model.ts` | the block before the connect reads as waiting | **1** | 1 | unit/native-watch-import 1 |
 | 332 | `your-watch-model.ts` | a store that says connected is believed though iOS has not asked | **1** | 1 | unit/native-watch-import 1 |
 | 333 | `your-watch-model.ts` | a store never connected reads as connected once iOS has asked | **1** | 1 | unit/native-watch-import 1 |
 | 334 | `your-watch-model.ts` | iOS reads as not having asked unless told | **2** | 7 | integration/native-watch-import 6, unit/native-watch-import 1 |
 | 335 | `your-watch-model.ts` | the oldest runs are listed | **1** | 1 | unit/native-watch-import 1 |
 | 336 | `your-watch-model.ts` | a listed run is keyed by its first id | **1** | 1 | unit/native-watch-import 1 |
-| 337 | `your-watch-model.ts` | Allow stays after the connect | **1** | 1 | unit/native-watch-import 1 |
+| 337 | `your-watch-model.ts` | the button reads Set it up after the watch is set up | **1** | 1 | unit/native-watch-import 1 |
 | 338 | `your-watch-model.ts` | waiting is said with runs listed | **1** | 1 | unit/native-watch-import 1 |
 | 339 | `your-watch-model.ts` | waiting is never said | **1** | 1 | unit/native-watch-import 1 |
 | 340 | `your-watch-model.ts` | the block names COROS whatever is read | **1** | 1 | unit/native-watch-import 1 |
 | 341 | `your-watch-model.ts` | the block lists nothing | **2** | 7 | integration/native-watch-import 6, unit/native-watch-import 1 |
 | 342 | `YourWatch.tsx` | the block reads another store | **1** | 2 | unit/native-watch-import 2 |
 | 343 | `YourWatch.tsx` | the block does not hear that iOS has not asked | **1** | 2 | unit/native-watch-import 2 |
-| 344 | `YourWatch.tsx` | a second tap asks again while the first is out | **1** | 1 | unit/native-watch-import 1 |
-| 345 | `YourWatch.tsx` | a refusal says nothing | **1** | 1 | unit/native-watch-import 1 |
-| 346 | `YourWatch.tsx` | an answer says Health did not open | **1** | 1 | unit/native-watch-import 1 |
-| 347 | `YourWatch.tsx` | Allow stays dimmed after an answer | **1** | 1 | unit/native-watch-import 1 |
+| 344 | `YourWatch.tsx` | the block is not told what the check found | **1** | 2 | unit/native-watch-import 2 |
+| 345 | `YourWatch.tsx` | the block opens the setup as the card does | **1** | 1 | unit/native-watch-import 1 |
+| 346 | `YourWatch.tsx` | the block's button opens nothing | **1** | 1 | unit/native-watch-import 1 |
+| 347 | `YourWatch.tsx` | the block's button reads one word whatever the state | **1** | 1 | unit/native-watch-import 1 |
 | 348 | `YourWatch.tsx` | the block draws no state line | **1** | 1 | unit/native-watch-import 1 |
 | 349 | `YourWatch.tsx` | the block is labelled as another row | **1** | 1 | unit/native-watch-import 1 |
 | 350 | `YourWatch.tsx` | a run's line is drawn as where it went | **1** | 1 | unit/native-watch-import 1 |
 | 351 | `YourWatch.tsx` | where a run went is not drawn | **1** | 1 | unit/native-watch-import 1 |
-| 352 | `YourWatch.tsx` | Allow is drawn whatever the state | **1** | 1 | unit/native-watch-import 1 |
-| 353 | `YourWatch.tsx` | Allow can be tapped while it asks | **1** | 1 | unit/native-watch-import 1 |
-| 354 | `YourWatch.tsx` | Allow does nothing | **1** | 1 | unit/native-watch-import 1 |
+| 352 | `YourWatch.tsx` | the block draws no button | **1** | 1 | unit/native-watch-import 1 |
+| 353 | `YourWatch.tsx` | the block reads no setup from the shell | **1** | 1 | unit/native-watch-import 1 |
+| 354 | `YourWatch.tsx` | the block's button is drawn as chosen | **1** | 1 | unit/native-watch-import 1 |
 | 355 | `FromWatch.tsx` | the line shows on every done run | **1** | 1 | unit/native-watch-import 1 |
 | 356 | `FromWatch.tsx` | the line never shows | **1** | 1 | unit/native-watch-import 1 |
 | 357 | `FromWatch.tsx` | the line asks the shell about another day | **1** | 1 | unit/native-watch-import 1 |
@@ -432,7 +432,7 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 423 | `App.tsx` | Bugs has no Your watch though the build holds Health | **1** | 2 | unit/native-watch-import 2 |
 | 424 | `App.tsx` | Bugs offers Your watch with no Health | **1** | 2 | unit/native-watch-import 2 |
 | 425 | `Bugs.tsx` | Bugs draws no Your watch | **1** | 2 | unit/native-watch-import 2 |
-| 426 | `Bugs.tsx` | Your watch stands with no Health in the build | **1** | 2 | unit/native-watch-import 2 |
+| 426 | `Bugs.tsx` | Your watch stands with no Health in the build | **1** | 1 | unit/native-watch-import 1 |
 | 427 | `Bugs.tsx` | Your watch is told iOS has asked whatever it said | **1** | 2 | unit/native-watch-import 2 |
 | 428 | `Bugs.tsx` | Your watch reads no store | **1** | 2 | unit/native-watch-import 2 |
 | 429 | `ThisWeek.tsx` | the line shows on a lift card | **1** | 1 | unit/native-watch-import 1 |

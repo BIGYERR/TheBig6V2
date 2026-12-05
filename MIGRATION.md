@@ -443,9 +443,18 @@ Each phase starts only on Mario's GO, one phase step per session.
   paused comes in with the pause counted in its time, since COROS hands Health the total time alone
   (`docs/decisions/watch-import.md`, the paused run seen). His three HealthKit profile steps
   (`frontends/native/README.md`, HealthKit on the App ID) are done, 2026-12-04: the app's profile secret is replaced and
-  the profile names HealthKit. Phase 4:
-  four of its six sessions built, two left (the guided setup, the Profile page), then its exit gate.
-- **Next:** phase 4's next session, the watch import's guided setup (D292 Amendment 3, `docs/decisions/watch-import.md`). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+  the profile names HealthKit.
+- **The watch import's guided setup built (Post-v0.263.0, no version; 2026-12-05, `chat/watch-setup`):** D292
+  Amendment 3 with its corrections of 2026-11-29, for COROS alone (`docs/decisions/watch-import.md`, the guided
+  setup built). A card on This Week while no watch is set up (Set it up, Not now, which hides it for good under a
+  key of its own, `ia_watch_invite`); a cover over the whole screen with Steps the first time (the pick, Allow, the
+  six taps in the COROS app, what the check found) and the Checklist after (three rows that tick themselves); the
+  check, which counts the watch app's runs in Health over thirty days and writes nothing; and Your watch on Bugs
+  with one button, Set it up and then Open. Seen on the simulator against the preview drawn by WebKit, each of the
+  three answers read through HealthKit itself (`tests/measure/native-watch-setup_look.md`). Committed on its branch,
+  not pushed; not yet on his phone. Phase 4: five of its six sessions built, one left (the Profile page), then its
+  exit gate.
+- **Next:** phase 4's last session, the Profile page (D298 P-PROFILE, `docs/decisions/profile-page.md`), its shape picked from a mockup first. Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its

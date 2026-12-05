@@ -1,19 +1,22 @@
 // The Your watch block's words and what it draws (MIGRATION.md phase 4; D292 P-WATCHIMPORT item 5 with Amendment 3,
-// docs/decisions/watch-import.md, the build cut in two): the plain block of the read session. Its state in one line,
-// Allow until iOS's sheet has been answered, then the last runs read and where each went. The guided setup (the
-// second session) builds on it; nothing here sets a watch up.
+// docs/decisions/watch-import.md, the build cut in two): its state in one line, one button that opens the guided
+// setup (Set it up until the watch is set up, Open after: WatchSetup.tsx), then the last runs read and where each
+// went. Nothing here sets a watch up, and Allow is the setup's.
 import { METRES_PER_MILE } from '@ia/core';
 
 import { clock } from '../this-week/week-view-model';
+import { type WatchCheck, runsWord, setUp } from './watch-setup-model';
 import type { WatchRecord, WatchState, WatchWhy } from './watch-store';
 
 /** The block's words. Where a run went and why not are D292's own; a skipped run and an indoor run are this build's. */
 export const WATCH_COPY = {
   label: 'Your watch',
   off: 'Not set up. Runs from your watch can fill your run cards by themselves.',
-  allow: 'Allow',
+  setUp: 'Set it up',
+  open: 'Open',
   via: ' through Apple Health.',
   waiting: ' Waiting for your first run.',
+  found: (n: number): string => ' ' + runsWord(n) + ' found. Checked just now.',
   refused: 'Health did not open. Try again.',
   card: 'On your run card.',
   rest: 'On your rest day.',
@@ -65,8 +68,8 @@ export interface WatchLine { id: string; head: string; where: string }
 export interface WatchBlock {
   /** The state in one line. */
   note: string;
-  /** Allow shows until iOS's sheet has been answered. */
-  allow: boolean;
+  /** The one button's word: Set it up until the watch is set up, Open after. Both open the guided setup. */
+  button: string;
   /** The last runs read, newest first. */
   runs: WatchLine[];
 }
@@ -74,10 +77,13 @@ export interface WatchBlock {
 /**
  * The block from the kept state. `asked` is iOS's own word on whether its Health sheet was shown to this app on this
  * phone: a backup loaded on a new phone brings the day connected with it and not that word, and the block then
- * offers Allow again, since nothing can be read until iOS has asked.
+ * reads not set up, since nothing can be read until iOS has asked. `check` is what the last check found (the shell
+ * keeps it in memory): runs from the watch's app are counted on the line; with none, the line waits for a first run
+ * until one is listed.
  */
-export function watchBlock(state: WatchState, asked = true): WatchBlock {
-  if (!state.since || !asked) return { note: WATCH_COPY.off, allow: true, runs: [] };
+export function watchBlock(state: WatchState, asked = true, check: WatchCheck | null = null): WatchBlock {
+  if (!setUp(state.since, asked)) return { note: WATCH_COPY.off, button: WATCH_COPY.setUp, runs: [] };
   const runs = state.runs.slice(0, WATCH_LISTED).map((r) => ({ id: r.ids.join('+'), head: watchHead(r), where: watchWhere(r) }));
-  return { note: state.source + WATCH_COPY.via + (runs.length ? '' : WATCH_COPY.waiting), allow: false, runs };
+  const found = check && check.found > 0 ? WATCH_COPY.found(check.found) : runs.length ? '' : WATCH_COPY.waiting;
+  return { note: state.source + WATCH_COPY.via + found, button: WATCH_COPY.open, runs };
 }

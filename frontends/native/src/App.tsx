@@ -77,8 +77,12 @@ import { type DeckFrom, ThisWeek, type WeekAsk, type WeekHand } from './this-wee
 import { type DatedProgram, setProgRace, setProgStart, titleAfterDate } from './week-dates/week-dates';
 import { WatchContext, type WatchShell } from './watch-import/FromWatch';
 import { HEALTH } from './watch-import/health';
+import { type SetupFrom, SetupContext, type SetupShell } from './watch-import/setup-context';
+import { checkWatch } from './watch-import/watch-check';
+import { WatchSetup } from './watch-import/WatchSetup';
+import type { WatchCheck } from './watch-import/watch-setup-model';
 import { allowWatch, programFor, tellWhenClear, watchReader } from './watch-import/watch-read';
-import { readWatch, watchShows } from './watch-import/watch-store';
+import { hideInvite, inviteHidden, readWatch, watchShows } from './watch-import/watch-store';
 import { Wizard } from './wizard/Wizard';
 import { landingTitle } from './wizard/wizard-screen';
 import { midnight } from './this-week/week-screen';
@@ -313,6 +317,32 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   const watchShell = useMemo<WatchShell>(() => ({
     shows: (week, key) => !!hand.prog && watchShows(phoneStore, hand.prog.id, week, key),
   }), [hand]);
+  // ── The watch's guided setup (D292 Amendment 3; ./watch-import/WatchSetup) ──
+  // A cover over the whole screen, opened by the card on This Week and by Your watch on Bugs: Steps until the watch
+  // is set up, the Checklist after. THE CHECK (watch-check.ts) runs beside each read, as the shell is built and on
+  // each return to the front, and when the setup asks (I did it, Check again). What it found is kept here, in
+  // memory, for Step 3, the Checklist and Your watch's line: counts only, and nothing is written.
+  const [watchCheck, setWatchCheck] = useState<WatchCheck | null>(null);
+  const checkHealth = useCallback((): Promise<void> => (HEALTH
+    ? checkWatch(HEALTH, readWatch(phoneStore).source, Date.now()).then(setWatchCheck, () => { /* Health answered nothing: the next check asks again */ })
+    : Promise.resolve()), []);
+  useEffect(() => {
+    if (!HEALTH || !watchOn || healthAsked !== true) return;
+    checkHealth();
+    const front = AppState.addEventListener('change', (s) => { if (s === 'active') checkHealth(); });
+    return () => front.remove();
+  }, [checkHealth, watchOn, healthAsked]);
+  const [setup, setSetup] = useState<SetupFrom | null>(null);
+  // Not now on the card: kept in the store, so the card stays away at the next launch.
+  const [inviteOff, setInviteOff] = useState(() => inviteHidden(phoneStore));
+  const setupShell = useMemo<SetupShell>(() => ({
+    open: setSetup,
+    check: watchCheck,
+    hidden: inviteOff,
+    hide: () => { hideInvite(phoneStore); setInviteOff(true); },
+    health: !!HEALTH,
+    asked: healthAsked !== false,
+  }), [watchCheck, inviteOff, healthAsked]);
   // ── Random Workout (random-wildcard.ts; ./random-workout) ──
   // What a day's open leaves behind for the app's life (the page's currentDayKey, _unitLabel and stale warning): the
   // deck and the session sheet set it as they open, a program made active clears its day, and a Wildcard's cards
@@ -386,6 +416,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   };
 
   return (
+    <SetupContext.Provider value={setupShell}>
     <LiveContext.Provider value={shell}>
     <View style={[styles.root, { backgroundColor: p.bg }]}>
       <StatusBar style={p === NIGHT ? 'light' : 'dark'} />
@@ -442,6 +473,10 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
             setWizard(null); setHeld(null); setTick((n) => n + 1); setTab('week');
           }} />
       )}
+      {setup && (
+        <WatchSetup palette={p} store={phoneStore} from={setup} asked={healthAsked !== false} check={watchCheck}
+          onAllow={allowHealth} onCheck={checkHealth} say={say} onClose={() => setSetup(null)} />
+      )}
       {random && (
         <RandomWorkout key={'random' + random.n} palette={p} store={phoneStore} prog={random.prog} week={random.week} hand={inHand} opened={random.opened} state={randState} reset={randReset} calm={calm} say={say}
           onClose={() => setRandom(null)} onWrote={() => setWrites((n) => n + 1)}
@@ -476,6 +511,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
       {pop && <PopUp key={'pop' + pop.n} palette={p} view={pop.view} calm={calm} onAct={answer} onClose={() => setPop(null)} />}
     </View>
     </LiveContext.Provider>
+    </SetupContext.Provider>
   );
 }
 
