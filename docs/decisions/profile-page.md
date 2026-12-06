@@ -86,3 +86,27 @@
 
 After the watch import's read (which puts the plain Your watch block on the Bugs page) and its guided setup
 (Amendment 3 whole), as its own session (`MIGRATION.md` section 6 decision 18, amended 2026-11-29).
+
+## D298: the card keeps today's words, and the build measured and briefed (Mario, 2026-12-05)
+
+- **Date:** 2026-12-05, Post-v0.263.0, `chat/profile-brief`. **Ruled by:** Mario, on the session's recommendation.
+  No new D-code. **Amends:** item 2's Your watch (the card's words). **Measure:** `tests/measure/profile-page_build.md`
+  (the build's prompt is its section H). **Shipped:** not built.
+- **The finding.** D298 names Your watch as "a card, its label, its state line, Set it up or Open". The mockup's card
+  adds a title (**Run with your watch**) when not set up, and a green dot before **COROS through Apple Health** with the
+  count on a line of its own when set up. The beta draws the block as a row with one state line (D292 Amendment 3's
+  words, seen on his phone on IA Next 140).
+- **Asked:** "Your watch on Profile becomes a card. Keep today's one line of words in it, or add the mockup's title
+  (Run with your watch) and green dot?" Recommended: today's words. **Mario:** "Today's words".
+- **What changes.** The row becomes the mockup's card: the surface ground, 22 round, 16 inside, the label in small
+  capitals, the state line, the runs listed as today, one ink pill at the left (**Set it up**, then **Open**).
+- **Does not change:** the card's words and `watchBlock` (`your-watch-model.ts`): no title, no dot, the line not split.
+- **Readings, his to overrule** (the session's, from the measure):
+  - The beta's toast "A plan change failed to apply. Flag it in Bugs." names a tab the beta no longer has. It reads
+    **"A plan change failed to apply. Flag it in Profile."** in the beta; today's app and the page keep theirs.
+  - A tap on the Profile tab while it is open keeps the page that stands (iOS's own tabs go back to the root).
+  - Names in code stay: the tab's key `'bugs'`, the `bugs-*` test ids, `Bugs.tsx`, `BugsState`. The athlete reads
+    Profile.
+- **The build's shape.** Settings is drawn inside the tab, so nothing is added at the shell's root and its first and
+  last lines stay as they stand (four assertions hold them). 9 older assertions and 3 rows of a table change, and 11
+  older breaks are pointed at the new code.
