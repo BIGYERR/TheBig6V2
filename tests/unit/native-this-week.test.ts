@@ -86,7 +86,8 @@ describe('native This Week: what writes, and drawn with Expo SDK 58\'s own packa
     assert.ok(seam.includes('return refreshStoredProgram(store, stored as unknown as StoredProgram, now, failed)'), 'liveProgram hands core\'s launch the store it was handed');
     assert.ok(!seam.includes('readOnly') && !existsSync(join(REPO, 'frontends/native/src/store/read-only-store.ts')), 'the store that dropped writes is gone');
     assert.ok(seam.indexOf('const stored = pickActive(store);') < seam.indexOf('foldLiftLog(store, stored.id);') && seam.indexOf('foldLiftLog(store, stored.id);') < seam.indexOf('return refreshStoredProgram(store, '), 'today\'s order: the pick, the fold, core\'s launch');
-    assert.equal(screen.PLAN_CHANGE_FAILED, 'A plan change failed to apply. Flag it in Bugs.');
+    // Today's words with the tab's name this app's own: it has no Bugs tab (D298 P-PROFILE).
+    assert.equal(screen.PLAN_CHANGE_FAILED, 'A plan change failed to apply. Flag it in Profile.');
     const drawn = readFileSync(join(dir, 'ThisWeek.tsx'), 'utf8');
     assert.ok(drawn.includes('launched.failures.overlay > 0') && drawn.includes('{PLAN_CHANGE_FAILED}'), 'ThisWeek.tsx draws the words while an overlay failed');
     assert.ok(drawn.includes('useMemo(() => launch(store, Date.now()), [store, tick])'), 'one launch a mount and a return, at the clock\'s instant');

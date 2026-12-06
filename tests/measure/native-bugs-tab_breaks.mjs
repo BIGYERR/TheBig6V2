@@ -35,7 +35,8 @@ if (!tree && !merging && !checking) { console.error('usage: node tests/measure/n
 const only = arg('--only');
 const part = arg('--part') ? arg('--part').split('/').map(Number) : null;
 const TESTS = tree ? join(tree, 'tests') : '';
-const FAST = ['unit/native-bugs-tab.test.ts', 'integration/native-bugs-tab.test.ts', 'unit/native-shell.test.ts', 'unit/native-backup-import.test.ts'];
+// The tab is the Profile page since D298 (docs/decisions/profile-page.md): its own words are held by unit/native-profile.test.ts.
+const FAST = ['unit/native-bugs-tab.test.ts', 'integration/native-bugs-tab.test.ts', 'unit/native-shell.test.ts', 'unit/native-backup-import.test.ts', 'unit/native-profile.test.ts'];
 const SLOW = ['sweeps/native-bugs-tab.test.ts'];
 const N = 'frontends/native/src/';
 const SC = N + 'bugs/bugs-screen.ts', WR = N + 'bugs/bugs-writes.ts', MODEL = N + 'bugs/bug-report-model.ts', IMP = N + 'store/backup-import.ts';
@@ -53,7 +54,7 @@ const MSG = "return from + r.programs + (r.programs === 1 ? ' program' : ' progr
 const CHOOSE_READ = "const read: BackupRead = text === null ? { ok: false, why: 'bad' } : readBackup(text);";
 const CHOOSE_PEND = "  block.pending = read.ok ? read.data : null;\n  block.message = backupMessage(read);";
 const CANCEL = "  block.pending = null;\n  block.message = '';";
-const FIRST = "return storedProgram(store) ? 'week' : afresh ? 'home' : 'bugs';";
+const FIRST = "return storedProgram(store) ? 'week' : 'home';";
 const CTX = "build: versionLabel(a.version), time: a.time, ua: 'IA Next; iOS ' + a.os + '; ' + a.engine + '; ' + a.swift,";
 const CTX2 = "width: a.width, height: a.height, standalone: true, url: APP_ID, program: a.program, week: a.week,";
 const FIRST_SCREEN = "  if (tab !== 'week') pickActive(store);";
@@ -149,13 +150,17 @@ const BREAKS = [
   [IMP, "a mismatch is called a refusal", CHECKED, CHECKED.replace("why: 'mismatch'", "why: 'refused'")],
   [IMP, "the load is never checked", CHECKED, CHECKED.replace("const found = misses(store, data);", "const found: string[] = [];")],
   // ── The first screen ──
-  [SC, "a start with a program opens Programs", FIRST, "return afresh ? 'home' : storedProgram(store) ? 'week' : 'bugs';"],
-  [SC, "a start with no program after a load opens Bugs", FIRST, "return storedProgram(store) ? 'week' : 'bugs';"],
-  [SC, "a cold start with no program opens Programs", FIRST, "return storedProgram(store) ? 'week' : 'home';"],
+  [SC, "a start with a program opens Programs", FIRST, "return afresh ? 'home' : storedProgram(store) ? 'week' : 'home';"],
+  // D298 item 4 took two rules away (after a load, Programs; at a cold start, Bugs): with no program every start
+  // opens Programs. The two breaks that held them are replaced in place by the new rule's two halves.
+  [SC, "a cold start with no program opens Bugs", FIRST, "return storedProgram(store) ? 'week' : afresh ? 'home' : ('bugs' as 'home');"],
+  [SC, "a start with no program after a load opens Bugs", FIRST, "return storedProgram(store) ? 'week' : afresh ? ('bugs' as 'home') : 'home';"],
   [SC, "a start opens This Week with no program", FIRST, "return 'week';"],
   [WR, "a start that opens no program leaves a pointer that leads nowhere", FIRST_SCREEN, ""],
   [WR, "a start that opens a program writes its pointer before This Week mounts", FIRST_SCREEN, "  pickActive(store);"],
-  [WR, "only a start after a load clears the pointer", FIRST_SCREEN, "  if (tab === 'home') pickActive(store);"],
+  // Until D298 a cold start with no program answered 'bugs', and this break asked for 'home' alone. Every such
+  // start answers 'home' now, so that text changes nothing: the rule is the same, asked of the start itself.
+  [WR, "only a start after a load clears the pointer", FIRST_SCREEN, "  if (afresh && tab !== 'week') pickActive(store);"],
   // ── The bug report ──
   [WR, "nothing typed sends a report", SEND_EMPTY, ""],
   [WR, "nothing typed is not drawn", SEND_EMPTY, "if (!txt) { form.status = BUG_STATUS.empty; return null; }"],
@@ -186,7 +191,7 @@ const BREAKS = [
   [MODEL, "the model's subject is another", "subject: 'The Asylum — Bug Report'", "subject: 'The Asylum Next — Bug Report'"],
   [MODEL, "the model's line for a network error is another", "network: { text: 'Network error — try again.', color: 'var(--red)' },", "network: { text: 'Network error.', color: 'var(--red)' },"],
   // ── The words ──
-  [SC, "the title is Bugs", "title: 'Report a Bug',", "title: 'Bugs',"],
+  [SC, "the title is Bugs", "  title: 'Profile',", "  title: 'Bugs',"],
   [SC, "the button says Send", "send: 'Send Bug Report',", "send: 'Send',"],
   [SC, "the wait says Sending with three dots", "sending: 'Sending…',", "sending: 'Sending...',"],
   [SC, "the look's note is another", "lookNote: 'Auto follows your phone.',", "lookNote: 'Auto follows the phone.',"],
@@ -275,7 +280,7 @@ const BREAKS = [
   [BUGS, "the report typed is the screen's own, lost with a visit to another tab", "const { form, block, engine } = state;", "const { block, engine } = state;\n  const form = useRef(newBugForm()).current;"],
   [BUGS, "the waiting file is the screen's own", "const { form, block, engine } = state;", "const { form, engine } = state;\n  const block = useRef(newDataBlock()).current;"],
   [BUGS, "the engine check is the screen's own", "<EngineCheck palette={p} state={engine} />", "<EngineCheck palette={p} state={newEngineState()} />"],
-  [BUGS, "the tab's state shares one report between two makes", "export const newBugsState = (): BugsState => ({ form: newBugForm(), block: newDataBlock(), engine: newEngineState() });", "const ONE_FORM = newBugForm();\nexport const newBugsState = (): BugsState => ({ form: ONE_FORM, block: newDataBlock(), engine: newEngineState() });"],
+  [BUGS, "the tab's state shares one report between two makes", "export const newBugsState = (): BugsState => ({ form: newBugForm(), block: newDataBlock(), engine: newEngineState(), page: 'profile' });", "const ONE_FORM = newBugForm();\nexport const newBugsState = (): BugsState => ({ form: ONE_FORM, block: newDataBlock(), engine: newEngineState(), page: 'profile' });"],
   [ENGINE, "the row never hears a line", "    state.listen = () => setDraws((n) => n + 1);\n", ""],
   [ENGINE, "the row goes on listening once it is gone", "    return () => { state.listen = null; };\n", ""],
   [ENGINE, "the row draws a line of its own", "const { line, running } = state;", "const line = '', running = false;"],

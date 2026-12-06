@@ -53,6 +53,16 @@ and every `ia_` key equal to today's page after every tap.
 **There is no floating rest timer** (D295, `docs/decisions/rest-timer.md`): the one built with the cardio sheet was
 taken out again, and the rest timer comes back on the Dynamic Island in phase 4. The page keeps its own.
 
+**Profile** (`src/bugs/`; D298 P-PROFILE, `docs/decisions/profile-page.md`): the fourth tab reads Profile to the
+athlete, with the person mark, and keeps the name bugs in code (its key, its file, its test ids). It holds two pages.
+**Profile**: The Asylum over Profile with a round Settings button; **Your watch** first, a card
+(`src/watch-import/YourWatch.tsx`); then the bug report under a small label, Report a bug. **Settings**, opened by
+the button, with a back pill: Look, Your data, then under **For testing** Engine, the Run recorder and the build's
+label. Which page is open is the tab's state, kept while another tab is open, and a tap on the open tab leaves it
+standing. With no program the app opens on Programs, at a cold start and after a backup is loaded alike. The words
+are `PROFILE_WORDS` (`src/bugs/bugs-screen.ts`), the new parts `src/bugs/profile-parts.tsx`. The rows themselves
+are the Bugs tab's, as they were built:
+
 **Bugs** (`src/bugs/`), drawn as today's Bugs screen, top to bottom: the bug report (today's model, a copy held to the
 byte; its context names this app, iOS, the engine and whether Swift answered); **Look** (D261,
 `docs/decisions/night-mode.md`): Auto, Day or Night, stored under `ia_theme` and read by the app to pick its palette;

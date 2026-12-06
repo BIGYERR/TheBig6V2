@@ -2,7 +2,7 @@
 // wildcard.ts): the same paths, sizes and stroke widths, on react-native-svg. Each takes its colour, as the web's
 // take currentColor.
 import { Text, View } from 'react-native';
-import Svg, { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Polyline, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
 import { asyIcon } from '@ia/core/engine/icons.ts';
 
@@ -112,16 +112,29 @@ export function Bag({ color, size = 15 }: Mark) {
   );
 }
 
-/** The Bugs tab's bug (the tab bar, frames/tab-bar.ts). */
-export function Bug({ color, size = 22 }: Mark) {
+/** The Profile tab's person (D298 P-PROFILE: the icon set's user, core/src/engine/icons.ts). */
+export function User({ color, size = 22 }: Mark) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" {...STROKE} stroke={color} strokeWidth={2}>
-      <Path d="m8 2 1.88 1.88" /><Path d="M14.12 3.88 16 2" /><Path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
-      <Path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" /><Path d="M12 20v-9" />
-      <Path d="M6.53 9C4.6 8.8 3 7.1 3 5" /><Path d="M6 13H2" /><Path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
-      <Path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" /><Path d="M22 13h-4" /><Path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+      <Path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><Circle cx={12} cy={7} r={4} />
     </Svg>
   );
+}
+
+/** Profile's Settings button (the icon set's sliders). */
+export function Sliders({ color, size = 20 }: Mark) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...STROKE} stroke={color} strokeWidth={2}>
+      <Line x1={4} y1={21} x2={4} y2={14} /><Line x1={4} y1={10} x2={4} y2={3} /><Line x1={12} y1={21} x2={12} y2={12} />
+      <Line x1={12} y1={8} x2={12} y2={3} /><Line x1={20} y1={21} x2={20} y2={16} /><Line x1={20} y1={12} x2={20} y2={3} />
+      <Line x1={1} y1={14} x2={7} y2={14} /><Line x1={9} y1={8} x2={15} y2={8} /><Line x1={17} y1={16} x2={23} y2={16} />
+    </Svg>
+  );
+}
+
+/** Settings' back pill (the icon set's chevronLeft). */
+export function ChevronLeft({ color, size = 20 }: Mark) {
+  return <Svg width={size} height={size} viewBox="0 0 24 24" {...STROKE} stroke={color} strokeWidth={2}><Polyline points="15 18 9 12 15 6" /></Svg>;
 }
 
 /** An icon core draws as markup (asyIcon), in a colour: the taper pill's flag, the Wildcard's flame. */

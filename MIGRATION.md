@@ -455,7 +455,17 @@ Each phase starts only on Mario's GO, one phase step per session.
   word and merged 2026-12-05 (pull request 97, main abd580b, pipeline run 47598828557; IA Next 140 processed); his
   phone on 140, the same day: "all good". Phase 4: five of its six sessions built, one left (the Profile page), then its
   exit gate.
-- **Next:** phase 4's last session, the Profile page (D298 P-PROFILE, `docs/decisions/profile-page.md`), its shape picked from a mockup first. Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+- **The Profile page built (Post-v0.263.0, no version; 2026-12-05, `chat/profile-page`):** phase 4's last
+  session, D298 P-PROFILE, layout A, the card keeping today's words (`docs/decisions/profile-page.md`, the Profile
+  page built). The fourth tab reads Profile with the person mark; Profile holds Your watch, a card, and the bug
+  report under a small label; a round Settings button opens Settings, with a back pill, which holds Look, Your
+  data and, under For testing, Engine, the Run recorder and the build's label. Which page is open is kept while
+  another tab is open. With no program the app opens on Programs. The names in code stay `bugs`. Seen on the
+  simulator against the mockup drawn by WebKit (`tests/measure/native-profile_look.md`). Committed on the branch
+  (c790f95) and pushed to `dev` on his word, 2026-12-05; not yet merged, and his phone has not seen it. Phase 4: all six of its sessions are built. What is left of the phase is
+  its exit gate, on his phone.
+- **Next:** phase 4's exit gate (a run beside the Pace 4 through `tests/measure/gps-recording_watch-compare.js`, and a
+  run recorded on the watch alone that fills its card), then the cutover (phase 5). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its

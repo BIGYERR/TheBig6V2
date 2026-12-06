@@ -1,3 +1,9 @@
+// The Profile tab of the Expo app (D298 P-PROFILE, docs/decisions/profile-page.md; MIGRATION.md phase 4's last
+// session): two pages in the one tab. Profile holds Your watch and the bug report; its Settings button opens
+// Settings, which holds Look, Your data and, under For testing, Engine, the Run recorder and the build's label.
+// Which page is open is the state's, so it is kept while another tab is open. The athlete reads Profile; in code
+// the tab, this file and its ids keep the name bugs. The rows are the Bugs tab's, as it was built:
+//
 // The Bugs tab of the Expo app (MIGRATION.md phase 3, row 7, the second session), drawn as today's
 // (frontends/app/src/app/screens/bug-report/bug-report.ts, element for element): the top bar, the bug report, then
 // the rows Look (D261), Your data (D264; the file's kind this app's own, D297) and Engine (D286), and the build's
@@ -22,8 +28,9 @@ import { DISPLAY, type Palette, TEXT } from '../theme';
 import { BarSpace } from '../run-recorder/LiveBar';
 import { YourWatch } from '../watch-import/YourWatch';
 import { Glow } from '../this-week/marks';
-import { BUGS_WORDS as W, type DataBlock, type Look, OWN_COPY, betaContext, buildLabel, cancelLoad, choose, newDataBlock } from './bugs-screen';
+import { BUGS_WORDS as W, type DataBlock, type Look, OWN_COPY, PROFILE_WORDS as PW, betaContext, buildLabel, cancelLoad, choose, newDataBlock } from './bugs-screen';
 import { BACKUP_TOASTS, type BugForm, loadIt, newBugForm, saveBackup, sendBug } from './bugs-writes';
+import { BackPill, Group, SettingsButton } from './profile-parts';
 import { Note, Opt, Row, Seg } from './rows';
 
 /** Which JavaScript engine runs this bundle: Hermes sets HermesInternal on the global object. */
@@ -35,9 +42,10 @@ function engineName(): string {
  * What the tab keeps while another tab is open, for the app's life: today's screen stays in the page behind the
  * others, so the report being typed and its line, the file waiting on its question, and the engine check, which
  * runs on, are all there when the athlete comes back. A backup loaded starts the app afresh, and these with it.
+ * `page` is which of the tab's two pages is open, Profile or Settings (D298 item 5), kept the same way.
  */
-export interface BugsState { form: BugForm; block: DataBlock; engine: EngineState }
-export const newBugsState = (): BugsState => ({ form: newBugForm(), block: newDataBlock(), engine: newEngineState() });
+export interface BugsState { form: BugForm; block: DataBlock; engine: EngineState; page: 'profile' | 'settings' }
+export const newBugsState = (): BugsState => ({ form: newBugForm(), block: newDataBlock(), engine: newEngineState(), page: 'profile' });
 
 export interface BugsProps {
   palette: Palette;
@@ -68,6 +76,8 @@ export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAf
   const { form, block, engine } = state;
   const [focused, setFocused] = useState(false);
   const busy = useRef(false);
+  // The tab's other page: the state holds which, and the field leaves the screen with its page.
+  const turn = (page: BugsState['page']): void => { state.page = page; setFocused(false); draw(); };
 
   const send = async (): Promise<void> => {
     if (form.sending) return;
@@ -127,15 +137,28 @@ export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAf
     <View testID="bugs" style={{ flex: 1, backgroundColor: p.bg }}>
       {/* Today's Bugs screen scrolls whole, its top bar with it (seen beside today's app on the simulator), so the
           top bar stands inside the scroll here, where the Programs tab holds its own still. */}
-      <ScrollView testID="bugs-scroll" contentContainerStyle={{ paddingBottom: 40 + 97 + insets.bottom }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+      <ScrollView testID="bugs-scroll" contentContainerStyle={{ paddingBottom: 40 + 97 + insets.bottom }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets key={state.page}>
       {/* The glow (look.css): painted behind the top bar and again, in the same box, behind the top of the body. */}
+      {state.page === 'profile' ? (
       <View testID="bugs-top" onLayout={(e: LayoutChangeEvent) => setHeadH(e.nativeEvent.layout.height)} style={[s.top, { paddingTop: insets.top }]}>
         <Glow width={width} height={headH} top={0} rgb={p.signalRgb} alpha={p.glowAlpha} />
         <Text style={[s.app, { color: p.muted }]}>{W.app}</Text>
-        <Text accessibilityRole="header" style={[s.screen, { color: p.text }]}>{W.title}</Text>
+        <Text accessibilityRole="header" style={[s.screen, { color: p.text }]}>{PW.title}</Text>
+        <SettingsButton palette={p} onPress={() => turn('settings')} />
       </View>
+      ) : (
+      <View testID="settings-top" onLayout={(e: LayoutChangeEvent) => setHeadH(e.nativeEvent.layout.height)} style={[s.top, { paddingTop: insets.top }]}>
+        <Glow width={width} height={headH} top={0} rgb={p.signalRgb} alpha={p.glowAlpha} />
+        <BackPill palette={p} onPress={() => turn('profile')} />
+        <Text accessibilityRole="header" style={[s.sub, { color: p.text }]}>{PW.settings}</Text>
+      </View>
+      )}
       <View testID="bugs-body" style={s.body}>
         <Glow width={width} height={Math.max(0, 200 - headH)} top={headH} rgb={p.signalRgb} alpha={p.glowAlpha} />
+        {state.page === 'profile' ? (<>
+        {/* Your watch, first among the rows (D292 Amendment 3's place; the plain block of the read session). */}
+        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} />}
+        <Text testID="bug-label" style={[s.report, { color: p.muted }]}>{PW.report}</Text>
         <Text style={[s.intro, { color: p.muted }]}>{W.intro}</Text>
         <TextInput testID="bug-text" multiline value={form.text} onChangeText={(t) => { form.text = t; draw(); }} placeholder={W.placeholder} placeholderTextColor={p.muted}
           onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} textAlignVertical="top"
@@ -146,8 +169,7 @@ export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAf
         </Pressable>
         <Text testID="bug-status" accessibilityLiveRegion="polite" style={[s.status, { color: tint }]}>{form.status.text}</Text>
         <Text style={[s.attached, { color: p.muted }]}>{W.attached}</Text>
-        {/* Your watch, first among the rows (D292 Amendment 3's place; the plain block of the read session). */}
-        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} />}
+        </>) : (<>
         <Row id="look-row" label={W.look} palette={p}>
           <Seg>
             <Opt id="look-auto" label={W.auto} on={look === 'auto'} palette={p} onPress={() => onLook('auto')} />
@@ -171,9 +193,11 @@ export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAf
             </Seg>
           )}
         </Row>
+        <Group palette={p}>{PW.testing}</Group>
         <EngineCheck palette={p} state={engine} />
         {onRecorder && <RecorderRow palette={p} onOpen={onRecorder} />}
         <Text testID="bug-version" style={[s.version, { color: p.muted }]}>{buildLabel(VERSION)}</Text>
+        </>)}
       </View>
         {/* The live bar's room over the tab bar, while a run is going (D272 Amendment 4). */}
         <BarSpace />
@@ -188,6 +212,11 @@ const s = StyleSheet.create({
   app: { fontFamily: DISPLAY, fontSize: 15, fontWeight: '700', paddingBottom: 2.1 },
   // The screen's name stood a pixel low beside today's on the simulator: 4.5 above it here, where the Programs tab has 4.9.
   screen: { fontFamily: DISPLAY, fontSize: 40, fontWeight: '700', letterSpacing: -1.6, lineHeight: 42, marginTop: 4.5, marginBottom: -2.9 },
+  // Settings' name (the mockup's sub: the screen's face at 34 on 38), 10 and the name's own 4 under the back pill.
+  // iOS sets the name 1.3 higher in its line than WebKit does: it is given back above, and taken from under it.
+  sub: { fontFamily: DISPLAY, fontSize: 34, fontWeight: '700', letterSpacing: -1.6, lineHeight: 38, marginTop: 15.3, marginBottom: -1.6 },
+  // Report a bug: a row's label (rows.tsx) with no rule, 4 above it and 8 to the intro where the body gives 14.
+  report: { fontFamily: DISPLAY, fontSize: 13, fontWeight: '700', paddingBottom: 1.5, marginTop: 4, marginBottom: -6 },
   // The screen's body: 16 above, 20 at the sides, 14 between its parts, 40 under them (and the tab bar's room).
   // Line heights, measured on the simulator beside today's app (0.255.2, the same screen but for the Engine row):
   // WebKit lays a line whose height the CSS gives as a fraction at the whole point under it (13 on 1.6 at 20, 11 on

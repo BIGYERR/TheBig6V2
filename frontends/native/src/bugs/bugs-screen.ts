@@ -18,7 +18,6 @@ import type { BugContext } from './bug-report-model';
 /** The words of the screen that no model holds (the Angular template's). */
 export const BUGS_WORDS = {
   app: 'The Asylum',
-  title: 'Report a Bug',
   intro: 'Found something broken or weird? Tell me what happened — what you tapped, what you expected, what it did instead. The more detail the better.',
   placeholder: 'e.g. Tapped Save on the program name and it didn\'t update the This Week header until I reopened the app…',
   send: 'Send Bug Report',
@@ -36,6 +35,18 @@ export const BUGS_WORDS = {
   loadIt: 'Load it',
   cancel: 'Cancel',
   build: 'Build ',
+} as const;
+/**
+ * The Profile page's own words (D298 P-PROFILE, docs/decisions/profile-page.md): the tab is Profile to the athlete,
+ * with Settings one tap in. `settings` is the Settings page's name and what VoiceOver reads on its button; `back` is
+ * the back pill's word.
+ */
+export const PROFILE_WORDS = {
+  title: 'Profile',
+  settings: 'Settings',
+  back: 'Profile',
+  report: 'Report a bug',
+  testing: 'For testing',
 } as const;
 /** D289 (Mario, 2026-11-14): the beta logs into its own copy, and Bugs says so in words, until the cutover. */
 export const OWN_COPY = 'Sets you log here stay in this app. Today\'s app does not see them. Loading a backup replaces everything here.';
@@ -112,12 +123,12 @@ export function cancelLoad(block: DataBlock): void {
 
 // ── The first screen ────────────────────────────────────────────────────────────────────────────────────────────
 /**
- * The tab the app opens on. This Week when the store holds a program to load, as today's page opens. With none:
- * after a backup is loaded, Programs, as today's page shows its home screen after the reload; at a cold start,
- * Bugs, where a backup is loaded (the beta's own, from before it could build a program).
+ * The tab the app opens on. This Week when the store holds a program to load, as today's page opens. With none,
+ * Programs, as today's app opens, at a cold start and after a backup is loaded alike (D298 P-PROFILE item 4: the
+ * beta builds programs, and Load a backup is three taps away). `afresh` no longer decides it.
  */
-export function firstTab(store: StateStore, afresh: boolean): 'week' | 'home' | 'bugs' {
-  return storedProgram(store) ? 'week' : afresh ? 'home' : 'bugs';
+export function firstTab(store: StateStore, afresh: boolean): 'week' | 'home' {
+  return storedProgram(store) ? 'week' : 'home';
 }
 
 // ── The bug report's context ────────────────────────────────────────────────────────────────────────────────────────

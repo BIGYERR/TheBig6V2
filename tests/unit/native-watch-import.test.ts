@@ -595,15 +595,18 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
     assert.match(line, /<Text testID="week-from-watch" style=\{\[s\.line, \{ color: p\.muted \}\]\}>\{FROM_WATCH\}<\/Text>/);
   });
 
-  test('Your watch is the first row on Bugs, above Look, where the build holds Health, and its one button opens the setup', () => {
+  test('Your watch is first on Profile, a card above the report, where the build holds Health, and its one button opens the setup', () => {
     const bugs = src('bugs', 'Bugs.tsx');
-    assert.match(bugs, /\{W\.attached\}<\/Text>\s*\{\/\*[^\n]*\*\/\}\s*\{onWatch && <YourWatch palette=\{p\} store=\{store\} asked=\{watchAsked\} \/>\}\s*<Row id="look-row"/);
+    // D298 P-PROFILE item 2: first on the page, above the report and its label.
+    assert.match(bugs, /\{state\.page === 'profile' \? \(<>\s*\{\/\*[^\n]*\*\/\}\s*\{onWatch && <YourWatch palette=\{p\} store=\{store\} asked=\{watchAsked\} \/>\}\s*<Text testID="bug-label"[^\n]*\{PW\.report\}<\/Text>\s*<Text style=\{\[s\.intro, /);
     const block = src('watch-import', 'YourWatch.tsx');
     assert.match(block, /const b = watchBlock\(readWatch\(store\), asked, setup\.check\);/);
-    assert.match(block, /<Row id="watch-row" label=\{W\.label\} palette=\{p\}>\s*<Note id="watch-note" palette=\{p\}>\{b\.note\}<\/Note>/);
+    // The card (D298, the card keeps today's words): the surface ground, the label, the one state line.
+    assert.match(block, /<View testID="watch-row" accessibilityLabel=\{W\.label\} style=\{\[s\.card, \{ backgroundColor: p\.surface \}\]\}>\s*<Text style=\{\[s\.over, \{ color: p\.muted \}\]\}>\{W\.label\}<\/Text>\s*<Text testID="watch-note" accessibilityLiveRegion="polite" style=\{\[s\.note, \{ color: p\.muted \}\]\}>\{b\.note\}<\/Text>/);
     // One button, always there: Set it up until the watch is set up, Open after. Both open the guided setup, which
     // holds Allow (tests/unit/native-watch-setup.test.ts); the block asks iOS for nothing itself.
-    assert.match(block, /<\/View>\s*\)\)\}\s*<Seg>\s*<Opt id="watch-open" label=\{b\.button\} palette=\{p\} onPress=\{\(\) => setup\.open\('bugs'\)\} \/>\s*<\/Seg>\s*<\/Row>/);
+    assert.match(block, /<\/View>\s*\)\)\}\s*<Pressable testID="watch-open" accessibilityRole="button" onPress=\{\(\) => setup\.open\('bugs'\)\} style=\{\(\{ pressed \}\) => \[s\.go, \{ backgroundColor: p\.accent \}, pressed && s\.sunk\]\}>\s*<Text style=\{\[s\.goText, \{ color: p\.onInk \}\]\}>\{b\.button\}<\/Text>\s*<\/Pressable>\s*<\/View>/);
+    assert.equal(block.split('<Pressable').length, 2, 'one button');
     assert.match(block, /const setup = useContext\(SetupContext\);/);
     assert.doesNotMatch(block, /onAllow|busy|requestAuthorization|W\.refused/, 'Allow is the setup\'s, not the block\'s');
     assert.match(block, /<Text style=\{\[s\.head, \{ color: p\.text \}\]\}>\{r\.head\}<\/Text>\s*<Text style=\{\[s\.where, \{ color: p\.muted \}\]\}>\{r\.where\}<\/Text>/);
