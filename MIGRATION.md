@@ -461,8 +461,8 @@ Each phase starts only on Mario's GO, one phase step per session.
   report under a small label; a round Settings button opens Settings, with a back pill, which holds Look, Your
   data and, under For testing, Engine, the Run recorder and the build's label. Which page is open is kept while
   another tab is open. With no program the app opens on Programs. The names in code stay `bugs`. Seen on the
-  simulator against the mockup drawn by WebKit (`tests/measure/native-profile_look.md`). Committed on the branch,
-  not pushed; his phone has not seen it. Phase 4: all six of its sessions are built. What is left of the phase is
+  simulator against the mockup drawn by WebKit (`tests/measure/native-profile_look.md`). Committed on the branch
+  (c790f95) and pushed to `dev` on his word, 2026-12-05; not yet merged, and his phone has not seen it. Phase 4: all six of its sessions are built. What is left of the phase is
   its exit gate, on his phone.
 - **Next:** phase 4's exit gate (a run beside the Pace 4 through `tests/measure/gps-recording_watch-compare.js`, and a
   run recorded on the watch alone that fills its card), then the cutover (phase 5). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a

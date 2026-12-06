@@ -20,9 +20,17 @@ Run these, in order, and report the six lines. Do not begin design or edits unti
    else; a chat never commits there (the pre-commit hook refuses). Report the branch in the GIT line. When Mario says push,
    `node tools/land.mjs` from the worktree lands the branch on `dev` and pushes, as one step.
 
-   **Then clear finished worktrees (Mario, Post-v0.263.0).** `git worktree list` names every chat's folder. For each one
+   **Then clear finished worktrees (Mario, Post-v0.263.0).** Run this clearing from the main checkout, before
+   `EnterWorktree`: once the chat is inside its own worktree the isolation guard refuses `git -C <path>` on any
+   other folder, so another worktree's uncommitted files cannot be read (Post-v0.263.0: the Profile page's chat
+   entered its worktree first and could read the GPS chat's branch by name alone). A chat that is already inside
+   a worktree reads each other branch by name (`git log -1 <branch>`, `git rev-list --count <branch> --not
+   origin/dev`), removes no folder, and says so on the GIT line.
+   `git worktree list` names every chat's folder. For each one
    that is not this chat's, check three things. First, no open chat has it as its folder
-   (`mcp__ccd_session_mgmt__list_sessions`, each row's `cwd`). Second, `git -C <path> status --porcelain` prints nothing.
+   (`mcp__ccd_session_mgmt__list_sessions`, each row's `cwd`; a row shows the folder its chat was opened in, the
+   main checkout for a chat that entered its worktree later, so an open chat without a check mark whose title
+   names the worktree's work holds it too). Second, `git -C <path> status --porcelain` prints nothing.
    Third, `git -C <path> rev-list --count HEAD --not origin/dev` prints 0. When all three hold, remove the folder with
    `git worktree remove --force <path>`, then remove its iOS build folder (`~/Library/Caches/iron-asylum-ios/worktrees/<name>`,
    `rm -rf` on that literal path as a command of its own). Otherwise leave it alone. Run each worktree's commands alone,

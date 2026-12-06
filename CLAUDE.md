@@ -620,6 +620,10 @@ before a merge into `main` touches the build).
   finds the piece's box and each run of ink inside it, in points from the box's own edges; the bands reader reads
   lines that stand one under another. It is read on a plain ground: what shows through a ground that is not
   full strength reads as ink (Post-v0.263.0: the live bar, read on the Bugs tab scrolled to its end).
+  That reader takes a piece that runs the screen's width. A small box (a pill, a round button) is read by
+  `tests/measure/native-profile_box.py` from a point inside it: where the box stands, its size, and each run of
+  ink from the box's own edges (Post-v0.263.0: the Profile page's three buttons, which the bar's reader took
+  for the card they stand on).
   Both screenshots are looked at as pictures too, at the top and scrolled to the end, before the first setting is
   changed: the bands say where each line stands, and nothing about a top bar that scrolls with its page or a face
   that is another face (Post-v0.263.0: the Bugs tab was built four times; the bands hid that today's screen scrolls
