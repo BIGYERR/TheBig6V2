@@ -463,7 +463,7 @@ Each phase starts only on Mario's GO, one phase step per session.
   another tab is open. With no program the app opens on Programs. The names in code stay `bugs`. Seen on the
   simulator against the mockup drawn by WebKit (`tests/measure/native-profile_look.md`). Committed on the branch
   (c790f95) and pushed to `dev` on his word, 2026-12-05; merged 2026-12-06 (pull request 100, main 9b76876, pipeline run
-  47612920765; IA Next 141 expected). His phone has not seen it. Phase 4: all six of its sessions are built. What is left of the phase is
+  47612920765; IA Next 141 processed). His phone on 141, the same day: "All good". Phase 4: all six of its sessions are built. What is left of the phase is
   its exit gate, on his phone.
 - **Next:** phase 4's exit gate (a run beside the Pace 4 through `tests/measure/gps-recording_watch-compare.js`, and a
   run recorded on the watch alone that fills its card), then the cutover (phase 5). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
