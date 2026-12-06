@@ -72,7 +72,7 @@ import { type RecordAfter, recordDoor } from './run-recorder/recording-rules';
 import { RunRecorder } from './run-recorder/RunRecorder';
 import { phoneStore } from './store/phone-store';
 import { DAY, DISPLAY, NIGHT, type Palette } from './theme';
-import { Bars, Bug, Calendar, Home } from './this-week/marks';
+import { Bars, Calendar, Home, User } from './this-week/marks';
 import { type DeckFrom, ThisWeek, type WeekAsk, type WeekHand } from './this-week/ThisWeek';
 import { type DatedProgram, setProgRace, setProgStart, titleAfterDate } from './week-dates/week-dates';
 import { WatchContext, type WatchShell } from './watch-import/FromWatch';
@@ -110,8 +110,8 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   // What the Bugs tab keeps while another tab is open (the report being typed, the file waiting on its question, the
   // engine check, which runs on), for the app's life: today's screen stays in the page behind the others.
   const bugs = useRef(newBugsState()).current;
-  // This Week when the store holds a program, as today's app opens; Bugs, where a backup is loaded, until it does.
-  // After a backup is loaded, today's first screen: This Week, or Programs when the file holds no program to open.
+  // This Week when the store holds a program, as today's app opens; with none, Programs, at a cold start and after
+  // a backup is loaded alike (D298 P-PROFILE item 4).
   // Asked of the stored program, not of a launch: the screen makes the one launch when it mounts. With no program
   // to open, a pointer that leads to none is cleared here, as today's init clears it (bugs/bugs-writes.ts).
   const [tab, setTab] = useState<Tab>(() => firstScreen(phoneStore, afresh));
@@ -439,7 +439,8 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
         <TabButton id="tab-home" label="Programs" on={tab === 'home'} palette={p} onPress={() => go('home')} icon={(c) => <Home color={c} />} />
         <TabButton id="tab-week" label="This Week" on={tab === 'week'} palette={p} onPress={() => go('week')} icon={(c) => <Calendar color={c} size={22} />} />
         <TabButton id="tab-progress" label="Progress" on={tab === 'progress'} palette={p} onPress={() => go('progress')} icon={(c) => <Bars color={c} />} />
-        <TabButton id="tab-bugs" label="Bugs" on={tab === 'bugs'} palette={p} onPress={() => go('bugs')} icon={(c) => <Bug color={c} />} />
+        {/* The athlete reads Profile (D298); the tab's key and its ids keep the name bugs in code. */}
+        <TabButton id="tab-bugs" label="Profile" on={tab === 'bugs'} palette={p} onPress={() => go('bugs')} icon={(c) => <User color={c} />} />
       </View>
       {/* The live bar: the tab bar's sibling, so whatever covers or dims the tab bar covers or dims it. */}
       {barOn && live && <LiveBar palette={p} live={live} calm={calm} bottom={barBottom(insets.bottom)} onOpen={openFromBar} />}

@@ -128,7 +128,9 @@ const A_BUGS = "          onWatch={HEALTH ? allowHealth : null} watchAsked={heal
 const B_BLOCK = "        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} />}\n";
 const K_LINE = "        {k.done && k.kind === 'run' && <FromWatch week={k.week} dayKey={k.key} palette={p} />}";
 const Y_READ = "  const b = watchBlock(readWatch(store), asked, setup.check);";
-const Y_OPEN = "        <Opt id=\"watch-open\" label={b.button} palette={p} onPress={() => setup.open('bugs')} />";
+// The block is a card on the Profile page since D298 (docs/decisions/profile-page.md): its button is an ink pill, its word a line of its own.
+const Y_OPEN = "      <Pressable testID=\"watch-open\" accessibilityRole=\"button\" onPress={() => setup.open('bugs')} style={({ pressed }) => [s.go, { backgroundColor: p.accent }, pressed && s.sunk]}>";
+const Y_WORD = "        <Text style={[s.goText, { color: p.onInk }]}>{b.button}</Text>";
 const F_SHOWS = "  if (!useContext(WatchContext).shows(week, dayKey)) return null;";
 const V_KEEP = "  if (fromWatch(readWatch(s.store), s.prog.id, s.week, s.dayKey, e)) Object.assign(nodes, nodesOf(drawn));";
 const G_SIGN = "    ...(LOCAL ? ['CODE_SIGN_IDENTITY=-', 'CODE_SIGNING_REQUIRED=NO'] : ['CODE_SIGNING_ALLOWED=NO']), 'build',";
@@ -502,14 +504,16 @@ const BREAKS = [
   [YW, 'the block is not told what the check found', Y_READ, Y_READ.replace('setup.check', 'null')],
   [YW, 'the block opens the setup as the card does', Y_OPEN, Y_OPEN.replace("setup.open('bugs')", "setup.open('week')")],
   [YW, 'the block\'s button opens nothing', Y_OPEN, Y_OPEN.replace("() => setup.open('bugs')", "() => {}")],
-  [YW, 'the block\'s button reads one word whatever the state', Y_OPEN, Y_OPEN.replace('label={b.button}', 'label={W.open}')],
-  [YW, 'the block draws no state line', "      <Note id=\"watch-note\" palette={p}>{b.note}</Note>", "      <Note id=\"watch-note\" palette={p}>{''}</Note>"],
-  [YW, 'the block is labelled as another row', "    <Row id=\"watch-row\" label={W.label} palette={p}>", "    <Row id=\"watch-row\" label={W.off} palette={p}>"],
+  [YW, 'the block\'s button reads one word whatever the state', Y_WORD, Y_WORD.replace('{b.button}', '{W.open}')],
+  [YW, 'the block draws no state line', "      <Text testID=\"watch-note\" accessibilityLiveRegion=\"polite\" style={[s.note, { color: p.muted }]}>{b.note}</Text>", "      <Text testID=\"watch-note\" accessibilityLiveRegion=\"polite\" style={[s.note, { color: p.muted }]}>{''}</Text>"],
+  [YW, 'the block is labelled as another row', "      <Text style={[s.over, { color: p.muted }]}>{W.label}</Text>", "      <Text style={[s.over, { color: p.muted }]}>{W.off}</Text>"],
   [YW, 'a run\'s line is drawn as where it went', "          <Text style={[s.head, { color: p.text }]}>{r.head}</Text>", "          <Text style={[s.head, { color: p.text }]}>{r.where}</Text>"],
   [YW, 'where a run went is not drawn', "          <Text style={[s.where, { color: p.muted }]}>{r.where}</Text>", "          <Text style={[s.where, { color: p.muted }]}>{''}</Text>"],
-  [YW, 'the block draws no button', Y_OPEN + "\n", ""],
+  [YW, 'the block draws no button', Y_OPEN + "\n" + Y_WORD + "\n      </Pressable>\n", ""],
   [YW, 'the block reads no setup from the shell', "  const setup = useContext(SetupContext);", "  const setup = { check: null, open: (_from: string) => {} };"],
-  [YW, 'the block\'s button is drawn as chosen', Y_OPEN, Y_OPEN.replace('label={b.button} palette', 'label={b.button} on palette')],
+  // The row's outline button, never drawn as chosen, is the card's ink pill since D298: the old rule is gone, and
+  // this break takes its place.
+  [YW, 'the block\'s button is drawn as an outline, not in ink', Y_OPEN, Y_OPEN.replace('{ backgroundColor: p.accent }', "{ borderWidth: 1, borderColor: p.border2 }")],
   // ── the card's line (FromWatch.tsx) ──
   [FW, 'the line shows on every done run', F_SHOWS, "  if (false) return null;"],
   [FW, 'the line never shows', F_SHOWS, "  if (useContext(WatchContext).shows(week, dayKey)) return null;"],

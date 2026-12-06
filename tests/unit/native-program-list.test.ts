@@ -299,7 +299,7 @@ describe('native program list: the list as drawn (renderProgList)', () => {
     const said: string[] = [], logged: unknown[][] = [];
     const r = refreshReport((t) => said.push(t), (...x) => logged.push(x));
     r.overlay({ id: 'ov_1' } as never, 'boom'); r.freeze('f'); r.rebuild('r');
-    assert.deepEqual(said, ['A plan change failed to apply. Flag it in Bugs.']);
+    assert.deepEqual(said, ['A plan change failed to apply. Flag it in Profile.']);
     assert.deepEqual(logged, [['overlay apply failed', 'ov_1', 'boom'], ['week freeze failed; showing fully rebuilt weeks', 'f'], ['refreshProgram failed; using stored program', 'r']]);
   });
 });

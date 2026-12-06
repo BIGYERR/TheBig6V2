@@ -44,7 +44,6 @@ describe('native Bugs tab: the words', () => {
   test('every word of the screen is today\'s', () => {
     assert.deepStrictEqual(BUGS_WORDS, {
       app: 'The Asylum',
-      title: 'Report a Bug',
       intro: 'Found something broken or weird? Tell me what happened — what you tapped, what you expected, what it did instead. The more detail the better.',
       placeholder: 'e.g. Tapped Save on the program name and it didn\'t update the This Week header until I reopened the app…',
       send: 'Send Bug Report',
@@ -290,13 +289,13 @@ describe('native Bugs tab: the question, Cancel and Load it (D264, D287)', () =>
 
 describe('native Bugs tab: the start afresh', () => {
   const prog = (id: string, archived = false): object => ({ id, archived });
-  test('the first tab: This Week with a program to open; with none, Programs after a load and Bugs at a cold start', () => {
+  test('the first tab: This Week with a program to open; with none, Programs, after a load and at a cold start alike (D298)', () => {
     const table: [Record<string, string>, boolean, string][] = [
       [{ ia_active: 'A', ia_programs: J([prog('A')]) }, true, 'week'], [{ ia_active: 'A', ia_programs: J([prog('A')]) }, false, 'week'],
       [{ ia_active: 'GONE', ia_programs: J([prog('A', true), prog('B')]) }, true, 'week'],
-      [{}, true, 'home'], [{}, false, 'bugs'],
-      [{ ia_programs: '[]' }, true, 'home'], [{ ia_programs: J([prog('A')]) }, true, 'home'], [{ ia_programs: J([prog('A')]) }, false, 'bugs'],
-      [{ ia_active: 'A', ia_programs: J([prog('A', true)]) }, true, 'home'], [{ ia_active: 'A', ia_programs: J([prog('A', true)]) }, false, 'bugs'],
+      [{}, true, 'home'], [{}, false, 'home'],
+      [{ ia_programs: '[]' }, true, 'home'], [{ ia_programs: J([prog('A')]) }, true, 'home'], [{ ia_programs: J([prog('A')]) }, false, 'home'],
+      [{ ia_active: 'A', ia_programs: J([prog('A', true)]) }, true, 'home'], [{ ia_active: 'A', ia_programs: J([prog('A', true)]) }, false, 'home'],
     ];
     for (const [keys, afresh, want] of table) {
       const s = memoryStore(keys);
@@ -308,7 +307,7 @@ describe('native Bugs tab: the start afresh', () => {
     const dangling = { ia_active: 'A', ia_programs: J([prog('A', true)]), ia_theme: 'night' };
     for (const afresh of [true, false]) {
       const s = memoryStore(dangling);
-      assert.equal(firstScreen(s, afresh), afresh ? 'home' : 'bugs');
+      assert.equal(firstScreen(s, afresh), 'home');
       assert.deepStrictEqual(contents(s), { ia_programs: dangling.ia_programs, ia_theme: 'night' });
     }
     const live = { ia_active: 'GONE', ia_programs: J([prog('A')]) };
@@ -335,7 +334,7 @@ describe('native Bugs tab: what the tab keeps while another tab is open', () => 
     const app = read('App.tsx'), bugs = read('bugs', 'Bugs.tsx');
     const shell = app.slice(app.indexOf('function Shell('));
     assert.ok(shell.includes('const bugs = useRef(newBugsState()).current;'), 'made once for the shell, never at each draw, so a start afresh makes them again');
-    assert.ok(bugs.includes('export const newBugsState = (): BugsState => ({ form: newBugForm(), block: newDataBlock(), engine: newEngineState() });'));
+    assert.ok(bugs.includes("export const newBugsState = (): BugsState => ({ form: newBugForm(), block: newDataBlock(), engine: newEngineState(), page: 'profile' });"));
     assert.ok(bugs.includes('const { form, block, engine } = state;'), 'the screen reads what the app holds');
     assert.ok(!/useRef\(new(BugForm|DataBlock|EngineState)\(\)\)/.test(bugs + read('EngineCheck.tsx')), 'and keeps none of its own');
   });
@@ -457,13 +456,20 @@ describe('native Bugs tab: the bug report', () => {
 
 describe('native Bugs tab: the screen, top to bottom, in today\'s sizes', () => {
   const bugs = read('bugs', 'Bugs.tsx'), rows = read('bugs', 'rows.tsx');
-  test('the parts stand in today\'s order', () => {
-    const order = ['testID="bugs-top"', '{W.app}', '{W.title}', '{W.intro}', 'testID="bug-text"', 'testID="bug-send"', 'testID="bug-status"', '{W.attached}',
+  test('the parts stand in today\'s order, the report on Profile and the rows on Settings (D298)', () => {
+    // The tab's two pages: the report is Profile's, and Look to the label are Settings'. Each keeps today's order.
+    const turn = bugs.indexOf('        </>) : (<>');
+    assert.ok(turn > 0 && bugs.indexOf('        </>) : (<>', turn + 1) < 0, 'the body turns once, from Profile to Settings');
+    const profile = ['testID="bugs-top"', '{W.app}', '{PW.title}', '{W.intro}', 'testID="bug-text"', 'testID="bug-send"', 'testID="bug-status"', '{W.attached}'];
+    const pAt = profile.map((o) => bugs.indexOf(o));
+    pAt.forEach((i, n) => assert.ok(i > 0 && i < turn, 'Profile draws ' + profile[n]));
+    assert.deepStrictEqual([...pAt].sort((a, b) => a - b), pAt, 'in today\'s order');
+    const order = [
       '<Row id="look-row" label={W.look}', 'id="look-auto"', 'id="look-day"', 'id="look-night"', '{W.lookNote}',
       '<Row id="data-row" label={W.data}', '{W.dataNote}', 'id="backup-own-copy"', 'id="backup-save"', 'id="backup-load"', 'id="backup-msg"', 'id="backup-ask"',
       '<EngineCheck palette={p} state={engine} />', '{onRecorder && <RecorderRow palette={p} onOpen={onRecorder} />}', '<Text testID="bug-version" style={[s.version, { color: p.muted }]}>{buildLabel(VERSION)}</Text>'];
     const at = order.map((o) => bugs.indexOf(o));
-    at.forEach((i, n) => assert.ok(i > 0, 'the screen draws ' + order[n]));
+    at.forEach((i, n) => assert.ok(i > turn, 'Settings draws ' + order[n]));
     assert.deepStrictEqual([...at].sort((a, b) => a - b), at, 'in today\'s order');
     // The Run recorder's row (phase 4) stands after Engine, where the build holds the GPS module: tests/unit/native-run-recorder.test.ts.
   });

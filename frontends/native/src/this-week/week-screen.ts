@@ -95,8 +95,11 @@ export function liveProgram(store: StateStore, now: number, failed: RefreshRepor
 
 /** How many parts of a launch failed, by kind (core's RefreshReport). */
 export interface LaunchFailures { overlay: number; freeze: number; rebuild: number }
-/** Today's words for an overlay that did not apply (the page's toast, program-manage.ts). */
-export const PLAN_CHANGE_FAILED = 'A plan change failed to apply. Flag it in Bugs.';
+/**
+ * The words for an overlay that did not apply: today's toast (the page's, program-manage.ts) with the tab's name
+ * this app's own, since it has no Bugs tab (D298 P-PROFILE).
+ */
+export const PLAN_CHANGE_FAILED = 'A plan change failed to apply. Flag it in Profile.';
 
 /**
  * One launch, as the screen makes it: the program, and what failed. Each failure goes to the console in the page's

@@ -7,8 +7,8 @@
   https://claude.ai/artifact/NPTSPjrUyyfsBam49GN4dM). **Amends:** nothing; it builds Mario's word of 2026-11-22 (the
   Bugs page becomes the Profile page with a settings button, Your watch first, above Engine and Backup) and the cut of
   2026-11-29 (`docs/decisions/watch-import.md`, the build cut in two; `MIGRATION.md` section 6 decision 18). Only the
-  Expo app (`frontends/native`) changes: today's app keeps its Bugs tab, and the page does not move. **Shipped:** not
-  built.
+  Expo app (`frontends/native`) changes: today's app keeps its Bugs tab, and the page does not move. **Shipped:**
+  Post-v0.263.0, built in the Expo app with no version, 2026-12-05 (`chat/profile-page`; the last entry of this file).
 - **The measure, in short.** The beta's Bugs page draws 7 rows today: the bug report (tester), Look and Your data
   (athlete), Engine (developer), the Run recorder (tester), the build's label; Your watch is the eighth, to come. By
   the stylesheet's arithmetic the report fills the first screen and Your data's buttons fall under the tab bar. With no
@@ -91,7 +91,7 @@ After the watch import's read (which puts the plain Your watch block on the Bugs
 
 - **Date:** 2026-12-05, Post-v0.263.0, `chat/profile-brief`. **Ruled by:** Mario, on the session's recommendation.
   No new D-code. **Amends:** item 2's Your watch (the card's words). **Measure:** `tests/measure/profile-page_build.md`
-  (the build's prompt is its section H). **Shipped:** not built.
+  (the build's prompt is its section H). **Shipped:** Post-v0.263.0, built with the page, 2026-12-05 (the next entry).
 - **The finding.** D298 names Your watch as "a card, its label, its state line, Set it up or Open". The mockup's card
   adds a title (**Run with your watch**) when not set up, and a green dot before **COROS through Apple Health** with the
   count on a line of its own when set up. The beta draws the block as a row with one state line (D292 Amendment 3's
@@ -110,3 +110,62 @@ After the watch import's read (which puts the plain Your watch block on the Bugs
 - **The build's shape.** Settings is drawn inside the tab, so nothing is added at the shell's root and its first and
   last lines stay as they stand (four assertions hold them). 9 older assertions and 3 rows of a table change, and 11
   older breaks are pointed at the new code.
+
+## D298: the Profile page built in the Expo app (2026-12-05)
+
+- **Date:** 2026-12-05, Post-v0.263.0, `chat/profile-page`. **Ruled by:** nobody anew: the build of D298 (layout A)
+  and of "the card keeps today's words", from the measure's brief (`tests/measure/profile-page_build.md`, section H).
+  No new D-code, no version: `index.html` and `ia-version` do not move, and only the Expo app (`frontends/native`)
+  changes. **Shipped:** Post-v0.263.0, the Expo app's next build.
+- **What is built.**
+  - **The tab.** The bar reads Programs, This Week, Progress, **Profile**, the fourth drawn with the icon set's
+    **user** (`this-week/marks.tsx` `User`; the bug mark is gone).
+  - **Profile.** The Asylum over **Profile**, with a round **Settings** button at the right (42 round on the surface
+    ground, the **sliders** mark, named Settings for VoiceOver). **Your watch** first, a card: the surface ground, 22
+    round, the label in small capitals, today's one state line, the runs listed as today, one ink pill at the left
+    (**Set it up**, then **Open**). Then the report as today, under a small label **Report a bug**.
+  - **Settings.** A back pill **Profile** (the **chevronLeft** mark), the name **Settings**, then Look and Your data as
+    today, a small group label **For testing**, Engine, the Run recorder (where the build holds the GPS module) and
+    the build's label.
+  - **The cold start.** `firstTab` answers This Week with a program to open and Programs with none, at a cold start
+    and after a backup is loaded alike. The start still clears a pointer that leads to no program, as today's init.
+  - **What the tab keeps.** `BugsState` holds `page`, made Profile; the button and the back pill write it and the
+    screen draws again; the screen keeps no page of its own. The one scroll is keyed by the page, so each page opens
+    at its top. The report being typed, the file waiting on its question and the engine check are kept as before.
+  - **The words** are `PROFILE_WORDS` (`bugs/bugs-screen.ts`): Profile, Settings, Profile (the back pill), Report a
+    bug, For testing. `BUGS_WORDS` holds no title: nothing reads **Report a Bug** once the top bar says Profile.
+- **Does not change:** the card's words and `watchBlock`; the setup, the check and the card on This Week; every
+  row's words and behaviour; what any key holds; core; the native modules; today's app and the page.
+- **Readings, his to overrule** (the measure's, built as written):
+  - A tap on the Profile tab while it is open keeps the page that stands (iOS's own tabs go back to the root).
+  - The beta's toast reads **"A plan change failed to apply. Flag it in Profile."** Today's app and the page keep
+    "Flag it in Bugs."
+  - Names in code stay: the tab's key `'bugs'`, `tab-bugs`, the `bugs-*` test ids, `Bugs.tsx`, `BugsState`,
+    `SetupFrom 'bugs'`. The athlete reads Profile.
+  - One the build added: turning the page takes the report's field out of focus, since the field leaves the screen
+    with its page.
+- **The tests.** New: `tests/unit/native-profile.test.ts` (26 tests: the words, the tab and its three marks, the
+  first screen, what the tab keeps, the two pages top to bottom, the new parts' shapes, the card) and
+  `tests/integration/native-profile.test.ts` (5: the beta's start on a phone with nothing on it and on three test
+  phones with their program, with it archived, and with a pointer left to the archived one; and a failed plan change
+  told in the page's words by today's launch and in Profile's by the beta's, on the same keys). Changed, as the
+  measure counted: 9 assertions and 3 rows of a table, in `tests/unit/native-bugs-tab.test.ts`,
+  `native-watch-import.test.ts`, `native-this-week.test.ts` and `native-program-list.test.ts`. The four assertions
+  on the shell's first and last lines did not move: nothing was added at the root.
+- **The proof.** 137 files of `tests/unit` and `tests/integration`, 3,113 passing and 2 skipped. On the commit
+  before (`node tools/tree-at.mjs HEAD`): each of the 26 new unit tests and of the 5 new integration tests is red,
+  and so are the 8 older tests that hold the changed assertions and rows. A break per rule
+  (`tests/measure/native-profile_breaks.mjs`, its report beside it): 167 of 167 red, one part of 42 first, alone, then
+  three parts at once. 14 older breaks pointed at the new code with their rule kept, or replaced in place where the
+  rule is gone (7 of the Bugs tab's list, 7 of the watch import's), and run again, all red. The measure counted 11:
+  four breaks, not two, share the first tab's line, and one more, on the start's write, had come to change nothing
+  though its text still stood (every start with no program now answers the same tab). All 19 lists read clean
+  (`--check`). The new files pass where only the tests' packages are installed (`tools/tree-at.mjs --working`).
+- **The look** (`tests/measure/native-profile_look.md`): two simulator builds. Every screen was read against the
+  mockup drawn by WebKit before a setting was changed, and three differences were fixed in one build: the card's
+  pill 2 short, Settings' name 1.3 high, For testing's line 1.3 short. On the second build every new part stands
+  within a third of a point. Shown: the bar; both pages at the top and the end, by night and by day; the card not
+  set up and set up; the button and the back; Settings kept across This Week and on a tap of its own tab; the Run
+  recorder opened from Settings and closed back onto it; a typed report kept; the cold start on Programs. The
+  simulator's store was saved aside and put back, the same hash; no run was added to its Health.
+- **Not yet seen:** the phone.
