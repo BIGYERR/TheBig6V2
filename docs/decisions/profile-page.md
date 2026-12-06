@@ -168,4 +168,5 @@ After the watch import's read (which puts the plain Your watch block on the Bugs
   set up and set up; the button and the back; Settings kept across This Week and on a tap of its own tab; the Run
   recorder opened from Settings and closed back onto it; a typed report kept; the cold start on Programs. The
   simulator's store was saved aside and put back, the same hash; no run was added to its Health.
-- **Not yet seen:** the phone.
+- **Seen on his phone** on IA Next 0.263.0 (141), 2026-12-06 (pull request 100, main 9b76876, pipeline run
+  47612920765): "All good". The cold start with no program is the simulator's alone.
