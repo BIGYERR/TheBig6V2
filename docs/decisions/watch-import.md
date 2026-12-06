@@ -860,8 +860,10 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   page (D298).
 - **Release:** committed on `chat/watch-setup` (7f3460e) and pushed to `dev` on Mario's word (2026-12-05, "Resolve
   friction and push": dev b7a73f4), with the friction's wording pass, and merged the same day as pull request 97
-  (main abd580b, pipeline run 47598828557, still running when this was written; the beta's build number counts to
-  140). No version moves. Not yet seen on his phone.
+  (main abd580b, pipeline run 47598828557, green; IA Next 0.263.0 (140) processed). No version moves.
+- **His phone on 140 (2026-12-05): "all good".** With his watch already connected: no card on This Week, Your watch
+  with its counted line and Open, and the Checklist. The card and the three Steps show only before a watch is
+  connected, so they are seen on the simulator alone.
 - **Friction resolved (Mario, 2026-12-05: "Resolve friction and push").** One wording in CLAUDE.md (Native): a run a
   session adds to the simulator's Health app for a look is deleted before the session ends, and the look's record
   says so. Two items needed no wording: the brief's "additions only" to the app's shell met the live bar's test of
