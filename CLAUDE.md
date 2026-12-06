@@ -600,6 +600,11 @@ before a merge into `main` touches the build).
   launching the app, and a launch writes (the day after reminder raises and stores its marks). A copy made after
   that launch is not the copy the session began on (Post-v0.263.0: 3 of the 36 keys had changed by the time the
   store was saved; the copy the measure had made before any build was the one put back).
+  A run a session adds to the simulator's Health app for a look is deleted before the session ends, with its data
+  (Health, search Workouts, Show All Data), and the look's record says so: Health outlives the store that is put
+  back, and the next session's "fresh Health" reads what was left (Post-v0.263.0: the guided setup's look found the
+  one made up run the read's look had left, so a fresh store read "Almost there" where the brief expected "No runs
+  in Health yet").
   A new screen of the beta is measured beside today's own before Mario's phone sees it. Where today's installed app
   on the simulator holds the screen with data, the reference is a screenshot of it. Where it holds none, the
   reference is today's markup drawn by WebKit: the string the screen's tests hold equal to the page's, inside the

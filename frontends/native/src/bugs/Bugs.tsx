@@ -147,7 +147,7 @@ export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAf
         <Text testID="bug-status" accessibilityLiveRegion="polite" style={[s.status, { color: tint }]}>{form.status.text}</Text>
         <Text style={[s.attached, { color: p.muted }]}>{W.attached}</Text>
         {/* Your watch, first among the rows (D292 Amendment 3's place; the plain block of the read session). */}
-        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} onAllow={onWatch} say={say} />}
+        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} />}
         <Row id="look-row" label={W.look} palette={p}>
           <Seg>
             <Opt id="look-auto" label={W.auto} on={look === 'auto'} palette={p} onPress={() => onLook('auto')} />

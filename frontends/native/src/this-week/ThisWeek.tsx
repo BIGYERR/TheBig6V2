@@ -29,6 +29,7 @@ import type { GrowBox } from '../deck/grow-motion';
 import type { RestAsk, RestProgram } from '../rest-sheet/rest-sheet-model';
 import { BackToRun, LiveContext } from '../run-recorder/LiveBar';
 import { FromWatch } from '../watch-import/FromWatch';
+import { WatchInvite } from '../watch-import/WatchInvite';
 import { goingOn } from '../run-recorder/live-run';
 import type { GpsLine } from '../run-recorder/run-recorder-model';
 import type { RecordFrom } from '../run-recorder/recorder-screen';
@@ -343,6 +344,7 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
           <Text testID="week-launch-failed" style={[s.failed, { color: p.muted }]}>{PLAN_CHANGE_FAILED}</Text>
         )}
 
+        <WatchInvite palette={p} store={store} />
         <CardContext.Provider value={cardShell}>
         <View style={s.days}>
           {view.days && <Days d={view.days} p={p} onPick={pickDay} onStart={startDeck} onReopen={openSheet} onCardio={openSheet} onRecord={record} onRest={(week, key, view) => { if (prog) { hand.own = week; onRest({ prog: prog as unknown as RestProgram, week, dayKey: key, view }); } }} />}

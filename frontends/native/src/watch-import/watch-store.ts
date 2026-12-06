@@ -104,6 +104,22 @@ export function connectWatch(store: StateStore, today: string): WatchState {
   return next;
 }
 
+/**
+ * The key that says the athlete sent the card on This Week away (Not now, D292 Amendment 3): a key of its own, so
+ * the shape of WATCH_KEY and its readers do not move. It is an ia_ key, so this app's backup carries it (D297).
+ */
+export const WATCH_INVITE_KEY = 'ia_watch_invite';
+
+/** Not now: the card is hidden for good. */
+export function hideInvite(store: StateStore): void {
+  store.set(WATCH_INVITE_KEY, '1');
+}
+
+/** Whether the athlete has sent the card away. */
+export function inviteHidden(store: StateStore): boolean {
+  return store.get(WATCH_INVITE_KEY) === '1';
+}
+
 /** The import that wrote a day of a program, when one did: the newest that placed a run there. */
 export function importOf(state: WatchState, prog: string, week: number, key: string, to: 'card' | 'rest'): WatchRecord | null {
   return state.runs.find((r) => r.to === to && r.prog === prog && r.week === week && r.key === key) || null;

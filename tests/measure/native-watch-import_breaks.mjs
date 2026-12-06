@@ -112,7 +112,9 @@ const H_ENTRIES = "      filter: { date: { startDate: w.startDate, endDate: w.en
 const H_QUERY = "        found = await calls.queryWorkoutSamples({ filter: { workoutActivityType: RUNNING, date: { startDate: from, endDate: to } }, limit: 0, ascending: true });";
 const H_SORT = "      return runs.filter((r) => r.startMs >= from.getTime()).sort((a, b) => a.startMs - b.startMs);";
 
-const M_BLOCK = "  return { note: state.source + WATCH_COPY.via + (runs.length ? '' : WATCH_COPY.waiting), allow: false, runs };";
+const M_OFF = "  if (!setUp(state.since, asked)) return { note: WATCH_COPY.off, button: WATCH_COPY.setUp, runs: [] };";
+const M_FOUND = "  const found = check && check.found > 0 ? WATCH_COPY.found(check.found) : runs.length ? '' : WATCH_COPY.waiting;";
+const M_BLOCK = "  return { note: state.source + WATCH_COPY.via + found, button: WATCH_COPY.open, runs };";
 const M_HEAD = "  return watchDay(r.date) + ' · ' + +(r.metres / METRES_PER_MILE).toFixed(2) + ' mi · ' + clock(r.seconds);";
 
 const A_COVER = "  coveredRef.current = !!pop || !!toast;";
@@ -123,9 +125,10 @@ const A_ALLOWED = "    if (ok) { setWatchOn(true); setHealthAsked(true); setWrit
 const A_GUARD = "    if (!HEALTH || !readHealth || !watchOn || healthAsked !== true) return;";
 const A_ASKED = "  useEffect(() => { if (HEALTH) HEALTH.asked().then(setHealthAsked, () => setHealthAsked(false)); }, []);";
 const A_BUGS = "          onWatch={HEALTH ? allowHealth : null} watchAsked={healthAsked !== false}";
-const B_BLOCK = "        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} onAllow={onWatch} say={say} />}\n";
+const B_BLOCK = "        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} />}\n";
 const K_LINE = "        {k.done && k.kind === 'run' && <FromWatch week={k.week} dayKey={k.key} palette={p} />}";
-const Y_REFUSED = "      if (!ok) say(W.refused);";
+const Y_READ = "  const b = watchBlock(readWatch(store), asked, setup.check);";
+const Y_OPEN = "        <Opt id=\"watch-open\" label={b.button} palette={p} onPress={() => setup.open('bugs')} />";
 const F_SHOWS = "  if (!useContext(WatchContext).shows(week, dayKey)) return null;";
 const V_KEEP = "  if (fromWatch(readWatch(s.store), s.prog.id, s.week, s.dayKey, e)) Object.assign(nodes, nodesOf(drawn));";
 const G_SIGN = "    ...(LOCAL ? ['CODE_SIGN_IDENTITY=-', 'CODE_SIGNING_REQUIRED=NO'] : ['CODE_SIGNING_ALLOWED=NO']), 'build',";
@@ -452,7 +455,7 @@ const BREAKS = [
   // ── the block's words and what it lists (your-watch-model.ts) ──
   [YM, 'the block\'s label is another', "  label: 'Your watch',", "  label: 'Watch runs',"],
   [YM, 'the line before Allow is another', "  off: 'Not set up. Runs from your watch can fill your run cards by themselves.',", "  off: 'Not connected.',"],
-  [YM, 'the button is Connect', "  allow: 'Allow',", "  allow: 'Connect',"],
+  [YM, 'the button is Connect', "  setUp: 'Set it up',", "  setUp: 'Connect',"],
   [YM, 'the route is not named', "  via: ' through Apple Health.',", "  via: '.',"],
   [YM, 'the waiting line is another', "  waiting: ' Waiting for your first run.',", "  waiting: ' No runs yet.',"],
   [YM, 'the refusal\'s words are others', "  refused: 'Health did not open. Try again.',", "  refused: 'Error.',"],
@@ -480,33 +483,33 @@ const BREAKS = [
   [YM, 'a rest day\'s run reads as not placed', "  if (r.to === 'rest') return WATCH_COPY.rest;", "  if (r.to === 'rest' && false) return WATCH_COPY.rest;"],
   [YM, 'a run not placed gives no reason', "  return WATCH_COPY.none + ' ' + WATCH_WHY[r.why || 'noRun'];", "  return WATCH_COPY.none;"],
   [YM, 'a run not placed with no reason kept reads as logged', "  return WATCH_COPY.none + ' ' + WATCH_WHY[r.why || 'noRun'];", "  return WATCH_COPY.none + ' ' + WATCH_WHY[r.why || 'logged'];"],
-  [YM, 'Allow is not offered before the connect', "  if (!state.since || !asked) return { note: WATCH_COPY.off, allow: true, runs: [] };", "  if (!state.since || !asked) return { note: WATCH_COPY.off, allow: false, runs: [] };"],
-  [YM, 'the block before the connect reads as waiting', "  if (!state.since || !asked) return { note: WATCH_COPY.off, allow: true, runs: [] };", "  if (!state.since || !asked) return { note: state.source + WATCH_COPY.via + WATCH_COPY.waiting, allow: true, runs: [] };"],
-  [YM, 'a store that says connected is believed though iOS has not asked', "  if (!state.since || !asked) return { note: WATCH_COPY.off, allow: true, runs: [] };", "  if (!state.since) return { note: WATCH_COPY.off, allow: true, runs: [] };"],
-  [YM, 'a store never connected reads as connected once iOS has asked', "  if (!state.since || !asked) return { note: WATCH_COPY.off, allow: true, runs: [] };", "  if (!asked) return { note: WATCH_COPY.off, allow: true, runs: [] };"],
-  [YM, 'iOS reads as not having asked unless told', "export function watchBlock(state: WatchState, asked = true): WatchBlock {", "export function watchBlock(state: WatchState, asked = false): WatchBlock {"],
+  [YM, 'the button reads Open before the watch is set up', M_OFF, M_OFF.replace('button: WATCH_COPY.setUp', 'button: WATCH_COPY.open')],
+  [YM, 'the block before the connect reads as waiting', M_OFF, M_OFF.replace('note: WATCH_COPY.off', 'note: state.source + WATCH_COPY.via + WATCH_COPY.waiting')],
+  [YM, 'a store that says connected is believed though iOS has not asked', M_OFF, M_OFF.replace('setUp(state.since, asked)', 'setUp(state.since, true)')],
+  [YM, 'a store never connected reads as connected once iOS has asked', M_OFF, M_OFF.replace('!setUp(state.since, asked)', '!asked')],
+  [YM, 'iOS reads as not having asked unless told', "export function watchBlock(state: WatchState, asked = true, check: WatchCheck | null = null): WatchBlock {", "export function watchBlock(state: WatchState, asked = false, check: WatchCheck | null = null): WatchBlock {"],
   [YM, 'the oldest runs are listed', "  const runs = state.runs.slice(0, WATCH_LISTED).map(", "  const runs = state.runs.slice(-WATCH_LISTED).map("],
   [YM, 'a listed run is keyed by its first id', "id: r.ids.join('+'),", "id: r.ids[0] || '',"],
-  [YM, 'Allow stays after the connect', M_BLOCK, M_BLOCK.replace('allow: false', 'allow: true')],
-  [YM, 'waiting is said with runs listed', M_BLOCK, M_BLOCK.replace("(runs.length ? '' : WATCH_COPY.waiting)", "WATCH_COPY.waiting")],
-  [YM, 'waiting is never said', M_BLOCK, M_BLOCK.replace("(runs.length ? '' : WATCH_COPY.waiting)", "''")],
+  [YM, 'the button reads Set it up after the watch is set up', M_BLOCK, M_BLOCK.replace('button: WATCH_COPY.open', 'button: WATCH_COPY.setUp')],
+  [YM, 'waiting is said with runs listed', M_FOUND, M_FOUND.replace("runs.length ? '' : WATCH_COPY.waiting", "WATCH_COPY.waiting")],
+  [YM, 'waiting is never said', M_FOUND, M_FOUND.replace("runs.length ? '' : WATCH_COPY.waiting", "''")],
   [YM, 'the block names COROS whatever is read', M_BLOCK, M_BLOCK.replace("state.source + ", "'COROS' + ")],
-  [YM, 'the block lists nothing', M_BLOCK, M_BLOCK.replace("allow: false, runs }", "allow: false, runs: [] }")],
+  [YM, 'the block lists nothing', M_BLOCK, M_BLOCK.replace("button: WATCH_COPY.open, runs }", "button: WATCH_COPY.open, runs: [] }")],
 
   // ── the block's drawing (YourWatch.tsx) ──
-  [YW, 'the block reads another store', "  const b = watchBlock(readWatch(store), asked);", "  const b = watchBlock(readWatch({ get: () => null } as never), asked);"],
-  [YW, 'the block does not hear that iOS has not asked', "  const b = watchBlock(readWatch(store), asked);", "  const b = watchBlock(readWatch(store));"],
-  [YW, 'a second tap asks again while the first is out', "    if (busy) return;\n    setBusy(true);", "    setBusy(true);"],
-  [YW, 'a refusal says nothing', Y_REFUSED, "      if (!ok && false) say(W.refused);"],
-  [YW, 'an answer says Health did not open', Y_REFUSED, "      if (ok) say(W.refused);"],
-  [YW, 'Allow stays dimmed after an answer', "      setBusy(false);\n      if (!ok) say(W.refused);", "      if (!ok) say(W.refused);"],
+  [YW, 'the block reads another store', Y_READ, Y_READ.replace('readWatch(store)', 'readWatch({ get: () => null } as never)')],
+  [YW, 'the block does not hear that iOS has not asked', Y_READ, Y_READ.replace('asked, setup.check', 'true, setup.check')],
+  [YW, 'the block is not told what the check found', Y_READ, Y_READ.replace('setup.check', 'null')],
+  [YW, 'the block opens the setup as the card does', Y_OPEN, Y_OPEN.replace("setup.open('bugs')", "setup.open('week')")],
+  [YW, 'the block\'s button opens nothing', Y_OPEN, Y_OPEN.replace("() => setup.open('bugs')", "() => {}")],
+  [YW, 'the block\'s button reads one word whatever the state', Y_OPEN, Y_OPEN.replace('label={b.button}', 'label={W.open}')],
   [YW, 'the block draws no state line', "      <Note id=\"watch-note\" palette={p}>{b.note}</Note>", "      <Note id=\"watch-note\" palette={p}>{''}</Note>"],
-  [YW, 'the block is labelled as another row', "    <Row id=\"watch-row\" label={W.label} palette={p}>", "    <Row id=\"watch-row\" label={W.allow} palette={p}>"],
+  [YW, 'the block is labelled as another row', "    <Row id=\"watch-row\" label={W.label} palette={p}>", "    <Row id=\"watch-row\" label={W.off} palette={p}>"],
   [YW, 'a run\'s line is drawn as where it went', "          <Text style={[s.head, { color: p.text }]}>{r.head}</Text>", "          <Text style={[s.head, { color: p.text }]}>{r.where}</Text>"],
   [YW, 'where a run went is not drawn', "          <Text style={[s.where, { color: p.muted }]}>{r.where}</Text>", "          <Text style={[s.where, { color: p.muted }]}>{''}</Text>"],
-  [YW, 'Allow is drawn whatever the state', "      {b.allow && (", "      {(b.allow || true) && ("],
-  [YW, 'Allow can be tapped while it asks', "disabled={busy} palette={p} onPress={allow} />", "disabled={false} palette={p} onPress={allow} />"],
-  [YW, 'Allow does nothing', "disabled={busy} palette={p} onPress={allow} />", "disabled={busy} palette={p} onPress={() => {}} />"],
+  [YW, 'the block draws no button', Y_OPEN + "\n", ""],
+  [YW, 'the block reads no setup from the shell', "  const setup = useContext(SetupContext);", "  const setup = { check: null, open: (_from: string) => {} };"],
+  [YW, 'the block\'s button is drawn as chosen', Y_OPEN, Y_OPEN.replace('label={b.button} palette', 'label={b.button} on palette')],
   // ── the card's line (FromWatch.tsx) ──
   [FW, 'the line shows on every done run', F_SHOWS, "  if (false) return null;"],
   [FW, 'the line never shows', F_SHOWS, "  if (useContext(WatchContext).shows(week, dayKey)) return null;"],
@@ -583,7 +586,7 @@ const BREAKS = [
   [APP, 'Bugs has no Your watch though the build holds Health', A_BUGS, A_BUGS.replace("HEALTH ? allowHealth : null", "null")],
   [APP, 'Bugs offers Your watch with no Health', A_BUGS, A_BUGS.replace("HEALTH ? allowHealth : null", "allowHealth")],
   [BUGS, 'Bugs draws no Your watch', B_BLOCK, ""],
-  [BUGS, 'Your watch stands with no Health in the build', B_BLOCK, "        {<YourWatch palette={p} store={store} asked={watchAsked} onAllow={onWatch || (async () => false)} say={say} />}\n"],
+  [BUGS, 'Your watch stands with no Health in the build', B_BLOCK, "        {<YourWatch palette={p} store={store} asked={watchAsked} />}\n"],
   [BUGS, 'Your watch is told iOS has asked whatever it said', B_BLOCK, B_BLOCK.replace("asked={watchAsked}", "asked={true}")],
   [BUGS, 'Your watch reads no store', B_BLOCK, B_BLOCK.replace("store={store}", "store={null as never}")],
   [WEEK, 'the line shows on a lift card', K_LINE, K_LINE.replace("k.done && k.kind === 'run' && ", "k.done && ")],

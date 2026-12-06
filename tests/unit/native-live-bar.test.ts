@@ -192,8 +192,8 @@ describe('native live bar: the room under each tab (Amendment 4: it grows by 64)
   test('every tab is told by the one rule, and the toast rises with it', () => {
     const app = code('App.tsx');
     // One teller round everything the shell draws: the four tabs, the recorders and the toast are all inside it.
-    assert.match(app, /return \(\s*<LiveContext\.Provider value=\{shell\}>\s*<View style=\{\[styles\.root, \{ backgroundColor: p\.bg \}\]\}>/);
-    assert.match(app, /onClose=\{\(\) => setPop\(null\)\} \/>\}\s*<\/View>\s*<\/LiveContext\.Provider>\s*\);/);
+    assert.match(app, /return \(\s*<SetupContext\.Provider value=\{setupShell\}>\s*<LiveContext\.Provider value=\{shell\}>\s*<View style=\{\[styles\.root, \{ backgroundColor: p\.bg \}\]\}>/);
+    assert.match(app, /onClose=\{\(\) => setPop\(null\)\} \/>\}\s*<\/View>\s*<\/LiveContext\.Provider>\s*<\/SetupContext\.Provider>\s*\);/);
     assert.match(app, /const shell = useMemo<LiveShell>\(\(\) => \(\{\s*room: barRoom\(barOn\), live, places,\s*going: \(lines\) => setLive\(lines \? liveOf\(phoneStore, hand\.prog, lines\) : null\),\s*\}\), \[barOn, live, places, hand\]\);/);
     assert.match(app, /const room = useBarRoom\(\);/);
     assert.match(app, /style=\{\[styles\.toastWrap, \{ bottom: bottom \+ room \}\]\}/, 'the toast stands over the bar, not across it');
