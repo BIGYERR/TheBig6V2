@@ -1,0 +1,2356 @@
+{
+ "page": "proto.html",
+ "version": "0.263.0",
+ "seed": 5450,
+ "programs": {
+  "HALF_MANNY": {
+   "digest": "4765a277fef1e9d4",
+   "census": {
+    "weeks": 14,
+    "setsPerWeek": 42.1,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "calf": 3.6,
+     "delts": 0.9,
+     "hinge": 4.3,
+     "knee": 8,
+     "other": 4.7,
+     "power": 2.1,
+     "press": 8.2,
+     "pull": 10.3
+    },
+    "deloadWeek": "4"
+   },
+   "mainsWeek2": [
+    "mon Barbell Romanian deadlift | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "tue Close-grip bench press | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Dumbbell Arnold press | 2×4–6 @ RPE 7–8",
+    "thu Front squat | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN run 5K reps with a Mile-pace kicker — 15:00 of work, 10 efforts\n",
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Barbell row | 2×4–6 @ RPE 7–8",
+     "  Weighted chinups | 2×4–6 @ RPE 7–8",
+     "# Pull superset B [3 rounds]",
+     "  Dumbbell row | 2×4–6 each @ RPE 7–8",
+     "# Calf — heavy",
+     "  Dumbbell seated calf raise | 3×8–12 — RPE 8, slow 3-sec lower"
+    ],
+    "tue": [
+     "RUN run 15 min recovery run at Recovery Pace (13:20/mi). 4–5/10 effo",
+     "# Main — Close-grip bench press",
+     "  Close-grip bench press | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "  Dumbbell Arnold press | 2×4–6 @ RPE 7–8",
+     "# Accessory [2 rounds]",
+     "  Pendlay row | 2×4–6 @ RPE 7–8",
+     "  Kettlebell single-arm press | 2×4–6 each @ RPE 7–8",
+     "# Chest + knee [3 rounds]",
+     "  Spanish squat hold (KB) | 3×25 sec",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Front squat",
+     "  Front squat | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg circuit — runner armor [2 rounds]",
+     "  Dumbbell Bulgarian split squat | 2×8–12 each @ RPE 7",
+     "  Spanish squat hold (KB) | 2×25 sec",
+     "  Barbell Romanian deadlift | 2×6–10 @ RPE 7",
+     "# Glute — runner armor",
+     "  Single-leg hip thrust | 2×6–10 each @ RPE 7",
+     "# Calf — holds",
+     "  Bent-knee calf hold | 5 sets of 4 holds, 3 sec each. Push hard, knee bent",
+     "# Hip stability",
+     "  Standing band hip abduction | 2×12–15 each @ RPE 7",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Hip 90/90 stretch | 2×45 sec each",
+     "# Foot & ankle",
+     "  Single-leg bent-knee soleus raise | 2×12 each, slow",
+     "  Knee-to-wall ankle rocks | 2×10 each",
+     "# Loaded carry finisher (optional)",
+     "  Suitcase carry | 3×40 yards each, heavy"
+    ],
+    "fri": [
+     "RUN run 35 min recovery run at Recovery Pace (13:20/mi). 4–5/10 effo",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "# Light pull [2 rounds]",
+     "  Kettlebell single-arm row | 2×8–12 each @ RPE 7",
+     "  Dumbbell rear delt fly | 2×12–15 @ RPE 7",
+     "# Core — Anti-Rotation (optional)",
+     "  Side plank | 3×30–45 sec each",
+     "  Plank shoulder taps | 3×12 each"
+    ],
+    "sat": [
+     "RUN run 4 Mile Run: 4 mile run, run as a progression. Start slower t",
+     "# Strength [2 rounds]",
+     "  Dips | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 2 sets — RPE 7 (leave 3 or more in reserve)"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "4",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN run 25:00 tempo\n7:00 warm up\n25:00 at Tempo Pace (12:00/mi)",
+      "# Main — Trap bar deadlift",
+      "  Trap bar deadlift | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 3 min rest",
+      "# Pull superset A [2 rounds]",
+      "  Pendlay row | 2×4–6 @ RPE 7–8",
+      "  Weighted chinups | 2×4–6 @ RPE 7–8",
+      "# Calf — heavy",
+      "  Dumbbell seated calf raise | 2×8–12 — RPE 8, slow 3-sec lower"
+     ],
+     "tue": [
+      "RUN run 15 min recovery run at Recovery Pace (13:20/mi). 4–5/10 effo",
+      "# Main — Close-grip bench press",
+      "  Close-grip bench press | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "  Barbell push press | 2×4–6 @ RPE 7–8",
+      "# Accessory [2 rounds]",
+      "  Barbell row | 2×4–6 @ RPE 7–8",
+      "  Dumbbell Arnold press | 2×4–6 @ RPE 7–8"
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Main — Back squat",
+      "  Back squat | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "# Leg circuit — runner armor [2 rounds]",
+      "  Dumbbell goblet side lunge | 2×8–12 each @ RPE 7",
+      "  Wall sit | 2×25 sec",
+      "  Kettlebell swing | 2×8",
+      "# Hip stability",
+      "  Banded side steps | 2×15–20 each @ RPE 7",
+      "  Banded monster walks | 2×12–15 each @ RPE 7",
+      "  Half-kneeling hip flexor stretch | 2×45 sec each",
+      "# Foot & ankle",
+      "  Banded dorsiflexion | 2×15 each",
+      "  Towel scrunches | 2×20 each foot"
+     ],
+     "fri": [
+      "RUN run 40 min recovery run at Recovery Pace (13:20/mi). 4–5/10 effo",
+      "# Main — Dumbbell bench press",
+      "  Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+      "# Light pull [2 rounds]",
+      "  Dumbbell row | 2×8–12 each @ RPE 7",
+      "  Dumbbell rear delt fly | 2×12–15 @ RPE 7"
+     ],
+     "sat": [
+      "RUN run 10K Run: 6.2 mile run, run as a progression. Start slower th",
+      "# Post-run mobility",
+      "  Standing calf stretch | 2×45 sec each side — knee straight, then bent",
+      "  Couch stretch | 2×45 sec each side — hip flexors; squeeze the trailing glute",
+      "  Hip 90/90 stretch | 2×45 sec each side",
+      "  T-spine mobility | 2×45 sec — thread the needle, reach long",
+      "  Foam roll | ~3 min — calves, quads, glutes; slow passes"
+     ]
+    }
+   }
+  },
+  "event run half · prevention": {
+   "digest": "1242b556f2301f67",
+   "census": {
+    "weeks": 14,
+    "setsPerWeek": 43.6,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "calf": 4.2,
+     "delts": 1,
+     "hinge": 4.7,
+     "knee": 7.4,
+     "other": 5.4,
+     "power": 1.6,
+     "press": 7.8,
+     "pull": 11.4
+    },
+    "deloadWeek": "4"
+   },
+   "mainsWeek2": [
+    "mon Barbell Romanian deadlift | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "tue Dumbbell bench press | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Kettlebell single-arm press | 2×4–6 each @ RPE 7–8",
+    "thu Front squat | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN run 5K reps with a Mile-pace kicker — 15:00 of work, 10 efforts\n",
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Barbell row | 2×4–6 @ RPE 7–8",
+     "  L-sit chinups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "# Pull superset B [2 rounds]",
+     "  Dumbbell row | 2×4–6 each @ RPE 7–8",
+     "  Mountain climbers | 2×10",
+     "# Calf — heavy",
+     "  Machine seated calf raise | 3×8–12 — RPE 8, slow 3-sec lower"
+    ],
+    "tue": [
+     "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "  Kettlebell single-arm press | 2×4–6 each @ RPE 7–8",
+     "# Accessory [2 rounds]",
+     "  Pendlay row | 2×4–6 @ RPE 7–8",
+     "  Dumbbell Arnold press | 2×4–6 @ RPE 7–8",
+     "# Chest + knee [3 rounds]",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Front squat",
+     "  Front squat | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg circuit — runner armor [2 rounds]",
+     "  Barbell reverse lunge | 2×8–12 each @ RPE 7",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "  Barbell good mornings | 2×6–10 @ RPE 7",
+     "# Glute — runner armor",
+     "  Single-leg hip thrust | 2×6–10 each @ RPE 7",
+     "# Calf — holds",
+     "  Bent-knee calf hold | 5 sets of 4 holds, 3 sec each. Push hard, knee bent",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Foot & ankle",
+     "  Split-squat heel-raise hold | 2×30 sec each",
+     "  Standing ankle CARs | 2×5 each direction",
+     "# Loaded carry finisher (optional)",
+     "  Farmer carry | 3×40 yards, heavy"
+    ],
+    "fri": [
+     "RUN run 35 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "# Light pull [2 rounds]",
+     "  Kettlebell single-arm row | 2×8–12 each @ RPE 7",
+     "  Dumbbell rear delt fly | 2×12–15 @ RPE 7",
+     "# Core — Anti-Rotation (optional)",
+     "  Side plank | 3×30–45 sec each",
+     "  Plank shoulder taps | 3×12 each"
+    ],
+    "sat": [
+     "RUN run 4 Mile Run: 4 mile run, run as a progression. Start slower t",
+     "# Strength [2 rounds]",
+     "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 2 sets — RPE 7 (leave 3 or more in reserve)"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "4",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN run 25:00 tempo\n7:00 warm up\n25:00 at Tempo Pace (10:30/mi)",
+      "# Main — Sumo deadlift",
+      "  Sumo deadlift | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 3 min rest",
+      "# Pull superset A [2 rounds]",
+      "  Pendlay row | 2×4–6 @ RPE 7–8",
+      "  L-sit chinups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+      "# Calf — heavy",
+      "  Machine seated calf raise | 2×8–12 — RPE 8, slow 3-sec lower"
+     ],
+     "tue": [
+      "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Barbell bench press",
+      "  Barbell bench press | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "  Dumbbell Arnold press | 2×4–6 @ RPE 7–8",
+      "# Accessory [2 rounds]",
+      "  Barbell row | 2×4–6 @ RPE 7–8",
+      "  Kettlebell single-arm press | 2×4–6 each @ RPE 7–8"
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Main — Front squat",
+      "  Front squat | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "# Leg circuit — runner armor [2 rounds]",
+      "  Reverse lunge (KB) | 2×8–12 each @ RPE 7",
+      "  Spanish squat hold (KB) | 2×25 sec",
+      "  Dumbbell split-stance deadlift | 2×6–10 @ RPE 7",
+      "# Glute — runner armor",
+      "  Single-leg hip thrust | 2×6–10 each @ RPE 7",
+      "# Calf — holds",
+      "  Bent-knee calf hold | 3 sets of 4 holds, 3 sec each. Push hard, knee bent",
+      "# Hip stability",
+      "  Banded monster walks | 2×12–15 each @ RPE 7",
+      "  Standing band hip abduction | 2×12–15 each @ RPE 7",
+      "  Half-kneeling hip flexor stretch | 2×45 sec each",
+      "# Foot & ankle",
+      "  Single-leg bent-knee soleus raise | 2×12 each, slow",
+      "  Tiptoe walks | 2×30 yards"
+     ],
+     "fri": [
+      "RUN run 40 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Dumbbell bench press",
+      "  Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+      "# Light pull [2 rounds]",
+      "  Kettlebell single-arm row | 2×8–12 each @ RPE 7",
+      "  Dumbbell rear delt fly | 2×12–15 @ RPE 7"
+     ],
+     "sat": [
+      "RUN run 10K Run: 6.2 mile run, run as a progression. Start slower th",
+      "# Strength [2 rounds]",
+      "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+      "  Inverted rows (bodyweight) | 2 sets — RPE 7 (leave 3 or more in reserve)"
+     ]
+    }
+   }
+  },
+  "event run half · strength support": {
+   "digest": "1242b556f2301f67",
+   "census": {
+    "weeks": 14,
+    "setsPerWeek": 43.6,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "calf": 4.2,
+     "delts": 1,
+     "hinge": 4.7,
+     "knee": 7.4,
+     "other": 5.4,
+     "power": 1.6,
+     "press": 7.8,
+     "pull": 11.4
+    },
+    "deloadWeek": "4"
+   },
+   "mainsWeek2": [
+    "mon Barbell Romanian deadlift | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "tue Dumbbell bench press | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Kettlebell single-arm press | 2×4–6 each @ RPE 7–8",
+    "thu Front squat | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN run 5K reps with a Mile-pace kicker — 15:00 of work, 10 efforts\n",
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Barbell row | 2×4–6 @ RPE 7–8",
+     "  L-sit chinups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "# Pull superset B [2 rounds]",
+     "  Dumbbell row | 2×4–6 each @ RPE 7–8",
+     "  Mountain climbers | 2×10",
+     "# Calf — heavy",
+     "  Machine seated calf raise | 3×8–12 — RPE 8, slow 3-sec lower"
+    ],
+    "tue": [
+     "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "  Kettlebell single-arm press | 2×4–6 each @ RPE 7–8",
+     "# Accessory [2 rounds]",
+     "  Pendlay row | 2×4–6 @ RPE 7–8",
+     "  Dumbbell Arnold press | 2×4–6 @ RPE 7–8",
+     "# Chest + knee [3 rounds]",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Front squat",
+     "  Front squat | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg circuit — runner armor [2 rounds]",
+     "  Barbell reverse lunge | 2×8–12 each @ RPE 7",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "  Barbell good mornings | 2×6–10 @ RPE 7",
+     "# Glute — runner armor",
+     "  Single-leg hip thrust | 2×6–10 each @ RPE 7",
+     "# Calf — holds",
+     "  Bent-knee calf hold | 5 sets of 4 holds, 3 sec each. Push hard, knee bent",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Foot & ankle",
+     "  Split-squat heel-raise hold | 2×30 sec each",
+     "  Standing ankle CARs | 2×5 each direction",
+     "# Loaded carry finisher (optional)",
+     "  Farmer carry | 3×40 yards, heavy"
+    ],
+    "fri": [
+     "RUN run 35 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "# Light pull [2 rounds]",
+     "  Kettlebell single-arm row | 2×8–12 each @ RPE 7",
+     "  Dumbbell rear delt fly | 2×12–15 @ RPE 7",
+     "# Core — Anti-Rotation (optional)",
+     "  Side plank | 3×30–45 sec each",
+     "  Plank shoulder taps | 3×12 each"
+    ],
+    "sat": [
+     "RUN run 4 Mile Run: 4 mile run, run as a progression. Start slower t",
+     "# Strength [2 rounds]",
+     "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 2 sets — RPE 7 (leave 3 or more in reserve)"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "4",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN run 25:00 tempo\n7:00 warm up\n25:00 at Tempo Pace (10:30/mi)",
+      "# Main — Sumo deadlift",
+      "  Sumo deadlift | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 3 min rest",
+      "# Pull superset A [2 rounds]",
+      "  Pendlay row | 2×4–6 @ RPE 7–8",
+      "  L-sit chinups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+      "# Calf — heavy",
+      "  Machine seated calf raise | 2×8–12 — RPE 8, slow 3-sec lower"
+     ],
+     "tue": [
+      "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Barbell bench press",
+      "  Barbell bench press | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "  Dumbbell Arnold press | 2×4–6 @ RPE 7–8",
+      "# Accessory [2 rounds]",
+      "  Barbell row | 2×4–6 @ RPE 7–8",
+      "  Kettlebell single-arm press | 2×4–6 each @ RPE 7–8"
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Main — Front squat",
+      "  Front squat | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "# Leg circuit — runner armor [2 rounds]",
+      "  Reverse lunge (KB) | 2×8–12 each @ RPE 7",
+      "  Spanish squat hold (KB) | 2×25 sec",
+      "  Dumbbell split-stance deadlift | 2×6–10 @ RPE 7",
+      "# Glute — runner armor",
+      "  Single-leg hip thrust | 2×6–10 each @ RPE 7",
+      "# Calf — holds",
+      "  Bent-knee calf hold | 3 sets of 4 holds, 3 sec each. Push hard, knee bent",
+      "# Hip stability",
+      "  Banded monster walks | 2×12–15 each @ RPE 7",
+      "  Standing band hip abduction | 2×12–15 each @ RPE 7",
+      "  Half-kneeling hip flexor stretch | 2×45 sec each",
+      "# Foot & ankle",
+      "  Single-leg bent-knee soleus raise | 2×12 each, slow",
+      "  Tiptoe walks | 2×30 yards"
+     ],
+     "fri": [
+      "RUN run 40 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Dumbbell bench press",
+      "  Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+      "# Light pull [2 rounds]",
+      "  Kettlebell single-arm row | 2×8–12 each @ RPE 7",
+      "  Dumbbell rear delt fly | 2×12–15 @ RPE 7"
+     ],
+     "sat": [
+      "RUN run 10K Run: 6.2 mile run, run as a progression. Start slower th",
+      "# Strength [2 rounds]",
+      "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+      "  Inverted rows (bodyweight) | 2 sets — RPE 7 (leave 3 or more in reserve)"
+     ]
+    }
+   }
+  },
+  "event run half · athletic": {
+   "digest": "392ea070cdd1f214",
+   "census": {
+    "weeks": 14,
+    "setsPerWeek": 51.7,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "calf": 4.2,
+     "delts": 1.3,
+     "hinge": 5.2,
+     "knee": 9.1,
+     "other": 5.7,
+     "power": 0.9,
+     "press": 11.1,
+     "pull": 14.1
+    },
+    "deloadWeek": "4"
+   },
+   "mainsWeek2": [
+    "mon Barbell Romanian deadlift | 4×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "tue Dumbbell bench press | 4×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Kettlebell single-arm press | 3×4–6 each @ RPE 7–8",
+    "thu Front squat | 4×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN run 5K reps with a Mile-pace kicker — 15:00 of work, 10 efforts\n",
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Barbell row | 3×4–6 @ RPE 7–8",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [3 rounds]",
+     "  Dumbbell row | 3×4–6 each @ RPE 7–8",
+     "# Calf — heavy",
+     "  Machine seated calf raise | 3×8–12 — RPE 8, slow 3-sec lower"
+    ],
+    "tue": [
+     "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "  Kettlebell single-arm press | 3×4–6 each @ RPE 7–8",
+     "# Conditioning (optional) [3 rounds]",
+     "  Jump squats | 3×12",
+     "# Chest + knee [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Front squat",
+     "  Front squat | 4×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A [3 rounds]",
+     "  Barbell reverse lunge | 3×4–6 each @ RPE 7–8",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Barbell good mornings | 3×4–6 @ RPE 7–8",
+     "# Calf — holds",
+     "  Bent-knee calf hold | 5 sets of 4 holds, 3 sec each. Push hard, knee bent",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Foot & ankle",
+     "  Split-squat heel-raise hold | 2×30 sec each",
+     "  Standing ankle CARs | 2×5 each direction",
+     "# Loaded carry finisher (optional)",
+     "  Farmer carry | 3×40 yards, heavy"
+    ],
+    "fri": [
+     "RUN run 35 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "# Light pull [3 rounds]",
+     "  Kettlebell single-arm row | 3×8–12 each @ RPE 8",
+     "  Dumbbell rear delt fly | 3×12–15 @ RPE 8",
+     "# Core — Anti-Rotation (optional)",
+     "  Side plank | 3×30–45 sec each",
+     "  Plank shoulder taps | 3×12 each"
+    ],
+    "sat": [
+     "RUN run 4 Mile Run: 4 mile run, run as a progression. Start slower t",
+     "# Strength [3 rounds]",
+     "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 3 sets — RPE 8 (stop 2 reps short of failure)"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "4",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN run 25:00 tempo\n7:00 warm up\n25:00 at Tempo Pace (10:30/mi)",
+      "# Main — Sumo deadlift",
+      "  Sumo deadlift | 3×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 3 min rest",
+      "# Pull superset A [3 rounds]",
+      "  Pendlay row | 3×4–6 @ RPE 7–8",
+      "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+      "# Calf — heavy",
+      "  Machine seated calf raise | 2×8–12 — RPE 8, slow 3-sec lower"
+     ],
+     "tue": [
+      "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Barbell bench press",
+      "  Barbell bench press | 3×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "  Dumbbell Arnold press | 3×4–6 @ RPE 7–8",
+      "# Chest + knee [3 rounds]",
+      "  Pushups (slow tempo) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+      "  Spanish squat hold (KB) | 3×25 sec"
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Main — Front squat",
+      "  Front squat | 3×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "# Leg superset B [3 rounds]",
+      "  Dumbbell split-stance deadlift | 3×4–6 @ RPE 7–8",
+      "  Glute-ham raise | 3×6–10 @ RPE 8",
+      "# Calf — holds",
+      "  Bent-knee calf hold | 3 sets of 4 holds, 3 sec each. Push hard, knee bent",
+      "# Hip stability",
+      "  Banded monster walks | 2×12–15 each @ RPE 8",
+      "  Standing band hip abduction | 2×12–15 each @ RPE 8",
+      "  Half-kneeling hip flexor stretch | 2×45 sec each",
+      "# Foot & ankle",
+      "  Single-leg bent-knee soleus raise | 2×12 each, slow",
+      "  Tiptoe walks | 2×30 yards"
+     ],
+     "fri": [
+      "RUN run 40 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Dumbbell bench press",
+      "  Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+      "# Light pull [3 rounds]",
+      "  Kettlebell single-arm row | 3×8–12 each @ RPE 8",
+      "  Dumbbell rear delt fly | 3×12–15 @ RPE 8"
+     ],
+     "sat": [
+      "RUN run 10K Run: 6.2 mile run, run as a progression. Start slower th",
+      "# Strength [3 rounds]",
+      "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+      "  Inverted rows (bodyweight) | 3 sets — RPE 8 (stop 2 reps short of failure)"
+     ]
+    }
+   }
+  },
+  "event run 5K · prevention · beginner · home basic": {
+   "digest": "8591cb1c1e5870d7",
+   "census": {
+    "weeks": 8,
+    "setsPerWeek": 41.3,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "calf": 6,
+     "delts": 1.8,
+     "hinge": 4.8,
+     "knee": 4.5,
+     "other": 5.5,
+     "power": 2,
+     "press": 7.3,
+     "pull": 9.5
+    },
+    "deloadWeek": "7"
+   },
+   "mainsWeek2": [
+    "mon Dumbbell Romanian deadlift | 2×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "tue Dumbbell bench press | 2×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest — 3 min rest, focus on form",
+    "tue Dumbbell lateral raise | 2×6–10 @ RPE 6–7",
+    "thu Dumbbell goblet squat | 2×8–12 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Pike pushups | 2×12 — RPE 6–7, leave 3+ in reserve — 3 min rest, focus on form"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN run Descending Mile reps with 10K floats — 8:00 of work, 9 effor",
+     "# Main — Dumbbell Romanian deadlift",
+     "  Dumbbell Romanian deadlift | 2×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Resistance band row | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "  Neutral-grip chinups | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "# Pull superset B [2 rounds]",
+     "  Dumbbell row | 2×4–6 each @ RPE 6–7",
+     "  Mountain climbers | 2×10",
+     "# Calf — heavy",
+     "  Dumbbell seated calf raise | 3×8–12 — RPE 8, slow 3-sec lower"
+    ],
+    "tue": [
+     "RUN run 10 min recovery run at Recovery Pace (12:45/mi). 4–5/10 effo",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 2×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest — 3 min rest, focus on form",
+     "  Dumbbell lateral raise | 2×6–10 @ RPE 6–7",
+     "# Accessory [2 rounds]",
+     "  Kettlebell single-arm row | 2×4–6 each @ RPE 6–7",
+     "  Kettlebell single-arm press | 2×4–6 each @ RPE 6–7",
+     "# Core — Rotational Power (optional)",
+     "  Standing torso rotations (slow) | 2×8–12 each @ RPE 6–7",
+     "  Side plank thread-the-needle | 3×10 each"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Dumbbell goblet squat",
+     "  Dumbbell goblet squat | 2×8–12 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg circuit — runner armor [2 rounds]",
+     "  Dumbbell goblet side lunge | 2×8–12 each @ RPE 6–7",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "  Double Kettlebell deadlift | 2×6–10 @ RPE 6–7",
+     "# Glute — runner armor",
+     "  Banded hip thrust | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "# Calf — holds",
+     "  Bent-knee calf hold | 5 sets of 4 holds, 3 sec each. Push hard, knee bent",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Foot & ankle",
+     "  Split-squat heel-raise hold | 2×30 sec each",
+     "  Standing ankle CARs | 2×5 each direction",
+     "# Loaded carry finisher (optional)",
+     "  Farmer carry | 3×40 yards, heavy"
+    ],
+    "fri": [
+     "RUN run 12 min recovery run at Recovery Pace (12:45/mi). 4–5/10 effo",
+     "# Main — Pike pushups",
+     "  Pike pushups | 2×12 — RPE 6–7, leave 3+ in reserve — 3 min rest, focus on form",
+     "# Light pull [2 rounds]",
+     "  TRX row (if available) | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "  Dumbbell rear delt fly | 2×12–15 @ RPE 6–7",
+     "# Core — Anti-Rotation (optional)",
+     "  Side plank | 3×30–45 sec each",
+     "  Plank shoulder taps | 3×12 each"
+    ],
+    "sat": [
+     "RUN run 15 Minute Run: 15-minute run, run as a progression. Start sl",
+     "# Strength [2 rounds]",
+     "  Decline pushups | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "  Band pull-apart | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "# Explosive finisher (optional) [2 rounds]",
+     "  Jump squats | 2×15",
+     "  Ball slams | 2×10"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "7",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN run 10K bookends around 5K and Mile reps — 15:30 of work, 8 effo",
+      "# Primer — Kettlebell swing",
+      "  Kettlebell swing | 2×10–15 — RPE 5–6 (primer — light and crisp, well short of failure), 2–3 min rest",
+      "# Taper",
+      "  Taper — volume and load pulled back so you arrive fresh. | "
+     ],
+     "tue": [
+      "RUN run 35 min recovery run at Recovery Pace (12:45/mi). 4–5/10 effo",
+      "# Primer — Dumbbell bench press",
+      "  Dumbbell bench press | 2×5 — RPE 5–6 (primer — light and crisp, well short of failure), 2–3 min rest",
+      "# Taper",
+      "  Taper — volume and load pulled back so you arrive fresh. | "
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Primer — Step-ups (KB)",
+      "  Step-ups (KB) | 2×6–10 — RPE 5–6 (primer — light and crisp, well short of failure), 2–3 min rest",
+      "# Taper",
+      "  Taper — volume and load pulled back so you arrive fresh. | ",
+      "# Foot & ankle",
+      "  Single-leg bent-knee soleus raise | 2×12 each, slow",
+      "  Tiptoe walks | 2×30 yards"
+     ],
+     "fri": [
+      "RUN run 25 min recovery run at Recovery Pace (12:45/mi). 4–5/10 effo",
+      "# Primer — Dumbbell bench press",
+      "  Dumbbell bench press | 2×5 — RPE 5–6 (primer — light and crisp, well short of failure), 2–3 min rest",
+      "# Taper",
+      "  Taper — volume and load pulled back so you arrive fresh. | "
+     ],
+     "sat": [
+      "RUN run 5K Run: 3.1 mile run, run as a progression. Start slower tha",
+      "# Primer — Pike pushups",
+      "  Pike pushups | 2 sets — RPE 6 (leave plenty in the tank)",
+      "# Taper",
+      "  Taper — volume and load pulled back so you arrive fresh. | "
+     ]
+    }
+   }
+  },
+  "event bike · prevention": {
+   "digest": "b2d91e3a808a089f",
+   "census": {
+    "weeks": 17,
+    "setsPerWeek": 42.5,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "delts": 1.1,
+     "hinge": 4.2,
+     "knee": 7.7,
+     "other": 5.1,
+     "power": 2.1,
+     "press": 9.6,
+     "pull": 12.8
+    },
+    "deloadWeek": "4"
+   },
+   "mainsWeek2": [
+    "mon Barbell Romanian deadlift | 3×5 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "tue Dumbbell bench press | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Kettlebell single-arm press | 2×4–6 each @ RPE 7–8",
+    "thu Front squat | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN bike 23 min steady state, moderate resistance. Zone 2 effort. Tal",
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 3×5 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Barbell row | 2×4–6 @ RPE 7–8",
+     "  L-sit chinups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "# Pull superset B [2 rounds]",
+     "  Dumbbell row | 2×4–6 each @ RPE 7–8",
+     "  Mountain climbers | 2×10"
+    ],
+    "tue": [
+     "RUN bike 4 x 45s max effort / 90s easy spin recovery (RPE 9+ on work ",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "  Kettlebell single-arm press | 2×4–6 each @ RPE 7–8",
+     "# Accessory [2 rounds]",
+     "  Pendlay row | 2×4–6 @ RPE 7–8",
+     "  Dumbbell Arnold press | 2×4–6 @ RPE 7–8",
+     "# Chest + knee [3 rounds]",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Front squat",
+     "  Front squat | 3×5 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg circuit — runner armor [2 rounds]",
+     "  Barbell reverse lunge | 2×8–12 each @ RPE 7",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "  Barbell good mornings | 2×6–10 @ RPE 7",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Loaded carry finisher (optional)",
+     "  Farmer carry | 3×40 yards, heavy"
+    ],
+    "fri": [
+     "RUN bike 15 min sustained hard effort, high resistance. RPE 8-9 out o",
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "# Light pull [2 rounds]",
+     "  Kettlebell single-arm row | 2×8–12 each @ RPE 7",
+     "  Dumbbell rear delt fly | 2×12–15 @ RPE 7",
+     "# Core — Anti-Rotation (optional)",
+     "  Side plank | 3×30–45 sec each",
+     "  Plank shoulder taps | 3×12 each"
+    ],
+    "sat": [
+     "RUN bike 50 min continuous, Zone 2, rolling or flat terrain. Stay sea",
+     "# Strength [2 rounds]",
+     "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "# Explosive finisher (optional) [2 rounds]",
+     "  Jump squats | 2×15",
+     "  Ball slams | 2×10"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "4",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN bike 18 min steady state, moderate resistance. Zone 2 effort. Tal",
+      "# Main — Sumo deadlift",
+      "  Sumo deadlift | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 3 min rest",
+      "# Pull superset A [2 rounds]",
+      "  Pendlay row | 2×4–6 @ RPE 7–8",
+      "  L-sit chinups | 2 sets — RPE 7 (leave 3 or more in reserve)"
+     ],
+     "tue": [
+      "RUN bike 3 x 45s max effort / 90s easy spin recovery (RPE 9+ on work ",
+      "# Main — Barbell bench press",
+      "  Barbell bench press | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "  Dumbbell Arnold press | 2×4–6 @ RPE 7–8",
+      "# Accessory [2 rounds]",
+      "  Barbell row | 2×4–6 @ RPE 7–8",
+      "  Kettlebell single-arm press | 2×4–6 each @ RPE 7–8"
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Main — Front squat",
+      "  Front squat | 2×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "# Leg circuit — runner armor [2 rounds]",
+      "  Reverse lunge (KB) | 2×8–12 each @ RPE 7",
+      "  Spanish squat hold (KB) | 2×25 sec",
+      "  Dumbbell split-stance deadlift | 2×6–10 @ RPE 7",
+      "# Hip stability",
+      "  Banded monster walks | 2×12–15 each @ RPE 7",
+      "  Standing band hip abduction | 2×12–15 each @ RPE 7",
+      "  Half-kneeling hip flexor stretch | 2×45 sec each"
+     ],
+     "fri": [
+      "RUN bike 11 min sustained hard effort, high resistance. RPE 8-9 out o",
+      "# Main — Dumbbell bench press",
+      "  Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+      "# Light pull [2 rounds]",
+      "  Kettlebell single-arm row | 2×8–12 each @ RPE 7",
+      "  Dumbbell rear delt fly | 2×12–15 @ RPE 7"
+     ],
+     "sat": [
+      "RUN bike 38 min continuous, Zone 2, rolling or flat terrain. Stay sea",
+      "# Strength [2 rounds]",
+      "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+      "  Inverted rows (bodyweight) | 2 sets — RPE 7 (leave 3 or more in reserve)"
+     ]
+    }
+   }
+  },
+  "event swim · strength support": {
+   "digest": "d2d7cdec835e52ce",
+   "census": {
+    "weeks": 13,
+    "setsPerWeek": 45.5,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "delts": 0.9,
+     "hinge": 6.5,
+     "knee": 7.5,
+     "other": 5.1,
+     "power": 2.3,
+     "press": 11,
+     "pull": 12.2
+    },
+    "deloadWeek": "4"
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×5 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "mon Kettlebell single-arm press | 2×6–10 each @ RPE 8",
+    "tue Barbell Romanian deadlift | 4×5 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "thu Front squat | 4×5 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Machine chest press | 2×12 — RPE 6–7, leave 3+ in reserve"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN swim Warm up: 200 yd easy. Mix strokes. Loosen up.\nMain set: 470 ",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×5 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "  Kettlebell single-arm press | 2×6–10 each @ RPE 8",
+     "# Accessory [2 rounds]",
+     "  Pendlay row | 2×8–12 @ RPE 8",
+     "  Dumbbell Arnold press | 2×12–15 @ RPE 8",
+     "# Chest + knee [2 rounds]",
+     "  Diamond pushups | 2 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each",
+     "  Cable woodchoppers | 3×12 each"
+    ],
+    "tue": [
+     "RUN swim Warm up: 200 yd easy, last 2 x 25 building speed.\nDrill set:",
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×5 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Barbell row | 2×6–10 @ RPE 8",
+     "  L-sit chinups | 2 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [2 rounds]",
+     "  Dumbbell row | 2×8–12 each @ RPE 8",
+     "  Mountain climbers | 2×10"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Front squat",
+     "  Front squat | 4×5 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 2×8–12 each @ RPE 8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "# Leg superset B [2 rounds]",
+     "  Barbell good mornings | 2×6–10 @ RPE 8",
+     "  Single-leg hip thrust | 2×6–10 @ RPE 8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Loaded carry finisher (optional)",
+     "  Farmer carry | 3×40 yards, heavy"
+    ],
+    "fri": [
+     "RUN swim Warm up: 200 yd easy. Mix strokes.\nDrill set: 4 x 25 yd catc",
+     "# Main — Machine chest press",
+     "  Machine chest press | 2×12 — RPE 6–7, leave 3+ in reserve",
+     "# Light pull [2 rounds]",
+     "  Kettlebell single-arm row | 2×8–12 each @ RPE 8",
+     "  Dumbbell rear delt fly | 2×12–15 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "sat": [
+     "RUN swim Warm up: 200 yd easy. Mix strokes. Loosen up.\nMain set: 470 ",
+     "# Strength [2 rounds]",
+     "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 2 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Explosive finisher (optional) [2 rounds]",
+     "  Jump squats | 2×15",
+     "  Ball slams | 2×10"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "4",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN swim Warm up: 200 yd easy. Mix strokes. Loosen up.\nMain set: 632 ",
+      "# Main — Barbell bench press",
+      "  Barbell bench press | 4×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "  Dumbbell Arnold press | 2×6–10 @ RPE 8",
+      "# Accessory [2 rounds]",
+      "  Barbell row | 2×8–12 @ RPE 8",
+      "  Kettlebell single-arm press | 2×12–15 each @ RPE 8"
+     ],
+     "tue": [
+      "RUN swim Warm up: 200 yd easy, last 2 x 25 building speed.\nDrill set:",
+      "# Main — Sumo deadlift",
+      "  Sumo deadlift | 4×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 3 min rest",
+      "# Pull superset A [2 rounds]",
+      "  Pendlay row | 2×6–10 @ RPE 8",
+      "  L-sit chinups | 2 sets — RPE 8 (stop 2 reps short of failure)"
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Main — Front squat",
+      "  Front squat | 4×7 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "# Leg superset B [2 rounds]",
+      "  Dumbbell split-stance deadlift | 2×6–10 @ RPE 8",
+      "  Glute-ham raise | 2×6–10 @ RPE 8",
+      "# Hip stability",
+      "  Banded monster walks | 2×12–15 each @ RPE 8",
+      "  Standing band hip abduction | 2×12–15 each @ RPE 8",
+      "  Half-kneeling hip flexor stretch | 2×45 sec each"
+     ],
+     "fri": [
+      "RUN swim Warm up: 200 yd easy. Mix strokes.\nDrill set: 4 x 25 yd catc",
+      "# Main — Dumbbell bench press",
+      "  Dumbbell bench press | 2×12 — RPE 6–7, leave 3+ in reserve",
+      "# Light pull [2 rounds]",
+      "  Kettlebell single-arm row | 2×8–12 each @ RPE 8",
+      "  Dumbbell rear delt fly | 2×12–15 @ RPE 8"
+     ],
+     "sat": [
+      "RUN swim Warm up: 200 yd easy. Mix strokes. Loosen up.\nMain set: 632 ",
+      "# Strength [2 rounds]",
+      "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+      "  Inverted rows (bodyweight) | 2 sets — RPE 8 (stop 2 reps short of failure)"
+     ]
+    }
+   }
+  },
+  "hybrid run half · balanced": {
+   "digest": "b81fdb58ce58fd70",
+   "census": {
+    "weeks": 11,
+    "setsPerWeek": 62.9,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 1.9,
+     "delts": 1.4,
+     "hinge": 6.6,
+     "knee": 10.3,
+     "other": 7.3,
+     "power": 4.9,
+     "press": 19.9,
+     "pull": 10.6
+    },
+    "deloadWeek": "4"
+   },
+   "mainsWeek2": [
+    "mon Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "tue Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Kettlebell single-arm press | 3×6–10 each @ RPE 8",
+    "thu Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+    "fri Dumbbell Arnold press | 3×10–15 @ RPE 8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN run 5K reps with a Mile-pace kicker — 15:00 of work, 10 efforts\n",
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Barbell row | 3×6–10 @ RPE 8",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [3 rounds]",
+     "  Dumbbell row | 3×8–12 each @ RPE 8",
+     "  Mountain climbers | 3×10"
+    ],
+    "tue": [
+     "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "  Kettlebell single-arm press | 3×6–10 each @ RPE 8",
+     "# Accessory [3 rounds]",
+     "  Dumbbell decline press | 3×8–12 @ RPE 8",
+     "  Dumbbell Arnold press | 3×12–15 @ RPE 8",
+     "# Chest + knee [3 rounds]",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Front squat",
+     "  Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A [3 rounds]",
+     "  Barbell reverse lunge | 3×8–12 each @ RPE 8",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Barbell good mornings | 3×6–10 @ RPE 8",
+     "  Single-leg hip thrust | 3×6–10 @ RPE 8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Foot & ankle",
+     "  Split-squat heel-raise hold | 2×30 sec each",
+     "  Standing ankle CARs | 2×5 each direction",
+     "# Loaded carry finisher (optional)",
+     "  Farmer carry | 3×40 yards, heavy"
+    ],
+    "fri": [
+     "RUN run 35 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "  Dumbbell Arnold press | 3×10–15 @ RPE 8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Cable pushdown | 3×12–15 @ RPE 8",
+     "# Core — Anti-Rotation (optional)",
+     "  Side plank | 3×30–45 sec each",
+     "  Plank shoulder taps | 3×12 each"
+    ],
+    "sat": [
+     "RUN run 4 Mile Run: 4 mile run, run as a progression. Start slower t",
+     "# Strength [3 rounds]",
+     "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 3 sets — RPE 8 (stop 2 reps short of failure)"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "4",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN run 25:00 tempo\n7:00 warm up\n25:00 at Tempo Pace (10:30/mi)",
+      "# Main — Sumo deadlift",
+      "  Sumo deadlift | 5×8 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 3 min rest",
+      "# Pull superset A [3 rounds]",
+      "  Pendlay row | 3×6–10 @ RPE 8",
+      "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)"
+     ],
+     "tue": [
+      "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Barbell bench press",
+      "  Barbell bench press | 5×8 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "  Dumbbell Arnold press | 3×6–10 @ RPE 8",
+      "# Accessory [3 rounds]",
+      "  Dumbbell incline press | 3×8–12 @ RPE 8",
+      "  Kettlebell single-arm press | 3×12–15 each @ RPE 8"
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Main — Front squat",
+      "  Front squat | 5×8 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "# Leg superset B [3 rounds]",
+      "  Dumbbell split-stance deadlift | 3×6–10 @ RPE 8",
+      "  Glute-ham raise | 3×6–10 @ RPE 8",
+      "# Hip stability",
+      "  Banded monster walks | 2×12–15 each @ RPE 8",
+      "  Standing band hip abduction | 2×12–15 each @ RPE 8",
+      "  Half-kneeling hip flexor stretch | 2×45 sec each",
+      "# Foot & ankle",
+      "  Single-leg bent-knee soleus raise | 2×12 each, slow",
+      "  Tiptoe walks | 2×30 yards"
+     ],
+     "fri": [
+      "RUN run 40 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Dumbbell bench press",
+      "  Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+      "  Kettlebell single-arm press | 3×10–15 each @ RPE 8",
+      "# Pump [3 rounds]",
+      "  Pushups (slow tempo) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+      "  Cable pushdown | 3×12–15 @ RPE 8"
+     ],
+     "sat": [
+      "RUN run 10K Run: 6.2 mile run, run as a progression. Start slower th",
+      "# Strength [3 rounds]",
+      "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+      "  Inverted rows (bodyweight) | 3 sets — RPE 8 (stop 2 reps short of failure)"
+     ]
+    }
+   }
+  },
+  "hybrid run half · fat loss": {
+   "digest": "e2537cc88f793978",
+   "census": {
+    "weeks": 11,
+    "setsPerWeek": 60.5,
+    "conditioningMinPerWeek": 2.9,
+    "byPattern": {
+     "arms": 1.9,
+     "delts": 1.4,
+     "hinge": 6.6,
+     "knee": 10.8,
+     "other": 7.3,
+     "power": 3.8,
+     "press": 18,
+     "pull": 10.6
+    },
+    "deloadWeek": "4"
+   },
+   "mainsWeek2": [
+    "mon Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "tue Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Kettlebell single-arm press | 3×6–10 each @ RPE 8",
+    "thu Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "fri Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+    "fri Dumbbell Arnold press | 3×10–15 @ RPE 8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "RUN run 5K reps with a Mile-pace kicker — 15:00 of work, 10 efforts\n",
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Barbell row | 3×6–10 @ RPE 8",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [3 rounds]",
+     "  Dumbbell row | 3×8–12 each @ RPE 8",
+     "  Mountain climbers | 3×10"
+    ],
+    "tue": [
+     "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "  Kettlebell single-arm press | 3×6–10 each @ RPE 8",
+     "# Conditioning (optional) [3 rounds]",
+     "  Jump squats | 3×12",
+     "# Chest + knee [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each"
+    ],
+    "wed": [
+     "REST"
+    ],
+    "thu": [
+     "# Main — Front squat",
+     "  Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A [3 rounds]",
+     "  Barbell reverse lunge | 3×8–12 each @ RPE 8",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Barbell good mornings | 3×6–10 @ RPE 8",
+     "  Single-leg hip thrust | 3×6–10 @ RPE 8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Foot & ankle",
+     "  Split-squat heel-raise hold | 2×30 sec each",
+     "  Standing ankle CARs | 2×5 each direction",
+     "# Conditioning — 8 min [4 rounds]",
+     "  Ball slams | 4 rounds · 40 sec on, 20 sec off",
+     "  Mountain climbers | 4 rounds · 40 sec on, 20 sec off"
+    ],
+    "fri": [
+     "RUN run 35 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "  Dumbbell Arnold press | 3×10–15 @ RPE 8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Cable pushdown | 3×12–15 @ RPE 8",
+     "# Light finisher (optional) [3 rounds]",
+     "  Mountain climbers | 3×15",
+     "# Core — Anti-Rotation (optional)",
+     "  Side plank | 3×30–45 sec each",
+     "  Plank shoulder taps | 3×12 each"
+    ],
+    "sat": [
+     "RUN run 4 Mile Run: 4 mile run, run as a progression. Start slower t",
+     "# Strength [3 rounds]",
+     "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 3 sets — RPE 8 (stop 2 reps short of failure)"
+    ]
+   },
+   "deloadOrTaper": {
+    "week": "4",
+    "cards": {
+     "sun": [
+      "REST"
+     ],
+     "mon": [
+      "RUN run 25:00 tempo\n7:00 warm up\n25:00 at Tempo Pace (10:30/mi)",
+      "# Main — Sumo deadlift",
+      "  Sumo deadlift | 5×5 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 3 min rest",
+      "# Pull superset A [3 rounds]",
+      "  Pendlay row | 3×6–10 @ RPE 8",
+      "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)"
+     ],
+     "tue": [
+      "RUN run 15 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Barbell bench press",
+      "  Barbell bench press | 5×5 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "  Dumbbell Arnold press | 3×6–10 @ RPE 8",
+      "# Chest + knee [3 rounds]",
+      "  Pushups (slow tempo) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+      "  Spanish squat hold (KB) | 3×25 sec"
+     ],
+     "wed": [
+      "REST"
+     ],
+     "thu": [
+      "# Main — Front squat",
+      "  Front squat | 5×5 — RPE 6 (recovery — leave 4+ reps in the tank), ramp up with 2–3 warmup sets, 2–3 min rest",
+      "# Leg superset B [3 rounds]",
+      "  Dumbbell split-stance deadlift | 3×6–10 @ RPE 8",
+      "  Glute-ham raise | 3×6–10 @ RPE 8",
+      "# Hip stability",
+      "  Banded monster walks | 2×12–15 each @ RPE 8",
+      "  Standing band hip abduction | 2×12–15 each @ RPE 8",
+      "  Half-kneeling hip flexor stretch | 2×45 sec each",
+      "# Foot & ankle",
+      "  Single-leg bent-knee soleus raise | 2×12 each, slow",
+      "  Tiptoe walks | 2×30 yards"
+     ],
+     "fri": [
+      "RUN run 40 min recovery run at Recovery Pace (11:35/mi). 4–5/10 effo",
+      "# Main — Dumbbell bench press",
+      "  Dumbbell bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+      "  Kettlebell single-arm press | 3×10–15 each @ RPE 8",
+      "# Pump [3 rounds]",
+      "  Pushups (slow tempo) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+      "  Cable pushdown | 3×12–15 @ RPE 8"
+     ],
+     "sat": [
+      "RUN run 10K Run: 6.2 mile run, run as a progression. Start slower th",
+      "# Strength [3 rounds]",
+      "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+      "  Inverted rows (bodyweight) | 3 sets — RPE 8 (stop 2 reps short of failure)"
+     ]
+    }
+   }
+  },
+  "body strength · commercial": {
+   "digest": "167a6cad2ed2faa5",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 73.5,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 6,
+     "delts": 3.3,
+     "hinge": 12.7,
+     "knee": 9.3,
+     "other": 8.3,
+     "press": 18.8,
+     "pull": 15
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Barbell bench press | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Deadlift | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Back squat | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Close-grip bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+    "thu Dumbbell Arnold press | 3×6–10 @ RPE 7–8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Barbell bench press",
+     "  Barbell bench press | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Secondary compound — Dumbbell bench press",
+     "  Dumbbell bench press | 3×6–10 @ RPE 7–8",
+     "# Delts [3 rounds]",
+     "  Dumbbell front raise | 3×10–15 @ RPE 8",
+     "  Face pull | 3×10–15 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each",
+     "  Cable woodchoppers | 3×12 each"
+    ],
+    "tue": [
+     "# Main — Deadlift",
+     "  Deadlift | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Barbell row | 3×6–10 @ RPE 7–8",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Row volume",
+     "  Dumbbell row | 3×6–10 each @ RPE 7–8",
+     "# Biceps",
+     "  Dumbbell curl | 3×10–12 @ RPE 8"
+    ],
+    "wed": [
+     "# Main — Back squat",
+     "  Back squat | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 3×6–10 each @ RPE 7–8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Barbell good mornings | 3×6–10 @ RPE 7–8",
+     "  Single-leg hip thrust | 3×6–10 @ RPE 7–8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Close-grip bench press",
+     "  Close-grip bench press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "  Dumbbell Arnold press | 3×6–10 @ RPE 7–8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Cable pushdown | 3×12–15 @ RPE 8",
+     "# Delt finisher (optional)",
+     "  Cable lateral raise | 3×15–20 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Lower strength [3 rounds]",
+     "  Walking lunge (KB) | 3×8–10 each @ RPE 7",
+     "  Glute-ham raise | 3×8–10 @ RPE 7",
+     "# Upper superset [3 rounds]",
+     "  Dumbbell decline press | 3×8–10 @ RPE 7",
+     "  Dumbbell row | 3×8–10 @ RPE 7"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body strength · home basic": {
+   "digest": "36eb107ed222dd73",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 67.5,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "delts": 0.8,
+     "hinge": 12.7,
+     "knee": 6.3,
+     "other": 11.3,
+     "press": 24.3,
+     "pull": 12
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Dumbbell Romanian deadlift | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Dumbbell goblet squat | 4×8–12 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Pike pushups | 3 sets — RPE 6 (leave 3 or more in reserve)",
+    "thu Kettlebell single-arm press | 3×6–10 each @ RPE 7–8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Secondary compound — Dumbbell incline press",
+     "  Dumbbell incline press | 3×6–10 @ RPE 7–8",
+     "# Chest volume",
+     "  Dumbbell floor press | 3×6–10 @ RPE 7–8",
+     "# Delts [3 rounds]",
+     "  Dumbbell rear delt fly | 3×10–15 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Standing torso rotations (slow) | 3×8–12 each @ RPE 8",
+     "  Side plank thread-the-needle | 3×10 each"
+    ],
+    "tue": [
+     "# Main — Dumbbell Romanian deadlift",
+     "  Dumbbell Romanian deadlift | 4×5 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Resistance band row | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Row volume",
+     "  Dumbbell row | 3×6–10 each @ RPE 7–8",
+     "# Biceps",
+     "  Dumbbell hammer curl | 3×10–12 @ RPE 8"
+    ],
+    "wed": [
+     "# Main — Dumbbell goblet squat",
+     "  Dumbbell goblet squat | 4×8–12 — RPE 8.5 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Dumbbell goblet side lunge | 3×6–10 each @ RPE 7–8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Double Kettlebell deadlift | 3×6–10 @ RPE 7–8",
+     "  Nordic hamstring curl (anchored) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Pike pushups",
+     "  Pike pushups | 3 sets — RPE 6 (leave 3 or more in reserve)",
+     "  Kettlebell single-arm press | 3×6–10 each @ RPE 7–8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Bench dips | 3×6–10 @ RPE 7–8",
+     "# Delt finisher (optional)",
+     "  Dumbbell front raise | 3×15–20 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Strength [3 rounds]",
+     "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Band pull-apart | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Explosive finisher (optional) [3 rounds]",
+     "  Jump squats | 3×15",
+     "  Ball slams | 3×10"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body strength · beginner": {
+   "digest": "22dfd44c5b61c29e",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 58.5,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 5,
+     "delts": 3.3,
+     "hinge": 9.7,
+     "knee": 7.3,
+     "other": 7.3,
+     "press": 14.8,
+     "pull": 11
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Barbell bench press | 4×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest — 3 min rest, focus on form",
+    "tue Deadlift | 4×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Back squat | 4×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Close-grip bench press | 2×12 — RPE 6–7, leave 3+ in reserve — 3 min rest, focus on form",
+    "thu Dumbbell Arnold press | 2×6–10 @ RPE 6–7"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Barbell bench press",
+     "  Barbell bench press | 4×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest — 3 min rest, focus on form",
+     "# Secondary compound — Dumbbell bench press",
+     "  Dumbbell bench press | 3×6–10 @ RPE 6–7",
+     "# Delts [3 rounds]",
+     "  Dumbbell front raise | 3×10–15 @ RPE 6–7",
+     "  Face pull | 3×10–15 @ RPE 6–7",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each",
+     "  Cable woodchoppers | 3×12 each"
+    ],
+    "tue": [
+     "# Main — Deadlift",
+     "  Deadlift | 4×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Barbell row | 2×6–10 @ RPE 6–7",
+     "  Neutral-grip chinups | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "# Row volume",
+     "  Dumbbell row | 2×6–10 each @ RPE 6–7",
+     "# Biceps",
+     "  Dumbbell curl | 3×10–12 @ RPE 6–7"
+    ],
+    "wed": [
+     "# Main — Back squat",
+     "  Back squat | 4×5 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 2×6–10 each @ RPE 6–7",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "# Leg superset B [2 rounds]",
+     "  Barbell good mornings | 2×6–10 @ RPE 6–7",
+     "  Single-leg hip thrust | 2×6–10 @ RPE 6–7",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Close-grip bench press",
+     "  Close-grip bench press | 2×12 — RPE 6–7, leave 3+ in reserve — 3 min rest, focus on form",
+     "  Dumbbell Arnold press | 2×6–10 @ RPE 6–7",
+     "# Pump [2 rounds]",
+     "  Diamond pushups | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "  Cable pushdown | 2×12–15 @ RPE 6–7",
+     "# Delt finisher (optional)",
+     "  Cable lateral raise | 2×15–20 @ RPE 6–7",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Lower strength [2 rounds]",
+     "  Walking lunge (KB) | 2×8–10 each @ RPE 6–7",
+     "  Glute-ham raise | 2×8–10 @ RPE 6–7",
+     "# Upper superset [2 rounds]",
+     "  Dumbbell decline press | 2×8–10 @ RPE 6–7",
+     "  Dumbbell row | 2×8–10 @ RPE 6–7"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body size · commercial": {
+   "digest": "068fe7c03a7a5b17",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 90,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 15.5,
+     "calf": 1.5,
+     "delts": 3.3,
+     "hinge": 13.7,
+     "knee": 10.3,
+     "other": 8.3,
+     "press": 19.3,
+     "pull": 18
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×10 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Barbell Romanian deadlift | 4×10 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Front squat | 4×10 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+    "thu Dumbbell Arnold press | 3×10–15 @ RPE 8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×10 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Secondary compound — Close-grip bench press",
+     "  Close-grip bench press | 3×8–12 @ RPE 8",
+     "# Chest volume",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Delts [3 rounds]",
+     "  Dumbbell front raise | 3×10–15 @ RPE 8",
+     "  Face pull | 3×10–15 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each"
+    ],
+    "tue": [
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×10 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Barbell row | 3×6–10 @ RPE 8",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Row volume",
+     "  Dumbbell row | 3×8–12 each @ RPE 8",
+     "# Biceps [3 rounds]",
+     "  Dumbbell curl | 3×10–12 @ RPE 8",
+     "  Barbell curl | 3×10–12 @ RPE 8"
+    ],
+    "wed": [
+     "# Main — Front squat",
+     "  Front squat | 4×10 — RPE 7.5 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 3×8–12 each @ RPE 8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Barbell good mornings | 3×6–10 @ RPE 8",
+     "  Single-leg hip thrust | 3×6–10 @ RPE 8",
+     "# Calves",
+     "  Dumbbell standing calf raise | 3×15–20 @ RPE 8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "  Dumbbell Arnold press | 3×10–15 @ RPE 8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Cable pushdown | 3×12–15 @ RPE 8",
+     "# Delt finisher (optional)",
+     "  Cable lateral raise | 3×15–20 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Lower strength [3 rounds]",
+     "  Walking lunge (KB) | 3×10–12 each @ RPE 8",
+     "  Glute-ham raise | 3×10–12 @ RPE 8",
+     "# Upper superset [3 rounds]",
+     "  Dumbbell decline press | 3×8–12 @ RPE 8",
+     "  Dumbbell row | 3×8–12 @ RPE 8",
+     "# Arms finisher [3 rounds]",
+     "  Incline dumbbell curl | 3×12–15 @ RPE 8",
+     "  Dumbbell skullcrushers | 3×12–15 @ RPE 8"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body fat loss · commercial": {
+   "digest": "e4c3e2a742862e1f",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 73,
+    "conditioningMinPerWeek": 24,
+    "byPattern": {
+     "arms": 6.5,
+     "delts": 2.3,
+     "hinge": 8.3,
+     "knee": 11,
+     "other": 6.3,
+     "power": 3,
+     "press": 19.5,
+     "pull": 16
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+    "thu Dumbbell Arnold press | 3×10–15 @ RPE 8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Secondary compound — Close-grip bench press",
+     "  Close-grip bench press | 3×8–12 @ RPE 8",
+     "# Delts [3 rounds]",
+     "  Dumbbell front raise | 3×10–15 @ RPE 8",
+     "  Face pull | 3×10–15 @ RPE 8",
+     "# Conditioning — 8 min [4 rounds]",
+     "  Jump squats | 4 rounds · 40 sec on, 20 sec off",
+     "  Ball slams | 4 rounds · 40 sec on, 20 sec off",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each",
+     "  Cable woodchoppers | 3×12 each"
+    ],
+    "tue": [
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Barbell row | 3×6–10 @ RPE 8",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [3 rounds]",
+     "  Dumbbell row | 3×8–12 each @ RPE 8",
+     "# Biceps [3 rounds]",
+     "  Dumbbell curl | 3×10–12 @ RPE 8",
+     "  Barbell curl | 3×10–12 @ RPE 8",
+     "# Conditioning — 8 min [4 rounds]",
+     "  Kettlebell swing | 4 rounds · 40 sec on, 20 sec off",
+     "  Jump squats | 4 rounds · 40 sec on, 20 sec off"
+    ],
+    "wed": [
+     "# Main — Front squat",
+     "  Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 3×8–12 each @ RPE 8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Barbell good mornings | 3×6–10 @ RPE 8",
+     "  Single-leg hip thrust | 3×6–10 @ RPE 8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each",
+     "# Conditioning — 8 min [4 rounds]",
+     "  Ball slams | 4 rounds · 40 sec on, 20 sec off",
+     "  Mountain climbers | 4 rounds · 40 sec on, 20 sec off"
+    ],
+    "thu": [
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "  Dumbbell Arnold press | 3×10–15 @ RPE 8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Cable pushdown | 3×12–15 @ RPE 8",
+     "# Light finisher (optional) [3 rounds]",
+     "  Mountain climbers | 3×15",
+     "  Kettlebell swing | 3×12",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each"
+    ],
+    "fri": [
+     "# Strength [3 rounds]",
+     "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Explosive finisher (optional) [3 rounds]",
+     "  Jump squats | 3×15",
+     "  Ball slams | 3×10"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body balanced · commercial": {
+   "digest": "6ab963e106a96d49",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 73,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 6.5,
+     "delts": 2.3,
+     "hinge": 8.3,
+     "knee": 11,
+     "other": 6.3,
+     "power": 3,
+     "press": 19.5,
+     "pull": 16
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+    "thu Dumbbell Arnold press | 3×10–15 @ RPE 8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Secondary compound — Close-grip bench press",
+     "  Close-grip bench press | 3×8–12 @ RPE 8",
+     "# Delts [3 rounds]",
+     "  Dumbbell front raise | 3×10–15 @ RPE 8",
+     "  Face pull | 3×10–15 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each",
+     "  Cable woodchoppers | 3×12 each"
+    ],
+    "tue": [
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Barbell row | 3×6–10 @ RPE 8",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [3 rounds]",
+     "  Dumbbell row | 3×8–12 each @ RPE 8",
+     "# Biceps [3 rounds]",
+     "  Dumbbell curl | 3×10–12 @ RPE 8",
+     "  Barbell curl | 3×10–12 @ RPE 8"
+    ],
+    "wed": [
+     "# Main — Front squat",
+     "  Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 3×8–12 each @ RPE 8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Barbell good mornings | 3×6–10 @ RPE 8",
+     "  Single-leg hip thrust | 3×6–10 @ RPE 8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "  Dumbbell Arnold press | 3×10–15 @ RPE 8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Cable pushdown | 3×12–15 @ RPE 8",
+     "# Delt finisher (optional)",
+     "  Cable lateral raise | 3×15–20 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Strength [3 rounds]",
+     "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Explosive finisher (optional) [3 rounds]",
+     "  Jump squats | 3×15",
+     "  Ball slams | 3×10"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body balanced · 36-54": {
+   "digest": "3038d4edc91186a5",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 73,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 6.5,
+     "delts": 2.3,
+     "hinge": 8.3,
+     "knee": 11,
+     "other": 6.3,
+     "power": 3,
+     "press": 16.5,
+     "pull": 19
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+    "thu Dumbbell Arnold press | 3×10–15 @ RPE 8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Secondary compound — Machine chest press",
+     "  Machine chest press | 3×10–15 @ RPE 8",
+     "# Delts [3 rounds]",
+     "  Dumbbell front raise | 3×12–15 @ RPE 8",
+     "  Face pull | 3×12–15 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each",
+     "  Cable woodchoppers | 3×12 each"
+    ],
+    "tue": [
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Barbell row | 3×6–10 @ RPE 8",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [3 rounds]",
+     "  Dumbbell row | 3×8–12 each @ RPE 8",
+     "# Biceps [3 rounds]",
+     "  Dumbbell curl | 3×12–15 @ RPE 8",
+     "  Barbell curl | 3×12–15 @ RPE 8"
+    ],
+    "wed": [
+     "# Main — Front squat",
+     "  Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 3×8–12 each @ RPE 8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Barbell good mornings | 3×6–10 @ RPE 8",
+     "  Single-leg hip thrust | 3×6–10 @ RPE 8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Machine chest press",
+     "  Machine chest press | 3×12 — RPE 6–7, leave 3+ in reserve",
+     "  Dumbbell Arnold press | 3×10–15 @ RPE 8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Cable pushdown | 3×12–15 @ RPE 8",
+     "# Delt finisher (optional)",
+     "  Cable lateral raise | 3×15–20 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Strength [3 rounds]",
+     "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Explosive finisher (optional) [3 rounds]",
+     "  Jump squats | 3×15",
+     "  Ball slams | 3×10"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body balanced · 55+": {
+   "digest": "3b62776c502d023f",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 60.5,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 6.3,
+     "delts": 2.3,
+     "hinge": 7,
+     "knee": 8.7,
+     "other": 6,
+     "power": 2.7,
+     "press": 13.2,
+     "pull": 14.3
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Machine chest press | 2×12 — RPE 6–7, leave 3+ in reserve",
+    "thu Dumbbell Arnold press | 2×10–15 @ RPE 8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Secondary compound — Machine chest press",
+     "  Machine chest press | 3×10–15 @ RPE 8",
+     "# Delts [3 rounds]",
+     "  Dumbbell front raise | 3×12–15 @ RPE 8",
+     "  Face pull | 3×12–15 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each",
+     "  Cable woodchoppers | 3×12 each"
+    ],
+    "tue": [
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Barbell row | 2×6–10 @ RPE 8",
+     "  L-sit chinups | 2 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [2 rounds]",
+     "  Dumbbell row | 2×8–12 each @ RPE 8",
+     "  Mountain climbers | 2×10",
+     "# Biceps [3 rounds]",
+     "  Dumbbell curl | 3×12–15 @ RPE 8",
+     "  Barbell curl | 3×12–15 @ RPE 8"
+    ],
+    "wed": [
+     "# Main — Front squat",
+     "  Front squat | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 2×8–12 each @ RPE 8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "# Leg superset B [2 rounds]",
+     "  Barbell good mornings | 2×6–10 @ RPE 8",
+     "  Single-leg hip thrust | 2×6–10 @ RPE 8",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Machine chest press",
+     "  Machine chest press | 2×12 — RPE 6–7, leave 3+ in reserve",
+     "  Dumbbell Arnold press | 2×10–15 @ RPE 8",
+     "# Pump [2 rounds]",
+     "  Diamond pushups | 2 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Cable pushdown | 2×12–15 @ RPE 8",
+     "# Delt finisher (optional)",
+     "  Cable lateral raise | 2×15–20 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Strength [2 rounds]",
+     "  Decline pushups | 2 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 2 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Explosive finisher (optional) [2 rounds]",
+     "  Jump squats | 2×15",
+     "  Ball slams | 2×10"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body balanced · beginner": {
+   "digest": "dd9c9d4dbe5064eb",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 58.5,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 4.3,
+     "delts": 2.3,
+     "hinge": 7,
+     "knee": 8.7,
+     "other": 6,
+     "power": 2.7,
+     "press": 16.2,
+     "pull": 11.3
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×6 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest — 3 min rest, focus on form",
+    "tue Barbell Romanian deadlift | 4×6 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Front squat | 4×6 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Machine chest press | 2×12 — RPE 6–7, leave 3+ in reserve — 3 min rest, focus on form",
+    "thu Dumbbell Arnold press | 2×10–15 @ RPE 6–7"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×6 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest — 3 min rest, focus on form",
+     "# Secondary compound — Close-grip bench press",
+     "  Close-grip bench press | 3×8–12 @ RPE 6–7",
+     "# Delts [3 rounds]",
+     "  Dumbbell front raise | 3×10–15 @ RPE 6–7",
+     "  Face pull | 3×10–15 @ RPE 6–7",
+     "# Core — Rotational Power (optional)",
+     "  Medicine ball rotary toss | 3×8 each",
+     "  Cable woodchoppers | 3×12 each"
+    ],
+    "tue": [
+     "# Main — Barbell Romanian deadlift",
+     "  Barbell Romanian deadlift | 4×6 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [2 rounds]",
+     "  Barbell row | 2×6–10 @ RPE 6–7",
+     "  Neutral-grip chinups | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "# Pull superset B [2 rounds]",
+     "  Dumbbell row | 2×8–12 each @ RPE 6–7",
+     "  Mountain climbers | 2×10",
+     "# Biceps [3 rounds]",
+     "  Dumbbell curl | 3×10–12 @ RPE 6–7"
+    ],
+    "wed": [
+     "# Main — Front squat",
+     "  Front squat | 4×6 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Barbell reverse lunge | 2×8–12 each @ RPE 6–7",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 2×25 sec",
+     "# Leg superset B [2 rounds]",
+     "  Barbell good mornings | 2×6–10 @ RPE 6–7",
+     "  Single-leg hip thrust | 2×6–10 @ RPE 6–7",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Machine chest press",
+     "  Machine chest press | 2×12 — RPE 6–7, leave 3+ in reserve — 3 min rest, focus on form",
+     "  Dumbbell Arnold press | 2×10–15 @ RPE 6–7",
+     "# Pump [2 rounds]",
+     "  Diamond pushups | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "  Cable pushdown | 2×12–15 @ RPE 6–7",
+     "# Delt finisher (optional)",
+     "  Cable lateral raise | 2×15–20 @ RPE 6–7",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Strength [2 rounds]",
+     "  Decline pushups | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "  Inverted rows (rings) | 2 sets — RPE 6 (leave 3 or more in reserve)",
+     "# Explosive finisher (optional) [2 rounds]",
+     "  Jump squats | 2×15",
+     "  Ball slams | 2×10"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  },
+  "body balanced · home basic": {
+   "digest": "a8dfaa0c54e7c56d",
+   "census": {
+    "weeks": 6,
+    "setsPerWeek": 74.7,
+    "conditioningMinPerWeek": 0,
+    "byPattern": {
+     "arms": 2.5,
+     "delts": 4.8,
+     "hinge": 12.3,
+     "knee": 10,
+     "other": 8.3,
+     "power": 2,
+     "press": 22.7,
+     "pull": 12
+    },
+    "deloadWeek": null
+   },
+   "mainsWeek2": [
+    "mon Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "tue Dumbbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+    "wed Dumbbell goblet squat | 4×8–12 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+    "thu Pike pushups | 3 sets — RPE 6 (leave 3 or more in reserve)",
+    "thu Kettlebell single-arm press | 3×10–15 each @ RPE 8"
+   ],
+   "week2": {
+    "sun": [
+     "REST"
+    ],
+    "mon": [
+     "# Main — Dumbbell bench press",
+     "  Dumbbell bench press | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Secondary compound — Dumbbell incline press",
+     "  Dumbbell incline press | 3×8–12 @ RPE 8",
+     "# Chest volume",
+     "  Dumbbell floor press | 3×10–15 @ RPE 8",
+     "# Delts [3 rounds]",
+     "  Dumbbell rear delt fly | 3×10–15 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Standing torso rotations (slow) | 3×8–12 each @ RPE 8",
+     "  Side plank thread-the-needle | 3×10 each"
+    ],
+    "tue": [
+     "# Main — Dumbbell Romanian deadlift",
+     "  Dumbbell Romanian deadlift | 4×6 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest",
+     "# Pull superset A [3 rounds]",
+     "  Resistance band row | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  L-sit chinups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Pull superset B [3 rounds]",
+     "  Dumbbell row | 3×8–12 each @ RPE 8",
+     "# Biceps [3 rounds]",
+     "  Dumbbell hammer curl | 3×10–12 @ RPE 8",
+     "  Dumbbell curl | 3×10–12 @ RPE 8"
+    ],
+    "wed": [
+     "# Main — Dumbbell goblet squat",
+     "  Dumbbell goblet squat | 4×8–12 — RPE 8 (leave ~2 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest",
+     "# Leg superset A",
+     "  Dumbbell goblet side lunge | 3×8–12 each @ RPE 8",
+     "# Knee stability",
+     "  Terminal knee extension (band) | 3×25 sec",
+     "# Leg superset B [3 rounds]",
+     "  Double Kettlebell deadlift | 3×6–10 @ RPE 8",
+     "  Nordic hamstring curl (anchored) | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Hip stability",
+     "  Hip airplane (light KB) | 2×6 each, slow",
+     "  Side plank (top leg raised) | 2×20 sec each",
+     "  Half-kneeling hip flexor stretch | 2×45 sec each"
+    ],
+    "thu": [
+     "# Main — Pike pushups",
+     "  Pike pushups | 3 sets — RPE 6 (leave 3 or more in reserve)",
+     "  Kettlebell single-arm press | 3×10–15 each @ RPE 8",
+     "# Pump [3 rounds]",
+     "  Diamond pushups | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "  Bench dips | 3×12–15 @ RPE 8",
+     "# Delt finisher (optional)",
+     "  Dumbbell front raise | 3×15–20 @ RPE 8",
+     "# Core — Rotational Power (optional)",
+     "  Russian twist (heels down) | 3×8 each",
+     "  Windshield wipers | 3×16 (180° arc)"
+    ],
+    "fri": [
+     "# Strength [3 rounds]",
+     "  Decline pushups | 3 sets — RPE 7 (leave 3 or more in reserve)",
+     "  Band pull-apart | 3 sets — RPE 8 (stop 2 reps short of failure)",
+     "# Explosive finisher (optional) [3 rounds]",
+     "  Jump squats | 3×15",
+     "  Ball slams | 3×10"
+    ],
+    "sat": [
+     "REST"
+    ]
+   },
+   "deloadOrTaper": null
+  }
+ }
+}
