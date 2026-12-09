@@ -309,3 +309,38 @@ care, press 15.6 against pull 4.9.
   program with a swim goal builds as Injury Prevention. Athletic Support keeps its power block (starts and turns).
 - **After:** the swim Strength Support sample builds as Injury Prevention (56.4 sets a week each).
 - **Release:** not yet built.
+
+---
+
+## D346 P-AGEHONEST: 55+ never out-sets 36-54, and two age hints say what the engine does (amends D334; L's first finding)
+
+- **Date:** 2026-12-08. **Ruled by:** coach. **Mario:** "yes yes" to both parts.
+- **How it was found:** the twin finder (D341), run early on the parked prototype with D330 to D345
+  (`tests/measure/onboarding-choices_twins.js`, report `onboarding-choices_twins.md`: 990 programs, each compared with
+  every neighbour that differs in one answer). No two choices build the same program; no two lifting cards are twins
+  (Athletic Support against Injury Prevention: mean dose distance 0.119, no pair close). It flagged age on the Race /
+  Event path: 36-54 and 55+ are twins in 69% of pairs.
+- **The finding, part 1** (`tests/measure/onboarding-choices_age-sets-55.js`, 210 program pairs, 1,980 weeks): 55+
+  gets more lifting sets in a week than 36-54 in 168 weeks on 0.263.0 and 496 on the prototype (E's cap trimmed 36-54
+  and widened the gap): 484 on Injury Prevention (242 programs, half of them saved Strength Support programs that K
+  builds as Prevention) and 12 on Size. The extra sets are power moves the budget keeps at 55+ (kettlebell swing, ball
+  slams, broad jumps, plyo pushups). The 55+ hint says "Fewer sets."
+- **The finding, part 2** (`core/src/engine/engine-c.ts`, `vsets` and `ageAdjustWaveEntry`): 36-54's cap of three
+  sets reaches accessories only; the mains come from the wave (4×6 on Balanced, Strength and Fat Loss). 55+'s lighter
+  load with more reps fires only on a wave entry above 82%, which the Race / Event wave (D337, at most 74%) never
+  reaches.
+- **What changes, engine:** E's cap chains: a 55+ build is capped week by week at its 36-54 twin's sets, and the
+  36-54 twin at its 18-35 twin. When only protected work is over, a power item the younger twin's same day does not
+  carry goes, from a power section that keeps at least one item. No cut takes a day's last lifting section: the first
+  prototype emptied a marathon Size program's tier B long-run day, and `integration/long-run-day.test.ts` turned red
+  until the guard went in. After: 55+ over 36-54 in 0 of 1,980 weeks; 36-54 over 18-35 still 0. HALF_MANNY does not move
+  (4765a277fef1e9d4). Cost: a 55+ build runs three times; the build may find a cheaper way to the same rule.
+- **What changes, words** (both apps; the rest of D334's words stand):
+  - 36-54: "Joint friendly picks. Accessories stop at three sets."
+  - 55+: "Fewer sets and joint friendly picks. The heaviest weeks trade load for reps. Gentle power work."
+- **What does not change:** the waves and the mains at every age (the research supports heavy lifting for older
+  adults; Age and recovery above); 18-35.
+- **Seen, no action:** on the Race / Event path the three full gyms build nearly alike (home full against CrossFit, 76%
+  twins), since race lifting uses basic gear; Hybrid Fat Loss is the closest pair of cards (97% of lifts in common, 16%
+  close), the reading Mario kept at C.
+- **Release:** not yet built.
