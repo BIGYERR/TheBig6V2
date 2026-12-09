@@ -27,6 +27,11 @@ move it). Every changed card is printed before and after in `tests/measure/onboa
 P-COREHARDRUN (`docs/decisions/core-placement.md`) also moves HALF_MANNY and also builds after the cutover: whichever
 of the two lands second re-prints the digest on top of the first, before its build.
 
+**Mario's OK on the after picture** (2026-12-08): "concur", on the page of the twelve rulings with the four readings
+kept as coach read them: I also applies to swim goals; Athletic Support loses Monday's jump most weeks (the twin finder
+judges whether it now reads too close to Injury Prevention); Hybrid Fat Loss gets few finishers (about 2.9 minutes a
+week); the age cap checks a 36-54 build against its 18-35 twin (the build may find a cheaper way to the same numbers).
+
 **Order of the build** (Mario, 2026-12-08): two slices. First H, I, J and K (the Race / Event path). Then A, B, C, F
 and L. D, E and G ride with either.
 
