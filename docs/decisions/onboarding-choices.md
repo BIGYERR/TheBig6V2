@@ -224,3 +224,20 @@ and L. D, E and G ride with either.
   combo built, each choice compared with its neighbours under the same other answers; near-identical pairs and broken
   promises are flagged, and each comes back to Mario as its own call. It runs after A to K land, on the new engine.
 - **Release:** not yet built.
+
+## Age and recovery: no engine change (follows D334)
+
+- **Date:** 2026-12-08. **Ruled by:** coach. **Mario:** "yes" (no engine change). No D-code: nothing changes.
+- **The question** (Mario, 2026-12-07, at E): should age or experience change rest and deloads? Measured early, on the
+  parked prototype, so it need not wait for the build.
+- **The finding** (`tests/measure/age-recovery_rest-deloads.js`, report `age-recovery_rest-deloads.out.md`): the only
+  rest a card prints is "3 min rest" on the main lifts, the same at every age and experience. Strength / Physique
+  programs run 6 weeks and never deload (the deload needs 10 weeks or more); race and Hybrid programs deload every 4th
+  week at any age.
+- **The research:** no trial sets rest or deload frequency by age. In healthy older adults 60 to 120 seconds between
+  sets works, with no clear gain from longer rest (Borde 2015, pubmed 25294666); masters and younger athletes recovered
+  alike from interval work (Frontiers in Physiology 2021, 10.3389/fphys.2021.665204). Coaching sources space hard
+  sessions further apart for masters athletes, without trial data.
+- **What does not change:** rest, the deload cadence, the taper. E's hints already say only what the engine does. A
+  55+ deload every 3rd week was weighed and left out: unproven, and it moves every race plan's alignment.
+- **Release:** none; re-run the measure on the build after the cutover.
