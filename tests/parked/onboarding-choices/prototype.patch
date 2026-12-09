@@ -1,5 +1,5 @@
 diff --git a/core/src/engine/budget-engine-d.ts b/core/src/engine/budget-engine-d.ts
-index c42be94..60ed47f 100644
+index c42be94..18f40d2 100644
 --- a/core/src/engine/budget-engine-d.ts
 +++ b/core/src/engine/budget-engine-d.ts
 @@ -1,4 +1,4 @@
@@ -13,7 +13,7 @@ index c42be94..60ed47f 100644
        return;
      }   // main work stays
 -    if(s.hip||/hip|mobility|stretch/.test(L)){ keep.push(s); return; }            // prehab stays — injury-prevention backbone
-+    if(s.hip||/hip|mobility|stretch|^calf — (heavy|holds)/.test(L)){ keep.push(s); return; }            // prehab stays — injury-prevention backbone (J: the calf armor too)
++    if(s.hip||/hip|mobility|stretch|^calf — (heavy|holds)|^shoulder — swim armor/.test(L)){ keep.push(s); return; }            // prehab stays — injury-prevention backbone (J: the calf armor too)
      if(s.optional||/carry|finisher|conditioning|explosive/.test(L)) return;       // fluff drops on a deload
      const hasLift=(s.items||[]).some(it=>it&&_pattern(it.name));
      // v0.249.0 (D254, Mario): the P-HIPEXT hip extension left the circuit for its own section and stays
@@ -53,7 +53,7 @@ index c42be94..60ed47f 100644
    const rank=(label: string, itemIdx: number)=>{
      const L=(label||'').toLowerCase();
      if(/^main|^primer|^power\b|^strength\b/.test(L)) return (itemIdx>0) ? 2 : 0;  // protect the main lift ONLY
-+    if(/^calf — (heavy|holds)/.test(L)) return 0;   // J (onboarding choices): the run goal's calf armor stays
++    if(/^calf — (heavy|holds)|^shoulder — swim armor/.test(L)) return 0;   // S1: the swim goal's shoulder armor stays too   // J (onboarding choices): the run goal's calf armor stays
 +    if(/^conditioning — 8 min/.test(L)) return 0;   // C (onboarding choices): Fat Loss's required finisher stays
      if(/secondary compound|conditioning|delts|chest volume|pull superset a|leg superset a/.test(L)) return 1;
      if(/^glute — runner armor/.test(L)) return 3;   // D254: the P-HIPEXT hip extension, out of the circuit, still goes first
@@ -120,7 +120,7 @@ index c42be94..60ed47f 100644
 +  if(cfg.ageBracket==='36-54' && !_inAgeTwin){ _inAgeTwin=true; try{ _twinWeeks=buildProgram({...cfg, ageBracket:'18-35'}).weeks; } finally { _inAgeTwin=false; } }
 +  // K (onboarding choices): Strength Support is not offered with a run or bike race goal. A saved one builds as
 +  // Injury Prevention; the stored cfg is not touched, and trained days keep what the freeze holds.
-+  if(cfg.primaryPath==='event' && cfg.liftingFocus==='support_strength' && cfg.cardioGoals && (cfg.cardioGoals.run || cfg.cardioGoals.bike))
++  if(cfg.primaryPath==='event' && cfg.liftingFocus==='support_strength' && cfg.cardioGoals && (cfg.cardioGoals.run || cfg.cardioGoals.bike || cfg.cardioGoals.swim))   // K, S4
 +    cfg = {...cfg, liftingFocus:'support_prevention'};
    _swapUniverseReset();                   // harvest THIS cfg's legal exercise set (see pick)
    const A    = engineA_timeline(cfg);     // structure, weeks, wave/deload/taper resolver
@@ -133,7 +133,7 @@ index c42be94..60ed47f 100644
  }
  
 diff --git a/core/src/engine/engine-a-b-calendar.ts b/core/src/engine/engine-a-b-calendar.ts
-index 411c9da..481b404 100644
+index 411c9da..5e0a28d 100644
 --- a/core/src/engine/engine-a-b-calendar.ts
 +++ b/core/src/engine/engine-a-b-calendar.ts
 @@ -105,10 +105,13 @@ function engineA_timeline(cfg: EngineCfg): EngineA{
@@ -156,7 +156,7 @@ index 411c9da..481b404 100644
    // ───────────────────────────────────────────────────────────────────────────
    const TACTICAL_DELOAD_GOALS = ['strength','athletic','balanced','endurance'];
 +  // H (onboarding choices): the Race / Event path with a run or bike goal lifts on its own wave.
-+  const eventLift = cfg.primaryPath==='event' && !!(cardioGoals.run || cardioGoals.bike);
++  const eventLift = cfg.primaryPath==='event' && !!(cardioGoals.run || cardioGoals.bike || cardioGoals.swim);   // H, S2
 +  const waveKey = eventLift ? 'eventStrength' : goal==='fatloss' ? 'balanced' : goal;   // C: Fat Loss keeps Balanced's mains and loads
    const _deloadActive = totalWeeks >= 10;
    // ── RACE TAPER ──────────────────────────────────────────────────────────────
@@ -198,7 +198,7 @@ index 411c9da..481b404 100644
  
  // ── ENGINE B — MULTI-SPORT PERFORMANCE REGULATOR (cardio & pacing) ──────────
 diff --git a/core/src/engine/engine-c.ts b/core/src/engine/engine-c.ts
-index b4c439a..a61f3c2 100644
+index b4c439a..57765da 100644
 --- a/core/src/engine/engine-c.ts
 +++ b/core/src/engine/engine-c.ts
 @@ -16,13 +16,13 @@ import type { CardioSession } from './nsw-cardio.ts';
@@ -227,17 +227,18 @@ index b4c439a..a61f3c2 100644
    const { includeHip } = B;
    // STRENGTH SUPPORT: submaximal strength-maintenance track. Shares the internal 'athletic' goal
    // but diverges — comp lifts capped at RPE 7 and accessory volume trimmed, so lifting supports
-@@ -54,6 +54,9 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -54,6 +54,10 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
    // and _inj/strengthSupport already travel this exact road. Days build serially, so a
    // per-day mutable is race-free.
    let _hotNextDay = false;
 +  // J (onboarding choices): calf work for a Race / Event build with a run goal.
 +  const _jCalf = cfg.primaryPath==='event' && !!(cfg.cardioGoals && cfg.cardioGoals.run);
++  const _sSwim = cfg.primaryPath==='event' && !!(cfg.cardioGoals && cfg.cardioGoals.swim);   // S1, S3
 +  let _hot48 = false;
    const expPctMod={beginner:0.85,intermediate:1.0,advanced:1.0}[cfg.experience||'intermediate']||1;
    // Resolve 1RMs — use entered value or fall back to experience defaults
    const expDefaults=DEFAULT_1RM; // collapsed: one default-1RM table app-wide
-@@ -109,11 +112,13 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -109,11 +113,13 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
      // STRENGTH SUPPORT: cap comp-lift intensity at ~RPE 7 (≈3 RIR) on working weeks — submaximal
      // maintenance that doesn't compete with the athlete's sport. Taper/deload are already lighter
      // (fixed RPE 5–6 / 6), so they're left untouched. p≤0.61 → rpeFromWave resolves to RPE 7.
@@ -253,7 +254,7 @@ index b4c439a..a61f3c2 100644
      // INJURY workaround/protect: any wave lift whose pattern is on the injury's capped
      // list holds at ~RPE 7 (p≤0.61 → rpeFromWave resolves to 7). Same mechanism as the
      // strength-support clamp above, gated per-exercise by pattern instead of globally.
-@@ -159,7 +164,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -159,7 +165,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
      // compose their effort copy as literals and never read wv.p, so the p-clamp above
      // cannot reach them — the beginner-floor override is the tested seam and
      // prevention rides it. Beginner copy wins when both apply (it is lower).
@@ -262,7 +263,7 @@ index b4c439a..a61f3c2 100644
      if(loadCapped){
        if(wv._taper||wv._deload) return '2 sets of 12 to 15 — RPE 6 (light and clean)';
        return '3 sets of 8 to 12 — RPE '+(_effEase||'8 (heaviest pair you can find)');
-@@ -312,7 +317,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -312,7 +318,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
    // variants (dumbbell/machine over heavy barbell). Same growth, far less connective-
    // tissue stress. Only applies on the hypertrophy path with equipment that supports it.
    const olderHyp=(goal==='hypertrophy')&&(cfg.ageBracket==='55+'||cfg.ageBracket==='36-54');
@@ -271,7 +272,7 @@ index b4c439a..a61f3c2 100644
    let backCompoundPool=hasBarbell?EXLIB.back_compound:_bw(['Inverted row (knees bent, under a table)','Inverted row (under a table)','Feet-elevated inverted row (under a table)'],['Kettlebell single-leg deadlift','Kettlebell swing','Kettlebell single-leg deadlift','Dumbbell Romanian deadlift']);
    let squatPool=hasBarbell?_gear(olderHyp?EXLIB.squat_joint:EXLIB.squat):_bw(['Squat (slow 3s tempo)','Split squat','Bulgarian split squat (foot on chair)','Assisted pistol squat'],['Kettlebell goblet squat','Dumbbell goblet squat','Single-leg squat (assisted)','Step-ups (KB)','Heel-elevated goblet squat']);
    // V210 (2b): advanced 55+ older hypertrophy on crossfit or home_full draws goblet OR front
-@@ -376,16 +381,16 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -376,16 +382,16 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
    // machine, dumbbells are legal on every tier except bodyweight, and bodyweight takes the
    // _bw branch — so a _gear() here would be a no-op that added the V127 empty-pool latch
    // for nothing. The chestAcc slot's behaviour is unchanged: _bw and _bwRung are pure.
@@ -291,7 +292,7 @@ index b4c439a..a61f3c2 100644
    // D241 (P-BENCH): split-squat jumps reach the loaded tiers; the Bulgarian split squat jumps, plyo pushups and the single-leg
    // and seated box jumps join, each priced by _POWER_COST (1.5, 0.5, 2.0, 1.0), so _powerAllowed gates them by cost.
    // V178 (D2/D4): three additions. Pogo hops (1.0, stiffness/elastic), rotational jump to
-@@ -660,7 +665,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -660,7 +666,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
      // movement the day already has. Used for the hip-extension accessory, whose whole
      // problem was that it duplicated a slot the injury plan had already filled.
      function _slot(pool: string[] | null | undefined,cnt: number,sd: number,dom: string | string[],drop?: boolean): string[]{
@@ -300,7 +301,7 @@ index b4c439a..a61f3c2 100644
        _swapUniverseAdd(raw);                       // universe sees the whole pool, always
        // HEALTHY PROGRAMS ARE UNTOUCHED, DELIBERATELY. Every collapse this guard exists to
        // catch is created by an injury pool override; with no injury the pools are already
-@@ -712,13 +717,14 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -712,13 +718,14 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
      }
      // LOWER drawn first and main-lift-first, so the heaviest slots get the free choice
      // and the accessories yield rather than the other way round.
@@ -318,7 +319,7 @@ index b4c439a..a61f3c2 100644
      const chestAcc  = _slot(chestAccPool,2,bs+1,'upper');
      const shoulderSel=_slot(_bw(['Pike pushups','Pike pushups (feet elevated)','Wall walks','Prone Y-T-W raises'],shoulderAccPool),2,bs+5,'upper');
      // ── ROW SLOTS: TWO SLOTS, TWO DIFFERENT JOBS ─────────────────────────────
-@@ -798,11 +804,20 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -798,11 +805,25 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
    const ex = getEx(1);
  
    function buildSections(role: string,w: number,opts?: BuildSectionsOpts | null): Section[]{
@@ -333,13 +334,18 @@ index b4c439a..a61f3c2 100644
 +    const _jRaise=()=>{ const _std=w%2===1;
 +      const _n=pick(_std?_bw(['Single-leg calf raise (bodyweight)'],_gear(['Dumbbell standing calf raise','Dumbbell split-stance calf raise'])):_bw(['Single-leg bent-knee soleus raise'],_gear(['Machine seated calf raise','Dumbbell seated calf raise'])),1,blockSeed(w)+108)[0];
 +      return {label:'Calf — heavy',items:[{name:_n,detail:(_jDeload?'2':'3')+'×8–12'+(/single-leg|split-stance/i.test(_n)?' each':'')+' — RPE 8, slow 3-sec lower'}]}; };
++    // S1: swim armor, a cuff external rotation and a shoulder blade move, light and slow. A band is assumed on every
++    // tier, as the shoulder rehab block assumes it.
++    const _sArmor=(k: number): Section=>{ const _er=equip==='bodyweight'?'Side-lying external rotation (bodyweight)':(w+k)%2===1?'Band external rotation (arm at side)':'Side-lying dumbbell external rotation';
++      const _sc=(w+k)%2===1?'Prone Y raise':'Serratus wall slide';
++      return {label:'Shoulder — swim armor',superset:true,rounds:2,items:[{name:_er,detail:'2×12–15 each, slow'},{name:_sc,detail:'2×12, slow'}]}; };
 +    const _jHold=()=>({label:'Calf — holds',items:[{name:'Bent-knee calf hold',detail:(_jDeload?'3':'5')+' sets of 4 holds, 3 sec each. Push hard, knee bent'}]});
 +    // I (onboarding choices): rows for the Race / Event press day and light upper day, never the pull day's own.
 +    const _eventRows=(): string[] => { const _r=rowPool.filter(n=>n!==ex.backRow[0]&&n!==ex.backRow[1]&&n!==ex.backPull&&n!==ex.backMain); return _r.length?_r:rowPool.slice(); };
      const _wArr=waves[goal]||waves.balanced;
      const wv=resolveWaveEntry(w);
      // V139 (Q6): strength test week replaces the comp-main prescription with the rep-max
-@@ -947,8 +962,20 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -947,8 +968,23 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
          // tier's output is byte-identical.
          const _lpFallback=['Dumbbell incline press','Dumbbell bench press','Pushups (slow tempo)','Close-grip pushups','Diamond pushups']
            .filter(x=>x!==ex.chestMain&&x!==ex.chestAcc[0]&&x!==ex.chestAcc[1])[0];
@@ -353,15 +359,18 @@ index b4c439a..a61f3c2 100644
 +          const _fRows=_eventRows().filter(n=>n!==lightPress);
 +          const _fRow=_fRows[(w+1)%_fRows.length]||ex.backPull;
 +          const _fp=pick(_bw(EXLIB.shoulder_iso_bw,_gear(['Face pull','Dumbbell rear delt fly'])),1,blockSeed(w)+43)[0];
-+          s.push({label:'Main — '+lightPress,items:[{name:lightPress,detail:vsets(3)+'×12 — RPE 6–7, leave 3+ in reserve'+restNote}]});
++          const _sPull=_sSwim?(_gear(['Straight-arm pulldown','Lat pulldown']).filter(n=>n!==ex.backPull)[0]||_fRows[w%_fRows.length]||ex.backPull):null;   // S3
++          const _fMain=_sPull||lightPress;
++          s.push({label:'Main — '+_fMain,items:[{name:_fMain,detail:vsets(3)+'×12 — RPE 6–7, leave 3+ in reserve'+restNote}]});
 +          const _fsp=_ssPair(_fRow,_fp,[],[]);
 +          s.push({label:'Light pull',superset:_fsp.ok,rounds:vsets(3),items:[{name:_fsp.a,detail:vsets(3)+'×10'+(_isUnilateralRow(_fsp.a)?' each':'')},{name:_fsp.b,detail:vsets(3)+'×15'}]});
++          if(_sSwim) s.push(_sArmor(1));   // S1
 +          return s;
 +        }
          s.push({label:'Main — '+lightPress,items:[{name:lightPress,detail:vsets(3)+'×12 — RPE 6–7, leave 3+ in reserve'+restNote},{name:ex.shoulder[1],detail:vsets(3)+'×12'+(_isOneArmPress(ex.shoulder[1])?' each':'')}]});
          s.push({label:'Pump',superset:true,rounds:vsets(3),items:[{name:ex.chestAcc[1],detail:vsets(3)+'×15'+(_isOneArmPress(ex.chestAcc[1])?' each':'')},{name:lightTri,detail:vsets(3)+'×15'}]});
          if((goal==='fatloss'||goal==='athletic')&&!strengthSupport)
-@@ -1058,10 +1085,13 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -1058,10 +1094,13 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
          // V164 station rule: b-walk over the unselected shoulder pool (shoulder[0] is
          // the Main pairing at the site above — protected); chestAcc[0..1] are both
          // consumed on this day, so there is no legal a-alternative — demote if pure.
@@ -377,15 +386,16 @@ index b4c439a..a61f3c2 100644
          }
        }
        if(!isBeginner){
-@@ -1098,6 +1128,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -1098,6 +1137,8 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
            ...(ex.backRow[1]?[{name:ex.backRow[1],detail:vsets(3)+'×10'+(_isUnilateralRow(ex.backRow[1])?' each':'')}]:[]),
            ...(ex.cond[2]===ex.backMain?[]:[{name:ex.cond[2],detail:vsets(3)+'×10'}])]});
        }
 +      if(_jCalf) s.push(_hot48?_jHold():_jRaise());   // J
++      if(_sSwim) s.push(_sArmor(0));   // S1
        if(denseHypertrophy){
          // Direct biceps — compounds alone under-stimulate arms for growth.
          const isOlder=(cfg.ageBracket==='55+'||cfg.ageBracket==='36-54');
-@@ -1114,7 +1145,8 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -1114,7 +1155,8 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
          // V164 station rule: self-pair walk over the full pool (Cable curl + Preacher
          // curl was the live banned pair — STACK×BENCH, two stations for one superset).
          const _sp=_ssPair(bis[0],bis[1],_bicPool,_bicPool.filter(n=>_injViewName(n,cfg)!==_injViewName(bis[0],cfg)));
@@ -395,7 +405,7 @@ index b4c439a..a61f3c2 100644
        }
      } else if(role==='legs'){
        s.push({label:'Main — '+ex.squat,items:[{name:ex.squat,detail:_testWk?_testRx:scheme(_squatRM,w,hasSquatRM,ex.squat)+warmupNote+', 2–3 min rest'}]});
-@@ -1157,7 +1189,8 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -1157,7 +1199,8 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
          // line (bodyweight tier diverts to single-leg off a step — the only unloaded
          // variant that is a stimulus). _pattern reads calf → calf_iso, so the ankle
          // injury plans govern this item like any other.
@@ -405,7 +415,7 @@ index b4c439a..a61f3c2 100644
            const _pcalf=pick(_bw(['Single-leg calf raise (bodyweight)','Calf raise (bodyweight)'],_gear(EXLIB.calves)),1,blockSeed(w)+107)[0];
            s.push({label:'Calf — achilles armor',items:[{name:_pcalf,detail:'2×12–15 each, slow 3-sec lower'}]});
          }
-@@ -1184,6 +1217,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -1184,6 +1227,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
          else _lsB.push({name:ex.hipExt,detail:vsets(3)+'×8'});
        }
        s.push({label:'Leg superset B',superset:_lsBSS,rounds:vsets(3),items:_lsB});
@@ -413,7 +423,7 @@ index b4c439a..a61f3c2 100644
        }
        if(denseHypertrophy){
          // Leg accessory — direct quad/ham volume after the compounds — plus direct calves.
-@@ -1312,7 +1346,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -1312,7 +1356,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
            // V164 station rule (arms branch is the live one — Preacher curl×cable work;
            // the delts branch is STACK/PORT-only and always passes through untouched).
            const _sp=_ssPair(_f1,_f2,_fA,_fB);
@@ -422,7 +432,7 @@ index b4c439a..a61f3c2 100644
              {name:_sp.a,detail:vsets(3)+'×'+_fin+' @ RPE '+_rpe},
              {name:_sp.b,detail:vsets(3)+'×'+_fin+' @ RPE '+_rpe}]});
          }
-@@ -1404,7 +1438,13 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
+@@ -1404,7 +1448,13 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
    }
  
    // Build cardio schedule
@@ -452,7 +462,7 @@ index 31ca898..86dae44 100644
  function _expOK(name: string,experience: string | null | undefined): boolean{const m=EX_MIN_EXP[name];if(!m)return true;return (_EXP_RANK[experience||'intermediate']??1)>=(_EXP_RANK[m]??0);}// V161: box squat is a dead-stop power variant — honest pause dies past ~6 reps (Mario's ruling D1-b)
  // ── STATION CLASS (V164, D1/D6) ──────────────────────────────────────────────
 diff --git a/core/src/engine/power-accessory.ts b/core/src/engine/power-accessory.ts
-index 078c48c..2ea6459 100644
+index 078c48c..190c426 100644
 --- a/core/src/engine/power-accessory.ts
 +++ b/core/src/engine/power-accessory.ts
 @@ -268,6 +268,9 @@ function accessoryGrammarSweep(weeks: WeekGrid, cfg: Cfg | null | undefined): vo
@@ -460,7 +470,7 @@ index 078c48c..2ea6459 100644
      const _prev=(cfg&&cfg.liftingFocus)==='support_prevention';
      const rpe=beg&&+w<=2?'6–7':(_prev||(beg&&+w<=4))?'7':'8';   // Q5 floor rides the grammar
 +    // H (onboarding choices): a run or bike race build's compound accessories go heavy and short.
-+    const _evLift=!!cfg&&cfg.primaryPath==='event'&&!!cfg.cardioGoals&&!!(cfg.cardioGoals.run||cfg.cardioGoals.bike);
++    const _evLift=!!cfg&&cfg.primaryPath==='event'&&!!cfg.cardioGoals&&!!(cfg.cardioGoals.run||cfg.cardioGoals.bike||cfg.cardioGoals.swim);   // H, S2
 +    const _evRpe=beg&&+w<=2?'6–7':(beg&&+w<=4)?'7':'7–8';
      Object.keys(weeks[w]||{}).forEach(d=>{
        const day=weeks[w][d]; if(!day||!day.sections) return;

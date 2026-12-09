@@ -1,20 +1,22 @@
 # Onboarding choices: the parked prototype
 
-`prototype.patch` is the engine side of D330 to D341 (`docs/decisions/onboarding-choices.md`) as measured on
+`prototype.patch` is the engine side of D330 to D345 (`docs/decisions/onboarding-choices.md`) as measured on
 2026-12-08, written against 0.263.0 (dev b12091a). It touches `core/src/engine/` only: the wizard's words (D, E, G, K)
 were not prototyped. Mario: the build comes after the cutover.
 
 It is a measure instrument, not the build:
 - Apply it with `git apply --3way`; after the cutover the engine may have moved, so read each hunk against the code
   as it stands and rewrite what no longer fits.
-- Every hunk carries a comment naming its letter (A to K) for the build to find.
+- Every hunk carries a comment naming its letter (A to K, and S1 to S4 for the swim rulings D342 to D345) for the build
+  to find.
 - Rebuilt on it, the page builds HALF_MANNY as 4765a277fef1e9d4 (`tests/measure/onboarding-choices_half-manny.md`) and
   the 19 samples as `tests/measure/onboarding-choices_grids.after.json`.
 - The unit and integration tests run against it are listed below, by what the build must do with each.
 
 ## The tests the prototype turns red
 
-Run on 2026-12-08: `cd tests && IA_APP=<the page built on the patch> npx vitest run unit integration`, 61 failed,
+Run on 2026-12-08, on the patch with and without S1 to S4 (the same files and counts both times): `cd tests &&
+IA_APP=<the page built on the patch> npx vitest run unit integration`, 61 failed,
 3,035 passed, 2 skipped (3,098), in 25 files. The counts below are vitest's 65 FAIL lines: the 61 tests and
 4 errors at file level (`deload`, `native-store`, `native-this-week`, `stored-state`).
 

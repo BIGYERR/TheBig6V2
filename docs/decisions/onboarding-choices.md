@@ -241,3 +241,71 @@ and L. D, E and G ride with either.
 - **What does not change:** rest, the deload cadence, the taper. E's hints already say only what the engine does. A
   55+ deload every 3rd week was weighed and left out: unproven, and it moves every race plan's alignment.
 - **Release:** none; re-run the measure on the build after the cutover.
+
+---
+
+## Swim lifting (D342 to D345)
+
+Mario, 2026-12-08, at K: "does strength support make sense on a swim only goal?" Saved as its own measure, then measured
+early on the parked prototype ("build the new rules in some sort of box"), and ruled: "go". The four entries build with
+the Race / Event slice (H to K) after the cutover; their engine side is in the same parked patch, each hunk marked S1 to
+S4. Measures: `tests/measure/swim-lifting_cards.js` (6 swim goals × 3 seeds × 3 cards, report
+`swim-lifting_cards.out.md`) and `tests/measure/swim-lifting_week.js` (Swim a Mile, Injury Prevention, week 2, card by
+card, report `swim-lifting_week.md`). HALF_MANNY does not move (4765a277fef1e9d4 with or without them); of the 19
+samples only the swim sample moves.
+
+**The research** (the review's references, `tests/measure/onboarding-choices_review.md`, gain these):
+- Dry-land rotator cuff strengthening raises the strength and the internal to external balance behind swimmer's
+  shoulder; programs of five or fewer out-of-water exercises did best (systematic review 2022, pubmed 35735465;
+  Batalha 2020; an elastic band program, 2023, PMC10679734). Scapular evidence is thinner (youth swimmers review).
+- Low volume, high force or high velocity resistance work transfers to swimming best (Crowley 2017, Sports Medicine);
+  power and combined pool and dry-land training raise speed through upper limb strength (Jin 2024 meta-analysis, 13
+  studies, 267 swimmers; network meta-analysis 2025, PMC12423047).
+- No study tests these exact numbers; the studies are small.
+
+**The finding, on the prototype before these four:** a swimmer's shoulder care is 1.6 to 2.4 sets a week, all of it
+I's face pull or rear delt fly; no card gives rotator cuff rotation; the week presses 11 sets to 8 to 9 pulled; the
+mains stay 3×12 at RPE 6.5 on Injury Prevention, since H was run and bike only. On 0.263.0: 0 to 0.6 sets of shoulder
+care, press 15.6 against pull 4.9.
+
+### D342 P-SWIMARMOR: swim armor (S1)
+
+- **Ruled by:** coach. **Mario:** "go", 2026-12-08.
+- **What changes:** on the Race / Event path with a swim goal, every card carries "Shoulder — swim armor", a superset
+  of a cuff external rotation and a shoulder blade move, 2 rounds, on the pull day and on Friday's light day. The
+  external rotation alternates the band (arm at side) and the side-lying dumbbell; bodyweight takes the side-lying
+  bodyweight rotation. The shoulder blade move alternates the prone Y raise and the serratus wall slide. Band and
+  bodyweight moves print open sets at an effort, as every unloadable accessory does (V137, the no-load doctrine); the
+  dumbbell rotation prints 2×12–15 each, slow. The session budget keeps it, as it keeps J's calf work. The taper's
+  primer weeks carry none, as they carry no accessory.
+- **What does not change:** the runner armor (run goals); the shoulder injury plans' rehab block.
+- **After:** shoulder care 1.6 → 6.5 sets a week (Athletic Support 2.4 → 7.3), in 150 of 186 weeks: every week but the
+  taper's two.
+- **For the build:** the band is assumed on every tier, as the rehab block assumes it.
+- **Release:** not yet built.
+
+### D343 P-SWIMHEAVY: H reaches swim goals (S2, amends D337)
+
+- **Ruled by:** coach. **Mario:** "go", 2026-12-08.
+- **What changes:** D337's wave (6 down to 3 reps, RPE 7 to 8, never past 8) and its accessory compounds (4 to 6 at RPE
+  7 to 8) apply to a swim goal as to run and bike.
+- **After:** Swim a Mile week 2 mains 3×12 RPE 6.5 → 3×5 RPE 7.5.
+- **Release:** not yet built.
+
+### D344 P-SWIMPULL: the swim week pulls more than it presses (S3)
+
+- **Ruled by:** coach (coaching reasoning: swimming is a pulling sport; no study sets the ratio). **Mario:** "go",
+  2026-12-08.
+- **What changes:** on the Race / Event path with a swim goal, Friday's light day leads with a light pulldown
+  (straight-arm pulldown, else lat pulldown, else a row) in place of I's light press, 3×12 at RPE 6 to 7.
+- **After:** press 11 → 8.6 sets a week, pull 8.4 → 10.5 (Injury Prevention).
+- **Release:** not yet built.
+
+### D345 P-SWIMCARDS: two cards with a swim goal (S4, amends D340)
+
+- **Ruled by:** coach. **Mario:** "go", 2026-12-08.
+- **What changes:** with D342 and D343 in, Strength Support with a swim goal is Injury Prevention without the armor, so
+  K covers swim too: every Race / Event goal shows Injury Prevention and Athletic Support, and a saved Strength Support
+  program with a swim goal builds as Injury Prevention. Athletic Support keeps its power block (starts and turns).
+- **After:** the swim Strength Support sample builds as Injury Prevention (56.4 sets a week each).
+- **Release:** not yet built.
