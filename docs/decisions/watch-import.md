@@ -869,3 +869,18 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   says so. Two items needed no wording: the brief's "additions only" to the app's shell met the live bar's test of
   the shell's first and last lines, which the whole run after the first wiring caught as the rule says it should;
   and the brief counted 27 older breaks to re-point where `--check` named 24.
+
+## D292: a run card filled by the watch on Mario's phone, phase 4's exit gate (Post-v0.263.0, `chat/phase4-gate`)
+
+- **Finding.** On IA Next 0.263.0 (141), a run the Pace 4 recorded filled its run card with nothing tapped (Mario's
+  screenshot): the card read done with the hand log's row and **From your watch** under it. The phone recorded the
+  same run beside it, shared its file and deleted it with no Save, so the card held no run field when the watch's
+  run came in (`tests/measure/gps-recording_gate-run.md`, the run card the watch filled). On 139 a run had filled a rest
+  day; this is the first run card filled on his phone.
+- **Against D292:** a time dose takes `run_mins` and `run_dist` and nothing else (item 3). The miles equal the watch's
+  to the hundredth. The time is 2 s over the watch's workout time, Health holding the workout's total time (the paused
+  run seen, above); the pace follows. Nothing else was written.
+- **Read: this half of phase 4's exit gate is met.** "Your run is in." and the run's line under Your watch were not
+  asked of the screenshot.
+- **What changes:** nothing. No D-code.
+- **Release:** none; the gate's record (MIGRATION.md, phase 4).

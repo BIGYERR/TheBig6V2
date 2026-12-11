@@ -464,9 +464,21 @@ Each phase starts only on Mario's GO, one phase step per session.
   simulator against the mockup drawn by WebKit (`tests/measure/native-profile_look.md`). Committed on the branch
   (c790f95) and pushed to `dev` on his word, 2026-12-05; merged 2026-12-06 (pull request 100, main 9b76876, pipeline run
   47612920765; IA Next 141 processed). His phone on 141, the same day: "All good". Phase 4: all six of its sessions are built. What is left of the phase is
-  its exit gate, on his phone.
-- **Next:** phase 4's exit gate (a run beside the Pace 4 through `tests/measure/gps-recording_watch-compare.js`, and a
-  run recorded on the watch alone that fills its card), then the cutover (phase 5). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+  its exit gate, on his phone. The record merged 2026-12-06 as pull request 101 (main 88af958, pipeline run
+  47617704514, docs only, no build).
+- **Done, phase 4's exit gate (Post-v0.263.0, `chat/phase4-gate`), on Mario's phone, IA Next 141 from TestFlight.**
+  One run did both halves, on his pick ("One run"). **The recorder:** IA Next's recorder beside the COROS Pace 4, read
+  by `tests/measure/gps-recording_first-run.mjs` and the connector's records as today's app's run was: distance -0.16%
+  against the watch (today's app +0.02%), each mile within 1.1 s of the watch's lap (today's 12.7 s), one fix a second,
+  steps -1.40% (today's -0.36%). Both apps' Swift asks iOS for the same thing and both count with `core/src/gps`, so
+  the columns differ by run, not by app: no worse, met (`tests/measure/gps-recording_gate-run.md`;
+  `docs/decisions/gps-recording.md`, the exit gate). `gps-recording_watch-compare.js` was not run: it needs the
+  watch's FIT file, and the connector's records answer the same question. **The watch import:** the phone's file was
+  shared and deleted with no Save, and the watch's run then filled the run card with nothing tapped, From your watch
+  under it, a time dose's two fields, its miles the watch's to the hundredth and its time 2 s over the watch's workout
+  time (Health's total time): met (`docs/decisions/watch-import.md`, a run card filled by the watch). **Phase 4 is
+  done.**
+- **Next:** the cutover (phase 5), on Mario's GO for the rehearsal. Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its
@@ -809,7 +821,9 @@ does not, the import reads COROS's MCP instead and the ruling goes back to coach
 **Exit gate:** a real run by Mario with the phone recording beside the COROS Pace 4, compared by
 `tests/measure/gps-recording_watch-compare.js`, no worse than today's app on the same route. (The rest timer's
 Live Activity left this gate with decision 19.) A run Mario records on the watch alone
-fills its run card with nothing tapped, its fields as D292 rules. All through TestFlight, not a cable.
+fills its run card with nothing tapped, its fields as D292 rules. All through TestFlight, not a cable. **Met**
+(Post-v0.263.0, IA Next 141, one run for both halves; `tests/measure/gps-recording_gate-run.md`, and phase 4's entry
+under "Where phase 1 stands", Done, phase 4's exit gate).
 
 **Deleted:** nothing.
 

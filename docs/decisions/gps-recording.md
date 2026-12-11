@@ -743,3 +743,17 @@
   app, no run file was left, and the beta's location and motion permissions on the simulator were reset. Nothing of
   Mario's was read.
 - **Release:** pushed to `dev` on Mario's word (2026-12-04, "Resolve friction and push"); merged 2026-12-04 as pull request 92 (main eef11f6, pipeline run 47401571054); the merge uploaded IA Next 0.263.0 (137), processed. Mario's word on 137 on his phone, 2026-12-04: "All good on 137!". The push to `dev` ran as 47392377304: GitHub cancelled its native (iOS simulator) job for want of a macOS runner, and the job passed when run again. No version moves.
+
+## Phase 4's exit gate: IA Next's recorder beside the Pace 4 on Mario's phone (measure, Post-v0.263.0, `chat/phase4-gate`)
+
+- **Finding.** One road run of about 25 minutes, no pause, on IA Next 0.263.0 (141), the recorder opened by Record run
+  on a run card and the COROS Pace 4 run with it (`tests/measure/gps-recording_gate-run.md`, by
+  `gps-recording_first-run.mjs` and the connector's records, the way today's app's run was read). One fix a second,
+  none missed, median 2.6 m, worst 4.7 m. Distance by the 10 m rule -0.16% against the watch (today's app's run,
+  +0.02%); each mile ended within 1.1 s of the watch's lap (today's, 12.7 s). Steps -1.40% against the middle of the
+  watch's range (today's, -0.36%). Climb 3.3 m up, 7.8 m down against the watch's 2 and 9, on a flat run.
+- **Read: no worse than today's app, so this half of the gate is met.** Both apps' `IAGps.swift` ask iOS for the same
+  fixes, steps and pressure, and both count with `core/src/gps`: the columns differ by run, not by app. The climb's
+  drift (D296) is not settled by a flat run and stays held for more runs, as before.
+- **What changes:** nothing. No D-code. The run's file stays out of the repo; its date and its place are not recorded.
+- **Release:** none; the gate's record (MIGRATION.md, phase 4).
