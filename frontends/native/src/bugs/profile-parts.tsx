@@ -1,7 +1,8 @@
 // The Profile page's own parts (D298 P-PROFILE, layout A; docs/design/profile-page.html): the round Settings button
 // in Profile's top bar, the back pill over Settings' name, and the small label over a group of rows. The words are
 // bugs-screen.ts's PROFILE_WORDS; which page is open is the tab's state (Bugs.tsx), never kept here.
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 
 import { DISPLAY, type Palette } from '../theme';
 import { ChevronLeft, Sliders } from '../this-week/marks';

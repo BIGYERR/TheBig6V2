@@ -6,7 +6,8 @@
 // It rises from the foot of the screen over 360 ms, its scrim fading in over 240, both still under Reduce Motion, and
 // goes at once on either answer, as today's. A tap on the scrim does nothing: the sheet is answered by a button.
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';

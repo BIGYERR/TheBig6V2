@@ -22,7 +22,9 @@
 // the swap sheet does.
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Keyboard, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Keyboard, PanResponder, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
+import { SINK, dimmed, signalPress } from '../press-feel/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
@@ -363,7 +365,7 @@ export function SessionSheet({ palette: p, store, open, inHand, calm, onClose, o
           </Pressable>
           <View style={s.topright}>
             {frame.counter !== null && <Text testID="sheet-counter" style={[s.counter, { backgroundColor: p.onBand }]}>{frame.counter}</Text>}
-            <Pressable testID="sheet-rpeinfo" accessibilityRole="button" accessibilityLabel="What is RPE?" hitSlop={8} onPress={() => setInfo(true)} style={[s.rpeBtn, { borderColor: on(0.3) }]}>
+            <Pressable testID="sheet-rpeinfo" accessibilityRole="button" accessibilityLabel="What is RPE?" hitSlop={8} onPress={() => setInfo(true)} style={({ pressed }) => [s.rpeBtn, { borderColor: on(0.3) }, pressed && { backgroundColor: on(0.1) }]}>
               <Text style={[s.rpeBtnText, { color: p.onBand }]}>RPE ⓘ</Text>
             </Pressable>
           </View>
@@ -446,7 +448,7 @@ export function SessionSheet({ palette: p, store, open, inHand, calm, onClose, o
             return (
               <View key={k} testID="sheet-lognudge" style={[s.logNudge, { backgroundColor: 'rgba(' + p.inkRgb + ',0.12)', borderColor: 'rgba(' + p.inkRgb + ',0.5)' }]}>
                 <View style={s.logNudgeLine}><Icon name="notebook" size={14} color={p.text} /><Text style={[s.logNudgeText, { color: p.text }]}>You logged this one but never marked it.</Text></View>
-                <Pressable testID="sheet-markdone" accessibilityRole="button" onPress={() => status('complete', blk.title)} style={[s.logNudgeBtn, { backgroundColor: p.accent }]}><Text style={[s.logNudgeBtnText, { color: p.onInk }]}>Mark Done ✓</Text></Pressable>
+                <Pressable testID="sheet-markdone" accessibilityRole="button" onPress={() => status('complete', blk.title)} style={({ pressed }) => [s.logNudgeBtn, { backgroundColor: p.accent }, pressed && { transform: [{ scale: SINK.markDone }] }]}><Text style={[s.logNudgeBtnText, { color: p.onInk }]}>Mark Done ✓</Text></Pressable>
               </View>
             );
           }
@@ -519,7 +521,7 @@ export function SheetSections({ sections, p, fields, setsOpen, rxOf, unit, h, ga
           <View style={[s.wrap, { backgroundColor: p.surface, borderColor: p.signal }]}>
             <View style={[s.roundHead, { backgroundColor: 'rgba(' + p.signalRgb + ',0.10)' }]}>
               <Text style={[s.roundTxt, { color: p.signal }]}>{plain(b.header)}</Text>
-              <Pressable testID={'sheet-roundminus-' + b.secIdx} accessibilityRole="button" accessibilityLabel="Skip this round" hitSlop={8} onPress={() => h.edit({ kind: 'round', secIdx: b.secIdx }, true)} style={[s.roundMinus, { backgroundColor: 'rgba(' + p.signalRgb + ',0.10)', borderColor: 'rgba(' + p.signalRgb + ',0.35)' }]}>
+              <Pressable testID={'sheet-roundminus-' + b.secIdx} accessibilityRole="button" accessibilityLabel="Skip this round" hitSlop={8} onPress={() => h.edit({ kind: 'round', secIdx: b.secIdx }, true)} style={({ pressed }) => [s.roundMinus, { backgroundColor: 'rgba(' + p.signalRgb + (pressed ? ',0.20)' : ',0.10)'), borderColor: 'rgba(' + p.signalRgb + ',0.35)' }, pressed && { transform: [{ scale: SINK.superset }] }]}>
                 <Icon name="minus" size={15} color={p.signal} />
               </Pressable>
             </View>
@@ -577,7 +579,7 @@ function E1rm({ card: c, p, onSave }: { card: E1rmCard; p: Palette; onSave: (wei
       </View>
       {saved
         ? <Text testID="sheet-max-saved" style={[s.e1rmSaved, { color: p.green, backgroundColor: tint(p.run, 0.15) }]}>{saved}</Text>
-        : <Pressable testID="sheet-max-save" accessibilityRole="button" onPress={save} style={[s.e1rmSave, { backgroundColor: p.signal }]}><Text style={[s.e1rmSaveText, { color: p.onSignal }]}>{'Save as new ' + c.liftLabel + ' max'}</Text></Pressable>}
+        : <Pressable testID="sheet-max-save" accessibilityRole="button" onPress={save} style={({ pressed }) => [s.e1rmSave, { backgroundColor: pressed ? signalPress(p) : p.signal }]}><Text style={[s.e1rmSaveText, { color: p.onSignal }]}>{'Save as new ' + c.liftLabel + ' max'}</Text></Pressable>}
       <Text style={[s.e1rmHint, { color: p.muted }]}>Experienced with heavy singles and have a spotter? A single at RPE 9.5 works too. Enter it at 1 rep.</Text>
     </View>
   );
@@ -587,13 +589,13 @@ function E1rm({ card: c, p, onSave }: { card: E1rmCard; p: Palette; onSave: (wei
 function Foot({ btn, big, p, onPress }: { btn: FootButton; big: boolean; p: Palette; onPress: () => void }) {
   const s = styles;
   if (!big) {
-    return <Pressable testID={'sheet-' + btn.id} accessibilityRole="button" onPress={onPress} style={[s.daySkip, { borderColor: p.border2 }]}><Text style={[s.daySkipText, { color: p.muted }]}>{btn.label}</Text></Pressable>;
+    return <Pressable testID={'sheet-' + btn.id} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.daySkip, { borderColor: p.border2 }, pressed && { backgroundColor: 'rgba(' + p.inkRgb + ',0.06)' }]}><Text style={[s.daySkipText, { color: p.muted }]}>{btn.label}</Text></Pressable>;
   }
   const is = btn.cls === 'day-done is', skipped = btn.cls === 'day-done skipped';
   const ground = skipped ? p.surface2 : is ? p.accent : p.signal, ink = skipped ? p.muted : is ? p.onInk : p.onSignal;
   return (
     <Pressable testID={'sheet-' + btn.id} accessibilityRole="button" onPress={onPress}
-      style={[s.dayDone, { backgroundColor: ground }, skipped && { borderWidth: 2, borderColor: p.border2, paddingVertical: 14 }, !skipped && !is && { boxShadow: '0 10px 28px rgba(' + p.signalRgb + ',0.42)' }]}>
+      style={({ pressed }) => [s.dayDone, { backgroundColor: ground }, skipped && { borderWidth: 2, borderColor: p.border2, paddingVertical: 14 }, !skipped && !is && { boxShadow: '0 10px 28px rgba(' + p.signalRgb + ',0.42)' }, pressed && !skipped && !is && { backgroundColor: signalPress(p) }]}>
       <Text style={[s.dayDoneText, { color: ink }]}>{btn.label}{btn.undo && <Text style={s.undoSmall}>tap to undo</Text>}</Text>
     </Pressable>
   );
@@ -666,8 +668,8 @@ function Move({ x, p, inBlock, last, open, f, fv, h }: MoveProps) {
     <View testID={'sheet-move-' + x.exKey} style={[inBlock ? [s.itemIn, !last && { borderBottomWidth: 1, borderBottomColor: p.border }] : [s.item, { backgroundColor: p.surface, borderColor: logged ? tint(p.run, 0.4) : 'transparent' }]]}>
       <View style={s.nameRow}>
         <Text style={[s.name, { color: p.text }]}>{plain(x.name)}</Text>
-        {x.swap && <Pressable testID={'sheet-swap-' + x.exKey} accessibilityRole="button" accessibilityLabel="Swap this exercise" hitSlop={6} onPress={() => h.swap(x.swap!.secIdx, x.swap!.itemIdx)} style={[s.mic, { backgroundColor: p.surface2 }]}><Icon name="swap" size={16} color={p.muted} /></Pressable>}
-        {x.skip && <Pressable testID={'sheet-minus-' + x.exKey} accessibilityRole="button" accessibilityLabel="Skip this exercise" hitSlop={6} onPress={() => h.edit({ kind: 'exercise', name: x.name }, true)} style={[s.mic, { backgroundColor: p.surface2 }]}><Icon name="minus" size={16} color={p.muted} /></Pressable>}
+        {x.swap && <Pressable testID={'sheet-swap-' + x.exKey} accessibilityRole="button" accessibilityLabel="Swap this exercise" hitSlop={6} onPress={() => h.swap(x.swap!.secIdx, x.swap!.itemIdx)} style={({ pressed }) => [s.mic, { backgroundColor: pressed ? p.surface3 : p.surface2 }, pressed && { transform: [{ scale: SINK.exercise }] }]}><Icon name="swap" size={16} color={p.muted} /></Pressable>}
+        {x.skip && <Pressable testID={'sheet-minus-' + x.exKey} accessibilityRole="button" accessibilityLabel="Skip this exercise" hitSlop={6} onPress={() => h.edit({ kind: 'exercise', name: x.name }, true)} style={({ pressed }) => [s.mic, { backgroundColor: pressed ? p.surface3 : p.surface2 }, pressed && { transform: [{ scale: SINK.exercise }] }]}><Icon name="minus" size={16} color={p.muted} /></Pressable>}
         <Text style={[s.badge, { color: p.run }]}>{logged ? '✓' : ''}</Text>
       </View>
       {!!x.detail && <Text style={[s.detail, { color: p.text }]}>{plain(x.detail)}</Text>}
@@ -704,7 +706,7 @@ function Move({ x, p, inBlock, last, open, f, fv, h }: MoveProps) {
                   <View key={r.s} style={[s.row, ri < sets.rows.length - 1 && { borderBottomWidth: 1, borderBottomColor: p.border }]}>
                     <Text style={[s.rowNum, { color: p.muted }]}>{r.s + 1}</Text>
                     <View style={[s.ctl, { borderColor: p.border2, backgroundColor: p.surface }]}>
-                      <Pressable testID={'sheet-minus-' + x.exKey + '-' + r.s} accessibilityRole="button" accessibilityLabel={'Set ' + (r.s + 1) + ', fewer'} onPress={() => h.step(x.exKey, r.s, -r.step)} style={[s.step, { backgroundColor: p.surface2 }]}><Text style={[s.stepText, { color: p.text }]}>−</Text></Pressable>
+                      <Pressable testID={'sheet-minus-' + x.exKey + '-' + r.s} accessibilityRole="button" accessibilityLabel={'Set ' + (r.s + 1) + ', fewer'} onPress={() => h.step(x.exKey, r.s, -r.step)} style={({ pressed }) => [s.step, { backgroundColor: pressed ? p.border : p.surface2 }]}><Text style={[s.stepText, { color: p.text }]}>−</Text></Pressable>
                       <View style={s.val}>
                         <TextInput testID={'sheet-rep-' + x.exKey + '-' + r.s} accessibilityLabel={'Set ' + (r.s + 1)} keyboardType="number-pad" selectTextOnFocus
                           value={rep ? rep.value : r.value} placeholder={rep ? rep.placeholder : r.placeholder} placeholderTextColor={p.muted}
@@ -712,7 +714,7 @@ function Move({ x, p, inBlock, last, open, f, fv, h }: MoveProps) {
                         {!!r.suffix && <Text style={[s.suf, { color: p.muted }]}>{r.suffix}</Text>}
                         {!!fv.delta[r.s] && <Text style={[s.delta, { color: fv.delta[r.s]![0] === '-' ? p.signal : p.run }]}>{fv.delta[r.s]}</Text>}
                       </View>
-                      <Pressable testID={'sheet-plus-' + x.exKey + '-' + r.s} accessibilityRole="button" accessibilityLabel={'Set ' + (r.s + 1) + ', more'} onPress={() => h.step(x.exKey, r.s, r.step)} style={[s.step, { backgroundColor: p.surface2 }]}><Text style={[s.stepText, { color: p.text }]}>+</Text></Pressable>
+                      <Pressable testID={'sheet-plus-' + x.exKey + '-' + r.s} accessibilityRole="button" accessibilityLabel={'Set ' + (r.s + 1) + ', more'} onPress={() => h.step(x.exKey, r.s, r.step)} style={({ pressed }) => [s.step, { backgroundColor: pressed ? p.border : p.surface2 }]}><Text style={[s.stepText, { color: p.text }]}>+</Text></Pressable>
                     </View>
                     {r.weight && cell && (
                       <View style={[s.wcell, { borderColor: isTop ? p.signal : p.border2, backgroundColor: p.surface }]}>
@@ -744,7 +746,7 @@ function Move({ x, p, inBlock, last, open, f, fv, h }: MoveProps) {
                 style={[s.winput, { borderColor: logged ? p.run : p.border2, backgroundColor: p.surface, color: p.text }]} />
               <Text style={[s.wunit, { color: p.muted }]}>{load.unit}</Text>
               {reuse && (
-                <Pressable testID={'sheet-reuse-' + x.exKey} accessibilityRole="button" onPress={() => h.reuse(x.exKey, reuse.value)} style={[s.reuse, { backgroundColor: reuse.stale ? 'transparent' : p.surface2, borderColor: p.border2 }, reuse.stale && { borderStyle: 'dashed' }]}>
+                <Pressable testID={'sheet-reuse-' + x.exKey} accessibilityRole="button" onPress={() => h.reuse(x.exKey, reuse.value)} style={({ pressed }) => [s.reuse, { backgroundColor: reuse.stale ? 'transparent' : p.surface2, borderColor: p.border2 }, reuse.stale && { borderStyle: 'dashed' }, pressed && { backgroundColor: p.border }]}>
                   <Text style={[s.reuseIco, { color: reuse.stale ? p.muted : p.signal }]}>↺</Text>
                   <View><Text style={[s.reuseTxt, { color: reuse.stale ? p.muted : p.text }]}>{reuse.text}</Text><Text style={[s.reuseRec, { color: p.muted }]}>{reuse.rec}</Text></View>
                 </Pressable>
@@ -753,12 +755,12 @@ function Move({ x, p, inBlock, last, open, f, fv, h }: MoveProps) {
           )}
           {load && load.warn && <View style={[s.warn, { borderTopColor: p.border2 }]}><Text style={[s.warnTxt, { color: p.muted }]}>△</Text><Text style={[s.warnTxt, { flex: 1, color: p.muted }]}>{load.warn}</Text></View>}
           {load && load.fill && open && (
-            <Pressable testID={'sheet-fill-' + x.exKey} accessibilityRole="button" onPress={() => h.fill(x.exKey, load.fill!.value)} style={[s.reuse, s.fill, { backgroundColor: load.fill.stale ? 'transparent' : p.surface2, borderColor: p.border2 }, load.fill.stale && { borderStyle: 'dashed' }]}>
+            <Pressable testID={'sheet-fill-' + x.exKey} accessibilityRole="button" onPress={() => h.fill(x.exKey, load.fill!.value)} style={({ pressed }) => [s.reuse, s.fill, { backgroundColor: load.fill!.stale ? 'transparent' : p.surface2, borderColor: p.border2 }, load.fill!.stale && { borderStyle: 'dashed' }, pressed && { backgroundColor: p.border }]}>
               <Text style={[s.reuseIco, { color: load.fill.stale ? p.muted : p.signal }]}>↺</Text>
               <View><Text style={[s.reuseTxt, { color: load.fill.stale ? p.muted : p.text }]}>{load.fill.text}</Text><Text style={[s.reuseRec, { color: p.muted }]}>{load.fill.rec}</Text></View>
             </Pressable>
           )}
-          <Pressable testID={'sheet-log-' + x.exKey} accessibilityRole="button" onPress={() => h.log(x)} style={[s.logBtn, { backgroundColor: p.signal }]}><Text style={[s.logBtnText, { color: p.onSignal }]}>Log</Text></Pressable>
+          <Pressable testID={'sheet-log-' + x.exKey} accessibilityRole="button" onPress={() => h.log(x)} style={({ pressed }) => [s.logBtn, { backgroundColor: pressed ? dimmed(p.signal) : p.signal }, pressed && { transform: [{ scale: SINK.log }] }]}><Text style={[s.logBtnText, { color: p.onSignal }]}>Log</Text></Pressable>
         </View>
       )}
     </View>

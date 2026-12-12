@@ -24,7 +24,8 @@
 // iOS lays each text one device pixel taller than its lines (read from the pixels of both apps: a card of two texts
 // stood two pixels taller than today's, one of three texts three), so each text that stacks gives that pixel back (PX).
 import { useRef, useState } from 'react';
-import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { PixelRatio, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 

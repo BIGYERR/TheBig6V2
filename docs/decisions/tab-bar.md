@@ -210,3 +210,52 @@ The bottom tab bar (`nav.tabbar`, `frontends/app/src/legacy/src/css/shell.css`),
   1.0.0's lane, with no version of its own.
 - **What deliberately does not change:** which tab a tap opens, the two refusals, the words, the bar's place.
 - **Before it is built:** which of today's 38 press styles have a counterpart in the Expo app is measured first.
+
+## D266 in the Expo app: built (Mario, 2026-12-12)
+
+- **Date:** 2026-12-12 (`chat/liquid-tab`). **Ruled by:** D266, carried unchanged (no new D-code). The scope of item
+  3 by Mario on the measure, "Add them too" (the Expo buttons that showed nothing on a press take today's press as
+  well as the timing). Mario picked the bump, "1.1.0". **Shipped:** v1.1.0 (Minor), `chat/liquid-tab`; his phone not yet seen.
+- **The measure** (`tests/measure/native-tab-bar_presses.md`, read on 1.0.0): today holds 42 press rules (D266
+  counted 38 at v0.252.0). The Expo app has 146 `Pressable`s: 25 scale on a press, 6 tint or dim, 115 show nothing,
+  and every press there snaps (no timing anywhere). About 13 of today's rules had an Expo control that already
+  pressed; about 20 had one that showed nothing (the session sheet's and the deck's Log, swap, skip, steppers and
+  reuse, Mark done, the sheet's foot, Save as new max, What is RPE?, the program card, its actions and its copy
+  button, This Week's card button); the rest timer's 4 and the update banner's 1 have no Expo control.
+- **What changes (the Expo app only):**
+  1. **One pill glides** (`frontends/native/src/tab-bar/glide.ts`, `TabGlide.tsx`): D266 item 1's numbers, the
+     springs stepped at 1/240 s within frames of at most 0.05 s, the pill at rest within 0.2 of its target under 2 a
+     second, as today's `installTabGlide`. The tab's own ground is gone; each tab draws a muted face and a signal face
+     over it at the tab's share of the pill (a straight mix of the two colours, as today's), the signal face hidden
+     from VoiceOver and the tab read by its label. The pill is drawn in the bar under the tabs, and the tabs stand
+     over it (the simulator showed a pill drawn behind the bar's own ground, which hid it).
+  2. **The drag** (item 2): a capture on a box around the bar grabs the pill once a finger has moved more than 8
+     along it and keeps the gesture to its end; the release presses the tab it lands on through that tab's own
+     `onPress` (the path a tap takes, so a refusal still speaks), then the pill aims at the tab that is on. A grab
+     cancels the tab's own press, so no tap needs swallowing (today's 400 ms swallow has no counterpart).
+  3. **Every press shows** (item 3): `press-feel/Pressable.tsx` stands in for React Native's in each file whose
+     controls scale on a press: a scale sinks over 100 ms and springs back over 340 ms on today's curves, and a tint
+     shows at once, as before; a style that does not scale draws React Native's own. The 27 controls that showed
+     nothing take today's press (`press-feel/press.ts` SINK, `--signal-press`, brightness 0.92); a tab's icon sinks to
+     0.84.
+  4. **Reduce Motion** (item 4): the pill is put on its tab at once, the presses set at once.
+- **Readings, his to overrule:** This Week's presses (`.tw-btn`, `.tw-hurt`, D276 on) snap today and take the timing
+  here, like every other press; the Expo app's own presses with no rule today (the Profile page's two, the watch's,
+  the mile nudge's, the live bar's) take the timing too; on a deck card the swap and skip only sink (deck.css outranks
+  the press's tint today); the deck's card level acts (Skip all, swap, undo) have no press today and take none. Item 5
+  (a bar that was hidden) has no case: the Expo bar is never hidden, and a new layout puts the pill on its tab at once.
+- **The look** (iPhone 17 Pro simulator, a fresh store, beside `docs/design/tab-feel.html` on After and Fluid in its
+  Safari, both read from their frames): the pill stretches toward the tab, thins, rests with a small overshoot, and
+  the colours pass by share, as the prototype's; Programs to Profile rests 0.517 s after it starts, where the
+  prototype says 0.51 s. A drag carries the pill under the finger, a little taller, stretches it past the bar's end
+  and puts it back on the tab let go on; a tap and a drag onto This Week with no program show the refusal, and the
+  pill stays where it was. One difference: a tap onto a screen holds the simulator's frames for about 0.13 s while
+  that screen is drawn (every tab draws its screen afresh), so the glide is first seen about a third of its way. The
+  prototype draws no screens. This is the screens' cost, not the pill's; it is his phone's to show.
+- **What deliberately does not change:** which tab a tap opens, the two refusals and their words, the bar's place
+  and look (D263), every screen's and sheet's own motion.
+- **Expected values:** D266's own, on its test bar of four tabs 90 wide at 6, 96, 186 and 276, typed in the head of
+  `tests/unit/native-tab-bar.test.ts`.
+- **Tests:** `tests/unit/native-tab-bar.test.ts` (the model's functions, the press styles, the wiring by rule), red
+  on 1.0.0 by construction (`frontends/native/src/tab-bar/glide.ts` and `press-feel/press.ts` are not in it). The
+  break list `tests/measure/native-tab-bar_breaks.mjs`.

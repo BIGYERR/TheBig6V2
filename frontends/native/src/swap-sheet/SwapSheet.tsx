@@ -8,7 +8,8 @@
 // It writes nothing itself: a pick is handed to the deck, which swaps the lift (deck-writes.ts swapMove) and draws
 // the day again while the sheet slides away, as today's closes its sheet and draws the card under it.
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
