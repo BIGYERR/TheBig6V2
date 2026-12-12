@@ -44,8 +44,8 @@ const BUGS = N + 'bugs/Bugs.tsx', ROWS = N + 'bugs/rows.tsx', ENGINE = N + 'Engi
 
 const READ_LOOK = "try { const v = store.get(THEME_KEY); return v === 'day' || v === 'night' ? v : 'auto'; } catch { return 'auto'; }";
 const FACE = "return look === 'auto' ? (phoneDark ? 'night' : 'day') : look;";
-const NAME = "return NEXT_KIND + '-' + at.getFullYear() + '-' + p2(at.getMonth() + 1) + '-' + p2(at.getDate()) + '.json';";
-const SNAP = "return { ...takeBackup(store, version, now), kind: NEXT_KIND };";
+const NAME = "return BACKUP_KIND + '-' + at.getFullYear() + '-' + p2(at.getMonth() + 1) + '-' + p2(at.getDate()) + '.json';";
+const SNAP = "return takeBackup(store, version, now);";
 const OWN = "if (!f || typeof f !== 'object' || Array.isArray(f) || (f as { kind?: unknown }).kind !== NEXT_KIND) return text;";
 const AS = "return JSON.stringify({ ...(f as object), kind: BACKUP_KIND });";
 const MSG_BAD = "if (!r.ok) return r.why === 'newer' ? 'This backup is from a newer app. Update the app first.' : 'That file is not an Asylum backup.';";
@@ -55,7 +55,7 @@ const CHOOSE_READ = "const read: BackupRead = text === null ? { ok: false, why: 
 const CHOOSE_PEND = "  block.pending = read.ok ? read.data : null;\n  block.message = backupMessage(read);";
 const CANCEL = "  block.pending = null;\n  block.message = '';";
 const FIRST = "return storedProgram(store) ? 'week' : 'home';";
-const CTX = "build: versionLabel(a.version), time: a.time, ua: 'IA Next; iOS ' + a.os + '; ' + a.engine + '; ' + a.swift,";
+const CTX = "build: versionLabel(a.version), time: a.time, ua: 'The Asylum; iOS ' + a.os + '; ' + a.engine + '; ' + a.swift,";
 const CTX2 = "width: a.width, height: a.height, standalone: true, url: APP_ID, program: a.program, week: a.week,";
 const FIRST_SCREEN = "  if (tab !== 'week') pickActive(store);";
 const SET_LOOK = "try { if (look === 'day' || look === 'night') store.set(THEME_KEY, look); else store.remove(THEME_KEY); } catch { /* as the page */ }";
@@ -87,14 +87,14 @@ const BREAKS = [
   [WR, "a tap on Auto leaves the key", SET_LOOK, "try { if (look === 'day' || look === 'night') store.set(THEME_KEY, look); } catch { /* as the page */ }"],
   [WR, "a store that refuses the look throws", SET_LOOK, "if (look === 'day' || look === 'night') store.set(THEME_KEY, look); else store.remove(THEME_KEY);"],
   // ── The file saved ──
-  [SC, "the beta saves under today's kind", "export const NEXT_KIND = 'asylum-next-backup';", "export const NEXT_KIND = 'asylum-backup';"],
+  [SC, "IA Next's kind is taken for today's (D348: both are read)", "export const NEXT_KIND = 'asylum-next-backup';", "export const NEXT_KIND = 'asylum-backup';"],
   [SC, "the beta's kind is another word", "export const NEXT_KIND = 'asylum-next-backup';", "export const NEXT_KIND = 'asylum-next';"],
-  [SC, "the file's name carries the day in UTC", NAME, "return NEXT_KIND + '-' + at.toISOString().slice(0, 10) + '.json';"],
-  [SC, "the file's name does not pad its month", NAME, "return NEXT_KIND + '-' + at.getFullYear() + '-' + (at.getMonth() + 1) + '-' + p2(at.getDate()) + '.json';"],
-  [SC, "the file's name counts months from zero", NAME, "return NEXT_KIND + '-' + at.getFullYear() + '-' + p2(at.getMonth()) + '-' + p2(at.getDate()) + '.json';"],
-  [SC, "the file's name is today's", NAME, "return 'asylum-backup-' + at.getFullYear() + '-' + p2(at.getMonth() + 1) + '-' + p2(at.getDate()) + '.json';"],
-  [SC, "the snapshot keeps core's kind", SNAP, "return takeBackup(store, version, now);"],
-  [SC, "the snapshot puts its kind last", SNAP, "const { kind: _k, ...rest } = takeBackup(store, version, now); return { ...rest, kind: NEXT_KIND } as BackupFile;"],
+  [SC, "the file's name carries the day in UTC", NAME, "return BACKUP_KIND + '-' + at.toISOString().slice(0, 10) + '.json';"],
+  [SC, "the file's name does not pad its month", NAME, "return BACKUP_KIND + '-' + at.getFullYear() + '-' + (at.getMonth() + 1) + '-' + p2(at.getDate()) + '.json';"],
+  [SC, "the file's name counts months from zero", NAME, "return BACKUP_KIND + '-' + at.getFullYear() + '-' + p2(at.getMonth()) + '-' + p2(at.getDate()) + '.json';"],
+  [SC, "the file's name is IA Next's (D348: today's)", NAME, "return NEXT_KIND + '-' + at.getFullYear() + '-' + p2(at.getMonth() + 1) + '-' + p2(at.getDate()) + '.json';"],
+  [SC, "the snapshot carries IA Next's kind (D348: today's)", SNAP, "return { ...takeBackup(store, version, now), kind: NEXT_KIND };"],
+  [SC, "the snapshot puts its kind last", SNAP, "const { kind: _k, ...rest } = takeBackup(store, version, now); return { ...rest, kind: BACKUP_KIND } as BackupFile;"],
   [WR, "a save reads the clock's zero for its instant", SAVE_SNAP, "const snap = backupSnapshot(store, version, 0);"],
   [WR, "a phone with no program saves a file", SAVE_EMPTY, ""],
   [WR, "a phone with one program saves nothing", SAVE_EMPTY, "if (backupProgramCount(snap.data['ia_programs']) < 2) return { how: 'empty', toast: BACKUP_TOASTS.empty };"],
@@ -178,14 +178,14 @@ const BREAKS = [
   [WR, "every send says sent", SEND_END, "  form.sending = false;\n  if (outcome === 'sent') form.text = '';\n  form.status = BUG_STATUS.sent;\n  draw();"],
   [WR, "a report filed raises no toast", SEND_TOAST, "return null;"],
   [WR, "a report that failed raises the toast", SEND_TOAST, "return BUG_SENT_TOAST;"],
-  [SC, "the context's build carries no v", CTX, "build: a.version, time: a.time, ua: 'IA Next; iOS ' + a.os + '; ' + a.engine + '; ' + a.swift,"],
-  [SC, "the context does not name iOS", CTX, "build: versionLabel(a.version), time: a.time, ua: 'IA Next; ' + a.engine + '; ' + a.swift,"],
-  [SC, "the context does not say whether Swift answered", CTX, "build: versionLabel(a.version), time: a.time, ua: 'IA Next; iOS ' + a.os + '; ' + a.engine,"],
+  [SC, "the context's build carries no v", CTX, "build: a.version, time: a.time, ua: 'The Asylum; iOS ' + a.os + '; ' + a.engine + '; ' + a.swift,"],
+  [SC, "the context does not name iOS", CTX, "build: versionLabel(a.version), time: a.time, ua: 'The Asylum; ' + a.engine + '; ' + a.swift,"],
+  [SC, "the context does not say whether Swift answered", CTX, "build: versionLabel(a.version), time: a.time, ua: 'The Asylum; iOS ' + a.os + '; ' + a.engine,"],
   [SC, "the context says it runs in a browser's tab", CTX2, "width: a.width, height: a.height, standalone: false, url: APP_ID, program: a.program, week: a.week,"],
   [SC, "the context names no program", CTX2, "width: a.width, height: a.height, standalone: true, url: APP_ID, program: null, week: a.week,"],
   [SC, "the context swaps the window's sides", CTX2, "width: a.height, height: a.width, standalone: true, url: APP_ID, program: a.program, week: a.week,"],
   [SC, "the context's week is always the first", CTX2, "width: a.width, height: a.height, standalone: true, url: APP_ID, program: a.program, week: 1,"],
-  [SC, "the app's id is today's", "export const APP_ID = 'com.bigyerr.ironasylum.next';", "export const APP_ID = 'com.bigyerr.ironasylum';"],
+  [SC, "the app's id is the beta's (D347: The Asylum's)", "export const APP_ID = 'com.bigyerr.ironasylum';", "export const APP_ID = 'com.bigyerr.ironasylum.next';"],
   [MODEL, "the model's report goes to another address", "export const BUG_FORM_URL = 'https://api.web3forms.com/submit';", "export const BUG_FORM_URL = 'https://api.web3forms.com/send';"],
   [MODEL, "the model calls a refusal sent", "return r.ok && j && (j as { success?: unknown }).success ? 'sent' : 'failed';", "return r.ok ? 'sent' : 'failed';"],
   [MODEL, "the model's subject is another", "subject: 'The Asylum — Bug Report'", "subject: 'The Asylum Next — Bug Report'"],
@@ -197,7 +197,7 @@ const BREAKS = [
   [SC, "the look's note is another", "lookNote: 'Auto follows your phone.',", "lookNote: 'Auto follows the phone.',"],
   [SC, "Your data's note is another", "dataNote: 'Your logs live on this phone. Save a backup to keep them safe or move them to a new phone.',", "dataNote: 'Your logs live in this app. Save a backup to keep them safe.',"],
   [SC, "Load it says Load", "loadIt: 'Load it',", "loadIt: 'Load',"],
-  [SC, "D289's words are gone", "export const OWN_COPY = 'Sets you log here stay in this app. Today\\'s app does not see them. Loading a backup replaces everything here.';", "export const OWN_COPY = '';"],
+  [SC, "D289's words are back in the words (D348: gone)", "export const NEXT_KIND = 'asylum-next-backup';", "export const NEXT_KIND = 'asylum-next-backup';\nexport const OWN_COPY = 'Sets you log here stay in this app.';"],
   [SC, "the build's label carries no v", "export const buildLabel = (version: string): string => BUGS_WORDS.build + versionLabel(version);", "export const buildLabel = (version: string): string => BUGS_WORDS.build + version;"],
   // ── The screen: the bug report ──
   [BUGS, "the report's button takes a tap while a report is out", "disabled={form.sending} onPress={send}", "onPress={send}"],
@@ -225,7 +225,7 @@ const BREAKS = [
   [BUGS, "a refused load's toast is not spoken", "    if (r.toast) say(r.toast);\n", ""],
   [BUGS, "the question is up with no file waiting", "{block.pending && (", "{(block.pending || true) && ("],
   [BUGS, "the line under Your data is not drawn", "<Note id=\"backup-msg\" palette={p}>{block.message}</Note>", "<Note id=\"backup-msg\" palette={p}>{''}</Note>"],
-  [BUGS, "D289's words are not drawn", "          <Note id=\"backup-own-copy\" palette={p}>{OWN_COPY}</Note>\n", ""],
+  [BUGS, "D289's words are drawn again (D348: gone)", "          <Note palette={p}>{W.dataNote}</Note>\n", "          <Note palette={p}>{W.dataNote}</Note>\n          <Note id=\"backup-own-copy\" palette={p}>{W.dataNote}</Note>\n"],
   [BUGS, "Cancel loads the file", "<Opt id=\"backup-cancel\" label={W.cancel} palette={p} onPress={cancel} />", "<Opt id=\"backup-cancel\" label={W.cancel} palette={p} onPress={tapLoadIt} />"],
   // ── The screen: Look, the label, the order, the sizes ──
   [BUGS, "Day is drawn on under every look", "on={look === 'day'}", "on"],

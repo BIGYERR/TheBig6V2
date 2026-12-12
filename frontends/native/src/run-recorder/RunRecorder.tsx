@@ -24,7 +24,7 @@ import {
 import { BUTTON_LABEL, RECORDER_COPY } from './run-recorder-model';
 
 /** The app's name over the system's question, as today's confirm() carries the app's own. */
-export const ASK_TITLE = 'IA Next';
+export const ASK_TITLE = 'The Asylum';
 
 export interface RunRecorderProps {
   palette: Palette;

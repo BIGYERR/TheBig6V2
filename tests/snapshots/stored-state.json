@@ -729,7 +729,7 @@
       }
     },
     "a backup loaded on an empty phone": {
-      "backupBytes": 115407,
+      "backupBytes": 115405,
       "after": {
         "keys": {
           "ia_active": {

@@ -348,9 +348,14 @@ export class TwoDecks {
   /** A skip or its undo (deck.ts act): today's handlers, each redrawing the cards; the beta's, then its own redraw. */
   edit(a: CardAct, off: boolean): void {
     this.tap((off ? 'a skip' : 'a put back') + ' of ' + J(a), () => {
-      if (a.kind === 'exercise') this.page(`${off ? 'skipExercise' : 'unskipExercise'}(${J(a.name)});`);
-      else if (a.kind === 'round') this.page(`${off ? 'skipSuperset' : 'unskipSuperset'}(${a.secIdx});`);
-      else for (const n of a.names) this.page(`${off ? 'skipExercise' : 'unskipExercise'}(${J(n)});`);
+      // The bare page redraws through the session sheet's draw, which spends the stale warning afresh; the app's
+      // deck redraws and keeps it. The marks are put back, as around a swap (found by the cutover's rehearsal: a
+      // pill that names another program lost the name on the page's side after a skip).
+      this.redrawn(() => {
+        if (a.kind === 'exercise') this.page(`${off ? 'skipExercise' : 'unskipExercise'}(${J(a.name)});`);
+        else if (a.kind === 'round') this.page(`${off ? 'skipSuperset' : 'unskipSuperset'}(${a.secIdx});`);
+        else for (const n of a.names) this.page(`${off ? 'skipExercise' : 'unskipExercise'}(${J(n)});`);
+      });
       this.pagePlace();
     }, () => {
       // The page raises a toast for each name; the beta shows the last, as the page's one toast line does.

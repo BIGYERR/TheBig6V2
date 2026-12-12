@@ -2,7 +2,7 @@
   "name": "ia-native",
   "version": "0.0.0",
   "private": true,
-  "description": "Iron Asylum in React Native (MIGRATION.md phase 2): an Expo app beside today's frontends/app, with its own bundle id (com.bigyerr.ironasylum.next) so both sit on the phone. Its version is core's (app.config.js reads core/src/version.ts), never this file's.",
+  "description": "Iron Asylum in React Native (MIGRATION.md phase 2): the Expo app, The Asylum from the cutover (D347): today's bundle id, com.bigyerr.ironasylum, so it installs over the Cordova app as an update. Its version is core's (app.config.js reads core/src/version.ts), never this file's.",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",

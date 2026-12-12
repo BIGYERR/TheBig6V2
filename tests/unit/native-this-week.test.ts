@@ -105,6 +105,20 @@ describe('native This Week: what writes, and drawn with Expo SDK 58\'s own packa
   // Mario's phone, IA Next build 105: after Friday (its lift skipped, the dumbbell broken, D284) Saturday's dumbbell
   // stayed broken, its lift on. The lift card is one view kept across the days, and react-native-svg leaves a group
   // as it last stood when its transform is taken away. So a mark states its transform in both cases.
+  // Found by the cutover's rehearsal (Post-v0.263.0): the last title of a race program read "Race…". Today's title
+  // is one line and is never cut (week-view.css .tw-title: width 240, white-space nowrap, no overflow rule), so a
+  // title wider than its cell runs on into the strip's 150 of padding. Typed by hand: 240 - 20 + 150 = 370.
+  test('a week title is one line and is not cut to its cell: its box runs to the end of the strip\'s padding', () => {
+    const screen = readFileSync(join(dir, 'ThisWeek.tsx'), 'utf8');
+    const css = readFileSync(join(REPO, 'frontends/app/src/app/screens/week-view/week-view.css'), 'utf8');
+    assert.ok(css.includes('.tw-title{flex:none;width:240px;') && css.includes('white-space:nowrap;cursor:pointer;'), 'today\'s rule');
+    assert.ok(css.includes('.tw-strip{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 150px 0 0;'), 'today\'s padding');
+    assert.ok(screen.includes('const STRIP_PAD = 150;'));
+    assert.ok(screen.includes('  title: { width: TITLE_W, paddingVertical: 4, paddingLeft: 20 },'));
+    assert.ok(screen.includes('  titleText: { width: TITLE_W - 20 + STRIP_PAD, fontFamily: DISPLAY, fontSize: 56,'));
+    assert.ok(screen.includes('<Text numberOfLines={1} style={[s.titleText, { color: isOn(t) ? p.text : \'rgba(\' + p.inkRgb + \',0.11)\' }]}>{t.title}</Text>'));
+  });
+
   test('a mark that turns is handed a transform in each case, never none: a kept view stands as it last stood', () => {
     const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
     const drawn = files.filter((f) => f.endsWith('.tsx')).map((f) => strip(readFileSync(join(dir, f), 'utf8'))).join('\n');

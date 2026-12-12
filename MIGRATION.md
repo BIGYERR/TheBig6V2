@@ -487,7 +487,18 @@ Each phase starts only on Mario's GO, one phase step per session.
   could not count: the beta now stores three keys today's app never wrote (`ia_watch`, `ia_watch_invite`,
   `ia_run_day`) and a log entry's `run_gps`, so from the cutover every backup the Expo app saves under today's kind
   holds them, and decision 22's test loads them into today's page beside the two it names.
-- **Next:** the cutover (phase 5), on Mario's GO for the rehearsal. Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+- **Phase 5, the cutover's build and its rehearsal (v1.0.0, `chat/cutover`, 2026-12-12), not yet merged.** Built
+  as decisions 1, 20, 21 and 22 rule (D347, D348, D349): the Expo app is `com.bigyerr.ironasylum`, The Asylum, with
+  today's icon; the Expo lane uploads to The Asylum's record with today's seven secrets; today's lane skips on
+  every run; the app saves today's kind of backup. Decision 22's test is written and was red first. **Step 1, the
+  rehearsal, on his backup** (`tests/measure/cutover_rehearsal-run.md`): 252 steps of every walker, 0 differences
+  between the apps; on the simulator the Expo build installed over the Cordova build with the web view's storage
+  untouched, 36 of 36 keys loaded and saved back equal, the recorder's list holding the Cordova app's runs. Two
+  faults found and fixed (a walker's skip step; the title cut to "Race…"). The build number question (decision
+  20's measure left it open): Apple's TN2420 says an iOS build number is unique inside one version's train only.
+  **Left:** Mario's hands, step 2 (the engine check on his phone), his second GO, step 3 (the merge), step 4 (the
+  seven days).
+- **Next:** Mario's hands and his second GO for the move (phase 5 step 3). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its

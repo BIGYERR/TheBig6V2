@@ -9,11 +9,10 @@ import { WATCH_SOURCE } from '@ia/core';
 import { WATCH_WINDOW_DAYS } from './watch-read';
 
 /**
- * The app as Health lists it under Privacy, Apps: this build's own name (app.config.js), which a test holds equal
- * to the config's. Every other line says The Asylum, the product's voice; the tap path has to name the row that is
- * there.
+ * The app as Health lists it under Privacy, Apps: the app's own name (app.config.js), which a test holds equal
+ * to the config's: The Asylum from the cutover (D347). The tap path has to name the row that is there.
  */
-export const APP_NAME = 'IA Next';
+export const APP_NAME = 'The Asylum';
 
 /** The watch the setup is built for: COROS alone, until another is checked on a phone. `source` is its app's name in Health. */
 export const SETUP_WATCH = { name: 'COROS', source: WATCH_SOURCE, via: 'Through Apple Health' } as const;

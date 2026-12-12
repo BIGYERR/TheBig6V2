@@ -15,7 +15,7 @@ import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { bugContextText } from '../../frontends/native/src/bugs/bug-report-model.ts';
 import {
-  APP_ID, BUGS_WORDS, NEXT_KIND, OWN_COPY, asTodays, backupFileName, backupMessage, backupSnapshot, betaContext, buildLabel, cancelLoad, choose, firstTab,
+  APP_ID, BUGS_WORDS, NEXT_KIND, asTodays, backupFileName, backupMessage, backupSnapshot, betaContext, buildLabel, cancelLoad, choose, firstTab,
   lookFace, newDataBlock, readBackup, readLook,
 } from '../../frontends/native/src/bugs/bugs-screen.ts';
 import { BACKUP_TOASTS, applyBackup, firstScreen, loadIt, newBugForm, saveBackup, sendBug, setLook } from '../../frontends/native/src/bugs/bugs-writes.ts';
@@ -81,8 +81,11 @@ describe('native Bugs tab: the words', () => {
     assert.ok(/\.input-field,[^{]*\{border-radius:var\(--r-field\);\}/.test(look), 'look.css rounds the field');
     assert.ok(today.includes('style="padding:16px 20px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:40px"'));
   });
-  test('D289\'s words stand under Your data, and the build\'s label is today\'s', () => {
-    assert.equal(OWN_COPY, 'Sets you log here stay in this app. Today\'s app does not see them. Loading a backup replaces everything here.');
+  test('D289\'s words went at the cutover (D348), and the build\'s label is today\'s', () => {
+    for (const f of ['bugs-screen.ts', 'Bugs.tsx']) {
+      const text = readFileSync(join(REPO, 'frontends/native/src/bugs', f), 'utf8');
+      assert.doesNotMatch(text, /OWN_COPY|backup-own-copy|Sets you log here stay in this app/, f);
+    }
     assert.equal(buildLabel('0.263.0'), 'Build v0.263.0');
     assert.equal(buildLabel('239'), 'Build v0.239.0');
   });
@@ -126,26 +129,26 @@ describe('native Bugs tab: Look (D261)', () => {
   });
 });
 
-describe('native Bugs tab: the file the beta saves (D264, D297)', () => {
-  test('its kind is the beta\'s own, and its name carries it with the phone\'s local date', () => {
+describe('native Bugs tab: the file the app saves (D264, D348)', () => {
+  test('its kind is today\'s, and its name carries it with the phone\'s local date; the kind IA Next saved is kept to read', () => {
     assert.equal(NEXT_KIND, 'asylum-next-backup');
-    assert.equal(backupFileName(new Date(2026, 10, 27, 0, 0, 0)), 'asylum-next-backup-2026-11-27.json');
-    assert.equal(backupFileName(new Date(2026, 10, 27, 23, 59, 59)), 'asylum-next-backup-2026-11-27.json');
-    assert.equal(backupFileName(new Date(2027, 0, 5, 12, 0, 0)), 'asylum-next-backup-2027-01-05.json');
+    assert.equal(backupFileName(new Date(2026, 10, 27, 0, 0, 0)), 'asylum-backup-2026-11-27.json');
+    assert.equal(backupFileName(new Date(2026, 10, 27, 23, 59, 59)), 'asylum-backup-2026-11-27.json');
+    assert.equal(backupFileName(new Date(2027, 0, 5, 12, 0, 0)), 'asylum-backup-2027-01-05.json');
     // Late on the 27th in New York is already the 28th in UTC: the name is the day the athlete saw.
-    assert.equal(backupFileName(new Date('2026-11-28T03:30:00.000Z')), 'asylum-next-backup-2026-11-27.json');
+    assert.equal(backupFileName(new Date('2026-11-28T03:30:00.000Z')), 'asylum-backup-2026-11-27.json');
   });
   test('it holds every ia_ key as stored, in name order, the release and the instant; no other key', () => {
     const s = memoryStore({ ia_programs: PROGS, zeta: 'no', ia_active: 'P1', ia_theme: 'night', other: 'x' });
     assert.deepStrictEqual(backupSnapshot(s, '0.263.0', Date.parse('2026-11-27T17:00:00.000Z')),
-      { kind: 'asylum-next-backup', format: 1, version: '0.263.0', made: '2026-11-27T17:00:00.000Z', data: { ia_active: 'P1', ia_programs: PROGS, ia_theme: 'night' } });
-    assert.equal(J(backupSnapshot(s, '0.263.0', 0)), '{"kind":"asylum-next-backup","format":1,"version":"0.263.0","made":"1970-01-01T00:00:00.000Z","data":{"ia_active":"P1","ia_programs":' + J(PROGS) + ',"ia_theme":"night"}}');
+      { kind: 'asylum-backup', format: 1, version: '0.263.0', made: '2026-11-27T17:00:00.000Z', data: { ia_active: 'P1', ia_programs: PROGS, ia_theme: 'night' } });
+    assert.equal(J(backupSnapshot(s, '0.263.0', 0)), '{"kind":"asylum-backup","format":1,"version":"0.263.0","made":"1970-01-01T00:00:00.000Z","data":{"ia_active":"P1","ia_programs":' + J(PROGS) + ',"ia_theme":"night"}}');
   });
   test('a save hands back the file\'s name and text and stores nothing; a phone with no program saves nothing and says so', () => {
     const s = memoryStore({ ia_programs: PROGS, ia_active: 'P1' });
     const before = contents(s);
     const r = saveBackup(s, '0.263.0', new Date('2026-11-27T17:00:00.000Z'));
-    assert.deepStrictEqual(r, { how: 'file', name: 'asylum-next-backup-2026-11-27.json', text: '{"kind":"asylum-next-backup","format":1,"version":"0.263.0","made":"2026-11-27T17:00:00.000Z","data":{"ia_active":"P1","ia_programs":' + J(PROGS) + '}}' });
+    assert.deepStrictEqual(r, { how: 'file', name: 'asylum-backup-2026-11-27.json', text: '{"kind":"asylum-backup","format":1,"version":"0.263.0","made":"2026-11-27T17:00:00.000Z","data":{"ia_active":"P1","ia_programs":' + J(PROGS) + '}}' });
     assert.deepStrictEqual(contents(s), before);
     for (const none of [{}, { ia_programs: '[]' }, { ia_programs: '{}' }, { ia_programs: 'nope' }, { ia_theme: 'night' }]) {
       assert.deepStrictEqual(saveBackup(memoryStore(none as Record<string, string>), '0.263.0', new Date(0)), { how: 'empty', toast: 'Nothing to back up yet.' }, J(none));
@@ -283,7 +286,6 @@ describe('native Bugs tab: the question, Cancel and Load it (D264, D287)', () =>
     assert.ok(bugs.includes('const r = loadIt(block, store);\n    if (r.toast) say(r.toast);\n    if (r.afresh) onAfresh(); else draw();'));
     assert.ok(bugs.includes('if (got.canceled || !got.assets[0]) return;'), 'a picker closed with no file shows nothing');
     assert.ok(bugs.includes('choose(block, text);\n      draw();'));
-    assert.ok(bugs.includes('<Note id="backup-own-copy" palette={p}>{OWN_COPY}</Note>'));
   });
 });
 
@@ -383,10 +385,10 @@ describe('native Bugs tab: the bug report', () => {
   const ctx = () => betaContext({ version: '0.263.0', time: '2026-11-27T17:00:00.000Z', os: '26.1', engine: 'Hermes', swift: 'Swift answers.', width: 402, height: 874, program: { name: 'ONE', goal: 'strength', id: 'P1' }, week: 3 });
   const ok = async () => ({ ok: true, json: async () => ({ success: true }) });
   test('its context is today\'s eight lines, naming the app where today\'s names the browser', () => {
-    assert.equal(APP_ID, 'com.bigyerr.ironasylum.next');
+    assert.equal(APP_ID, 'com.bigyerr.ironasylum');
     assert.equal(bugContextText(ctx()),
-      '\n\n— context —\nbuild: v0.263.0\ntime: 2026-11-27T17:00:00.000Z\nua: IA Next; iOS 26.1; Hermes; Swift answers.\nviewport: 402x874\nstandalone: yes\nurl: com.bigyerr.ironasylum.next\nprogram: ONE / goal strength / wk 3 / id P1');
-    assert.ok(bugContextText({ ...ctx(), program: null }).endsWith('\nurl: com.bigyerr.ironasylum.next\nprogram: none'));
+      '\n\n— context —\nbuild: v0.263.0\ntime: 2026-11-27T17:00:00.000Z\nua: The Asylum; iOS 26.1; Hermes; Swift answers.\nviewport: 402x874\nstandalone: yes\nurl: com.bigyerr.ironasylum\nprogram: ONE / goal strength / wk 3 / id P1');
+    assert.ok(bugContextText({ ...ctx(), program: null }).endsWith('\nurl: com.bigyerr.ironasylum\nprogram: none'));
   });
   test('nothing typed asks for it and sends nothing', async () => {
     for (const typed of ['', '   ', ' \n\t ']) {
@@ -466,7 +468,7 @@ describe('native Bugs tab: the screen, top to bottom, in today\'s sizes', () => 
     assert.deepStrictEqual([...pAt].sort((a, b) => a - b), pAt, 'in today\'s order');
     const order = [
       '<Row id="look-row" label={W.look}', 'id="look-auto"', 'id="look-day"', 'id="look-night"', '{W.lookNote}',
-      '<Row id="data-row" label={W.data}', '{W.dataNote}', 'id="backup-own-copy"', 'id="backup-save"', 'id="backup-load"', 'id="backup-msg"', 'id="backup-ask"',
+      '<Row id="data-row" label={W.data}', '{W.dataNote}', 'id="backup-save"', 'id="backup-load"', 'id="backup-msg"', 'id="backup-ask"',
       '<EngineCheck palette={p} state={engine} />', '{onRecorder && <RecorderRow palette={p} onOpen={onRecorder} />}', '<Text testID="bug-version" style={[s.version, { color: p.muted }]}>{buildLabel(VERSION)}</Text>'];
     const at = order.map((o) => bugs.indexOf(o));
     at.forEach((i, n) => assert.ok(i > turn, 'Settings draws ' + order[n]));

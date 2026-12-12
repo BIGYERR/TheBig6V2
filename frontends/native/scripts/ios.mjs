@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The Expo app's iOS builds (MIGRATION.md phase 2). Its bundle id (com.bigyerr.ironasylum.next) is not today's, and
-// nothing here reads, builds or signs today's app (frontends/app).
+// The Expo app's iOS builds. From the cutover (D347, docs/decisions/testflight.md) its bundle id is The Asylum's,
+// com.bigyerr.ironasylum. Nothing here reads, builds or signs the Cordova project (frontends/app).
 //
 //   node scripts/ios.mjs build     expo prebuild (ios/, generated, never committed; CocoaPods), then an unsigned Release
 //                                  build for the simulator with the JavaScript bundled in as Hermes bytecode: CI's
@@ -162,9 +162,12 @@ function build() {
   return { appPath, id: facts.id };
 }
 
+/** The one bundle id `sim` installs on the simulator: The Asylum's (D347). */
+const SIM_ID = 'com.bigyerr.ironasylum';
+
 function sim() {
   const { appPath, id } = build();
-  if (id !== 'com.bigyerr.ironasylum.next') fail('refusing to install a bundle id that is not the Expo app\'s');
+  if (id !== SIM_ID) fail('refusing to install a bundle id that is not the Expo app\'s');
   run('xcrun', ['simctl', 'install', 'booted', appPath]);
   run('xcrun', ['simctl', 'launch', 'booted', id]);
 }
@@ -285,7 +288,7 @@ function archive(signing) {
     '-workspace', join('ios', workspace), '-scheme', scheme, '-configuration', 'Release',
     '-destination', 'generic/platform=iOS', '-derivedDataPath', DERIVED, '-archivePath', archivePath,
     ...(signing ? [] : ['CODE_SIGNING_ALLOWED=NO']), 'archive',
-  ], `archive of IA Next ${label}, Release, any iOS device, ${signing ? 'signed' : 'unsigned'}`);
+  ], `archive of The Asylum ${label}, Release, any iOS device, ${signing ? 'signed' : 'unsigned'}`);
 
   const apps = join(archivePath, 'Products', 'Applications');
   const app = readdirSync(apps).find((f) => f.endsWith('.app'));
@@ -313,9 +316,9 @@ function release() {
   xcodebuild(upload ? 'xcodebuild-upload' : 'xcodebuild-export', [
     '-exportArchive', '-archivePath', archivePath, '-exportOptionsPlist', options, '-exportPath', join(out, 'export'),
     ...(auth.length ? ['-allowProvisioningUpdates', ...auth] : []),
-  ], upload ? `upload of IA Next ${label} to App Store Connect` : `export of IA Next ${label} as an .ipa`);
-  if (!upload) return console.log(`ios.mjs: IA Next ${label} exported: ${join(out, 'export')}`);
-  console.log(`ios.mjs: IA Next ${label} uploaded to App Store Connect; TestFlight offers it once processing ends.`);
+  ], upload ? `upload of The Asylum ${label} to App Store Connect` : `export of The Asylum ${label} as an .ipa`);
+  if (!upload) return console.log(`ios.mjs: The Asylum ${label} exported: ${join(out, 'export')}`);
+  console.log(`ios.mjs: The Asylum ${label} uploaded to App Store Connect; TestFlight offers it once processing ends.`);
   if (inActions) console.log(`::notice title=${NOTICE_TITLE}::testflight next ${label} uploaded`);
 }
 
@@ -323,5 +326,5 @@ if (cmd === 'build') build();
 else if (cmd === 'sim') sim();
 else if (cmd === 'archive') {
   const { archivePath, label } = archive(null);
-  console.log(`ios.mjs: IA Next ${label} archived unsigned: ${archivePath}`);
+  console.log(`ios.mjs: The Asylum ${label} archived unsigned: ${archivePath}`);
 } else release();

@@ -1,17 +1,18 @@
-// The Expo app's config (MIGRATION.md phase 2). Its own bundle id, com.bigyerr.ironasylum.next, so it installs beside
-// today's app (com.bigyerr.ironasylum, frontends/app/config.xml) and never replaces it before cutover. Its version is
+// The Expo app's config. From the cutover (MIGRATION.md phase 5; D347, docs/decisions/testflight.md) it is The Asylum:
+// today's bundle id, com.bigyerr.ironasylum (frontends/app/config.xml), so it installs over the Cordova app as an
+// update, with today's name and icon. Its version is
 // the release version in core/src/version.ts, read here and checked through tests/semver.js, so it never lags core.
 // tests/unit/native-shell.test.ts holds both.
 //
 // The build number is the version too, except in the TestFlight lane (D288, docs/decisions/testflight.md):
-// scripts/ios.mjs release hands in the beta's own count as IA_NEXT_BUILD (scripts/testflight.mjs), because a build goes
+// scripts/ios.mjs release hands in the lane's count as IA_NEXT_BUILD (scripts/testflight.mjs), because a build goes
 // up once and the version does not move when only this app changes. The widget target carries the same two numbers
 // (@bacons/apple-targets reads them from here), as App Store Connect asks of an extension.
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const SV = require('../../tests/semver.js');
 
-const BUNDLE_ID = 'com.bigyerr.ironasylum.next';
+const BUNDLE_ID = 'com.bigyerr.ironasylum';
 // What iOS shows on its Health sheet (D292 Amendment 3: we read runs only).
 const HEALTH_READ = 'The Asylum reads the runs your watch saves to Health, so they fill your run cards. It stays on this phone.';
 // App Store Connect refuses a build that links HealthKit and has no write string, whether or not the app writes
@@ -36,10 +37,10 @@ function laneBuild() {
 module.exports = () => {
   const version = coreVersion();
   return {
-    name: 'IA Next',
-    slug: 'iron-asylum-next',
+    name: 'The Asylum',
+    slug: 'iron-asylum',
     version,
-    // Today's icon with an orange band reading NEXT (scripts/make-icon.py), so the two apps are told apart.
+    // Today's icon, the repo root's apple-touch-icon.png byte for byte (D347; tests/unit/native-shell.test.ts).
     icon: './assets/icon.png',
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',

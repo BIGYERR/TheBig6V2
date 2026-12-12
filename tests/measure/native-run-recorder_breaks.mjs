@@ -230,7 +230,7 @@ const BREAKS = [
   [REC, 'the channel stays open after the screen', R_EFFECT, R_EFFECT.replace("      gps.quiet();\n", "")],
   [REC, 'location stays on after the screen', R_EFFECT, R_EFFECT.replace("      recorderGone(d);", "")],
   [REC, 'an answer after the screen is drawn', "draw: () => { if (shown.current) setDraws((n) => n + 1); },", "draw: () => { setDraws((n) => n + 1); },"],
-  [REC, 'the question stands under another name', "export const ASK_TITLE = 'IA Next';", "export const ASK_TITLE = 'The Asylum';"],
+  [REC, 'the question stands under another name', "export const ASK_TITLE = 'The Asylum';", "export const ASK_TITLE = 'IA Next';"],
   [REC, 'the question puts OK first', "[{ text: 'Cancel', style: 'cancel' }, { text: 'OK', onPress: yes }]", "[{ text: 'OK', onPress: yes }, { text: 'Cancel', style: 'cancel' }]"],
   [REC, 'Cancel deletes', "[{ text: 'Cancel', style: 'cancel' }, { text: 'OK', onPress: yes }]", "[{ text: 'Cancel', style: 'cancel', onPress: yes }, { text: 'OK' }]"],
   [REC, 'the shared run is written outside the cache', R_SHARE, R_SHARE.replace("new File(Paths.cache, fileName)", "new File(Paths.document, fileName)")],

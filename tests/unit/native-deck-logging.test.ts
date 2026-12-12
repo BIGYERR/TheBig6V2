@@ -421,16 +421,14 @@ describe('native deck logging: which files write', () => {
     assert.ok(deck.includes('if (calm || n < 2) {') && deck.includes('if (calm) return;'), 'neither plays under Reduce Motion');
   });
 
-  test('the toast and the Bugs line carry today\'s words and D289\'s', () => {
+  test('the toast carries today\'s words, and D289\'s Bugs line went at the cutover (D348)', () => {
     const app = readFileSync(join(REPO, 'frontends/native/src/App.tsx'), 'utf8');
     assert.ok(app.includes('}).start(onDone), 2200);') && app.includes("backgroundColor: p.run") && app.includes("color: '#0a0a0a'"), 'the toast: the run colour, ink type, 2.2 s');
     const writes = readFileSync(join(dir, 'deck-writes.ts'), 'utf8');
     for (const words of ["'Nothing to log here'", "' logged ✓'", "'Logged ✓'", "' is off today. Tap to put it back.'", "' is back on the card.'", "'Round is off today. Tap to put it back.'", "'Round is back on the card.'"]) assert.ok(writes.includes(words), words);
     // Mark the day done raises the completion pop-up where the toast stood (D179; tests/unit/native-pop-ups.test.ts).
     assert.ok(!readFileSync(join(dir, 'Deck.tsx'), 'utf8').includes("say('Done ✓');"), 'no toast stands in for the pop-up any more');
-    // D289's words stand under Your data on the Bugs tab, now drawn as today's (tests/unit/native-bugs-tab.test.ts).
-    const words = readFileSync(join(REPO, 'frontends/native/src/bugs/bugs-screen.ts'), 'utf8');
-    assert.ok(words.includes("export const OWN_COPY = 'Sets you log here stay in this app. Today\\'s app does not see them. Loading a backup replaces everything here.';"));
-    assert.ok(readFileSync(join(REPO, 'frontends/native/src/bugs/Bugs.tsx'), 'utf8').includes('<Note id="backup-own-copy" palette={p}>{OWN_COPY}</Note>'));
+    // D289's words stood under Your data until the cutover (D348; tests/unit/native-bugs-tab.test.ts holds them gone).
+    assert.ok(!readFileSync(join(REPO, 'frontends/native/src/bugs/Bugs.tsx'), 'utf8').includes('backup-own-copy'));
   });
 });

@@ -4,8 +4,9 @@
 //
 //   The bug report   bug-report-model.ts, a copy of today's held to the byte, and the context this app attaches.
 //   Look (D261)      the page's getTheme over this app's own store, and which palette the look draws.
-//   Your data        the page's backupFileName, readBackup and backupMessage (D264), with the file's kind this
-//                    app's own (D297 P-NEXTKIND, docs/decisions/data-backup.md): today's app turns the file away.
+//   Your data        the page's backupFileName, readBackup and backupMessage (D264). From the cutover the file it
+//                    saves is today's kind (D348 P-ONEKIND, docs/decisions/data-backup.md); the kind IA Next saved
+//                    under before it (D297) is still read.
 //   Engine (D286)    the row's words; the check itself is ../EngineCheck.tsx.
 import { versionLabel } from '@ia/core';
 import { BACKUP_KIND, readBackupText, takeBackup } from '@ia/core/engine/state-backup.ts';
@@ -48,8 +49,6 @@ export const PROFILE_WORDS = {
   report: 'Report a bug',
   testing: 'For testing',
 } as const;
-/** D289 (Mario, 2026-11-14): the beta logs into its own copy, and Bugs says so in words, until the cutover. */
-export const OWN_COPY = 'Sets you log here stay in this app. Today\'s app does not see them. Loading a backup replaces everything here.';
 
 /** The label under everything: the page's 'Build '+iaVersionLabel(IA_VERSION). */
 export const buildLabel = (version: string): string => BUGS_WORDS.build + versionLabel(version);
@@ -67,20 +66,20 @@ export function lookFace(look: Look, phoneDark: boolean): 'day' | 'night' {
 }
 
 // ── Your data (data-backup.ts) ──────────────────────────────────────────────────────────────────────────────────────
-/** D297: the kind this app saves under. Today's reader takes one kind, its own, and turns this one away. */
+/** D297: the kind IA Next saved under before the cutover. Nothing saves it now (D348); every file of it still loads. */
 export const NEXT_KIND = 'asylum-next-backup';
 const p2 = (n: number): string => String(n).padStart(2, '0');
-/** The page's backupFileName under this app's kind: the phone's local date, the day the athlete saw. */
+/** The page's backupFileName, under today's kind (D348): the phone's local date, the day the athlete saw. */
 export function backupFileName(at: Date): string {
-  return NEXT_KIND + '-' + at.getFullYear() + '-' + p2(at.getMonth() + 1) + '-' + p2(at.getDate()) + '.json';
+  return BACKUP_KIND + '-' + at.getFullYear() + '-' + p2(at.getMonth() + 1) + '-' + p2(at.getDate()) + '.json';
 }
-/** The page's backupSnapshot: core's file of every ia_ key as stored, with the kind this app's own. */
+/** The page's backupSnapshot: core's file of every ia_ key as stored, today's kind and format (D348). */
 export function backupSnapshot(store: StateStore, version: string, now: number): BackupFile {
-  return { ...takeBackup(store, version, now), kind: NEXT_KIND };
+  return takeBackup(store, version, now);
 }
 /**
- * A file's text as core's reader takes it: this app's own kind handed over under today's, anything else as it is.
- * Core's reader then checks the whole file, so a file of this kind is held to every rule today's is.
+ * A file's text as core's reader takes it: IA Next's kind handed over under today's, anything else as it is.
+ * Core's reader then checks the whole file, so a file of that kind is held to every rule today's is.
  */
 export function asTodays(text: string): string {
   let f: unknown;
@@ -88,7 +87,7 @@ export function asTodays(text: string): string {
   if (!f || typeof f !== 'object' || Array.isArray(f) || (f as { kind?: unknown }).kind !== NEXT_KIND) return text;
   return JSON.stringify({ ...(f as object), kind: BACKUP_KIND });
 }
-/** The page's readBackup: checks a file's text and touches nothing. Today's files and this app's own are both read. */
+/** The page's readBackup: checks a file's text and touches nothing. Today's kind and IA Next's are both read. */
 export function readBackup(text: string): BackupRead {
   return readBackupText(asTodays(text));
 }
@@ -133,7 +132,7 @@ export function firstTab(store: StateStore, afresh: boolean): 'week' | 'home' {
 
 // ── The bug report's context ────────────────────────────────────────────────────────────────────────────────────────
 /** This app's bundle id, which stands where today's report carries the page's address. */
-export const APP_ID = 'com.bigyerr.ironasylum.next';
+export const APP_ID = 'com.bigyerr.ironasylum';
 /**
  * What the report carries about this app, in today's eight lines. Where today's names the browser this names the
  * app, iOS, the engine and whether Swift answered; where today's gives the page's address it gives the bundle id;
@@ -144,7 +143,7 @@ export function betaContext(a: {
   program: { name?: string; goal?: string; id?: string } | null; week: number | string;
 }): BugContext {
   return {
-    build: versionLabel(a.version), time: a.time, ua: 'IA Next; iOS ' + a.os + '; ' + a.engine + '; ' + a.swift,
+    build: versionLabel(a.version), time: a.time, ua: 'The Asylum; iOS ' + a.os + '; ' + a.engine + '; ' + a.swift,
     width: a.width, height: a.height, standalone: true, url: APP_ID, program: a.program, week: a.week,
   };
 }
