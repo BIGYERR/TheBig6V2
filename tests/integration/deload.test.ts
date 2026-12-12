@@ -11,10 +11,10 @@
 // a 76-config sample of it.
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { loadApp, fixtures, progDigest } from '../support/app.ts';
+import { loadCore, fixtures, progDigest } from '../support/core-engine.ts';
 import * as D from '../support/deload.ts';
 
-const IA = loadApp();
+const IA = loadCore();
 const ST = D.loadStaged();
 
 test('the hand posterior oracle reads its 17-name probe as typed, four of the negatives pull-side', () => {

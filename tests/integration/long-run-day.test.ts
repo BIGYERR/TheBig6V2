@@ -17,7 +17,7 @@
 import { test } from 'vitest';
 import type { Program } from '@ia/core';
 import assert from 'node:assert/strict';
-import { progDigest } from '../support/app.ts';
+import { progDigest } from '../support/core-engine.ts';
 import * as R from '../support/run-week-layout.ts';
 import * as T from '../support/long-run-day.ts';
 let STAND_P: Program | null = null;

@@ -9,11 +9,12 @@
 // written out. This file runs samples; tests/sweeps/equipment-tiers.test.js runs the lattices.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, fixtures } from '../support/app.ts';
+import { loadCore, fixtures } from '../support/core-engine.ts';
+import { swapCandidates } from '../support/expo-swaps.ts';
 import * as D from '../support/duplicate-movements.ts';
 import * as E from '../support/equipment-tiers.ts';
 import type { Cfg, Day, InjuryTier, Item, Program } from '@ia/core';
-const IA = loadApp();
+const IA = loadCore();
 const SRC = D.appText();
 const EXLIB = D.clone(IA.eval('EXLIB'));   // plain data: arrays from the app's realm never deep-equal host arrays
 const filterOne = (name: string, region?: string | null, tier?: string | null, detail = '3×10'): Item | null => {
@@ -194,7 +195,7 @@ test('the gear lattice sweeps all six tiers, 288 cells, 48 per tier', () => {
   for (const e of E.GEAR_EQUIP) assert.equal(L.filter((c) => c.equipment === e).length, 48, e);
 });
 
-const IA_OFF = loadApp();
+const IA_OFF = loadCore();
 IA_OFF.eval('var __BUDGET_OFF = true;');
 const GS = E.surveyGear(IA, IA_OFF, E.gearLattice([1013]).filter((c) => / intermediate /.test(c.tag)));
 
@@ -231,7 +232,7 @@ test('a pulldown is a cable movement, and lowback/protect keeps a vertical pull 
   assert.ok(E.countEq(LB.commercial, 'Straight-arm pulldown') > 0, 'commercial keeps the straight-arm pulldown');
 });
 
-const CARDS = E.wizardCards(SRC);
+const CARDS = E.wizardCards();
 
 test('the five wizard equipment cards read verbatim, and the two D44 rewrote add no dash', () => {
   assert.deepEqual(Object.keys(CARDS).sort(), ['bodyweight', 'commercial', 'crossfit', 'home_basic', 'home_full']);
@@ -311,7 +312,7 @@ test('the D49 members keep one storage identity and the dose they inherit', () =
 });
 
 // ══ D70c / D150: the inventory binds ══════════════════════════════════════════════════════════════════════════
-const copyOf = (id: string): string | null => { const m = SRC.match(new RegExp("\\{id:'" + id + "',[^}]*desc:'([^']*)'")); return m ? m[1] : null; };
+const copyOf = (id: string): string | null => CARDS[id] ?? null;
 
 test('the typed inventory agrees with every token the live tier copy states', () => {
   const rows: [string, RegExp, string, number][] = [['home_basic', /No barbell\./, 'BARBELL', 0], ['home_basic', /Dumbbells/, 'DUMBBELL', 1], ['home_basic', /kettlebells/, 'KETTLEBELL', 1], ['home_basic', /bands/, 'BAND', 1],
@@ -369,8 +370,7 @@ test('the swap sheet withholds the front squat under every shoulder and elbow pl
     if (prog) break;
   }
   assert.ok(prog, 'a crossfit strength program holds the front squat in its universe and a squat main');
-  const swapCandidates = IA.swapCandidates || IA.eval('swapCandidates');
-  const offer = (patch: Partial<Cfg>) => E.candNames(swapCandidates(main, day, wk, Object.assign({}, prog, { cfg: Object.assign({}, prog!.cfg, patch) }))).includes('Front squat');
+  const offer = (patch: Partial<Cfg>) => E.candNames(swapCandidates(main as string, day, wk, Object.assign({}, prog, { cfg: Object.assign({}, prog!.cfg, patch) }))).includes('Front squat');
   assert.equal(offer({}), true, 'control: offered with no plan');
   for (const [r, t] of [['shoulder', 'workaround'], ['shoulder', 'protect'], ['elbow', 'workaround'], ['elbow', 'protect']] satisfies [string, InjuryTier][])
     assert.equal(offer({ injury: { region: r, tier: t } }), false, r + '/' + t);

@@ -9,13 +9,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Day } from '@ia/core';
-import { fixtures, loadApp, pinClock } from '../support/app.ts';
+import { fixtures, loadCore, pinClock } from '../support/core-engine.ts';
 
 const TODAY = new Date(2026, 9, 11, 12, 0, 0);
 const RACE = { year: 2026, month: 11, day: 6 }; // 2026-12-06, the fixture's raceDate (month is 0-based)
 const HALF_WEEKS = 14;
 
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, TODAY);
 
 /** A day's rest flag as stored, read without asking the app. */
@@ -27,12 +27,6 @@ test('the hand values match the fixture and the calendar', () => {
   assert.deepEqual(fixtures.HALF_MANNY.restDays, ['sun', 'wed']);
   assert.equal(fixtures.HALF_MANNY.seed, 76308);
   assert.equal(fixtures.HALF_MANNY.cardioGoals.run?.id, 'run_half');
-});
-
-test('the app boots and exports buildProgram, refreshProgram and raceAlignment', () => {
-  assert.equal(typeof IA.buildProgram, 'function');
-  assert.equal(typeof IA['refreshProgram'], 'function');
-  assert.equal(typeof IA['raceAlignment'], 'function');
 });
 
 test("Mario's half marathon program builds, with its seed pinned", () => {

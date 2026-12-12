@@ -18,7 +18,7 @@
 // corpus digests are golden values in tests/snapshots/session-budget.json (the legacy era rows, current).
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { progDigest, fixtures } from '../support/app.ts';
+import { progDigest, fixtures } from '../support/core-engine.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
 import * as SB from '../support/session-budget.ts';
 import type { AppDay, LooseCfg, Sections } from '../support/session-budget.ts';

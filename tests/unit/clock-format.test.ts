@@ -7,8 +7,8 @@
 // what a clock should read. The printed clocks on cards are held by tests/integration/clock-format.test.js.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { appFunction } from '../support/app.ts';
-const clk = appFunction('_clkMS');
+import { coreFunction } from '../support/core-engine.ts';
+const clk = coreFunction('_clkMS');
 
 /** A clock is minutes, a colon and a two digit seconds limb in 00..59. */
 const WELL = /^-?\d+:[0-5]\d$/;

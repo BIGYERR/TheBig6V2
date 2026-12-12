@@ -6,7 +6,7 @@
 // calf and carry strings), HALF_MANNY's swap universe (107 names since D241) and its W1 to W12 Tuesday circuits (typed once off
 // V230, unchanged since), the three hand legs days and their hand-worked trims, the two typed cells' cards (coach's
 // prints), g215's knee protect lattice and the floor (b) line.
-import { progDigest } from './app.ts';
+import { progDigest } from './core-engine.ts';
 import type { App } from './app.ts';
 import * as SB from './session-budget.ts';
 import type { AppDay, AppProgram, LooseCfg } from './session-budget.ts';

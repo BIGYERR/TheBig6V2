@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import type { DeckProgram } from '../../frontends/native/src/deck/deck-screen.ts';
 import { type Session, acceptNudge, dismissNudge, nudgeWords } from '../../frontends/native/src/deck/deck-writes.ts';
 import {

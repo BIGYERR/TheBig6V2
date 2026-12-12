@@ -12,7 +12,7 @@
 //   rep    guide A p12: the repeat split is the week's split less 2 s (500 in 10:30 is 2:06, the rep 2:04).
 //   clock  m:ss, rounding the whole value first.
 import type { Cardio, CardioGoal, CardioGoals, CardioType, Cfg, Day, DayKey, Experience, Program } from '@ia/core';
-import { loadApp, fixtures } from './app.ts';
+import { fixtures } from './core-engine.ts';
 import type { App } from './app.ts';
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const E_DEFAULT: Record<Experience, number> = { beginner: 150, intermediate: 120, advanced: 95 };
@@ -290,8 +290,8 @@ const UNIT_TWIN: CardioGoal = { id: 'swim_100_time', label: 'Improve 100 Time', 
 /** The app with a document that keeps one element per id (a Map), cleared per render. */
 /** The app with a keeping document: one stub element per id. */
 export type WizardApp = App & { domEls: Map<string, any> };
-function wizardApp(): WizardApp {
-  const IA = loadApp(), els = new Map<string, any>(), mk = IA.window.document.createElement;
+function wizardApp(IA: App): WizardApp {
+  const els = new Map<string, any>(), mk = IA.window.document.createElement;
   IA.window.document.getElementById = (id: string) => { if (!els.has(id)) { const e = mk('div'); e.id = id; els.set(id, e); } return els.get(id); };
   return Object.assign(IA, { domEls: els });
 }

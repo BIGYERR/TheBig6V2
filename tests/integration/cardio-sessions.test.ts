@@ -14,16 +14,16 @@
 // each claim on hand fixtures and a sample of the pace lattice; tests/sweeps/cardio-sessions.test.js runs the lattice whole.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, pinClock, appScript, fixtures, progDigest } from '../support/app.ts';
+import { loadCore, pinClock, coreScript, fixtures, progDigest } from '../support/core-engine.ts';
 import * as X from '../support/cardio-sessions.ts';
 const { clone, DAYS } = X;
 
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, new Date(2026, 9, 11, 12, 0, 0));
 const J = (v: unknown) => JSON.parse(JSON.stringify(v));
 const call = (fn: string, ...args: unknown[]) => J(IA.eval(fn)(...args));
 const build = (cfg: X.AnyCfg): X.Prog => IA.buildProgram(clone(cfg));
-const SRC = appScript();
+const SRC = coreScript();
 const SRC_NC = SRC.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 const count = (s: string, t: string) => s.split(t).length - 1;
 

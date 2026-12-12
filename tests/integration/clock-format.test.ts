@@ -15,11 +15,11 @@
 // The app's clock is pinned to 2026-10-11 12:00 local, the today every other program test builds on.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { fixtures } from '../support/app.ts';
-import { loadAppAt, clone, cardioOf, sessions } from '../support/pace-clock.ts';
+import { fixtures } from '../support/core-engine.ts';
+import { loadCoreAt, clone, cardioOf, sessions } from '../support/pace-clock.ts';
 import type { Session } from '../support/pace-clock.ts';
 import type { Cfg, Program } from '@ia/core';
-const IA = loadAppAt(new Date(2026, 9, 11, 12, 0, 0));
+const IA = loadCoreAt(new Date(2026, 9, 11, 12, 0, 0));
 const WELL = /^-?\d+:[0-5]\d$/;
 function handClock(sec: number): string {
   const t = Math.round(sec);
@@ -288,27 +288,6 @@ test('swim bases whose week 1 interval lands on m:59.6 or m:59.8 print the carri
       assert.equal((det.match(SWIM_SPLIT) || [])[1], handClock(wp), `base ${r.b} W${w} split`);
     }
     assert.ok(n >= 4, `base ${r.b}: ${n} interval cards`);
-  }
-});
-
-test('the wizard seeds a mile from logged runs as carried minutes and seconds', () => {
-  // mileSec -> minutes, seconds by hand: 59.5 -> 1:0; 419.6 -> 7:0; 450.4 -> 7:30; 479.4 -> 7:59; 479.5 -> 8:0;
-  // 3599.5 -> 60:0. The site floors the minutes off the raw value, rounds the remainder and carries its own 60.
-  const SEED = [[59.5, '1', '0'], [419.6, '7', '0'], [450.4, '7', '30'], [479.4, '7', '59'], [479.5, '8', '0'], [3599.5, '60', '0']];
-  IA.eval('var __wdSaved = { cg: WD.cardioGoals, seed: WD._seed, ap: WD._seedApplied };');
-  try {
-    for (const [ms, wm, ws] of SEED) {
-      IA.eval(`WD.cardioGoals = { run: {} }; WD._seed = { mileSec: ${ms} };`);
-      try {
-        IA.eval('applySeedData()');
-      } catch {
-        // the wizard re-render after the write is DOM work the harness does not carry; the fields are written first
-      }
-      const g = JSON.parse(IA.eval('JSON.stringify(WD.cardioGoals.run)'));
-      assert.equal(g.mileBestMins + ':' + g.mileBestSecs, wm + ':' + ws, `seeded mile ${ms} s`);
-    }
-  } finally {
-    IA.eval('WD.cardioGoals = __wdSaved.cg; WD._seed = __wdSaved.seed; WD._seedApplied = __wdSaved.ap;');
   }
 });
 

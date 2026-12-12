@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { test } from 'vitest';
 import { checkProgram } from '@ia/core';
 import type { CardioGoal, Cfg, Equipment, Experience, LiftingFocus } from '@ia/core';
-import { fixtures, loadApp, pinClock } from '../support/app.ts';
+import { fixtures, loadCore, pinClock } from '../support/core-engine.ts';
 import { DAYS, RUN } from '../support/programs.ts';
 import { sharedObjects } from '../support/shared-objects.ts';
 
@@ -20,7 +20,7 @@ interface LatticeCell {
 }
 const LATTICE: { FULL: LatticeCell[]; FULL_N: number } = createRequire(import.meta.url)('../lattice193.js');
 
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, new Date(2026, 9, 11, 12, 0, 0));
 
 /** Builds each config and checks its program; returns the problems (at most `cap`) and what the walks reached. */

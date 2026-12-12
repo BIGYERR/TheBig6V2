@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import { type Dose, wheelView } from '../../frontends/native/src/day-detail/cardio-fields-model.ts';
 import { type CardioLog, CARDIO_LOGGED_TOAST, cardioLogOf, doseReadout, logCardio, setNode, stepReps, swapSport, togglePicker } from '../../frontends/native/src/day-detail/cardio-log.ts';
 import { cardRoute, liftOnDay } from '../../frontends/native/src/day-detail/cardio-sheet-model.ts';

@@ -21,7 +21,7 @@
 // universe and leg day circuits (Tuesday until D243, Thursday since), the hand lists and their verdicts, the hand days and their trim walks, the cell cards.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { fixtures } from '../support/app.ts';
+import { fixtures } from '../support/core-engine.ts';
 import * as SB from '../support/session-budget.ts';
 import type { AppDay } from '../support/session-budget.ts';
 import * as RA from '../support/runner-armor-circuit.ts';

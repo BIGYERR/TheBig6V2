@@ -9,10 +9,10 @@
 // classifier for timed holds (isTimeExercise) is keyword based and was not edited, so it passes on v0.240.1 too.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { appFunction } from '../support/app.ts';
+import { coreFunction } from '../support/core-engine.ts';
 
-const _pattern = appFunction<(n: string) => string | null>('_pattern');
-const isTimeExercise = appFunction<(n: string) => boolean>('isTimeExercise');
+const _pattern = coreFunction<(n: string) => string | null>('_pattern');
+const isTimeExercise = coreFunction<(n: string) => boolean>('isTimeExercise');
 
 const PREHAB = [
   'Single-leg balance hold (eyes closed)', 'Single-leg KB pass-around', 'Kettlebell tibialis raise (seated)',

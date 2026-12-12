@@ -1,0 +1,583 @@
+[
+ {
+  "test": "tests/integration/core-engine.test.ts",
+  "file": "core/src/engine/region-caps.ts",
+  "from": "  const _k = cardio.dose && cardio.dose.key;",
+  "to": "  const _k = cardio.dose || cardio.dose.key;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/integration/equipment-tiers.test.ts",
+  "file": "frontends/native/src/deck/deck-swaps.ts",
+  "from": "    if (!_swapInjuryOK(n, cfg)) return;",
+  "to": "    if (_swapInjuryOK(n, cfg)) return;",
+  "what": "the injury plan's check turned round"
+ },
+ {
+  "test": "tests/integration/native-bugs-tab.test.ts",
+  "file": "frontends/native/src/bugs/bugs-writes.ts",
+  "from": "  if (outcome === 'sent') form.text = '';",
+  "to": "  if (outcome !== 'sent') form.text = '';",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-cardio-sheet.test.ts",
+  "file": "frontends/native/src/day-detail/sheet-readers.ts",
+  "from": "  ((day && day.sections) || []).forEach((sec) => {",
+  "to": "  ((day || day.sections) || []).forEach((sec) => {",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/integration/native-deck-logging.test.ts",
+  "file": "frontends/native/src/this-week/week-screen.ts",
+  "from": "  return all.find((x) => x && x.id === id && !x.archived) || all.find((x) => x && !x.archived) || null;",
+  "to": "  return all.find((x) => x && x.id !== id && !x.archived) || all.find((x) => x && !x.archived) || null;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-deck-swap.test.ts",
+  "file": "frontends/native/src/deck/deck-readers.ts",
+  "from": "    if (b.i === 5) return 'about a month old';",
+  "to": "    if (b.i !== 5) return 'about a month old';",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-deck.test.ts",
+  "file": "frontends/native/src/this-week/week-screen.ts",
+  "from": "  return all.find((x) => x && x.id === id && !x.archived) || all.find((x) => x && !x.archived) || null;",
+  "to": "  return all.find((x) => x && x.id !== id && !x.archived) || all.find((x) => x && !x.archived) || null;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-pop-ups.test.ts",
+  "file": "frontends/native/src/pop-up/pop-ups.ts",
+  "from": "  if (st.date === today && typeof st.idx === 'number' && POP_DISMISS[st.idx]) return POP_DISMISS[st.idx]!;",
+  "to": "  if (st.date !== today && typeof st.idx === 'number' && POP_DISMISS[st.idx]) return POP_DISMISS[st.idx]!;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-program-list.test.ts",
+  "file": "frontends/native/src/program-list/list-readers.ts",
+  "from": "  const list: [string, number][] = a.goalId === 'run_base' ? [['Mile', r['mile']!]] : [['Mile', r['mile']!], ['5K', r['fiveK']!], ['10K', r['tenK']!], ['Tempo', r['tempo']!]];",
+  "to": "  const list: [string, number][] = a.goalId !== 'run_base' ? [['Mile', r['mile']!]] : [['Mile', r['mile']!], ['5K', r['fiveK']!], ['10K', r['tenK']!], ['Tempo', r['tempo']!]];",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-progress.test.ts",
+  "file": "frontends/native/src/progress/progress-screen.ts",
+  "from": "  const goalId = (cfg.cardioGoals && cfg.cardioGoals.run && cfg.cardioGoals.run.id) || '';",
+  "to": "  const goalId = (cfg.cardioGoals || cfg.cardioGoals.run && cfg.cardioGoals.run.id) || '';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/integration/native-random-workout.test.ts",
+  "file": "frontends/native/src/random-workout/random-screen.ts",
+  "from": "export const goalOf = (prog: RandProgram | null | undefined): string => (prog && prog.goal) || 'balanced';",
+  "to": "export const goalOf = (prog: RandProgram | null | undefined): string => (prog || prog.goal) || 'balanced';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/integration/native-recording-screen.test.ts",
+  "file": "frontends/native/src/day-detail/sheet-screen.ts",
+  "from": "  const day = ((wk && wk[dayKey]) || null) as SheetDay | null;",
+  "to": "  const day = ((wk || wk[dayKey]) || null) as SheetDay | null;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/integration/native-rest-sheet.test.ts",
+  "file": "frontends/native/src/rest-sheet/rest-sheet-model.ts",
+  "from": "    && rp(d.rpe) === rp(r.rpe);",
+  "to": "    && rp(d.rpe) !== rp(r.rpe);",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-session-sheet.test.ts",
+  "file": "frontends/native/src/deck/deck-readers.ts",
+  "from": "  return v !== +(rx.target as number);",
+  "to": "  return v === +(rx.target as number);",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/integration/native-store.test.ts",
+  "file": "frontends/native/src/store/backup-import.ts",
+  "from": "    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length && (s.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { n += 4; i++; }",
+  "to": "    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length && (s.charCodeAt(i + 1) & 0xfc00) !== 0xdc00) { n += 4; i++; }",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-this-week.test.ts",
+  "file": "frontends/native/src/this-week/week-screen.ts",
+  "from": "  return all.find((x) => x && x.id === id && !x.archived) || all.find((x) => x && !x.archived) || null;",
+  "to": "  return all.find((x) => x && x.id !== id && !x.archived) || all.find((x) => x && !x.archived) || null;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-wizard.test.ts",
+  "file": "frontends/native/src/wizard/cardio-goal-model.ts",
+  "from": "  if (d.eventTargeted && !d.raceDate) d.raceDate = today;",
+  "to": "  if (d.eventTargeted || !d.raceDate) d.raceDate = today;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/integration/program-output.test.ts",
+  "file": "core/src/engine/budget-engine-d.ts",
+  "from": "      && !/lateral|front raise|rear delt|face pull|curl|extension|pushdown|skullcrush|fly|calf|raise/.test((name||'').toLowerCase());",
+  "to": "      || !/lateral|front raise|rear delt|face pull|curl|extension|pushdown|skullcrush|fly|calf|raise/.test((name||'').toLowerCase());",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/integration/run-wrapper.test.ts",
+  "file": "tools/run.mjs",
+  "from": "  } else if (opts[i] === '--collect' && opts[i + 1]) collect.push(resolve(opts[++i]));",
+  "to": "  } else if (opts[i] !== '--collect' && opts[i + 1]) collect.push(resolve(opts[++i]));",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-bugs-tab.test.ts",
+  "file": "frontends/native/src/bugs/bugs-screen.ts",
+  "from": "  try { const v = store.get(THEME_KEY); return v === 'day' || v === 'night' ? v : 'auto'; } catch { return 'auto'; }",
+  "to": "  try { const v = store.get(THEME_KEY); return v !== 'day' || v === 'night' ? v : 'auto'; } catch { return 'auto'; }",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-cardio-sheet.test.ts",
+  "file": "frontends/native/src/day-detail/sheet-readers.ts",
+  "from": "  ((day && day.sections) || []).forEach((sec) => {",
+  "to": "  ((day || day.sections) || []).forEach((sec) => {",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/sweeps/native-deck-logging.test.ts",
+  "file": "frontends/native/src/deck/deck-readers.ts",
+  "from": "  return v !== +(rx.target as number);",
+  "to": "  return v === +(rx.target as number);",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-deck-swap.test.ts",
+  "file": "frontends/native/src/deck/deck-readers.ts",
+  "from": "  return v !== +(rx.target as number);",
+  "to": "  return v === +(rx.target as number);",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-deck.test.ts",
+  "file": "frontends/native/src/deck/deck-screen.ts",
+  "from": "  if (!deckOpens(cards)) return null;",
+  "to": "  if (deckOpens(cards)) return null;",
+  "what": "a deck that opens handed back as none"
+ },
+ {
+  "test": "tests/sweeps/native-pop-ups.test.ts",
+  "file": "frontends/native/src/pop-up/pop-ups.ts",
+  "from": "  if (st.date === today && typeof st.idx === 'number' && POP_DISMISS[st.idx]) return POP_DISMISS[st.idx]!;",
+  "to": "  if (st.date !== today && typeof st.idx === 'number' && POP_DISMISS[st.idx]) return POP_DISMISS[st.idx]!;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-program-list.test.ts",
+  "file": "frontends/native/src/program-list/list-screen.ts",
+  "from": "export function toggleCard(st: ListState, id: string): void { st.openIds = new Set(st.openIds.has(id) ? [...st.openIds].filter((x) => x !== id) : [...st.openIds, id]); }",
+  "to": "export function toggleCard(st: ListState, id: string): void { st.openIds = new Set(st.openIds.has(id) ? [...st.openIds].filter((x) => x === id) : [...st.openIds, id]); }",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-progress.test.ts",
+  "file": "frontends/native/src/progress/progress-screen.ts",
+  "from": "  const goalId = (cfg.cardioGoals && cfg.cardioGoals.run && cfg.cardioGoals.run.id) || '';",
+  "to": "  const goalId = (cfg.cardioGoals || cfg.cardioGoals.run && cfg.cardioGoals.run.id) || '';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/sweeps/native-random-workout.test.ts",
+  "file": "frontends/native/src/random-workout/random-screen.ts",
+  "from": "export const goalOf = (prog: RandProgram | null | undefined): string => (prog && prog.goal) || 'balanced';",
+  "to": "export const goalOf = (prog: RandProgram | null | undefined): string => (prog || prog.goal) || 'balanced';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/sweeps/native-rest-sheet.test.ts",
+  "file": "frontends/native/src/rest-sheet/rest-sheet-model.ts",
+  "from": "    && rp(d.rpe) === rp(r.rpe);",
+  "to": "    && rp(d.rpe) !== rp(r.rpe);",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-session-sheet.test.ts",
+  "file": "frontends/native/src/deck/deck-readers.ts",
+  "from": "  return v !== +(rx.target as number);",
+  "to": "  return v === +(rx.target as number);",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-store.test.ts",
+  "file": "frontends/native/src/store/sqlite-store.ts",
+  "from": "    set: (key, value) => { kv.setItemSync(String(key), String(value)); },",
+  "to": "    set: (key, value) => { kv.setItemSync(String(key), String(value) + ' '); },",
+  "what": "every value stored a space longer"
+ },
+ {
+  "test": "tests/sweeps/native-this-week.test.ts",
+  "file": "frontends/native/src/this-week/week-screen.ts",
+  "from": "  return day && day.rest ? 'Rest day. The streak sits this one out.' : ((day && day.title) || 'Your session') + ' is still on the board.';",
+  "to": "  return day || day.rest ? 'Rest day. The streak sits this one out.' : ((day && day.title) || 'Your session') + ' is still on the board.';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/sweeps/native-wizard.test.ts",
+  "file": "frontends/native/src/wizard/cardio-goal-model.ts",
+  "from": "  if (d.eventTargeted && !d.raceDate) d.raceDate = today;",
+  "to": "  if (d.eventTargeted || !d.raceDate) d.raceDate = today;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/add-sheet-model.test.ts",
+  "file": "frontends/native/src/add-sheet/add-sheet-model.ts",
+  "from": "    regionTag: (region && REGION_TAG[region]) || 'Today',",
+  "to": "    regionTag: (region || REGION_TAG[region]) || 'Today',",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/bug-report-model.test.ts",
+  "file": "frontends/native/src/bugs/bug-report-model.ts",
+  "from": "    return r.ok && j && (j as { success?: unknown }).success ? 'sent' : 'failed';",
+  "to": "    return r.ok || j && (j as { success?: unknown }).success ? 'sent' : 'failed';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/cardio-card-model.test.ts",
+  "file": "frontends/native/src/day-detail/cardio-card-model.ts",
+  "from": "  const kind = t === 'swim' || t === 'run' || t === 'bike' ? t : null;",
+  "to": "  const kind = t !== 'swim' || t === 'run' || t === 'bike' ? t : null;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/cardio-fields-model.test.ts",
+  "file": "frontends/native/src/day-detail/cardio-fields-model.ts",
+  "from": "  return c.wrap === false ? false : !c.nil;",
+  "to": "  return c.wrap !== false ? false : !c.nil;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/cardio-goal-model.test.ts",
+  "file": "frontends/native/src/wizard/cardio-goal-model.ts",
+  "from": "  if (d.eventTargeted && !d.raceDate) d.raceDate = today;",
+  "to": "  if (d.eventTargeted || !d.raceDate) d.raceDate = today;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/cardio-sheet-model.test.ts",
+  "file": "frontends/native/src/day-detail/cardio-sheet-model.ts",
+  "from": "  if (tap === 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };",
+  "to": "  if (tap !== 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/change-sheet-model.test.ts",
+  "file": "frontends/native/src/change-sheet/change-sheet-model.ts",
+  "from": "  const isNoOp = d.equipment === 'commercial';",
+  "to": "  const isNoOp = d.equipment !== 'commercial';",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/day-detail-model.test.ts",
+  "file": "frontends/native/src/day-detail/day-detail-model.ts",
+  "from": "  return hasSections && !(primaryPath === 'event' || /^support_/.test(String(liftingFocus || '')));",
+  "to": "  return hasSections && !(primaryPath !== 'event' || /^support_/.test(String(liftingFocus || '')));",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/deck-model.test.ts",
+  "file": "frontends/native/src/deck/deck-model.ts",
+  "from": "  if (cards.length) cards.push(FINISH);",
+  "to": "  if (!cards.length) cards.push(FINISH);",
+  "what": "Call it added only to an empty deck"
+ },
+ {
+  "test": "tests/unit/dot-chart-model.test.ts",
+  "file": "frontends/native/src/progress/charts/dot-chart-model.ts",
+  "from": "  const valid = data.filter((v): v is number => v !== null);",
+  "to": "  const valid = data.filter((v): v is number => v === null);",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/unit/goal-sheet-model.test.ts",
+  "file": "frontends/native/src/goal-sheet/goal-sheet-model.ts",
+  "from": "  const curId = (g.current && g.current.id) || null;",
+  "to": "  const curId = (g.current || g.current.id) || null;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/ledger-model.test.ts",
+  "file": "frontends/native/src/progress/charts/ledger-model.ts",
+  "from": "  return unit === 'kg' ? Math.round(w * 0.453592 * 2) / 2 : Math.round(w);",
+  "to": "  return unit !== 'kg' ? Math.round(w * 0.453592 * 2) / 2 : Math.round(w);",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/mile-nudge-model.test.ts",
+  "file": "frontends/native/src/mile-nudge/mile-nudge-model.ts",
+  "from": "  const c = list.find((x) => x && x.type === 'run');",
+  "to": "  const c = list.find((x) => x && x.type !== 'run');",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/mile-sheet-model.test.ts",
+  "file": "frontends/native/src/mile-sheet/mile-sheet-model.ts",
+  "from": "    if (cd && isFinite(cd.days)) {",
+  "to": "    if (cd || isFinite(cd.days)) {",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-backup-import.test.ts",
+  "file": "frontends/native/src/store/backup-import.ts",
+  "from": "    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length && (s.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { n += 4; i++; }",
+  "to": "    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length && (s.charCodeAt(i + 1) & 0xfc00) !== 0xdc00) { n += 4; i++; }",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/native-bugs-tab.test.ts",
+  "file": "frontends/native/src/bugs/bug-report-model.ts",
+  "from": "    return r.ok && j && (j as { success?: unknown }).success ? 'sent' : 'failed';",
+  "to": "    return r.ok || j && (j as { success?: unknown }).success ? 'sent' : 'failed';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-cardio-sheet.test.ts",
+  "file": "frontends/native/src/day-detail/cardio-sheet-model.ts",
+  "from": "  if (tap === 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };",
+  "to": "  if (tap !== 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/native-deck-logging.test.ts",
+  "file": "frontends/native/src/deck/deck-readers.ts",
+  "from": "  return v !== +(rx.target as number);",
+  "to": "  return v === +(rx.target as number);",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/unit/native-deck-swap.test.ts",
+  "file": "frontends/native/src/deck/deck-swaps.ts",
+  "from": "  const k = day && day._ovKey;",
+  "to": "  const k = day || day._ovKey;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-deck.test.ts",
+  "file": "frontends/native/src/deck/deck-readers.ts",
+  "from": "  return v !== +(rx.target as number);",
+  "to": "  return v === +(rx.target as number);",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/unit/native-look.test.ts",
+  "file": "frontends/native/src/wizard/Wizard.tsx",
+  "from": "  colonBig: { fontFamily: TEXT, fontSize: 24, lineHeight: 31, fontWeight: '300', paddingBottom: 14 },",
+  "to": "  colonBig: { fontFamily: TEXT, fontSize: 24, lineHeight: 31, fontWeight: '600', paddingBottom: 14 },",
+  "what": "a weight the face does not have"
+ },
+ {
+  "test": "tests/unit/native-pop-ups.test.ts",
+  "file": "frontends/native/src/pop-up/pop-ups.ts",
+  "from": "  if (st.date === today && typeof st.idx === 'number' && POP_DISMISS[st.idx]) return POP_DISMISS[st.idx]!;",
+  "to": "  if (st.date !== today && typeof st.idx === 'number' && POP_DISMISS[st.idx]) return POP_DISMISS[st.idx]!;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/native-program-list.test.ts",
+  "file": "frontends/native/src/program-list/list-readers.ts",
+  "from": "  const list: [string, number][] = a.goalId === 'run_base' ? [['Mile', r['mile']!]] : [['Mile', r['mile']!], ['5K', r['fiveK']!], ['10K', r['tenK']!], ['Tempo', r['tempo']!]];",
+  "to": "  const list: [string, number][] = a.goalId !== 'run_base' ? [['Mile', r['mile']!]] : [['Mile', r['mile']!], ['5K', r['fiveK']!], ['10K', r['tenK']!], ['Tempo', r['tempo']!]];",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/native-progress.test.ts",
+  "file": "frontends/native/src/progress/charts/ledger-model.ts",
+  "from": "  return unit === 'kg' ? Math.round(w * 0.453592 * 2) / 2 : Math.round(w);",
+  "to": "  return unit !== 'kg' ? Math.round(w * 0.453592 * 2) / 2 : Math.round(w);",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/native-random-workout.test.ts",
+  "file": "frontends/native/src/random-workout/random-screen.ts",
+  "from": "export const goalOf = (prog: RandProgram | null | undefined): string => (prog && prog.goal) || 'balanced';",
+  "to": "export const goalOf = (prog: RandProgram | null | undefined): string => (prog || prog.goal) || 'balanced';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-recording-screen.test.ts",
+  "file": "frontends/native/src/run-recorder/record-writes.ts",
+  "from": "    if (v && typeof v.id === 'string' && v.id !== '' && typeof v.prog === 'string' && typeof v.week === 'number' && typeof v.key === 'string') {",
+  "to": "    if (v && typeof v.id !== 'string' && v.id !== '' && typeof v.prog === 'string' && typeof v.week === 'number' && typeof v.key === 'string') {",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/native-rest-sheet.test.ts",
+  "file": "frontends/native/src/rest-sheet/rest-sheet-model.ts",
+  "from": "const dayOf = (prog: RestProgram | null | undefined, w: number, d: string): RestDay | null | undefined => (prog && prog.weeks && prog.weeks[w] ? prog.weeks[w]![d] : undefined);",
+  "to": "const dayOf = (prog: RestProgram | null | undefined, w: number, d: string): RestDay | null | undefined => (prog || prog.weeks && prog.weeks[w] ? prog.weeks[w]![d] : undefined);",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-run-recorder.test.ts",
+  "file": "frontends/native/src/run-recorder/recorder-screen.ts",
+  "from": "  return st.runId && !st.live ? drawnLabel(runLabel(st.runId)) : heading ? heading.over : RECORDER_COPY.rowNote;",
+  "to": "  return st.runId || !st.live ? drawnLabel(runLabel(st.runId)) : heading ? heading.over : RECORDER_COPY.rowNote;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-session-sheet.test.ts",
+  "file": "frontends/native/src/day-detail/sheet-readers.ts",
+  "from": "  ((day && day.sections) || []).forEach((sec) => {",
+  "to": "  ((day || day.sections) || []).forEach((sec) => {",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-shell.test.ts",
+  "file": "frontends/native/src/spike-line.ts",
+  "from": "  return answer === SWIFT_WORD ? 'Swift answers.' : 'Swift does not answer.';",
+  "to": "  return answer !== SWIFT_WORD ? 'Swift answers.' : 'Swift does not answer.';",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/native-tab-bar.test.ts",
+  "file": "frontends/native/src/tab-bar/glide.ts",
+  "from": "  if (!held && atRest(p)) { settle(p); return false; }",
+  "to": "  if (!held || atRest(p)) { settle(p); return false; }",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-this-week.test.ts",
+  "file": "frontends/native/src/this-week/week-readers.ts",
+  "from": "    if (bo && dt < bo) return true;",
+  "to": "    if (bo || dt < bo) return true;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/native-wizard.test.ts",
+  "file": "frontends/native/src/wizard/cardio-goal-model.ts",
+  "from": "  if (d.eventTargeted && !d.raceDate) d.raceDate = today;",
+  "to": "  if (d.eventTargeted || !d.raceDate) d.raceDate = today;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/pop-up-model.test.ts",
+  "file": "frontends/native/src/pop-up/pop-up-model.ts",
+  "from": "  const custom = !!(o.actions && o.actions.length);",
+  "to": "  const custom = !!(o.actions || o.actions.length);",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/program-chips-model.test.ts",
+  "file": "frontends/native/src/progress/program-chips-model.ts",
+  "from": "  if (c.confirmId === p.id && c.confirmTier === 2) return { kind: 'confirm', id: p.id, name: p.name || 'Program', warn: c.warnsCrossProg(p.id) };",
+  "to": "  if (c.confirmId !== p.id && c.confirmTier === 2) return { kind: 'confirm', id: p.id, name: p.name || 'Program', warn: c.warnsCrossProg(p.id) };",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/program-detail-model.test.ts",
+  "file": "frontends/native/src/program-list/program-detail-model.ts",
+  "from": "row('Rest days', s.restDays.map(day).join(' · ') || 'None')",
+  "to": "row('Rest days', s.restDays.map(day).join(' · ') || 'none')",
+  "what": "the word for no rest day changed"
+ },
+ {
+  "test": "tests/unit/program-list-model.test.ts",
+  "file": "frontends/native/src/program-list/program-list-model.ts",
+  "from": "    icon((equip && EQUIP_ICON[equip]) || 'home', 13) + ' ' + ((equip && EQUIP_LABEL[equip]) || 'Home') +",
+  "to": "    icon((equip || EQUIP_ICON[equip]) || 'home', 13) + ' ' + ((equip && EQUIP_LABEL[equip]) || 'Home') +",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/progress-model.test.ts",
+  "file": "frontends/native/src/progress/progress-model.ts",
+  "from": "  const asked = viewId ? all.find((p) => p.id === viewId) : undefined;",
+  "to": "  const asked = viewId ? all.find((p) => p.id !== viewId) : undefined;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/random-workout-model.test.ts",
+  "file": "frontends/native/src/random-workout/random-workout-model.ts",
+  "from": "  if (filter === 'mine') return pools[goal] || pools['balanced'] || [];",
+  "to": "  if (filter !== 'mine') return pools[goal] || pools['balanced'] || [];",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/run-charts-model.test.ts",
+  "file": "frontends/native/src/progress/charts/run-charts-model.ts",
+  "from": "    + (ws.length === 1 ? ' week' : ' weeks') + ' — <b style=\"color:' + (net >= 0 ? 'var(--run)' : 'var(--red)') + '\">' + (net >= 0 ? '+' : '') + net.toFixed(1) + ' mi</b> net. '",
+  "to": "    + (ws.length !== 1 ? ' week' : ' weeks') + ' — <b style=\"color:' + (net >= 0 ? 'var(--run)' : 'var(--red)') + '\">' + (net >= 0 ? '+' : '') + net.toFixed(1) + ' mi</b> net. '",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/runlog.test.ts",
+  "file": "tools/runlog.mjs",
+  "from": "    this.event('run', `${word} after ${duration(ended - this.startedAt)}${exitCode !== 0 && exitCode != null ? ` (exit ${exitCode})` : ''}${tail} · ${relative(REPO, this.dir)}`, {",
+  "to": "    this.event('run', `${word} after ${duration(ended - this.startedAt)}${exitCode === 0 && exitCode != null ? ` (exit ${exitCode})` : ''}${tail} · ${relative(REPO, this.dir)}`, {",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/unit/session-log-model.test.ts",
+  "file": "frontends/native/src/day-detail/session-log-model.ts",
+  "from": "  const hasCardio = planned === 'run' || planned === 'bike' || planned === 'swim';",
+  "to": "  const hasCardio = planned !== 'run' || planned === 'bike' || planned === 'swim';",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/session-sections-model.test.ts",
+  "file": "frontends/native/src/day-detail/session-sections-model.ts",
+  "from": "const nz = (x: unknown): boolean => x != null && x !== '';",
+  "to": "const nz = (x: unknown): boolean => x != null && x === '';",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/unit/sheet-marks-model.test.ts",
+  "file": "frontends/native/src/day-detail/sheet-marks-model.ts",
+  "from": "  return (tags || []).filter((t) => t !== 'rest').map((t) => {",
+  "to": "  return (tags || []).filter((t) => t === 'rest').map((t) => {",
+  "what": "an inequality turned round"
+ },
+ {
+  "test": "tests/unit/skip-pill-model.test.ts",
+  "file": "frontends/native/src/this-week/week-view-model.ts",
+  "from": "  if (col === 0) return title - 1 >= 1 && title - 1 <= totalWeeks ? { week: title - 1, key: 'sun' } : null;",
+  "to": "  if (col !== 0) return title - 1 >= 1 && title - 1 <= totalWeeks ? { week: title - 1, key: 'sun' } : null;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/swap-nudge-model.test.ts",
+  "file": "frontends/native/src/swap-nudge/swap-nudge-model.ts",
+  "from": "  return ((pattern || 'main') + '').replace(/_/g, ' ');",
+  "to": "  return ((pattern || 'lift') + '').replace(/_/g, ' ');",
+  "what": "the slot's word for no pattern changed"
+ },
+ {
+  "test": "tests/unit/swap-sheet-model.test.ts",
+  "file": "frontends/native/src/swap-sheet/swap-sheet-model.ts",
+  "from": "  return (pattern && tags[pattern]) || 'Lift';",
+  "to": "  return (pattern || tags[pattern]) || 'Lift';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/week-strip-model.test.ts",
+  "file": "frontends/native/src/this-week/week-strip.ts",
+  "from": "  return el.clientWidth > 0 && el.scrollWidth > el.clientWidth;",
+  "to": "  return el.clientWidth > 0 || el.scrollWidth > el.clientWidth;",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/unit/week-view-model.test.ts",
+  "file": "frontends/native/src/this-week/week-view-model.ts",
+  "from": "  if (col === 0) return title - 1 >= 1 && title - 1 <= totalWeeks ? { week: title - 1, key: 'sun' } : null;",
+  "to": "  if (col !== 0) return title - 1 >= 1 && title - 1 <= totalWeeks ? { week: title - 1, key: 'sun' } : null;",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/wizard-model.test.ts",
+  "file": "frontends/native/src/wizard/wizard-model.ts",
+  "from": "  const displayTotal = path === 'body' ? total - 1 : total;",
+  "to": "  const displayTotal = path !== 'body' ? total - 1 : total;",
+  "what": "an equality turned round"
+ }
+]

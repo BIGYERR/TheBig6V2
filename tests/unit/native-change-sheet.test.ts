@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import type { OverlayDraft } from '../../frontends/native/src/change-sheet/change-sheet-model.ts';
 import {
   CHECK_IN_MS, CHIP_GEAR, CHIP_REMOVE, OVERLAY_TYPE_LABEL, type OverlayProgram, type StoredOverlay, addDaysIso, dayCount, dayCountWord, fmtDate, fmtDateWd, isoToday, newOverlayDraft,

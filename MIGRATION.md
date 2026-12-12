@@ -887,6 +887,10 @@ to 2027-03-12, 0.263.0 in TestFlight's previous builds, the new app's backups lo
 delete step cannot come before decision 24's and decision 23's sessions anyway. **Phase 5 is done but for its
 delete step; the migration's building is finished.**
 
+**Before anything is deleted (the test ledger's session, 2026-12-12):** the OPEN rows of the ledger are split, the
+walks are frozen (section 6, decision 28) and the Maestro flows are built (decision 23). The ledger's head
+(`tests/measure/rn-migration_test-ledger.md`) lists what the step may and may not remove.
+
 **Deleted, only after the exit gate:** the Cordova project (`config.xml`, the plugin JavaScript and hook, `ios.mjs`),
 the Angular app, the legacy script, CSS and HTML, `build-index` and the VM harness, the RETIRE rows of the ledger, the
 app's Docker journeys and the parity collage, and the Engine row on the Bugs screen (D286, both apps): from then on
@@ -934,6 +938,14 @@ replacement and the counts after. Rules:
   why in its row. The total today: 2,021 tests, 6,725 assertions.
 - **No row's file is deleted before cutover holds,** and never before its replacement is green and has been red on
   its named break.
+
+**From the test ledger's session (2026-12-12, decision 24):** the ledger is written by
+`node tests/measure/test-ledger_write.mjs` from the decisions (`tests/measure/test-ledger_rows.json`) and the tree,
+and `--check` refuses a row whose plan disagrees with what the file reaches by its imports
+(`tests/measure/test-ledger_page-reach.mjs`). Its plans: KEEP, RE-POINTED, SPLIT, CARRIED, NEW and EXPO OWN stay;
+REPLACE and RETIRE go with the old app; OPEN and EXPO ON PAGE are held. Its head lists what the delete step may and
+may not remove. The breaks are `tests/measure/test-ledger_breaks.mjs` (one a stand-in, `--check`, in parts), and
+`tests/measure/test-ledger_page-gone.mjs` runs every staying file with the old app's folder removed in a copy.
 
 ### 3.2 Which runner runs what
 
@@ -1249,6 +1261,10 @@ Each with the session's pick first.
     or a written reason for every row, and proves each replacement red on a break (cannot break 5); the delete step
     follows it. The cutover session itself does not touch them. Pick was its own session: the cutover stays small.
     Against: one more session, and the old app's code stays in the repo longer.
+    **Ran 2026-12-12 (`chat/test-ledger`).** The engine's tests run from core alone (`tests/support/core-engine.ts`):
+    40 files re-pointed and 6 split, the same tests; 32 files carry the Angular app's model tests onto the Expo copies; every row of the
+    ledger is decided (285 files: 111 stay, 101 go with a stand-in or a reason, 73 are held). It did not clear the way by
+    itself: 21 files are OPEN (engine or stored state tests still inside a page file) and decision 28 follows.
 25. **The rest timer's tests at the delete step (decision 19 left them to phase 5).** **Answered 2026-12-01: retire
     them** ("Concur"), with the reason written in the ledger's row for each: no rest timer until after the
     migration, and that timer is a new build with its own rules (what starts a rest), so it gets its own tests. They
@@ -1273,6 +1289,16 @@ Each with the session's pick first.
     with no version of its own. Pick was after the move: the rehearsal passed on this code, and the tab bar is in
     the app's shell, which many tests name line for line. Against: he touches that bar on every screen, so for a
     few days the new app feels flatter than the one it replaces.
+28. **The walkers' freeze.** **Answered 2026-12-12: its own session, before the delete step** ("go"), on the test
+    ledger's measure: 35 of the Expo app's 59 test files boot the old page as their reference (the walks, 218 tests
+    and 955 assertions) and 17 more read the old app's files, so the stand-ins the ledger names would go down with
+    the harness. Each walk's page side is recorded once into a golden file while the two apps are equal, then the
+    walk runs on the Expo side alone; when a ruling moves a program the record is regenerated on purpose and its
+    diff reviewed, as program output's is. Until then the old page's boot (`tests/harness.js`, `tests/support/app.ts`,
+    the page's build) may not be removed, and decision 23's "the walkers stay" reads: they stay, frozen. Pick was
+    its own session: the ledger's 185 rows and the freeze in one chat risk a wrong call on either. Against: keeping
+    the harness and the frozen `index.html` as the reference is cheaper and the walks run unchanged; but the first
+    engine ruling (D270) makes core's programs differ from the frozen page's, and every walk goes red at once.
 
 ---
 

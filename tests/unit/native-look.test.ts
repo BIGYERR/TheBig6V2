@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 
 const NATIVE = join(REPO, 'frontends', 'native', 'src');
 const CSS = join(REPO, 'frontends', 'app', 'src', 'legacy', 'src', 'css');

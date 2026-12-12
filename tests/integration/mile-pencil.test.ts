@@ -10,7 +10,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { fixtures } from '../support/app.ts';
-import { loadAppAt, domRegistry, clone } from '../support/pace-clock.ts';
+import { loadAppAt } from '../support/pace-clock-page.ts';
+import { domRegistry, clone } from '../support/pace-clock.ts';
 import type { Cfg } from '@ia/core';
 const TODAY = { y: 2026, m: 10, d: 11 };
 const IA = loadAppAt(new Date(TODAY.y, TODAY.m - 1, TODAY.d, 12, 0, 0));

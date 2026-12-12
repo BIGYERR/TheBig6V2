@@ -11,13 +11,12 @@
 // Seeds are pinned on every config, and a program equals itself built twice before anything is compared.
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { loadApp, appScript, fixtures, progDigest } from '../support/app.ts';
-import { appCopy } from '../support/app-copy.ts';
+import { loadCore, coreCopy, coreScript, fixtures, progDigest } from '../support/core-engine.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
 import * as CT from '../support/core-trunk.ts';
 import type { Cardio, Section } from '@ia/core';
 
-const IA = loadApp();
+const IA = loadCore();
 const clean = CT.clean;
 
 // ── the rotational power pillar (D46-a) ─────────────────────────────────────────────────────────────────────────────
@@ -84,7 +83,7 @@ test('every gear legal rotational member is reachable on its tier, and the cable
 });
 
 test('the rotational draw is not the first two members forever, and both own-turn clocks are in the draw (source)', () => {
-  const js = appScript();
+  const js = coreScript();
   const fn = js.slice(js.indexOf('function getDynamicCoreBlock'));
   const body = fn.slice(0, fn.indexOf('\n}') + 2).replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(body.length > 100, 'getDynamicCoreBlock is in the app');
@@ -248,7 +247,7 @@ test('a day whose only trunk section is anti-extension is floored too: the floor
 test('with the family-core clause removed, Mario\'s program builds the core-off digest, which since D241 is his own program', () => {
   // D241 (v0.242.0) reshuffled his core and accessory draws, and the one day the clause decided (W11 Monday's Pallof press)
   // no longer meets the budget there. The clause stays live: every core name is tier 0 by it (compound-tier.test.ts).
-  const off = loadApp({ file: appCopy('core-off', [[CT.CORE_CLAUSE, '']]) });
+  const off = loadCore({ copy: coreCopy('core-off', [[CT.CORE_CLAUSE, '']]) });
   const a = progDigest(off.buildProgram(structuredClone(fixtures.HALF_MANNY)));
   assert.equal(progDigest(off.buildProgram(structuredClone(fixtures.HALF_MANNY))), a, 'the counterfactual equals itself');
   const shipped = progDigest(IA.buildProgram(structuredClone(fixtures.HALF_MANNY)));

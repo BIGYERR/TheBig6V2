@@ -10,12 +10,12 @@ import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import { buildProgram } from '@ia/core/engine/budget-engine-d.ts';
 import { _progDayDate as progDayDate, overlayWeekRange, weekOfDate } from '@ia/core/engine/state-overlays.ts';
 import { refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
 import type { StoredProgram } from '@ia/core/engine/state-refresh.ts';
-import { fixtures } from '../support/app.ts';
+import { fixtures } from '../support/core-engine.ts';
 import {
   type ReadDay, type ReadProgram, computeStreak, currentWeek, dayBeforeStart, dayIsTravel, fmtStartDay, heroSummary, itemSets,
   liftFocusCode, liveInjuryOverlay, progAlignment, restDayTip, restLogLines, runSessionCode,

@@ -9,10 +9,10 @@
 // called; the hand rows are first checked against PACE_CHART so a chart edit fails a named test.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { fixtures } from '../support/app.ts';
-import { loadAppAt, clone, runSessions } from '../support/pace-clock.ts';
+import { fixtures } from '../support/core-engine.ts';
+import { loadCoreAt, clone, runSessions } from '../support/pace-clock.ts';
 import type { Session } from '../support/pace-clock.ts';
-const IA = loadAppAt(new Date(2026, 9, 11, 12, 0, 0));
+const IA = loadCoreAt(new Date(2026, 9, 11, 12, 0, 0));
 const paceStr = (sec: number): string => {
   const t = Math.round(sec);
   return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + '/mi';
@@ -115,8 +115,8 @@ test('the two ceiling sentences carry no mid-sentence dash and no Nike, and ship
   assert.ok(!midDash(REC_TAIL('12:40/mi')));
   assert.ok(!midDash(LONG_TAIL('12:40/mi')));
   assert.doesNotMatch(REC_TAIL('x') + LONG_TAIL('x'), /Nike/);
-  assert.ok(IA.html.includes('Do not run faster than '));
-  assert.ok(IA.html.includes('Average no faster than '));
+  assert.ok(IA.js.includes('Do not run faster than '));
+  assert.ok(IA.js.includes('Average no faster than '));
 });
 
 // run_base holds one chart row for the whole block. Its two easy-run sites are told apart by the sentence each owns.

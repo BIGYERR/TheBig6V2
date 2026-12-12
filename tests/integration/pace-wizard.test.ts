@@ -16,7 +16,8 @@
 import { test, describe, beforeAll, afterAll } from 'vitest';
 import assert from 'node:assert/strict';
 import { fixtures } from '../support/app.ts';
-import { loadAppAt, stripComments } from '../support/pace-clock.ts';
+import { loadAppAt } from '../support/pace-clock-page.ts';
+import { stripComments } from '../support/pace-clock.ts';
 import { wizardRig, txt } from '../support/pace-wizard.ts';
 import type { App } from '../support/app.ts';
 import type { CardioGoal } from '@ia/core';

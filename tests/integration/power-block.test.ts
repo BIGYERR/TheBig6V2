@@ -11,10 +11,10 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import type { Cfg, Experience } from '@ia/core';
-import { loadApp, progDigest } from '../support/app.ts';
+import { loadCore, progDigest } from '../support/core-engine.ts';
 import { cfg, RUN } from '../support/programs.ts';
 
-const IA = loadApp();
+const IA = loadCore();
 const rx = IA.eval('_powerPrescribe') as (name: string, roleReps: number, experience: string, ageBracket: string) => string;
 const EXP: Experience[] = ['beginner', 'intermediate', 'advanced'];
 const AGES = ['18-35', '36-54', '55+'];

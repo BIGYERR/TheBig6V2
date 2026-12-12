@@ -13,7 +13,7 @@ import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { type DeckProgram, deckView, movesOf } from '../../frontends/native/src/deck/deck-screen.ts';
 import { auxSwapCandidates, swapCandidates, swapLoadNote, swapSheetOf, swapUniverseFor } from '../../frontends/native/src/deck/deck-swaps.ts';
 import { type Session, swapMove, undoSwap } from '../../frontends/native/src/deck/deck-writes.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 
 const NOW = 1_800_000_000_000;
 // D177's own case (tests/integration/swaps.test.ts types the same by hand): a wave Main at 4×3 swapped onto a goblet

@@ -7,12 +7,12 @@
 //     build lattice (192 seconds-only builds against 48 twins).
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, pinClock } from '../support/app.ts';
+import { loadCore, pinClock } from '../support/core-engine.ts';
 import * as S from '../support/swim.ts';
 import type { Cfg } from '@ia/core';
 const { clone } = S;
 
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, new Date(2026, 9, 11, 12, 0, 0));
 const LAT = S.swimLattice();
 const CK = S.clockAudit(IA, LAT);

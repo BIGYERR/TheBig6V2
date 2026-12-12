@@ -29,7 +29,7 @@ import { recordingView } from '../../frontends/native/src/run-recorder/recording
 import { goingLines } from '../../frontends/native/src/run-recorder/recording-rules.ts';
 import type { GpsLine } from '../../frontends/native/src/run-recorder/run-recorder-model.ts';
 import type { DayCard } from '../../frontends/native/src/this-week/week-view-model.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 
 process.env['TZ'] = 'America/New_York';
 const NATIVE = join(REPO, 'frontends', 'native', 'src');

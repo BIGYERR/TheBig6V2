@@ -23,7 +23,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { progDigest } from '../support/app.ts';
+import { progDigest } from '../support/core-engine.ts';
 import * as R from '../support/run-week-layout.ts';
 const { DAYS, TP, TN, layouts, topBy, cmp, findPick, pickLayout, layoutOf } = R;
 

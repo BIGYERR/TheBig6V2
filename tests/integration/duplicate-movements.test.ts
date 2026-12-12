@@ -8,9 +8,9 @@
 // should be. This file runs samples; tests/sweeps/duplicate-movements.test.js runs the full lattices.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, progDigest } from '../support/app.ts';
+import { loadCore, progDigest } from '../support/core-engine.ts';
 import * as D from '../support/duplicate-movements.ts';
-const IA = loadApp();
+const IA = loadCore();
 const EXLIB = D.clone(IA.eval('EXLIB'));   // plain data: arrays from the app's realm never deep-equal host arrays
 
 // ── hand tables: every floor the subtraction leaves is at least what a section needs ─────────────────────────

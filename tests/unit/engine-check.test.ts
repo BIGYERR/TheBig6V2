@@ -17,7 +17,7 @@ import {
 } from '../../core/src/engine/engine-check.ts';
 import type { EngineCheckCase } from '../../core/src/engine/engine-check.ts';
 import { ENGINE_CHECK_LATTICE_DIGESTS, ENGINE_CHECK_MANNY_DIGEST } from '../../core/src/engine/engine-check-digests.ts';
-import { fixtures, progDigest, REPO } from '../support/app.ts';
+import { fixtures, progDigest, REPO } from '../support/core-engine.ts';
 
 const require = createRequire(import.meta.url);
 const LATTICE: { FULL: { tag: string; over: Partial<Cfg> }[] } = require('../lattice193.js');

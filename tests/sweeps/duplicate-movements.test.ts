@@ -5,10 +5,10 @@
 // chest movement, one-item Biceps on elbow/workaround) are current golden values in tests/snapshots/duplicate-movements.json.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, progDigest } from '../support/app.ts';
+import { loadCore, progDigest } from '../support/core-engine.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
 import * as D from '../support/duplicate-movements.ts';
-const IA = loadApp();
+const IA = loadCore();
 
 // ── one card, one movement: 8 injury paths x 6 tiers x 2 foci x 3 experience levels x 3 seeds ──────────────────
 let SC: D.SamecardSurvey | undefined;

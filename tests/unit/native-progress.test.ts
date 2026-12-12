@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { type StateStore, memoryStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import { blockStyle, blockType, markupBlocks } from '../../frontends/native/src/progress/card-markup.ts';
 import { ledgerView } from '../../frontends/native/src/progress/charts/ledger-model.ts';
 import type { SvgEl } from '../../frontends/native/src/progress/charts/chart-card-model.ts';

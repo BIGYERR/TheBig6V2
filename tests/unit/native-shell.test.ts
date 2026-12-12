@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, test } from 'vitest';
 import { VERSION, semver } from '@ia/core';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import { SWIFT_WORD, swiftLine } from '../../frontends/native/src/spike-line.ts';
 
 const require = createRequire(import.meta.url);

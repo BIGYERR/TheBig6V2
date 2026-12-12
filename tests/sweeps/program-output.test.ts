@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'vitest';
 import type { Cfg } from '@ia/core';
-import { fixtures, loadApp, pinClock, progDigest } from '../support/app.ts';
+import { fixtures, loadCore, pinClock, progDigest } from '../support/core-engine.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
 
 interface LatticeCell {
@@ -20,7 +20,7 @@ interface LatticeCell {
 }
 const LATTICE: { FULL: LatticeCell[]; FULL_N: number } = createRequire(import.meta.url)('../lattice193.js');
 
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, new Date(2026, 9, 11, 12, 0, 0));
 
 test('every program on the 864-config lattice equals itself built twice, leaves its config unchanged, and matches its golden digest', () => {

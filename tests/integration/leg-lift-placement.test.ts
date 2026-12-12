@@ -13,7 +13,7 @@
 // run_base and dated lattices; tests/sweeps/leg-lift-placement.test.js runs them whole.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { progDigest } from '../support/app.ts';
+import { progDigest } from '../support/core-engine.ts';
 import * as R from '../support/run-week-layout.ts';
 import * as L from '../support/leg-lift-placement.ts';
 test('a pace program, a run_base program and a dated mile test each equal themselves built twice', () => {

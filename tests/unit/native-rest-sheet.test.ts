@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { type StateStore, memoryStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import type { NudgeOffer } from '../../frontends/native/src/mile-nudge/mile-nudge-model.ts';
 import { NUDGE_DELAY_MS, afterLog, answer, update } from '../../frontends/native/src/mile-nudge/nudge-screen.ts';
 import {

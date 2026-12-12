@@ -2,7 +2,7 @@
 // pace-clock, easy-run-ceiling, mile-anchor, mile-pencil and pace-wizard, and their tests/sweeps lattices).
 // They hold mechanics only (a pinned boot, card readers, a DOM registry, the comment stripper). Every expected value
 // stays in the test that asserts it, typed by hand. tests/support/app.ts and tests/harness.js are not changed.
-import { loadApp } from './app.ts';
+import { loadCore } from './core-engine.ts';
 import type { App } from './app.ts';
 
 export const RealDate = Date;
@@ -33,17 +33,17 @@ export function pinnedDateClass(t: number): DateConstructor {
 }
 
 /**
- * Boots the app with its clock pinned from the first line of its script: the harness hands the VM the global Date,
- * so the global is swapped for exactly the one load and restored. `at` is a local date and time (a Date or what the
- * Date constructor takes), so a test reads the same day in every time zone. `opts` goes to loadApp ({ dom: true }).
+ * Runs the engine from core with its clock pinned from the first line of its script: the loader hands the context the
+ * global Date, so the global is swapped for exactly the one load and restored. `at` is a local date and time (a Date
+ * or what the Date constructor takes), so a test reads the same day in every time zone.
  */
-export function loadAppAt(at: Date | string | number, opts: { dom?: boolean } = {}): App {
+export function loadCoreAt(at: Date | string | number): App {
   const t = (at instanceof RealDate ? at : new RealDate(at)).getTime();
-  if (!Number.isFinite(t)) throw new Error(`loadAppAt: ${String(at)} is not a date`);
+  if (!Number.isFinite(t)) throw new Error(`loadCoreAt: ${String(at)} is not a date`);
   const saved = globalThis.Date;
   globalThis.Date = pinnedDateClass(t);
   try {
-    return loadApp(opts);
+    return loadCore();
   } finally {
     globalThis.Date = saved;
   }
