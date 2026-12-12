@@ -215,7 +215,7 @@ The bottom tab bar (`nav.tabbar`, `frontends/app/src/legacy/src/css/shell.css`),
 
 - **Date:** 2026-12-12 (`chat/liquid-tab`). **Ruled by:** D266, carried unchanged (no new D-code). The scope of item
   3 by Mario on the measure, "Add them too" (the Expo buttons that showed nothing on a press take today's press as
-  well as the timing). Mario picked the bump, "1.1.0". **Shipped:** v1.1.0 (Minor), `chat/liquid-tab`; his phone not yet seen.
+  well as the timing). Mario picked the bump, "1.1.0". **Shipped:** v1.1.0 (Minor), `chat/liquid-tab`; merged 2026-12-12 as pull request 106 (main 830a34f, pipeline run 49028861185), The Asylum 1.1.0 (144) processed. His phone on 144: "All good on 144".
 - **The measure** (`tests/measure/native-tab-bar_presses.md`, read on 1.0.0): today holds 42 press rules (D266
   counted 38 at v0.252.0). The Expo app has 146 `Pressable`s: 25 scale on a press, 6 tint or dim, 115 show nothing,
   and every press there snaps (no timing anywhere). About 13 of today's rules had an Expo control that already
