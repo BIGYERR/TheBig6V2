@@ -315,8 +315,9 @@ and its saved report. Tests: `tests/unit/data-backup.test.ts` and `tests/integra
 
 - **Date:** written 2026-12-11 (`chat/cutover`). **Ruled by:** Mario, 2026-12-01 ("Today's kind, just make a note we
   need to test the new wildcard logging"; `MIGRATION.md` section 6, decision 22). **Amends:** D297 (the beta's own
-  kind) and D289 as built (its line on the page). **Bump:** inside 1.0.0. **Shipped:** v1.0.0, built on
-  `chat/cutover`; its merge is the move, on Mario's second GO.
+  kind) and D289 as built (its line on the page). **Bump:** inside 1.0.0. **Shipped:** v1.0.0,
+  merged 2026-12-12 as pull request 104 (main a520fa7, pipeline run 49000532579), tagged `v1.0.0`. On his phone the same day, The Asylum 1.0.0 (143) loaded the backup today's app had saved that
+  morning ("loaded, all good").
 - **The finding:** D297 left the kind to the cutover. On the way back (phase 5 step 4) an older Cordova build is
   installed over the Expo app, and what was logged since the cutover lives only in the Expo app's backups, which
   today's reader turns away under the kind `asylum-next-backup`. Read 2026-12-11: the Expo app stores three keys
