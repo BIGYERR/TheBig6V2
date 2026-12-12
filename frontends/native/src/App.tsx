@@ -58,6 +58,7 @@ import { type RandProgram, type RandSheet, newRandState, openRandom } from './ra
 import { WILD_POP_MS, fireWildcardPopup } from './random-workout/random-writes';
 import { newProgressState } from './progress/progress-screen';
 import { RestSheet } from './rest-sheet/RestSheet';
+import { TabGlide, TabPill, useTabGlide } from './tab-bar/TabGlide';
 import { type RestAsk, type RestDraft, type RestLogs, type RestProgram, openRest } from './rest-sheet/rest-sheet-model';
 import type { PopView } from './pop-up/pop-up-model';
 import { type PopSession, type Reminder, fireCompletionPopup, maybeShowReminder, popOf, resolveReminder } from './pop-up/pop-ups';
@@ -435,13 +436,17 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
           onWatch={HEALTH ? allowHealth : null} watchAsked={healthAsked !== false}
           inHand={() => ({ program: hand.prog as { name?: string; goal?: string; id?: string } | null, week: hand.own || 1 })} />
       )}
+      {/* The pill glides from tab to tab and the bar takes a drag (D266, ./tab-bar). */}
+      <TabGlide>
       <View testID="tab-bar" style={[styles.tabbar, { bottom: Math.max(12, insets.bottom), backgroundColor: p.nav, borderColor: p.navEdge }]}>
         <TabButton id="tab-home" label="Programs" on={tab === 'home'} palette={p} onPress={() => go('home')} icon={(c) => <Home color={c} />} />
         <TabButton id="tab-week" label="This Week" on={tab === 'week'} palette={p} onPress={() => go('week')} icon={(c) => <Calendar color={c} size={22} />} />
         <TabButton id="tab-progress" label="Progress" on={tab === 'progress'} palette={p} onPress={() => go('progress')} icon={(c) => <Bars color={c} />} />
         {/* The athlete reads Profile (D298); the tab's key and its ids keep the name bugs in code. */}
         <TabButton id="tab-bugs" label="Profile" on={tab === 'bugs'} palette={p} onPress={() => go('bugs')} icon={(c) => <User color={c} />} />
+        <TabPill palette={p} />
       </View>
+      </TabGlide>
       {/* The live bar: the tab bar's sibling, so whatever covers or dims the tab bar covers or dims it. */}
       {barOn && live && <LiveBar palette={p} live={live} calm={calm} bottom={barBottom(insets.bottom)} onOpen={openFromBar} />}
       {deck && (
@@ -539,11 +544,19 @@ function Toast({ text, icon, palette: p, bottom, onDone }: { text: string; icon:
 }
 
 function TabButton({ id, label, on, palette: p, onPress, icon }: { id: string; label: string; on: boolean; palette: Palette; onPress: () => void; icon: (color: string) => React.ReactNode }) {
-  const color = on ? p.signal : p.muted;
-  return (
-    <Pressable testID={id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.tab, on && { backgroundColor: p.navOn }]}>
-      {icon(color)}
+  // The pill is the tab's ground (TabPill); the tab's colour is signal by its share of the pill, a signal face laid
+  // over the muted one at that share, and its icon sinks to 0.84 on a press (D266 items 1 and 3).
+  const g = useTabGlide(id, on, onPress);
+  const face = (color: string): React.ReactNode => (
+    <>
+      <Animated.View style={{ transform: [{ scale: g.icon }] }}>{icon(color)}</Animated.View>
       <Text style={[styles.tabLabel, { color }]}>{label}</Text>
+    </>
+  );
+  return (
+    <Pressable testID={id} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} onPressIn={g.pressIn} onPressOut={g.pressOut} onLayout={g.onLayout} style={[styles.tab, styles.tabUp]}>
+      {face(p.muted)}
+      <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[styles.tab, styles.tabOn, { opacity: g.share }]}>{face(p.signal)}</Animated.View>
     </Pressable>
   );
 }
@@ -554,6 +567,10 @@ const styles = StyleSheet.create({
   tabbar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', padding: 6, borderRadius: 34, borderWidth: 1, boxShadow: '0 10px 30px rgba(0,0,0,0.18)' },
   tab: { flex: 1, alignItems: 'center', gap: 3, paddingTop: 9, paddingHorizontal: 4, paddingBottom: 8, borderRadius: 28 },
   // The label's line is WebKit's 16, iOS's own 14.3 and 1.7 under it (Programs.tsx has the measure): the bar was 1.7 short.
+  // The tab's signal face, over its muted one: the same box, drawn at the tab's share of the pill.
+  tabOn: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
+  // A tab stands over the pill, which is drawn after it in the bar (TabPill).
+  tabUp: { zIndex: 1 },
   tabLabel: { fontFamily: DISPLAY, fontSize: 12, fontWeight: '700', paddingBottom: 1.7 },
   toastWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 20, borderRadius: 4, maxWidth: '92%' },

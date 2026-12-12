@@ -10,7 +10,8 @@
 // screen's text colour, as today's inherits it, which by day is the card's own ground. A tap on the scrim closes the
 // card without an answer (popDismissBg); a tap on the card stays on the card.
 import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 import Svg, { Defs, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
 import { asyIcon } from '@ia/core/engine/icons.ts';

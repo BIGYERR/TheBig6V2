@@ -12,7 +12,8 @@
 //
 // A tap that closes the sheet runs in today's order: the sheet goes, what is under it is drawn again, the toast.
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 
 import { readDayLogs } from '@ia/core/engine/state-day-log.ts';
 import { readCompleted } from '@ia/core/engine/state-day-status.ts';

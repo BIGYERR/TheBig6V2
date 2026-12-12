@@ -8,7 +8,8 @@
 // clock: this cover asks for them and draws what comes back. The words and what each screen draws are
 // watch-setup-model.ts; the shapes are the preview's (docs/design/watch-setup.html), in the beta's own faces.
 import { type ReactNode, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { StateStore } from '@ia/core/engine/state-store.ts';

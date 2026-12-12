@@ -29,7 +29,9 @@
 // answered through deck-writes.ts; Make the change hands back the rebuilt program, which this screen and This Week
 // then hold. Mark the day done hands the day to the app, which closes the deck and raises the completion pop-up.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Keyboard, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Keyboard, PanResponder, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
+import { SINK, dimmed } from '../press-feel/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path, Polyline, Rect, SvgXml } from 'react-native-svg';
 
@@ -892,7 +894,7 @@ function Move({ x, c, z, p, last, open, folded, pip, f, fv, h, onSets, onFold, o
     );
   }
   const logBtn = x.log && (
-    <Pressable testID={'deck-log-' + x.exKey} accessibilityRole="button" onPress={() => h.log(x)} style={[s.log, { height: z.ctl, backgroundColor: p.onBand }]}><Text style={[s.logText, { color: p.band }]}>Log</Text></Pressable>
+    <Pressable testID={'deck-log-' + x.exKey} accessibilityRole="button" onPress={() => h.log(x)} style={({ pressed }) => [s.log, { height: z.ctl, backgroundColor: pressed ? dimmed(p.onBand) : p.onBand }, pressed && { transform: [{ scale: SINK.log }] }]}><Text style={[s.logText, { color: p.band }]}>Log</Text></Pressable>
   );
   if (cool) {
     return (
@@ -946,7 +948,7 @@ function Move({ x, c, z, p, last, open, folded, pip, f, fv, h, onSets, onFold, o
                 <Text style={[s.wunit, { color: on(0.72) }]}>{load.unit}</Text>
               </View>
               {reuse && (
-                <Pressable testID={'deck-reuse-' + x.exKey} accessibilityRole="button" onPress={() => h.reuse(x.exKey, reuse.value)} style={[s.reuse, { height: z.ctl - 6, backgroundColor: reuse.stale ? 'transparent' : on(0.16) }, reuse.stale && { borderWidth: 1, borderStyle: 'dashed', borderColor: on(0.26) }]}>
+                <Pressable testID={'deck-reuse-' + x.exKey} accessibilityRole="button" onPress={() => h.reuse(x.exKey, reuse.value)} style={({ pressed }) => [s.reuse, { height: z.ctl - 6, backgroundColor: reuse.stale ? 'transparent' : on(0.16) }, reuse.stale && { borderWidth: 1, borderStyle: 'dashed', borderColor: on(0.26) }, pressed && { backgroundColor: on(0.14) }]}>
                   <Text style={[s.reuseIco, { color: p.onBand }]}>↺</Text>
                   <Text numberOfLines={1} style={[s.reuseTxt, { color: p.onBand }]}>{reuse.text}<Text style={[s.reuseRec, { color: on(0.76) }]}>{' · ' + reuse.rec}</Text></Text>
                 </Pressable>
@@ -959,7 +961,7 @@ function Move({ x, c, z, p, last, open, folded, pip, f, fv, h, onSets, onFold, o
       )}
       {load && load.warn && <View style={s.warn}><Text style={[s.warnIco, { color: p.onBand }]}>△</Text><Text style={[s.warnTxt, { color: on(0.84) }]}>{load.warn}</Text></View>}
       {load && load.fill && open && (
-        <Pressable testID={'deck-fill-' + x.exKey} accessibilityRole="button" onPress={() => h.fill(x.exKey, load.fill!.value)} style={[s.fill, { backgroundColor: load.fill.stale ? 'transparent' : on(0.16) }, load.fill.stale && { borderWidth: 1, borderStyle: 'dashed', borderColor: on(0.26) }]}>
+        <Pressable testID={'deck-fill-' + x.exKey} accessibilityRole="button" onPress={() => h.fill(x.exKey, load.fill!.value)} style={({ pressed }) => [s.fill, { backgroundColor: load.fill!.stale ? 'transparent' : on(0.16) }, load.fill!.stale && { borderWidth: 1, borderStyle: 'dashed', borderColor: on(0.26) }, pressed && { backgroundColor: on(0.14) }]}>
           <Text style={[s.reuseIco, { color: p.onBand }]}>↺</Text>
           <Text style={[s.reuseTxt, { color: p.onBand }]}>{load.fill.text}<Text style={[s.reuseRec, { color: on(0.76) }]}>{'  ' + load.fill.rec}</Text></Text>
         </Pressable>
@@ -974,8 +976,8 @@ function NameRow({ x, z, p, controls, logged, h }: { x: ExCard; z: Sizes; p: Pal
   return (
     <View style={s.nameRow}>
       <Text style={[s.moveName, { flex: 1, fontSize: z.name, lineHeight: z.name * 1.22, color: p.onBand }]}>{plain(x.name)}</Text>
-      {controls && x.swap && <Pressable testID={'deck-swap-' + x.exKey} accessibilityRole="button" accessibilityLabel="Swap this exercise" onPress={() => h.swap(x.swap!.secIdx, x.swap!.itemIdx)} style={[s.mic, { width: z.mic, height: z.mic, backgroundColor: on(0.14) }]}><Icon name="swap" size={16} color={p.onBand} /></Pressable>}
-      {controls && x.skip && <Pressable testID={'deck-minus-' + x.exKey} accessibilityRole="button" accessibilityLabel="Skip this exercise" onPress={() => h.skip(x.name)} style={[s.mic, { width: z.mic, height: z.mic, backgroundColor: on(0.14) }]}><Icon name="minus" size={16} color={p.onBand} /></Pressable>}
+      {controls && x.swap && <Pressable testID={'deck-swap-' + x.exKey} accessibilityRole="button" accessibilityLabel="Swap this exercise" onPress={() => h.swap(x.swap!.secIdx, x.swap!.itemIdx)} style={({ pressed }) => [s.mic, { width: z.mic, height: z.mic, backgroundColor: on(0.14) }, pressed && { transform: [{ scale: SINK.exercise }] }]}><Icon name="swap" size={16} color={p.onBand} /></Pressable>}
+      {controls && x.skip && <Pressable testID={'deck-minus-' + x.exKey} accessibilityRole="button" accessibilityLabel="Skip this exercise" onPress={() => h.skip(x.name)} style={({ pressed }) => [s.mic, { width: z.mic, height: z.mic, backgroundColor: on(0.14) }, pressed && { transform: [{ scale: SINK.exercise }] }]}><Icon name="minus" size={16} color={p.onBand} /></Pressable>}
       {logged && <Text style={[s.badge, { color: p.onBand }]}>✓</Text>}
     </View>
   );
@@ -1003,7 +1005,7 @@ function Rows({ x, rows, f, fv, foot, pip, p, h, onPip }: { x: ExCard; rows: Set
           <View key={r.s} style={[s.row, ri < shown.length - 1 && { borderBottomWidth: 1, borderBottomColor: on(0.14) }]}>
             <Text style={[s.rowNum, { color: on(0.72) }]}>{r.s + 1}</Text>
             <View style={[s.ctl, { borderColor: on(0.26), backgroundColor: on(0.1) }]}>
-              <Pressable testID={'deck-minus-' + x.exKey + '-' + r.s} accessibilityRole="button" accessibilityLabel={'Set ' + (r.s + 1) + ', fewer'} onPress={() => h.step(x.exKey, r.s, -r.step)} style={[s.step, { backgroundColor: on(0.16) }]}><Text style={[s.stepText, { color: p.onBand }]}>−</Text></Pressable>
+              <Pressable testID={'deck-minus-' + x.exKey + '-' + r.s} accessibilityRole="button" accessibilityLabel={'Set ' + (r.s + 1) + ', fewer'} onPress={() => h.step(x.exKey, r.s, -r.step)} style={({ pressed }) => [s.step, { backgroundColor: pressed ? on(0.14) : on(0.16) }]}><Text style={[s.stepText, { color: p.onBand }]}>−</Text></Pressable>
               <View style={s.val}>
                 <TextInput
                   testID={'deck-rep-' + x.exKey + '-' + r.s} accessibilityLabel={'Set ' + (r.s + 1)} keyboardType="number-pad" selectTextOnFocus
@@ -1014,7 +1016,7 @@ function Rows({ x, rows, f, fv, foot, pip, p, h, onPip }: { x: ExCard; rows: Set
                 {!!r.suffix && <Text style={[s.suf, { color: on(0.72) }]}>{r.suffix}</Text>}
                 {!!fv.delta[r.s] && <Text style={[s.delta, { color: p.onBand }]}>{fv.delta[r.s]}</Text>}
               </View>
-              <Pressable testID={'deck-plus-' + x.exKey + '-' + r.s} accessibilityRole="button" accessibilityLabel={'Set ' + (r.s + 1) + ', more'} onPress={() => h.step(x.exKey, r.s, r.step)} style={[s.step, { backgroundColor: on(0.16) }]}><Text style={[s.stepText, { color: p.onBand }]}>+</Text></Pressable>
+              <Pressable testID={'deck-plus-' + x.exKey + '-' + r.s} accessibilityRole="button" accessibilityLabel={'Set ' + (r.s + 1) + ', more'} onPress={() => h.step(x.exKey, r.s, r.step)} style={({ pressed }) => [s.step, { backgroundColor: pressed ? on(0.14) : on(0.16) }]}><Text style={[s.stepText, { color: p.onBand }]}>+</Text></Pressable>
             </View>
             {r.weight && cell && (
               <View style={[s.wcell, { borderColor: isTop ? p.onBand : on(0.26), backgroundColor: on(0.1) }]}>

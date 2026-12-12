@@ -3,7 +3,8 @@
 // chip for each change still live, its title naming the span, its line saying what it does and when it ends, I'm
 // back on an injury, and a ✕ that removes it; under an open injury's chip, two weeks on, the check in with its three
 // answers. Every word is overlay-readers.ts's overlayChips, written from the page's own.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import { CHIP_REMOVE, type ChangeChip, type CheckIn } from './overlay-readers';

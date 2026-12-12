@@ -11,7 +11,8 @@
 // The clock here is the recorder's own: the wall clock over the file's marks (core's gpsSummary). The bar and the
 // run card's button read one second between them, so the two never show different times.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import type { GpsLine } from '@ia/core';
