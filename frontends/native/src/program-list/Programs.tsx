@@ -13,7 +13,9 @@
 // says so once the clipboard answers, as today's does. Build New Program asks the app for the wizard (wizard/Wizard.tsx).
 import * as Clipboard from 'expo-clipboard';
 import { type ReactNode, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { type LayoutChangeEvent, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
+import { SINK } from '../press-feel/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
@@ -72,6 +74,8 @@ export function Programs({ palette: p, store, state: st, calm, say, onSwitch, on
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [headH, setHeadH] = useState(0);
+  // The card whose head is under a finger: its whole ground tints, as today's .prog-card:active (D266 item 3).
+  const [held, setHeld] = useState<string | null>(null);
   const [drawn, setDrawn] = useState(() => ({ view: listView(store, st, new Date()), n: 0 }));
   const redraw = (): void => setDrawn((d) => ({ view: listView(store, st, new Date()), n: d.n + 1 }));
   // The rename box's words as typed: the page reads its input at Save.
@@ -103,7 +107,7 @@ export function Programs({ palette: p, store, state: st, calm, say, onSwitch, on
   const s = styles;
   const btn = (id: string, label: string, kind: 'primary' | 'danger' | 'plain', onPress: () => void, extra?: object) => (
     <Pressable testID={id} accessibilityRole="button" onPress={onPress}
-      style={[s.action, kind === 'primary' ? { backgroundColor: p.accent, borderColor: p.accent } : { borderColor: kind === 'danger' ? 'rgba(255,69,58,0.35)' : p.border2 }, extra]}>
+      style={({ pressed }) => [s.action, kind === 'primary' ? { backgroundColor: p.accent, borderColor: p.accent } : { borderColor: kind === 'danger' ? 'rgba(255,69,58,0.35)' : p.border2 }, extra, pressed && { transform: [{ scale: SINK.action }] }]}>
       <Text style={[s.actionText, { color: kind === 'primary' ? p.onInk : kind === 'danger' ? p.red : p.muted }]}>{label}</Text>
     </Pressable>
   );
@@ -164,7 +168,7 @@ export function Programs({ palette: p, store, state: st, calm, say, onSwitch, on
           {/* copyProgSel: the toast once the clipboard answers, and when it refuses, as the page says it after its fallback. */}
           <Pressable testID={'detail-copy-' + c.id} accessibilityRole="button" accessibilityLabel="Copy program selections for troubleshooting" hitSlop={8}
             onPress={() => { const text = copyText(store, c.id, new Date()); if (text !== null) Clipboard.setStringAsync(text).then(() => say(COPIED), () => say(COPIED)); }}
-            style={[s.copy, { backgroundColor: p.surface, borderColor: p.border2 }]}><Icon name="copy" size={15} color={p.muted} /></Pressable>
+            style={({ pressed }) => [s.copy, { backgroundColor: pressed ? p.surface2 : p.surface, borderColor: p.border2 }]}>{({ pressed }) => <Icon name="copy" size={15} color={pressed ? p.signal : p.muted} />}</Pressable>
         </View>
       </View>
     );
@@ -197,7 +201,7 @@ export function Programs({ palette: p, store, state: st, calm, say, onSwitch, on
         <View style={s.list}>
         {v.empty && <Text testID="programs-empty" style={[s.empty, { color: p.muted }]}>{EMPTY_HTML[v.empty].replace('<br>', '\n')}</Text>}
         {v.cards.map((c) => (
-          <View key={c.id} testID={'card-' + c.id} style={[s.card, { backgroundColor: p.surface, borderColor: c.isActive ? p.signal : 'transparent' }]}>
+          <View key={c.id} testID={'card-' + c.id} style={[s.card, { backgroundColor: held === c.id ? p.surface2 : p.surface, borderColor: c.isActive ? p.signal : 'transparent' }]}>
             {c.editing ? (
               <>
                 <View style={s.cardHead}>
@@ -212,7 +216,7 @@ export function Programs({ palette: p, store, state: st, calm, say, onSwitch, on
               </>
             ) : (
               <>
-                <Pressable testID={'card-tap-' + c.id} accessibilityRole="button" accessibilityState={{ expanded: / open$/.test(c.cardClass) }} onPress={() => on.toggle(c.id)}>{head(c)}</Pressable>
+                <Pressable testID={'card-tap-' + c.id} accessibilityRole="button" accessibilityState={{ expanded: / open$/.test(c.cardClass) }} onPress={() => on.toggle(c.id)} onPressIn={() => setHeld(c.id)} onPressOut={() => setHeld(null)}>{head(c)}</Pressable>
                 {/ open$/.test(c.cardClass) && detail(c)}
               </>
             )}

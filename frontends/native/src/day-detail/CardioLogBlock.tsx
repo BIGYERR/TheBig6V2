@@ -5,7 +5,9 @@
 // under its strip; the swim's yards. Then Did a different activity? with its sport chips and note, and Log. Every
 // word is today's. What a tap writes is cardio-log.ts.
 import { asyIcon } from '@ia/core/engine/icons.ts';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
+import { SINK, dimmed } from '../press-feel/press';
 import { SvgXml } from 'react-native-svg';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';
@@ -65,9 +67,9 @@ export function CardioLogBlock({ p, card, c, nodes, active, logged, drawn, flush
       <Text style={[s.label, { color: p.muted }]}>Reps completed</Text>
       <View style={s.stepRow}>
         <View style={[s.stepCtl, { borderColor: p.border2, backgroundColor: p.surface }]}>
-          <Pressable testID="cardio-rep-less" accessibilityRole="button" accessibilityLabel="One rep fewer" onPress={() => on.step(-1)} style={[s.stepBtn, { backgroundColor: p.surface2 }]}><Text style={[s.stepSign, { color: p.text }]}>−</Text></Pressable>
+          <Pressable testID="cardio-rep-less" accessibilityRole="button" accessibilityLabel="One rep fewer" onPress={() => on.step(-1)} style={({ pressed }) => [s.stepBtn, { backgroundColor: pressed ? p.border : p.surface2 }]}><Text style={[s.stepSign, { color: p.text }]}>−</Text></Pressable>
           <View style={s.stepVal}><Text testID="cardio-reps" style={[s.stepNum, { color: p.text }]}>{c.repsShown ?? st.shown}</Text></View>
-          <Pressable testID="cardio-rep-more" accessibilityRole="button" accessibilityLabel="One rep more" onPress={() => on.step(1)} style={[s.stepBtn, { backgroundColor: p.surface2 }]}><Text style={[s.stepSign, { color: p.text }]}>+</Text></Pressable>
+          <Pressable testID="cardio-rep-more" accessibilityRole="button" accessibilityLabel="One rep more" onPress={() => on.step(1)} style={({ pressed }) => [s.stepBtn, { backgroundColor: pressed ? p.border : p.surface2 }]}><Text style={[s.stepSign, { color: p.text }]}>+</Text></Pressable>
         </View>
         <Text style={[s.repsOf, { color: p.muted }]}>{st.of}</Text>
       </View>
@@ -160,7 +162,7 @@ export function CardioLogBlock({ p, card, c, nodes, active, logged, drawn, flush
         </View>
       )}
       <Pressable testID="cardio-logbtn" accessibilityRole="button" onPress={on.log}
-        style={[s.logBtn, logged ? { backgroundColor: rgba(p.run, 0.15), borderColor: p.run } : { backgroundColor: p.signal, borderColor: p.signal }]}>
+        style={({ pressed }) => [s.logBtn, logged ? { backgroundColor: rgba(p.run, 0.15), borderColor: p.run } : { backgroundColor: pressed ? dimmed(p.signal) : p.signal, borderColor: p.signal }, pressed && { transform: [{ scale: SINK.log }] }]}>
         <Text style={[s.logBtnText, { color: logged ? p.run : p.onSignal }]}>{cardioLogLabel(logged)}</Text>
       </Pressable>
     </View>

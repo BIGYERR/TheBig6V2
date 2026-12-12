@@ -7,7 +7,8 @@
 // The card comes in as the pop-up does, from nine tenths over 280 ms, the scrim over 220, both still under Reduce
 // Motion. A tap on the scrim does nothing, as today's: the card is answered by one of its two buttons.
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import type { NudgeText } from './swap-nudge-model';

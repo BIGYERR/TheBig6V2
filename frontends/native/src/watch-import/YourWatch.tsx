@@ -6,7 +6,8 @@
 // The words and what is listed are your-watch-model.ts. The setup's cover and the last check are the shell's
 // (App.tsx), reached through setup-context.ts.
 import { useContext } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';

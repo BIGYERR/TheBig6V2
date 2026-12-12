@@ -11,7 +11,9 @@
 // the app as asks (WeekAsk), which draws their sheets over the screen and writes to this app's own store. Random
 // Workout's button carries its counter, read from the store at each draw, and asks the app for its sheet.
 import { type ComponentRef, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
+import { SINK } from '../press-feel/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { StateStore } from '@ia/core/engine/state-store.ts';
@@ -575,10 +577,11 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
             disabled={!starts}
             onPress={() => tap('button')}
             accessibilityState={{ disabled: !starts }}
-            style={[
+            style={({ pressed }) => [
               s.btn, { borderColor: p.border2 },
               bt.glow && [s.btnGlow, { backgroundColor: p.signal, boxShadow: '0 10px 28px rgba(' + p.signalRgb + ',0.35)' }],
               bt.sunk && { backgroundColor: p.surface2, borderColor: 'transparent', transform: [{ translateY: 1 }, { scale: 0.985 }], boxShadow: 'inset 0 2px 6px rgba(0,0,0,' + p.sinkAlpha + ')' },
+              pressed && !bt.sunk && { transform: [{ scale: SINK.card }] },
             ]}
           >
             {bt.act === 'record' ? <RecDot color={btColor} /> : bt.act === 'deck' ? <Play color={btColor} /> : null}

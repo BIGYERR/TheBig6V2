@@ -10,7 +10,8 @@
 //
 // A tap that closes the sheet runs in today's order: the program in hand, the sheet away, This Week drawn, the toast.
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 
 import type { RefreshReport } from '@ia/core/engine/state-refresh.ts';
 

@@ -4,7 +4,8 @@
 // watch-setup-model.ts; the shell (App.tsx) provides the rest through setup-context.ts, so This Week hands it nothing
 // but its palette and its store. The shapes are the preview's (docs/design/watch-setup.html .invite).
 import { useContext } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../press-feel/Pressable';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';
