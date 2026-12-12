@@ -47,7 +47,7 @@ to go back to; the app does it itself. Tests: `frontends/app/test/unit/swipe-bac
 
 - **Date:** written 2026-12-11 (`chat/cutover`). **Ruled by:** Mario, 2026-12-01 ("Drop it"; `MIGRATION.md` section
   6, decision 21), on the cutover's gap list (`tests/measure/cutover_gap-list.md`, finding 1). **Amends:** D277.
-  **Bump:** inside 1.0.0. **Shipped:** v1.0.0 (nothing built; the cutover's merge is the day it holds).
+  **Bump:** inside 1.0.0. **Shipped:** v1.0.0 (nothing built), merged 2026-12-12 as pull request 104 (main a520fa7, pipeline run 49000532579), tagged `v1.0.0`: it holds on his phone from that day.
 - **The finding:** D277 lives in today's Angular screens (`frames/swipe-back.ts`, `swipe-back-model.ts`). No code of
   the Expo app names it, and no session of the migration planned it. The pick put to him was to build it before the
   cutover, since he uses it and asked for it; against it stood a session before the cutover, and decision 14 had

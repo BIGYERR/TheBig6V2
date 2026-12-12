@@ -503,8 +503,17 @@ Each phase starts only on Mario's GO, one phase step per session.
   **Step 2, the engine check, met 2026-12-12:** on his phone, IA Next 0.263.0 (141) from TestFlight, Profile,
   Settings, Engine: his word, "yep passes" (a pass reads Lattice 864 of 864 match. Half Manny matches.). Core's
   engine is the same code in 1.0.0: the release changes `core/src/version.ts` alone in core.
-  **Left:** his second GO, step 3 (the merge), step 4 (the seven days).
-- **Next:** Mario's second GO for the move (phase 5 step 3). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+  **Step 3, the real move, done 2026-12-12.** His second GO ("GO, backup saved, push it"); pushed by `land.mjs`
+  (dev 52e2179); merged 2026-12-12 as pull request 104 (main a520fa7, pipeline run 49000532579), tagged `v1.0.0`. The run ended
+  green: the Expo lane signed and uploaded The Asylum 1.0.0 (143) to the real record and it was processed, today's
+  lane skipped, live 1.0.0. On his phone: the update installed over the Cordova app, the backup loaded ("loaded,
+  all good"), the recorder's list held his runs ("runs are there"). The backup he loaded was that morning's, handed
+  back from the worktree's `temp/`: he had kept no copy on the phone, and had updated before a fresh one was saved.
+  The old web view's storage stays in the app's container, untouched: until **2027-03-12** (90 days from the
+  install, decision 11), then deleted only on his word.
+  **Step 4, the seven days, running:** from 2026-12-12 to 2026-12-19, on The Asylum 1.0.0; 0.263.0 stays in
+  TestFlight's previous builds; his word ends it. IA Next's record is idle.
+- **Next:** the hold's end on Mario's word (phase 5's exit gate), and the liquid tab bar (decision 27). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its

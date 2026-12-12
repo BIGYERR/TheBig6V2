@@ -524,8 +524,8 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
 - **Date:** written 2026-12-11 (`chat/cutover`). **Ruled by:** Mario, 2026-12-01, on the cutover's measures
   (`tests/measure/cutover_bundle-move.md`): "yeah move it" (`MIGRATION.md` section 6, decision 20), and "Concur" to
   1.0.0 at the cutover (decision 1). **Amends:** D288 (the beta's own lane and record) and D282 (the iOS 15 floor).
-  **Bump:** MAJOR, 1.0.0 (decision 1; asked again 2026-12-12, "MAJOR, 1.0.0"). **Shipped:** v1.0.0, built on
-  `chat/cutover`; its merge is the move, on Mario's second GO.
+  **Bump:** MAJOR, 1.0.0 (decision 1; asked again 2026-12-12, "MAJOR, 1.0.0"). **Shipped:** v1.0.0,
+  merged 2026-12-12 as pull request 104 (main a520fa7, pipeline run 49000532579), tagged `v1.0.0`; The Asylum 1.0.0 (143) processed, on his phone the same day.
 - **The finding (measured 2026-12-01, read again 2026-12-11):** two apps, two bundle ids, two records, two lanes.
   The update keeps an app's container only under one bundle id, so the Expo app reaches his phone as The Asylum only
   by taking `com.bigyerr.ironasylum`. Until phase 5's delete step core's version, the `ia-version` meta and
@@ -598,3 +598,19 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
   (the seven secrets, the archive's ids, the HealthKit refusal), `frontends/app/test/unit/testflight.test.ts` (the
   ended lane), `tests/unit/native-bugs-tab.test.ts`, `native-watch-setup.test.ts`, `native-run-recorder.test.ts` (the
   words). Each changed assertion is red on 0.263.0's tree.
+
+## Seen on `main`, pull request 104: The Asylum 1.0.0 (143), the first build of the Expo app on the real record (2026-12-12)
+
+- Pipeline run 49000532579, merge a520fa7 (2026-12-12 11:55 EST), ended green: Pages, the deploy proof, both gates,
+  the Expo lane's upload and its processed job passed; the PR jobs and today's upload and processed jobs were
+  skipped by rule. Both `testflight.mjs leg` lines, read after it: `testflight skipped: today's lane ended at the
+  cutover (D347); The Asylum goes up from the Expo lane (run 49000532579, a520fa7)` and `testflight next 1.0.0 (143)
+  processed (run 49000532579, a520fa7)`. Live read 1.0.0, Pages built a520fa7.
+- **The signed archive and the upload ran for the first time under the real id** with the profile Mario made again
+  that morning (`IOS_PROFILE_APP`, HealthKit ticked on the App ID) and today's widget profile as it stood.
+- **The build number question is answered by the upload:** App Store Connect took the counted build number 143 under
+  1.0.0 on a record whose earlier builds are numbered as versions, as Apple's TN2420 says.
+- **On Mario's phone, the same day** (his words, no screenshot): the update installed over the old app from
+  TestFlight; the backup he saved that morning loaded ("loaded, all good"); the recorder's list held his past runs
+  ("runs are there"). He had kept no copy of the backup on the phone: the file was handed back to him from the
+  worktree's `temp/` and loaded from Files. The seven days of phase 5 step 4 run from 2026-12-12.
