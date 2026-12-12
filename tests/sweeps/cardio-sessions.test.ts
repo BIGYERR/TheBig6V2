@@ -6,9 +6,9 @@
 //     calendars (7 spacer calendars, 28 two-quality).
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, pinClock } from '../support/app.ts';
+import { loadCore, pinClock } from '../support/core-engine.ts';
 import * as X from '../support/cardio-sessions.ts';
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, new Date(2026, 9, 11, 12, 0, 0));
 const build = (cfg: X.AnyCfg) => ({ cfg, prog: IA.buildProgram(X.clone(cfg)) });
 const LAT = X.paceLattice().map(build);

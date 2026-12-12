@@ -3,12 +3,12 @@
 //   D188, long-run tiers for beginners and intermediates with and without a mile, over 384 cfgs;
 //   D189, the default disclosed on week 1's first paced run, over 6 goals x 3 levels x 20 seeds x 2 rest patterns.
 // The claims and their hand oracles live in tests/support/pace-clock-lattices.js.
-import { progDigest } from '../support/app.ts';
-import { loadAppAt } from '../support/pace-clock.ts';
+import { progDigest } from '../support/core-engine.ts';
+import { loadCoreAt } from '../support/pace-clock.ts';
 import * as L from '../support/pace-clock-lattices.ts';
 const SEEDS = Array.from({ length: 20 }, (_, i) => 1000 + i * 37);
 
-const B = loadAppAt(new Date(2026, 8, 30, 9, 0, 0));
+const B = loadCoreAt(new Date(2026, 8, 30, 9, 0, 0));
 L.beginnerMileLatticeTests(B, progDigest, 'full lattice (20 seeds)', SEEDS);
 L.longRunTierLatticeTests(
   B,
@@ -29,5 +29,5 @@ L.longRunTierLatticeTests(
   ['A', 'B', 'C'],
 );
 
-const D = loadAppAt(new Date(2026, 8, 22, 21, 16, 0));
+const D = loadCoreAt(new Date(2026, 8, 22, 21, 16, 0));
 L.disclosureLatticeTests(D, 'full lattice (20 seeds x 2 rest patterns)', SEEDS, [['sun', 'wed'], ['sat', 'sun']], { noMile: 640, mile: 720 });

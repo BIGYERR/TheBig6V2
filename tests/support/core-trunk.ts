@@ -2,7 +2,7 @@
 // tests/sweeps/core-trunk.test.js). Everything here is typed from the rulings (D46-a, D46-c, D49, D50) and the wizard
 // copy; nothing is read back out of the engine to become an expected value.
 import type { Cardio, Cfg, Day, DayKey, Equipment, Experience, Injury, Item, LiftingFocus, Program, Section } from '@ia/core';
-import { fixtures } from './app.ts';
+import { fixtures } from './core-engine.ts';
 import type { App } from './app.ts';
 
 const clean = (s: unknown): string => String(s || '').replace(/<svg[\s\S]*?<\/svg>\s*/g, '').trim();

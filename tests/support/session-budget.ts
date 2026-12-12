@@ -13,10 +13,10 @@
 // HAND ORACLES (typed here, never asked of the app): the census lattice axes, the prehab name list, the V192 and V197
 // census transcriptions the floors stand on, the hand sessions and their hand-derived trims, the D195-B cost line.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { APP, loadApp, pinClock, fixtures, progDigest } from './app.ts';
+import { coreScript, loadCore, pinClock, fixtures, progDigest } from './core-engine.ts';
+import type { CoreCopy } from './core-engine.ts';
 import type { App } from './app.ts';
 import { SNAPSHOT_DIR } from './snapshot.ts';
 import type { DayKey } from '@ia/core';
@@ -38,13 +38,11 @@ export const sha16 = (t: string): string => crypto.createHash('sha256').update(t
 export const sha = (t: string): string => crypto.createHash('sha256').update(t).digest('hex');
 
 // ── variants and pages ───────────────────────────────────────────────────────────────────────────────────────────
-let html: string | undefined;
-/** The app under test (index.html, or IA_APP) as text. */
+/** The engine under test as text: its script, as support/core-engine.ts joins it from core's files. */
 export function appHtml(): string {
-  if (html === undefined) html = fs.readFileSync(APP, 'utf8');
-  return html;
+  return coreScript();
 }
-/** How many times `t` occurs in the app's text. */
+/** How many times `t` occurs in the engine's text. */
 export const countIn = (t: string): number => appHtml().split(t).length - 1;
 /** A text replacement: [the text the app carries, what to write in its place]. */
 export type Rep = [string, string];
@@ -66,28 +64,17 @@ export function edit(text: string, reps: Rep[]): string {
 }
 /** Every [from, to] turned round: the app with the ruled text taken back out. */
 export const reversed = (reps: Rep[]): Rep[] => reps.map(([from, to]): Rep => [to, from]);
-let tmp = '';
-function tmpDir(): string {
-  if (!tmp) {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ia-session-budget-'));
-    process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
-  }
-  return tmp;
-}
-const variants: Record<string, string> = {};
-/** The app with `reps` applied, written once per tag; returns the file's path. */
+const variants: Record<string, CoreCopy> = {};
+/** The engine with `reps` applied, made once per tag; returns the tag, which page() takes. */
 export function variant(tag: string, reps: Rep[]): string {
-  let f = variants[tag];
-  if (!f) {
-    f = path.join(tmpDir(), tag.replace(/[^A-Za-z0-9_-]/g, '_') + '.html');
-    fs.writeFileSync(f, edit(appHtml(), reps));
-    variants[tag] = f;
-  }
-  return f;
+  if (!variants[tag]) variants[tag] = { name: tag.replace(/[^A-Za-z0-9_-]/g, '_'), script: edit(appHtml(), reps) };
+  return tag;
 }
-/** A fresh page of `file` (the app under test by default), its clock pinned to CLOCK. */
+/** A fresh run of the engine, of the variant `file` names (the engine under test by default), its clock pinned to CLOCK. */
 export function page(file?: string | null): App {
-  const IA = loadApp(file ? { file } : {});
+  const copy = file ? variants[file] : undefined;
+  if (file && !copy) throw new Error(`page: no variant is named ${file}`);
+  const IA = loadCore(copy ? { copy } : {});
   pinClock(IA, CLOCK);
   return IA;
 }

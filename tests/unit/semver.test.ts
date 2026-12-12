@@ -5,12 +5,9 @@
 // Oracles: hand-typed versions, orders and labels, the rows of tests/semver.js's own selftest carried across (S1 to
 // S11 and S13; S12 is its command line, which only that file has). The meta is read out of index.html as text.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { VERSION, semver } from '@ia/core';
-import { REPO } from '../support/app.ts';
 
 const { SemVer, below, bump, cmp, fromHtml, isSemVer, lookup, parse, str, tag } = semver;
 /** The legacy tests/semver.js (CommonJS), for the agreement checks only. */
@@ -29,13 +26,6 @@ function thrown(fn: () => unknown): TypeError | string {
 describe('the release version', () => {
   test('core/src/version.ts holds the version as MAJOR.MINOR.PATCH', () => {
     assert.match(VERSION, /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/);
-  });
-
-  test("core/src/version.ts equals the page's ia-version meta (its source, html/head.html), so a release writes both", () => {
-    const html = readFileSync(join(REPO, 'frontends', 'app', 'src', 'legacy', 'src', 'html', 'head.html'), 'utf8');
-    const metas = [...html.matchAll(/<meta name="ia-version" content="([^"]*)"/g)].map((m) => m[1]);
-    assert.equal(metas.length, 1, 'html/head.html carries one ia-version meta');
-    assert.equal(metas[0], VERSION, 'the meta is written exactly as core/src/version.ts writes it');
   });
 });
 

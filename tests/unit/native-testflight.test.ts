@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, describe, test } from 'vitest';
 import { VERSION, semver } from '@ia/core';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 
 interface Decision { upload: boolean; notice: string }
 interface Bundle { id: string; version: string; build: string }

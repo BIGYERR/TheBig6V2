@@ -18,7 +18,7 @@
 import { DAY_KEYS } from '@ia/core';
 import type { Cardio, CardioDose, CardioGoals, CardioType, Cfg, Day, DayKey, Equipment, Experience, Item, LiftingFocus, Program, Section } from '@ia/core';
 import * as R from './run-week-layout.ts';
-import { fixtures } from './app.ts';
+import { fixtures } from './core-engine.ts';
 const { ISO, clone, build } = R;
 const DAYS: readonly DayKey[] = DAY_KEYS;
 

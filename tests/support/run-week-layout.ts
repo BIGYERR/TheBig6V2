@@ -24,10 +24,10 @@
 // chooser() lifts the app's own run day chooser (_nrcSpacedRunDays) and its session tables out of the inline script
 // and runs them alone: they are nested inside the cardio engine, so tests/support/app.ts appFunction cannot reach them.
 import * as vm from 'node:vm';
-import { appScript, loadApp, pinClock } from './app.ts';
+import { coreScript, loadCore, pinClock } from './core-engine.ts';
 import type { DayKey } from '@ia/core';
 import type { App } from './app.ts';
-import { stripComments } from './week-view.ts';
+import { stripComments } from './script-text.ts';
 
 /** A weekday key, 'sun' to 'sat'. */
 export type Day = DayKey;
@@ -124,7 +124,7 @@ export const every = <T>(list: T[], k: number): T[] => list.filter((_, i) => i %
 // ── the app, booted once with its clock pinned ───────────────────────────────────────────────────────────────────
 let IA: App | null = null;
 export function app(): App {
-  if (!IA) { IA = loadApp(); pinClock(IA, TODAY); }
+  if (!IA) { IA = loadCore(); pinClock(IA, TODAY); }
   return IA;
 }
 export const build = (cfg: RunCfg): AppProgram => app().buildProgram(clone(cfg));
@@ -134,7 +134,7 @@ export const cards = (day: AppDay): AppCard[] => (!day || !day.cardio) ? [] : ([
 let CODE: string | null = null;
 /** The inline script with every comment stripped, for "the source still says X" scans. */
 export function code(): string {
-  if (CODE === null) CODE = stripComments(appScript());
+  if (CODE === null) CODE = stripComments(coreScript());
   return CODE;
 }
 export const flat = (): string => code().replace(/\s+/g, ' ');
@@ -169,7 +169,7 @@ let CHOOSER: Chooser | null = null;
  */
 export function chooser(): Chooser {
   if (CHOOSER) return CHOOSER;
-  const js = appScript();
+  const js = coreScript();
   const parts = ['const ALL_DAYS_ORDER = ' + JSON.stringify(DAYS) + ';'];
   ['isSpeedGoal', 'getNRCSessionTypes', 'getSessionTypes', '_nrcSpacedRunDays'].forEach(n => parts.push(liftFunction(js, n)));
   const ctx = vm.createContext({});

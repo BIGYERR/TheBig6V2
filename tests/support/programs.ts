@@ -3,7 +3,7 @@
 // tests/snapshots/program-output.json, keyed by the names below; tests/integration/program-shape.test.ts walks them
 // through the domain types. Every config pins its seed, and the values are typed by hand, never derived from the app.
 import type { CardioGoal, CardioGoals, Cfg, DayKey, Equipment, Experience, LiftingFocus } from '@ia/core';
-import { fixtures } from './app.ts';
+import { fixtures } from './core-engine.ts';
 
 export const DAYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 

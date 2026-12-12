@@ -17,9 +17,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import type { CardioGoalId, Cfg, DayKey, Equipment, Experience, Injury, LiftingFocus, Program } from '@ia/core';
-import { loadApp } from './app.ts';
+import { coreCopy, loadCore } from './core-engine.ts';
 import type { App } from './app.ts';
-import { appCopy } from './app-copy.ts';
 import { updating, SNAPSHOT_DIR } from './snapshot.ts';
 
 // ── hand oracle: posterior chain ────────────────────────────────────────────────────────────────────────────────────
@@ -93,7 +92,7 @@ const SNAP_FN = 'globalThis.__SNAP=function(a){return (a||[]).map(function(s){va
   + 'p:it.map(function(i){var q=null;try{q=_pattern(i&&i.name);}catch(e){q=null;}return q?String(q):null;})};});};';
 /** Boots the staged copy of the app under test. stagedBuild(IA, cfg, off) returns { prog, stages }. */
 function loadStaged(): App {
-  const IA = loadApp({ file: appCopy('deload-stages', [[ASSEMBLY, ASSEMBLY_STAGED]]) });
+  const IA = loadCore({ copy: coreCopy('deload-stages', [[ASSEMBLY, ASSEMBLY_STAGED]]) });
   IA.eval(SNAP_FN + 'globalThis.__STAGES=null;globalThis.__DELOAD_OFF=false;');
   return IA;
 }

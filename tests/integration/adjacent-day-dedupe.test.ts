@@ -8,11 +8,11 @@
 // the 15,180-config calendar lattice; tests/sweeps/adjacent-day-dedupe.test.js runs the lattice.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, fixtures, progDigest } from '../support/app.ts';
+import { loadCore, fixtures, progDigest } from '../support/core-engine.ts';
 import * as D from '../support/duplicate-movements.ts';
 import * as A from '../support/adjacent-day-dedupe.ts';
 import type { Cardio, Day, DayKey, Program } from '@ia/core';
-const IA = loadApp();
+const IA = loadCore();
 const TEXT = D.appText();
 const INST = A.instrumentedApp(TEXT);
 const LW = A.legacyWalkApp(TEXT);

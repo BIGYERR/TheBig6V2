@@ -15,7 +15,7 @@ import { parseRx } from '../../frontends/native/src/deck/deck-readers.ts';
 import { type DeckProgram, type Fields, deckView, freshFields, loggedCards, movesOf } from '../../frontends/native/src/deck/deck-screen.ts';
 import { type Session, act, leftField, markDay, saveLift, tapDone, tapFill, tapLog, tapReuse, tapStep } from '../../frontends/native/src/deck/deck-writes.ts';
 import { type MoveFields, afterLog, fieldsView, fillLoads, loadVals, openedSets, repVals, reuseLoad, stepRep, typeLoad, typeRep, typeSetLoad } from '../../frontends/native/src/deck/set-fields.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 
 const NOW = 1_800_000_000_000;
 const SQUAT = '3×5 — RPE 8';

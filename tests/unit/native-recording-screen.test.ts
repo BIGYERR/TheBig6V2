@@ -24,7 +24,7 @@ import { type RecorderState, newRecorderState, recorderEvent } from '../../front
 import { DAY_NAME, PILL, RECORDING_COPY, RECORDING_LABEL, type RecordDay, type RecordingContext, bandAt, dayGuard, recordingView, vsTarget } from '../../frontends/native/src/run-recorder/recording-model.ts';
 import { type RecordAfter, type RecordingDeps, recordDoor, recordingBack, recordingDelete, recordingKept, recordingOpened, recordingSave, stillGoing } from '../../frontends/native/src/run-recorder/recording-rules.ts';
 import type { GpsBridge, GpsEvent, GpsLine } from '../../frontends/native/src/run-recorder/run-recorder-model.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 
 process.env['TZ'] = 'America/New_York';
 const NATIVE = join(REPO, 'frontends', 'native');

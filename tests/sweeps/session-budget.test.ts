@@ -11,7 +11,7 @@
 // that moves them regenerates the file.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { progDigest } from '../support/app.ts';
+import { progDigest } from '../support/core-engine.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
 import * as SB from '../support/session-budget.ts';
 const { EQUIP, clone } = SB;

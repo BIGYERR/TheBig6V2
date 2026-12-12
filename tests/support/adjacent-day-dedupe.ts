@@ -14,7 +14,7 @@
 // Instrumentation is source surgery on a copy of the app (each anchor must occur exactly once): one logging line at the
 // dedupe's rename writer, and a wrapper around _d18View that counts calls, mutations of its input and returned inputs.
 import type { CardioGoals, CardioType, Cfg, Day, DayKey, Equipment, Experience, Injury, LiftingFocus, Program, TrainingDay } from '@ia/core';
-import { fixtures } from './app.ts';
+import { fixtures } from './core-engine.ts';
 import type { App } from './app.ts';
 import * as D from './duplicate-movements.ts';
 const { clone } = D;

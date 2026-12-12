@@ -3,10 +3,10 @@
 // tests/integration/core-trunk.test.js; CI runs this whole lattice.
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { loadApp, progDigest } from '../support/app.ts';
+import { loadCore, progDigest } from '../support/core-engine.ts';
 import * as CT from '../support/core-trunk.ts';
 
-const IA = loadApp();
+const IA = loadCore();
 
 test('the trunk floor holds on every day of the 288-cell lattice', () => {
   const cells = CT.wideLattice();

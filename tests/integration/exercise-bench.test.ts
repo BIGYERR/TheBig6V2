@@ -14,10 +14,11 @@
 // digest (b7ca51befcf96a9e, coach's source-surgery copy) is held by tests/snapshots/program-output.json.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, fixtures } from '../support/app.ts';
+import { RAND_POOLS } from '../../frontends/native/src/random-workout/random-pools';
+import { loadCore, fixtures } from '../support/core-engine.ts';
 import type { Cfg, Equipment, LiftingFocus } from '@ia/core';
 
-const IA = loadApp();
+const IA = loadCore();
 const clean = (n: unknown): string => String(n || '').replace(/<svg[\s\S]*?<\/svg>\s*/g, '').trim();
 
 const DOSE: Record<string, string> = {
@@ -335,7 +336,7 @@ test('the new core drills cost half in the session budget, like their siblings (
 });
 
 test('the lap and station circuit is a wildcard session in the fat loss and athletic pools, as posted', () => {
-  const RAND = IA.eval('RAND_POOLS');
+  const RAND: Record<string, unknown> = RAND_POOLS;
   const STATIONS = ['Jump squats 20 reps', 'Pushups 20 reps', 'Mountain climbers 20 each leg', 'Walking lunge 10 each leg', 'Burpees 10 reps', 'Sit-ups 20 reps',
     'Spiderman pushups 5 each side', 'Side lunge (bodyweight) 10 each side, moving'];
   for (const pool of ['fatloss', 'athletic']) {

@@ -5,10 +5,7 @@
 //
 // Every lattice here is config input typed by hand with cfg.seed pinned. Every oracle is a hand table, a typed card,
 // or a counterfactual copy of the app with one ruled line written out; none asks the engine what a card should be.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { APP, fixtures, loadApp } from './app.ts';
+import { coreScript, fixtures, loadCore } from './core-engine.ts';
 import type { DayKey } from '@ia/core';
 import type { App } from './app.ts';
 
@@ -26,8 +23,8 @@ export const ORDER: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 export const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o));
 export const clean = (n: unknown): string => String(n == null ? '' : n).replace(/<svg[\s\S]*?<\/svg>\s*/g, '').replace(/<[^>]+>/g, '').trim();
 export const count = (text: string, s: string): number => text.split(s).length - 1;
-/** The app under test as text (IA_APP, or the page built from the sources: support/app.ts's APP). */
-export const appText = (): string => readFileSync(APP, 'utf8');
+/** The engine under test as text: its script, as support/core-engine.ts joins it from core's files. */
+export const appText = (): string => coreScript();
 
 /** Replaces `from` with `to` in `text`; `from` must occur exactly once, or the copy is not the one the test means. */
 export function replaceOnce(text: string, from: string, to: string, what?: string): string {
@@ -36,16 +33,9 @@ export function replaceOnce(text: string, from: string, to: string, what?: strin
   return text.replace(from, () => to);
 }
 
-/** Boots a copy of the app from its text (the harness reads a file, so the copy lives in a temp folder only while it loads). */
+/** Runs a copy of the engine from its text. */
 export function loadText(html: string, tag?: string): App {
-  const dir = mkdtempSync(join(tmpdir(), 'ia-feature-'));
-  const file = join(dir, (tag || 'copy') + '.html');
-  writeFileSync(file, html);
-  try {
-    return loadApp({ file });
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  return loadCore({ copy: { name: tag || 'copy', script: html } });
 }
 
 /** Pins `new Date()` and `Date.now()` inside a booted app to a local date and time. */

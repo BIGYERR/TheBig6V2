@@ -13,7 +13,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import type { Day, DayKey, Section } from '@ia/core';
-import { fixtures, progDigest } from '../support/app.ts';
+import { fixtures, progDigest } from '../support/core-engine.ts';
 import * as R from '../support/run-week-layout.ts';
 import * as T from '../support/long-run-day.ts';
 

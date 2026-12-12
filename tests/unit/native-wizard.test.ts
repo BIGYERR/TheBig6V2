@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { asyIcon } from '@ia/core/engine/icons.ts';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import { atInstant } from '../support/native-wizard.ts';
 import { resolveStartDate, rsRace } from '../../frontends/native/src/week-dates/week-dates.ts';
 import { FIGURE, along, ease, figureAt } from '../../frontends/native/src/wizard/generating-figure.ts';

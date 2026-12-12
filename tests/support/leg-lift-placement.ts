@@ -12,7 +12,7 @@
 import type { Cardio, CardioGoal, CardioGoals, Cfg, Day, DayKey, Program, Week } from '@ia/core';
 import * as R from './run-week-layout.ts';
 const { DAYS, ISO, clone, build, weeksOf, cards, SI, LI, LSD } = R;
-import { fixtures } from './app.ts';
+import { fixtures } from './core-engine.ts';
 // ── the lift placement around the run week (D36, D127, D104a) ─────────────────────────────────────────────────────
 /** The day titles, by role, in both label sets. */
 /** A lift day's role: the hinge day (pull), the squat day (legs), or an upper or light day. */

@@ -13,14 +13,14 @@
 // to one local noon; and each program is built twice and must equal itself before it is compared with anything.
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { loadApp, pinClock, progDigest, weekGrid } from '../support/app.ts';
+import { loadCore, pinClock, progDigest, weekGrid } from '../support/core-engine.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
 
 /** The day every build sees as today (local time). The digests below do not depend on it; pinning keeps it so. */
 const TODAY = new Date(2026, 9, 11, 12, 0, 0);
 
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, TODAY);
 
 test('the pinned clock reaches the app', () => {

@@ -1,6 +1,7 @@
 // The React Native migration's inventory (MIGRATION.md, section 1): what exists today, counted from the tree.
 // Run from the repo root: node tests/measure/rn-migration_inventory.mjs > tests/measure/rn-migration_inventory.md
-// It also writes the per-file test ledger: tests/measure/rn-migration_test-ledger.md
+// With --first-pass it also writes its per-file first pass by rule (tests/measure/rn-migration_test-ledger_first-pass.md).
+// The test ledger itself (tests/measure/rn-migration_test-ledger.md) is written by tests/measure/test-ledger_write.mjs.
 // Every number is a static count over the files in the working tree. A test or an assertion inside a loop counts once.
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
@@ -226,7 +227,9 @@ L.push('|---|---|---|---|---|---|---|');
 for (const r of lrows) L.push('| `' + r[0] + '` | ' + r[1] + ' | ' + r[2] + ' | ' + r[3] + ' | ' + r[4] + ' | | |');
 L.push('');
 L.push('**Total: ' + T.files + ' files, ' + T.tests + ' tests, ' + T.asserts + ' assertions.**');
-writeFileSync(join(ROOT, 'tests/measure/rn-migration_test-ledger.md'), L.join('\n') + '\n');
+// The ledger itself is written by tests/measure/test-ledger_write.mjs from the decisions made row by row (the test
+// ledger's session, Post-v1.1.0). This first pass by rule is written only when asked for, beside it, never over it.
+if (process.argv.includes('--first-pass')) writeFileSync(join(ROOT, 'tests/measure/rn-migration_test-ledger_first-pass.md'), L.join('\n') + '\n');
 
 // ── 5. Dates and locale ───────────────────────────────────────────────────────────────────────────────────────────
 P('## 5. Dates, locale and other engine-dependent calls');

@@ -4,22 +4,22 @@
 // ruling's After column is what the tables hold and what the cards print.
 //
 // Oracles: the Before and After strings typed here from the ruling's table. The tables are read from the engine's own
-// module (core/src/engine/nrc-race-bike-swim.ts, through tests/support/engine-modules.ts, so IA_ENGINE_SOURCES runs
-// this part against another copy of the sources); the cards are read from programs the page builds (IA_APP). A plan
+// module (core/src/engine/nrc-race-bike-swim.ts; IA_CORE_ENGINE runs this file against another copy of core's
+// engine); the cards are read from programs the engine builds from core alone (tests/support/core-engine.ts). A plan
 // prints a table row only on the weeks its race alignment and run days reach, so the card part names the rows the
 // seeded 5K and 10K programs do print, measured on the candidate, and the table part covers every row.
 import assert from 'node:assert/strict';
 import type { Cfg, Program } from '@ia/core';
 import { describe, test } from 'vitest';
-import { loadApp, pinClock } from '../support/app.ts';
-import { engineFile } from '../support/engine-modules.ts';
+import { join } from 'node:path';
+import { CORE_ENGINE, loadCore, pinClock } from '../support/core-engine.ts';
 import { PROGRAMS } from '../support/programs.ts';
 
 type NrcWeek = { long: { label: string }; speed: { detail: string }[] };
 type Tables = { NRC_5K_TABLE: NrcWeek[]; NRC_10K_TABLE: NrcWeek[] };
-const tables = (await import(engineFile('nrc-race-bike-swim'))) as Tables;
+const tables = (await import(join(CORE_ENGINE, 'nrc-race-bike-swim.ts'))) as Tables;
 
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, new Date(2026, 9, 11, 12, 0, 0));
 
 /** The source plans' own names, which no table holds and no program prints (D269, the Before column). */

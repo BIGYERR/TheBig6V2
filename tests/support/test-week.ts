@@ -14,7 +14,7 @@
 //                       protect-park injury modes). Each returns a tally the tests assert: the cells that broke a claim
 //                       and how many cells reached the case, so a sample that reaches nothing fails.
 import type { DayKey } from '@ia/core';
-import { loadApp, pinClock } from './app.ts';
+import { loadCore, pinClock } from './core-engine.ts';
 import type { App } from './app.ts';
 
 /** A program, a day or a card as the app builds them, cloned to plain JSON: untyped app data a test reads freely. */
@@ -171,11 +171,10 @@ export function testDays(cfg: TestCfg): { t0: Cell; t1: Cell; t2: Cell } {
   return { t0: cell(cfg['raceDate']), t1: cell(addDays(cfg['raceDate'], -1)), t2: cell(addDays(cfg['raceDate'], -2)) };
 }
 
-/** The app booted on a pinned clock (local noon of `todayIso`), with the toast silenced. */
+/** The engine run from core on a pinned clock (local noon of `todayIso`). */
 export function engine(todayIso = '2026-09-21'): App {
-  const IA = loadApp();
+  const IA = loadCore();
   pinClock(IA, localAt(todayIso));
-  IA.eval('showToast = function(){}');
   return IA;
 }
 export const build = (IA: App, cfg: TestCfg): Prog => clone(IA.buildProgram(clone(cfg)));

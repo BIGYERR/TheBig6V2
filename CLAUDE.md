@@ -259,7 +259,11 @@ issued D265 before the ruling was written, and it shipped as D266.
   `tests/sweeps/program-output.test.ts` holds the digest of every program on the 864-config lattice
   (`tests/snapshots/program-output-lattice.json`), so any change to what the engine prescribes shows as a reviewable diff. The helpers are
   `tests/support/app.ts` and `tests/support/snapshot.ts`, built on `tests/harness.js` (CommonJS, loaded through
-  `createRequire`), and `tests/support/programs.ts`, the seeded configs typed as `Cfg`. `tests/e2e/`: the Docker e2e (journeys, parity, the
+  `createRequire`), and `tests/support/programs.ts`, the seeded configs typed as `Cfg`. A test of the engine runs it from
+  core alone, with no page booted: `tests/support/core-engine.ts` (`loadCore`, `coreCopy` for the engine with one line
+  changed, `coreFunction`, `coreScript`, `pinClock`), whose script is the text the page ran, file for file (the test
+  ledger, Post-v1.1.0; `tests/measure/rn-migration_test-ledger.md` says what becomes of every test file at the delete
+  step). `loadApp` boots the old page and is for a test of the page itself, which goes with it. `tests/e2e/`: the Docker e2e (journeys, parity, the
   collage over the website, the admin and the app; `cd tests && npm run e2e`, its README), whose own code is tested
   in `tests/unit/e2e-*.test.ts` and `tests/integration/e2e-browser.test.ts`.
 - **TypeScript and Vitest** (architecture phase A). Every test is strict TypeScript run by Vitest (`import { describe,
@@ -666,8 +670,8 @@ before a merge into `main` touches the build).
   more than one frontend uses) as one Angular workspace (`frontends/README.md`), built into `frontends/dist/`, which the
   backend serves. `backend/` is the server only.
 - `tests/` — the only test suite: `unit/`, `integration/`, `sweeps/` and `snapshots/` (named by feature), `support/`
-  (helpers, on `tests/harness.js`), `package.json` (Vitest, TypeScript); `tests/harness.js` (VM boot, fixtures,
-  `weekGrid`, `progDigest`), `tests/lattice193.js` (the shared 864-config lattice), `tests/semver.js` (the version
+  (helpers, on `tests/harness.js`), `package.json` (Vitest, TypeScript); `tests/harness.js` (the VM boot of the old
+  page), `tests/program-print.js` (the live config, `weekGrid`, `progDigest`), `tests/lattice193.js` (the shared 864-config lattice), `tests/semver.js` (the version
   rule for tools and CI), `tests/measure/` (measure scripts and saved reports, keep them), `tests/parked/` (parked
   rulings). `core/` (`@ia/core`: the release version, semver, the domain types in `core/src/domain`).
   `docs/decisions/<feature>.md` (the rulings, one file per feature); `docs/test-migration.md` and

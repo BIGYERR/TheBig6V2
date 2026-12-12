@@ -18,7 +18,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtures, progDigest } from '../support/app.ts';
+import { fixtures, progDigest } from '../support/core-engine.ts';
 import * as X from '../support/test-week.ts';
 import type { Section } from '@ia/core';
 const { ISO7, clone, canon, cards, runOf, isTrial, isEasy, isLong, quality, isQualityRun, isHardRun, trials, prtTing, build } = X;

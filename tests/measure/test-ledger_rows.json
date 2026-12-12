@@ -1,0 +1,1703 @@
+{
+ "backend/test/auth.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/client.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/deploy.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/dev-container.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/dev.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/mac-local.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/request-log.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/semver-parity.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/server.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/site.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "backend/test/versions.test.ts": {
+  "plan": "KEEP",
+  "note": "The backend's own test."
+ },
+ "frontends/app/test/integration/app-shell.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the Angular shell around the legacy page), which is deleted with it."
+ },
+ "frontends/app/test/integration/build-index.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the page's build. That core's engine files join into one working script is held by integration/core-engine.test.ts), which is deleted with it."
+ },
+ "frontends/app/test/integration/legacy-bundle.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the legacy bundle), which is deleted with it."
+ },
+ "frontends/app/test/integration/module-blocks.test.ts": {
+  "plan": "OPEN",
+  "note": "Tests scripts/module-blocks.mjs, which writes the import and export blocks of core's engine files. If the delete step moves that tool to tools/, this test moves with it; if the blocks are kept by hand from then, it retires."
+ },
+ "frontends/app/test/integration/pwa-local-log.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the local PWA server), which is deleted with it."
+ },
+ "frontends/app/test/integration/pwa-local.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the local PWA server), which is deleted with it."
+ },
+ "frontends/app/test/integration/run-wrapper.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/integration/run-wrapper.test.ts"
+  ],
+  "note": "Tests a repo tool from inside the old app's folder. Its assertions now run from tests/."
+ },
+ "frontends/app/test/integration/sync-legacy.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the legacy sync), which is deleted with it."
+ },
+ "frontends/app/test/unit/add-sheet.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/add-sheet-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/bug-report.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/bug-report-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/cardio-card.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/cardio-card-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/cardio-fields.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/cardio-fields-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/cardio-goal.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/cardio-goal-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/cardio-sheet.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/cardio-sheet-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy. 4 tests of the Angular screens' template text were not carried: they go with those screens, and the Expo sheet's drawing is held by unit/native-cardio-sheet.test.ts."
+ },
+ "frontends/app/test/unit/change-sheet.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/change-sheet-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/day-detail.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/day-detail-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/deck.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/deck-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy. 6 tests of the Angular deck's template text were not carried: they go with that screen, and the Expo deck's drawing is held by unit/native-deck.test.ts."
+ },
+ "frontends/app/test/unit/dot-chart.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/dot-chart-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/goal-sheet.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/goal-sheet-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/ledger.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/ledger-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/legacy-bundle.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the legacy bundle), which is deleted with it."
+ },
+ "frontends/app/test/unit/mile-nudge.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/mile-nudge-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy. 2 tests of the Angular screens' wiring text were not carried: they go with those screens, and the Expo nudge's wiring is held by unit/native-rest-sheet.test.ts."
+ },
+ "frontends/app/test/unit/mile-sheet.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/mile-sheet-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/native-build.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the Cordova build's folders), which is deleted with it."
+ },
+ "frontends/app/test/unit/native-version.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the Cordova project's version; the Expo app's version is core's, held by unit/native-testflight.test.ts), which is deleted with it."
+ },
+ "frontends/app/test/unit/pop-up.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/pop-up-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/program-chips.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/program-chips-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/program-detail.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/program-detail-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/program-list.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/program-list-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/progress.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/progress-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/random-workout.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/random-workout-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/release-signing.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the Cordova release's signing; the Expo lane signs by its own script, held by unit/native-testflight.test.ts), which is deleted with it."
+ },
+ "frontends/app/test/unit/rest-timer.test.ts": {
+  "plan": "RETIRE",
+  "note": "No rest timer is built until after the migration (MIGRATION.md section 6, decision 25; D295). The new timer gets its own tests when it is built."
+ },
+ "frontends/app/test/unit/run-charts.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/run-charts-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/run-recorder.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-run-recorder.test.ts",
+   "tests/unit/native-recording-screen.test.ts",
+   "tests/integration/native-recording-screen.test.ts"
+  ],
+  "note": "The Angular recorder's model. The Expo recorder's model is its own file, with its own tests (D272, D294)."
+ },
+ "frontends/app/test/unit/runlog.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/runlog.test.ts"
+  ],
+  "note": "Tests a repo tool from inside the old app's folder. Its assertions now run from tests/."
+ },
+ "frontends/app/test/unit/session-log.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/session-log-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/session-sections.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/session-sections-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/sheet-marks.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/sheet-marks-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/skip-pill.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/skip-pill-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy. 8 tests were not carried: 5 hold the Angular pill's motion numbers (skip-motion.ts, which the Expo app does not carry: its motion is its own, MIGRATION.md section 6, decision 14) and 3 read the Angular screen's text."
+ },
+ "frontends/app/test/unit/swap-nudge.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/swap-nudge-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/swap-sheet.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/swap-sheet-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/swipe-back.test.ts": {
+  "plan": "RETIRE",
+  "note": "The edge swipe back was dropped (MIGRATION.md section 6, decision 21; D349). The Expo app has no such gesture of its own to test."
+ },
+ "frontends/app/test/unit/sync-legacy.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the legacy sync), which is deleted with it."
+ },
+ "frontends/app/test/unit/testflight.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (today's TestFlight lane, which ended at the cutover (D347); the Expo lane's is held by unit/native-testflight.test.ts), which is deleted with it."
+ },
+ "frontends/app/test/unit/version.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the old app's own tooling (the Cordova project's version writer), which is deleted with it."
+ },
+ "frontends/app/test/unit/week-strip.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/week-strip-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy. 1 test of the Angular This Week's source text was not carried: it goes with that screen."
+ },
+ "frontends/app/test/unit/week-view.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/week-view-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "frontends/app/test/unit/wizard.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/wizard-model.test.ts"
+  ],
+  "note": "Tests an Angular model the Expo app holds to the byte. Its assertions now run on the Expo copy."
+ },
+ "tests/integration/active-program.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts"
+  ],
+  "note": "The page's Programs tab: which program is active, opening and switching. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/adjacent-day-dedupe.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count."
+ },
+ "tests/integration/app-look.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts"
+  ],
+  "note": "The page's look on This Week. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/boot-page.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-shell.test.ts",
+   "tests/integration/native-store.test.ts"
+  ],
+  "note": "1 test: the old page boots and hands out its names. The Expo app's launch is held by its own tests. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/boot.test.ts": {
+  "plan": "SPLIT",
+  "by": [
+   "tests/integration/boot-page.test.ts"
+  ],
+  "note": "5 of 6 tests stay, on core. The test that the page hands out refreshProgram moved."
+ },
+ "tests/integration/cardio-sessions.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page, its script read as text. Same tests, same count."
+ },
+ "tests/integration/clock-format-page.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts"
+  ],
+  "note": "1 test: the page's wizard seeds a mile from logged runs as carried minutes and seconds. The Expo wizard's seeding is walked against it. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/clock-format.test.ts": {
+  "plan": "SPLIT",
+  "by": [
+   "tests/integration/clock-format-page.test.ts"
+  ],
+  "note": "14 of 15 tests stay, on core. The wizard's seeded mile moved."
+ },
+ "tests/integration/compound-tier.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-deck-swap.test.ts",
+   "tests/integration/native-deck-swap.test.ts",
+   "tests/sweeps/native-deck-swap.test.ts"
+  ],
+  "note": "The compound tier (D89): 6 tests are the engine's (the tier, the clause, the lattice's cards) and 4 read the page's swap sheet and its swap and add lists on a variant of the engine. To do first: the engine's tests onto core; the sheet's onto the Expo app's own lists (deck/deck-swaps.ts, day-detail/sheet-adds.ts). By the probe, 4 of its 10 tests read the page inside the test and 5 read only the engine."
+ },
+ "tests/integration/core-engine-page.test.ts": {
+  "plan": "RETIRE",
+  "note": "New this session, and it goes with the page: it holds the engine run from core equal to the page's engine (the same text file for file, the same programs) while the page's build is in the repo. That is the proof the re-pointed tests run what they ran."
+ },
+ "tests/integration/core-engine.test.ts": {
+  "plan": "NEW",
+  "note": "What the loader promises a test, with nothing of the page in reach: the script joined from core's files, the golden digests, the engine as ES modules, private names, copies, the pinned clock. It takes the place of the engine-modules tests."
+ },
+ "tests/integration/core-trunk.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page, its script read as text, and a patched copy. Same tests, same count."
+ },
+ "tests/integration/data-backup.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-bugs-tab.test.ts",
+   "tests/integration/native-bugs-tab.test.ts",
+   "tests/sweeps/native-bugs-tab.test.ts",
+   "tests/unit/native-backup-import.test.ts",
+   "tests/integration/native-store.test.ts",
+   "tests/sweeps/native-store.test.ts"
+  ],
+  "note": "The page's Save and Load a backup. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/deload.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and a patched copy. Same tests, same count."
+ },
+ "tests/integration/duplicate-movements.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count."
+ },
+ "tests/integration/e2e-browser.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the Docker e2e's browser helpers against the page's own handlers. The app's journeys go at the delete step; the Maestro session builds the Expo app's."
+ },
+ "tests/integration/easy-run-ceiling.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count. One assertion read the two ceiling sentences in the page's HTML; it reads them in the engine's script, where they are written."
+ },
+ "tests/integration/engine-check.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-bugs-tab.test.ts",
+   "tests/integration/native-bugs-tab.test.ts",
+   "tests/sweeps/native-bugs-tab.test.ts"
+  ],
+  "note": "The page's engine check row. Core's check itself is held by unit/engine-check.test.ts, which stays. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/engine-modules.test.ts": {
+  "plan": "RETIRE",
+  "note": "Holds the engine imported as modules equal to the page's build. With the page gone there is one engine, core's; integration/core-engine.test.ts holds its script equal to its modules."
+ },
+ "tests/integration/equipment-tiers.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count. Two tests asked the page's swapCandidates what the sheet offers, and three read the wizard's equipment cards in the page's text: they ask the Expo app's own (deck/deck-swaps.ts, wizard/wizard-model.ts)."
+ },
+ "tests/integration/exercise-bench.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count. One test read the page's wildcard pools; it reads the Expo app's (random-workout/random-pools.ts)."
+ },
+ "tests/integration/injury-overlays.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-change-sheet.test.ts",
+   "tests/integration/native-change-sheet.test.ts",
+   "tests/sweeps/native-change-sheet.test.ts"
+  ],
+  "note": "Injury overlays: the engine's filter and the page's Hurt? sheet in one file. To do first: the engine's tests onto core; the sheet's stay with the page, replaced by the Expo change sheet's. By the probe, 10 of its 35 tests read the page inside the test and 14 read only the engine."
+ },
+ "tests/integration/injury-plan-lens.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-change-sheet.test.ts",
+   "tests/integration/native-change-sheet.test.ts",
+   "tests/sweeps/native-change-sheet.test.ts",
+   "tests/unit/native-deck-swap.test.ts",
+   "tests/integration/native-deck-swap.test.ts",
+   "tests/sweeps/native-deck-swap.test.ts"
+  ],
+  "note": "The injury plan as the page's swap and add lists read it. To do first: onto the Expo app's own lists (deck/deck-swaps.ts, day-detail/sheet-adds.ts), which carry the same lens. By the probe, 12 of its 12 tests read the page inside the test and 0 read only the engine."
+ },
+ "tests/integration/ledger.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-progress.test.ts",
+   "tests/integration/native-progress.test.ts",
+   "tests/sweeps/native-progress.test.ts"
+  ],
+  "note": "The page's lift ledger on Progress. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/leg-accessory-page.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-session-sheet.test.ts",
+   "tests/integration/native-session-sheet.test.ts",
+   "tests/sweeps/native-session-sheet.test.ts",
+   "tests/unit/native-deck.test.ts",
+   "tests/integration/native-deck.test.ts",
+   "tests/sweeps/native-deck.test.ts"
+  ],
+  "note": "2 tests: the page's card builders draw every item of a Leg isolation section as its own named row. The Expo session sheet and deck draw the same rows, walked against the page's. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/leg-accessory.test.ts": {
+  "plan": "SPLIT",
+  "by": [
+   "tests/integration/leg-accessory-page.test.ts"
+  ],
+  "note": "12 of 14 tests stay, on core. The two render tests moved."
+ },
+ "tests/integration/leg-day-volume.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/integration/leg-lift-placement.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page, its script read as text. Same tests, same count."
+ },
+ "tests/integration/log-copy.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-cardio-sheet.test.ts",
+   "tests/integration/native-cardio-sheet.test.ts",
+   "tests/sweeps/native-cardio-sheet.test.ts",
+   "tests/unit/native-session-sheet.test.ts",
+   "tests/integration/native-session-sheet.test.ts",
+   "tests/sweeps/native-session-sheet.test.ts"
+  ],
+  "note": "The page's log sheet copy. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/logging.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-deck-logging.test.ts",
+   "tests/integration/native-deck-logging.test.ts",
+   "tests/sweeps/native-deck-logging.test.ts",
+   "tests/unit/native-session-sheet.test.ts",
+   "tests/integration/native-session-sheet.test.ts",
+   "tests/sweeps/native-session-sheet.test.ts",
+   "tests/unit/native-cardio-sheet.test.ts",
+   "tests/integration/native-cardio-sheet.test.ts",
+   "tests/sweeps/native-cardio-sheet.test.ts"
+  ],
+  "note": "The page's logging: sets, loads, runs, the wheels. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/long-run-day.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/integration/mile-anchor.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts"
+  ],
+  "note": "The mile anchor: the engine's clock from the anchor, and the page's card, goal sheet and clipboard wording, in one file. To do first: the engine's tests onto core; the wording's onto the Expo program list's. By the probe, 18 of its 34 tests read the page inside the test and 15 read only the engine."
+ },
+ "tests/integration/mile-pencil.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts"
+  ],
+  "note": "The page's mile pencil. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/native-bugs-tab.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-cardio-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-change-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-deck-logging.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-deck-swap.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-deck.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-live-bar.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-pop-ups.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-profile.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-program-list.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-progress.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-random-workout.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-recording-screen.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-rest-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-session-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-store.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-this-week.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-watch-import.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-watch-setup.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/native-wizard.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/integration/night-mode.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts"
+  ],
+  "note": "The page's night mode. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/pace-clock-page.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts"
+  ],
+  "note": "6 tests: programs built through the page's wizard, the mile's entry state, and PACE_IMPROVE's four reader lines across the page's script (three are the engine's; the fourth was the page's and goes with it). The Expo wizard's generate and its mile field are walked against the page's. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/pace-clock.test.ts": {
+  "plan": "SPLIT",
+  "by": [
+   "tests/integration/pace-clock-page.test.ts"
+  ],
+  "note": "19 of 25 tests stay, on core. The cells built through the wizard's own generate, the mile's entry state, and the scan of the whole page's script for the rate's readers moved."
+ },
+ "tests/integration/pace-wizard.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts"
+  ],
+  "note": "The page's wizard: the pace goal step. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/pop-ups.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-pop-ups.test.ts",
+   "tests/integration/native-pop-ups.test.ts",
+   "tests/sweeps/native-pop-ups.test.ts"
+  ],
+  "note": "The page's pop-ups. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/power-block.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/integration/program-detail.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts"
+  ],
+  "note": "The page's program detail. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/program-output.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/integration/program-shape.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/integration/native-store.test.ts",
+   "tests/sweeps/native-store.test.ts"
+  ],
+  "note": "Walks real programs and real stored records through @ia/core's types. The programs are the engine's; the records are written by the page's handlers. To do first: the programs onto core (the sweep already is); the records written by the Expo app's own writers. By the probe, 0 of its 32 tests read the page inside the test and 0 read only the engine."
+ },
+ "tests/integration/progress-charts.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-progress.test.ts",
+   "tests/integration/native-progress.test.ts",
+   "tests/sweeps/native-progress.test.ts"
+  ],
+  "note": "The page's run charts. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/progress.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-progress.test.ts",
+   "tests/integration/native-progress.test.ts",
+   "tests/sweeps/native-progress.test.ts"
+  ],
+  "note": "The page's Progress screen. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/race-date.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts",
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts",
+   "tests/integration/native-store.test.ts",
+   "tests/sweeps/native-store.test.ts"
+  ],
+  "note": "The race date: counting back from the race, the block opening, what a refresh keeps. The rules are core's (state-refresh, calendar); the walk is through the page. To do first: the rules onto core's files; the screens' part stays with the page. By the probe, 5 of its 20 tests read the page inside the test and 0 read only the engine."
+ },
+ "tests/integration/rest-sheet.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-rest-sheet.test.ts",
+   "tests/integration/native-rest-sheet.test.ts",
+   "tests/sweeps/native-rest-sheet.test.ts"
+  ],
+  "note": "The page's rest day sheet. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/rest-timer.test.ts": {
+  "plan": "RETIRE",
+  "note": "No rest timer is built until after the migration (MIGRATION.md section 6, decision 25; D295). The new timer gets its own tests when it is built."
+ },
+ "tests/integration/run-names.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted, and the plan tables read through the page's source folder. Same tests, same count. The tables are read from core's file directly."
+ },
+ "tests/integration/run-session-class.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts"
+  ],
+  "note": "The run's class and code on a card. The class is the engine's; the code and the strip are the page's. To do first: the engine's tests onto core; the code's onto the Expo app's week model. By the probe, 1 of its 18 tests read the page inside the test and 1 read only the engine."
+ },
+ "tests/integration/run-week-layout.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page, its script read as text. Same tests, same count."
+ },
+ "tests/integration/run-wrapper.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/integration/run-wrapper.test.ts"
+  ],
+  "note": "Carries all 8 tests of the run wrapper (tools/run.mjs), a repo tool that outlives the app."
+ },
+ "tests/integration/runner-armor-circuit.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count."
+ },
+ "tests/integration/session-budget.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count."
+ },
+ "tests/integration/session-edits.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-session-sheet.test.ts",
+   "tests/integration/native-session-sheet.test.ts",
+   "tests/sweeps/native-session-sheet.test.ts",
+   "tests/unit/native-deck-logging.test.ts",
+   "tests/integration/native-deck-logging.test.ts",
+   "tests/sweeps/native-deck-logging.test.ts"
+  ],
+  "note": "The page's session edits: skip, add, remove. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/session-sheet.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-session-sheet.test.ts",
+   "tests/integration/native-session-sheet.test.ts",
+   "tests/sweeps/native-session-sheet.test.ts"
+  ],
+  "note": "The page's session sheet. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/set-logging.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-deck-logging.test.ts",
+   "tests/integration/native-deck-logging.test.ts",
+   "tests/sweeps/native-deck-logging.test.ts"
+  ],
+  "note": "The page's set logging. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/sheet-close.test.ts": {
+  "plan": "RETIRE",
+  "note": "Reads the page's HTML for each sheet's close control. The page's sheets are gone; the Expo sheets close by their own controls, held in each sheet's Expo tests."
+ },
+ "tests/integration/skip-pill.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts"
+  ],
+  "note": "The page's Skip pill. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/sport-swap.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-cardio-sheet.test.ts",
+   "tests/integration/native-cardio-sheet.test.ts",
+   "tests/sweeps/native-cardio-sheet.test.ts",
+   "tests/unit/native-rest-sheet.test.ts",
+   "tests/integration/native-rest-sheet.test.ts",
+   "tests/sweeps/native-rest-sheet.test.ts"
+  ],
+  "note": "The page's sport swap. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/stored-state.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/integration/native-store.test.ts",
+   "tests/sweeps/native-store.test.ts"
+  ],
+  "note": "The golden records of stored state, written by walking whole histories through the page's own handlers. They are what the Expo app's store is held equal to. To do first: the walkers' freeze, which records these once and then walks the Expo app alone. By the probe, 25 of its 25 tests read the page inside the test and 0 read only the engine."
+ },
+ "tests/integration/supersets.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-session-sheet.test.ts",
+   "tests/integration/native-session-sheet.test.ts",
+   "tests/sweeps/native-session-sheet.test.ts"
+  ],
+  "note": "Supersets: the round count's resolver and the logger's reading of a prescription (parseRx), and the page's drawing of a round block. To do first: the resolver's tests onto the Expo app's copy (day-detail/session-sections-model.ts, part carried in unit/session-sections-model.test.ts); the drawing's stay with the page. By the probe, 15 of its 24 tests read the page inside the test and 3 read only the engine."
+ },
+ "tests/integration/swap-durability.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-deck-swap.test.ts",
+   "tests/integration/native-deck-swap.test.ts",
+   "tests/sweeps/native-deck-swap.test.ts"
+  ],
+  "note": "The page's swaps surviving a refresh. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/swaps.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-deck-swap.test.ts",
+   "tests/integration/native-deck-swap.test.ts",
+   "tests/sweeps/native-deck-swap.test.ts"
+  ],
+  "note": "Swaps: the engine's legality and the page's sheet in one file. To do first: the legality's tests onto core and the Expo app's lists (deck/deck-swaps.ts); the sheet's stay with the page. By the probe, 19 of its 41 tests read the page inside the test and 3 read only the engine."
+ },
+ "tests/integration/swim-page.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts",
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts"
+  ],
+  "note": "12 tests: the page's goal sheet carrying each swim time, the wizard refusing a goal with no current time, its pace line, and a stored program keeping its length. The Expo wizard and goal sheet are walked against the page's. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/swim.test.ts": {
+  "plan": "SPLIT",
+  "by": [
+   "tests/integration/swim-page.test.ts"
+  ],
+  "note": "23 of 35 tests stay, on core: the clock and the sizer. The goal sheet, the required current time, the wizard's pace line and the stored program moved."
+ },
+ "tests/integration/swipe-deck.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-deck.test.ts",
+   "tests/integration/native-deck.test.ts",
+   "tests/sweeps/native-deck.test.ts"
+  ],
+  "note": "The page beside the Angular deck. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/test-length.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts",
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts"
+  ],
+  "note": "A dated test goal's length: the pin, the backfill on refresh, the snap lattice. The rules are core's (state-refresh); the walk is through the page's wizard and store. To do first: the rules onto core's files; the wizard's part stays with the page. By the probe, 11 of its 39 tests read the page inside the test and 1 read only the engine."
+ },
+ "tests/integration/test-week.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted, its toast silenced. Same tests, same count."
+ },
+ "tests/integration/this-week-hero.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts"
+  ],
+  "note": "The page beside the Angular This Week. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/version-label.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-bugs-tab.test.ts",
+   "tests/integration/native-bugs-tab.test.ts",
+   "tests/sweeps/native-bugs-tab.test.ts"
+  ],
+  "note": "The page's version label and bug report. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/week-freeze.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/integration/native-store.test.ts",
+   "tests/sweeps/native-store.test.ts"
+  ],
+  "note": "The week freeze, day by day, through refreshProgram and the stored grid. The rule is core's (state-refresh). To do first: onto core's state files alone. By the probe, 1 of its 9 tests read the page inside the test and 0 read only the engine."
+ },
+ "tests/integration/week-view.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts"
+  ],
+  "note": "The page's week view. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/wildcard.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-random-workout.test.ts",
+   "tests/integration/native-random-workout.test.ts",
+   "tests/sweeps/native-random-workout.test.ts"
+  ],
+  "note": "The page's Wildcard. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/integration/wizard-builders.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts"
+  ],
+  "note": "The page's wizard builders. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/sweeps/adjacent-day-dedupe.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count."
+ },
+ "tests/sweeps/cardio-sessions.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/core-trunk.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/data-backup.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-bugs-tab.test.ts",
+   "tests/integration/native-bugs-tab.test.ts",
+   "tests/sweeps/native-bugs-tab.test.ts",
+   "tests/unit/native-backup-import.test.ts",
+   "tests/integration/native-store.test.ts",
+   "tests/sweeps/native-store.test.ts"
+  ],
+  "note": "The page's backup over whole histories. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/sweeps/deload.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and a patched copy. Same tests, same count."
+ },
+ "tests/sweeps/duplicate-movements.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count."
+ },
+ "tests/sweeps/engine-check.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-bugs-tab.test.ts",
+   "tests/integration/native-bugs-tab.test.ts",
+   "tests/sweeps/native-bugs-tab.test.ts"
+  ],
+  "note": "The page's engine check run whole. Core's check itself is held by unit/engine-check.test.ts, which stays. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/sweeps/engine-modules.test.ts": {
+  "plan": "RETIRE",
+  "note": "As integration/engine-modules.test.ts, on the lattice. sweeps/program-output.test.ts holds the lattice's digests on core."
+ },
+ "tests/sweeps/equipment-tiers.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count. The swap sheet's offers and the wizard's equipment cards are read from the Expo app's own code (deck/deck-swaps.ts, wizard/wizard-model.ts)."
+ },
+ "tests/sweeps/injury-overlays.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-change-sheet.test.ts",
+   "tests/integration/native-change-sheet.test.ts",
+   "tests/sweeps/native-change-sheet.test.ts"
+  ],
+  "note": "As integration/injury-overlays.test.ts, on the lattice. By the probe, 9 of its 10 tests read the page inside the test and 1 read only the engine."
+ },
+ "tests/sweeps/leg-accessory-trim-order.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and a patched copy. Same tests, same count."
+ },
+ "tests/sweeps/leg-accessory.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/leg-lift-placement.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/logging.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-deck-logging.test.ts",
+   "tests/integration/native-deck-logging.test.ts",
+   "tests/sweeps/native-deck-logging.test.ts",
+   "tests/unit/native-session-sheet.test.ts",
+   "tests/integration/native-session-sheet.test.ts",
+   "tests/sweeps/native-session-sheet.test.ts",
+   "tests/unit/native-cardio-sheet.test.ts",
+   "tests/integration/native-cardio-sheet.test.ts",
+   "tests/sweeps/native-cardio-sheet.test.ts"
+  ],
+  "note": "The page's logging over whole histories. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/sweeps/long-run-day.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/mile-anchor.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/native-bugs-tab.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-cardio-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-change-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-deck-logging.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-deck-swap.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-deck.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-pop-ups.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-program-list.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-progress.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-random-workout.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-rest-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-session-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-store.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-this-week.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/native-wizard.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+ },
+ "tests/sweeps/pace-clock.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/program-output.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/program-shape.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/race-date.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts",
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts",
+   "tests/integration/native-store.test.ts",
+   "tests/sweeps/native-store.test.ts"
+  ],
+  "note": "As integration/race-date.test.ts, on the lattice. By the probe, 2 of its 2 tests read the page inside the test and 0 read only the engine."
+ },
+ "tests/sweeps/run-session-class.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts"
+  ],
+  "note": "As integration/run-session-class.test.ts, on the lattice. By the probe, 2 of its 4 tests read the page inside the test and 1 read only the engine."
+ },
+ "tests/sweeps/run-week-layout.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page, its script read as text. Same tests, same count."
+ },
+ "tests/sweeps/runner-armor-circuit.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count."
+ },
+ "tests/sweeps/session-budget.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page and patched copies of it. Same tests, same count."
+ },
+ "tests/sweeps/stored-state.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/integration/native-store.test.ts",
+   "tests/sweeps/native-store.test.ts"
+  ],
+  "note": "As integration/stored-state.test.ts, over more histories. By the probe, 3 of its 3 tests read the page inside the test and 0 read only the engine."
+ },
+ "tests/sweeps/swaps.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-deck-swap.test.ts",
+   "tests/integration/native-deck-swap.test.ts",
+   "tests/sweeps/native-deck-swap.test.ts"
+  ],
+  "note": "As integration/swaps.test.ts, on the lattice. By the probe, 6 of its 18 tests read the page inside the test and 1 read only the engine."
+ },
+ "tests/sweeps/swim.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted to build programs. Same tests, same count."
+ },
+ "tests/sweeps/swipe-deck.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted, and the Angular deck model. Same tests, same count. The deck model is the Expo app's copy, the same file to the byte."
+ },
+ "tests/sweeps/test-length.test.ts": {
+  "plan": "OPEN",
+  "by": [
+   "tests/unit/native-wizard.test.ts",
+   "tests/integration/native-wizard.test.ts",
+   "tests/sweeps/native-wizard.test.ts",
+   "tests/unit/native-program-list.test.ts",
+   "tests/integration/native-program-list.test.ts",
+   "tests/sweeps/native-program-list.test.ts"
+  ],
+  "note": "As integration/test-length.test.ts, on the lattice. By the probe, 0 of its 8 tests read the page inside the test and 0 read only the engine."
+ },
+ "tests/sweeps/test-week.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was the page booted, its toast silenced. Same tests, same count."
+ },
+ "tests/sweeps/week-view.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts"
+  ],
+  "note": "The page's week view over whole histories. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/sweeps/wildcard.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-random-workout.test.ts",
+   "tests/integration/native-random-workout.test.ts",
+   "tests/sweeps/native-random-workout.test.ts"
+  ],
+  "note": "The page's Wildcard on the lattice. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/unit/add-sheet-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/add-sheet.test.ts"
+  ],
+  "note": "Carries all 3 tests."
+ },
+ "tests/unit/app-look.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-look.test.ts"
+  ],
+  "note": "Reads the Angular screens' styles (the Track look, D263). The Expo app's look is held by its own file."
+ },
+ "tests/unit/bug-report-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/bug-report.test.ts"
+  ],
+  "note": "Carries all 5 tests."
+ },
+ "tests/unit/cardio-card-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/cardio-card.test.ts"
+  ],
+  "note": "Carries all 3 tests."
+ },
+ "tests/unit/cardio-fields-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/cardio-fields.test.ts"
+  ],
+  "note": "Carries all 5 tests."
+ },
+ "tests/unit/cardio-goal-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/cardio-goal.test.ts"
+  ],
+  "note": "Carries all 10 tests."
+ },
+ "tests/unit/cardio-sheet-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/cardio-sheet.test.ts"
+  ],
+  "note": "Carries 7 of the 11 tests. 4 tests of the Angular screens' template text were not carried: they go with those screens, and the Expo sheet's drawing is held by unit/native-cardio-sheet.test.ts."
+ },
+ "tests/unit/change-sheet-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/change-sheet.test.ts"
+  ],
+  "note": "Carries all 8 tests."
+ },
+ "tests/unit/claims.test.ts": {
+  "plan": "KEEP"
+ },
+ "tests/unit/clock-format.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was one function lifted out of the page (appFunction); now lifted out of the engine from core (coreFunction). Same tests, same count."
+ },
+ "tests/unit/data-backup.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-backup-import.test.ts",
+   "tests/unit/native-bugs-tab.test.ts",
+   "tests/integration/native-bugs-tab.test.ts",
+   "tests/sweeps/native-bugs-tab.test.ts"
+  ],
+  "note": "The page's backup readers, lifted out of its script, and the Angular row's text. The Expo app reads and writes its own backup (D297). The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/unit/day-detail-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/day-detail.test.ts"
+  ],
+  "note": "Carries all 9 tests."
+ },
+ "tests/unit/deck-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/deck.test.ts"
+  ],
+  "note": "Carries 4 of the 10 tests. 6 tests of the Angular deck's template text were not carried: they go with that screen, and the Expo deck's drawing is held by unit/native-deck.test.ts."
+ },
+ "tests/unit/design-tokens.test.ts": {
+  "plan": "KEEP"
+ },
+ "tests/unit/dot-chart-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/dot-chart.test.ts"
+  ],
+  "note": "Carries all 4 tests."
+ },
+ "tests/unit/e2e-collage.test.ts": {
+  "plan": "KEEP",
+  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+ },
+ "tests/unit/e2e-flow.test.ts": {
+  "plan": "KEEP",
+  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+ },
+ "tests/unit/e2e-images.test.ts": {
+  "plan": "KEEP",
+  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+ },
+ "tests/unit/e2e-parity.test.ts": {
+  "plan": "KEEP",
+  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+ },
+ "tests/unit/e2e-report.test.ts": {
+  "plan": "KEEP",
+  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+ },
+ "tests/unit/engine-check.test.ts": {
+  "plan": "KEEP",
+  "note": "Tests core's engine check. Read REPO from support/app.ts; now from support/core-engine.ts."
+ },
+ "tests/unit/exercise-bench.test.ts": {
+  "plan": "RE-POINTED",
+  "note": "Was two functions lifted out of the page (appFunction); now lifted out of the engine from core (coreFunction). Same tests, same count."
+ },
+ "tests/unit/fit-file.test.ts": {
+  "plan": "KEEP"
+ },
+ "tests/unit/goal-sheet-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/goal-sheet.test.ts"
+  ],
+  "note": "Carries all 6 tests."
+ },
+ "tests/unit/gps-recording.test.ts": {
+  "plan": "KEEP"
+ },
+ "tests/unit/landing.test.ts": {
+  "plan": "KEEP"
+ },
+ "tests/unit/ledger-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/ledger.test.ts"
+  ],
+  "note": "Carries all 7 tests."
+ },
+ "tests/unit/mile-nudge-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/mile-nudge.test.ts"
+  ],
+  "note": "Carries 14 of the 16 tests. 2 tests of the Angular screens' wiring text were not carried: they go with those screens, and the Expo nudge's wiring is held by unit/native-rest-sheet.test.ts."
+ },
+ "tests/unit/mile-sheet-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/mile-sheet.test.ts"
+  ],
+  "note": "Carries all 5 tests."
+ },
+ "tests/unit/native-backup-import.test.ts": {
+  "plan": "EXPO OWN"
+ },
+ "tests/unit/native-bugs-tab.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-cardio-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-change-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-deck-logging.test.ts": {
+  "plan": "EXPO OWN"
+ },
+ "tests/unit/native-deck-swap.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-deck.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-live-bar.test.ts": {
+  "plan": "EXPO OWN"
+ },
+ "tests/unit/native-look.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-pop-ups.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-profile.test.ts": {
+  "plan": "EXPO OWN"
+ },
+ "tests/unit/native-program-list.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-progress.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-random-workout.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-recording-screen.test.ts": {
+  "plan": "EXPO OWN"
+ },
+ "tests/unit/native-rest-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-run-recorder.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-session-sheet.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-shell.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-tab-bar.test.ts": {
+  "plan": "EXPO OWN"
+ },
+ "tests/unit/native-testflight.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-this-week.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/native-watch-import.test.ts": {
+  "plan": "EXPO OWN"
+ },
+ "tests/unit/native-watch-setup.test.ts": {
+  "plan": "EXPO OWN"
+ },
+ "tests/unit/native-wizard.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "Reads the old app's files beside the Expo app's: the tests that hold an Expo file equal to the Angular one, or to the legacy text, go with those files; the rest stay. To split at the freeze."
+ },
+ "tests/unit/night-mode.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-look.test.ts"
+  ],
+  "note": "Reads the Angular screens' night styles. The Expo app's palettes, night included, are held by its own file."
+ },
+ "tests/unit/pace-delta.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-cardio-sheet.test.ts",
+   "tests/integration/native-cardio-sheet.test.ts",
+   "tests/sweeps/native-cardio-sheet.test.ts",
+   "tests/unit/cardio-fields-model.test.ts"
+  ],
+  "note": "The page's log sheet working out a pace from a time (doseDerived). The Expo cardio sheet's fields do it. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/unit/page-comments.test.ts": {
+  "plan": "RETIRE",
+  "note": "Tests the page's build (D268: the page ships no comment). The build is gone with the page. That the engine's script carries no comment is held by integration/core-engine.test.ts."
+ },
+ "tests/unit/pop-up-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/pop-up.test.ts"
+  ],
+  "note": "Carries all 4 tests."
+ },
+ "tests/unit/program-chips-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/program-chips.test.ts"
+  ],
+  "note": "Carries all 4 tests."
+ },
+ "tests/unit/program-detail-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/program-detail.test.ts"
+  ],
+  "note": "Carries all 3 tests."
+ },
+ "tests/unit/program-list-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/program-list.test.ts"
+  ],
+  "note": "Carries all 5 tests."
+ },
+ "tests/unit/progress-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/progress.test.ts"
+  ],
+  "note": "Carries all 8 tests."
+ },
+ "tests/unit/random-workout-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/random-workout.test.ts"
+  ],
+  "note": "Carries all 5 tests."
+ },
+ "tests/unit/run-charts-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/run-charts.test.ts"
+  ],
+  "note": "Carries all 9 tests."
+ },
+ "tests/unit/runlog.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/runlog.test.ts"
+  ],
+  "note": "Carries all 15 tests of the run log (tools/runlog.mjs), a repo tool that outlives the app."
+ },
+ "tests/unit/semver-page.test.ts": {
+  "plan": "RETIRE",
+  "note": "The page's ia-version meta (html/head.html) is gone with the page. From then the version lives in core/src/version.ts alone, which the Expo app reads (unit/native-testflight.test.ts holds its build to core's version)."
+ },
+ "tests/unit/semver.test.ts": {
+  "plan": "SPLIT",
+  "by": [
+   "tests/unit/semver-page.test.ts"
+  ],
+  "note": "19 tests stay. The one test that held core's version equal to the page's meta moved."
+ },
+ "tests/unit/session-log-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/session-log.test.ts"
+  ],
+  "note": "Carries all 5 tests."
+ },
+ "tests/unit/session-sections-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/session-sections.test.ts"
+  ],
+  "note": "Carries all 9 tests."
+ },
+ "tests/unit/sheet-marks-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/sheet-marks.test.ts"
+  ],
+  "note": "Carries all 3 tests."
+ },
+ "tests/unit/skip-pill-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/skip-pill.test.ts"
+  ],
+  "note": "Carries 6 of the 14 tests. 8 tests were not carried: 5 hold the Angular pill's motion numbers (skip-motion.ts, which the Expo app does not carry: its motion is its own, MIGRATION.md section 6, decision 14) and 3 read the Angular screen's text."
+ },
+ "tests/unit/stored-state.test.ts": {
+  "plan": "OPEN",
+  "note": "113 tests of the stored state's readers and writers (core/src/engine/state-*.ts), reached through the booted page. They are the state's own unit tests and have no other home. To do first: run them on core's state files alone, as the engine's tests now run on core's engine files. By the probe, 8 of its 113 tests read the page inside the test and 8 read only the engine."
+ },
+ "tests/unit/swap-nudge-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/swap-nudge.test.ts"
+  ],
+  "note": "Carries all 2 tests."
+ },
+ "tests/unit/swap-sheet-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/swap-sheet.test.ts"
+  ],
+  "note": "Carries all 6 tests."
+ },
+ "tests/unit/swipe-deck.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-deck.test.ts",
+   "tests/integration/native-deck.test.ts",
+   "tests/sweeps/native-deck.test.ts",
+   "tests/unit/deck-model.test.ts"
+  ],
+  "note": "Reads the Angular deck's source. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/unit/tab-bar.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-tab-bar.test.ts"
+  ],
+  "note": "The page's own tab bar. Its glide and its press feel are carried into the Expo app (v1.1.0, D266) and held by that app's own file. The page's fixes for WebKit (the keyboard resync, the sheet's blur: D256, D285) have nothing to stand in for them: the Expo app has no web view."
+ },
+ "tests/unit/this-week-hero.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-this-week.test.ts",
+   "tests/integration/native-this-week.test.ts",
+   "tests/sweeps/native-this-week.test.ts",
+   "tests/unit/week-view-model.test.ts",
+   "tests/unit/week-strip-model.test.ts"
+  ],
+  "note": "Reads the Angular This Week's source. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/unit/tree-at.test.ts": {
+  "plan": "OPEN",
+  "note": "Tests tools/tree-at.mjs, which copies the old app's folders among others, and names them by path. The tool and this test change together in the delete step; neither is removed."
+ },
+ "tests/unit/version-label.test.ts": {
+  "plan": "REPLACE",
+  "by": [
+   "tests/unit/native-bugs-tab.test.ts",
+   "tests/integration/native-bugs-tab.test.ts",
+   "tests/sweeps/native-bugs-tab.test.ts"
+  ],
+  "note": "The page's version label (iaVersionLabel). The Expo app prints its build label on the Bugs tab. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+ },
+ "tests/unit/watch-import.test.ts": {
+  "plan": "KEEP"
+ },
+ "tests/unit/week-strip-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/week-strip.test.ts"
+  ],
+  "note": "Carries 11 of the 12 tests. 1 test of the Angular This Week's source text was not carried: it goes with that screen."
+ },
+ "tests/unit/week-view-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/week-view.test.ts"
+  ],
+  "note": "Carries all 11 tests."
+ },
+ "tests/unit/wizard-model.test.ts": {
+  "plan": "CARRIED",
+  "by": [
+   "frontends/app/test/unit/wizard.test.ts"
+  ],
+  "note": "Carries all 7 tests."
+ },
+ "tests/unit/worktree-deps.test.ts": {
+  "plan": "KEEP"
+ }
+}

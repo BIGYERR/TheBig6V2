@@ -8,7 +8,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO } from './app.ts';
+import { REPO } from './core-engine.ts';
 
 /** A config as these tests write it (pace, run_base, bike and swim shapes the wizard writes), built by the app. */
 export type AnyCfg = Record<string, any>;

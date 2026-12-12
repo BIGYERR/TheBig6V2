@@ -1,0 +1,108 @@
+# The tests that stay, run with the old app gone
+
+Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. In the copy: `frontends/app`, `dist-github-pages`, `index.html`, `tests/harness.js` removed, and no page built before the run.
+
+100 files. 100 green, 0 red. 1395 tests ran (1393 passed, 0 failed, 2 skipped).
+
+| File | Plan | Tests that ran | With the old app gone |
+|---|---|---|---|
+| `integration/adjacent-day-dedupe.test.ts` | RE-POINTED | 11 | green |
+| `integration/boot.test.ts` | SPLIT | 5 | green |
+| `integration/cardio-sessions.test.ts` | RE-POINTED | 38 | green |
+| `integration/clock-format.test.ts` | SPLIT | 14 | green |
+| `integration/core-engine.test.ts` | NEW | 14 | green |
+| `integration/core-trunk.test.ts` | RE-POINTED | 23 | green |
+| `integration/deload.test.ts` | RE-POINTED | 17 | green |
+| `integration/duplicate-movements.test.ts` | RE-POINTED | 13 | green |
+| `integration/easy-run-ceiling.test.ts` | RE-POINTED | 11 | green |
+| `integration/equipment-tiers.test.ts` | RE-POINTED | 38 | green |
+| `integration/exercise-bench.test.ts` | RE-POINTED | 18 | green |
+| `integration/leg-accessory.test.ts` | SPLIT | 12 | green |
+| `integration/leg-day-volume.test.ts` | RE-POINTED | 10 | green |
+| `integration/leg-lift-placement.test.ts` | RE-POINTED | 12 | green |
+| `integration/long-run-day.test.ts` | RE-POINTED | 12 | green |
+| `integration/pace-clock.test.ts` | SPLIT | 19 | green |
+| `integration/power-block.test.ts` | RE-POINTED | 8 | green |
+| `integration/program-output.test.ts` | RE-POINTED | 5 | green |
+| `integration/run-names.test.ts` | RE-POINTED | 17 | green |
+| `integration/run-week-layout.test.ts` | RE-POINTED | 55 | green |
+| `integration/run-wrapper.test.ts` | CARRIED | 8 | green |
+| `integration/runner-armor-circuit.test.ts` | RE-POINTED | 17 | green |
+| `integration/session-budget.test.ts` | RE-POINTED | 20 | green |
+| `integration/swim.test.ts` | SPLIT | 23 | green |
+| `integration/test-week.test.ts` | RE-POINTED | 38 | green |
+| `sweeps/adjacent-day-dedupe.test.ts` | RE-POINTED | 10 | green |
+| `sweeps/cardio-sessions.test.ts` | RE-POINTED | 5 | green |
+| `sweeps/core-trunk.test.ts` | RE-POINTED | 1 | green |
+| `sweeps/deload.test.ts` | RE-POINTED | 11 | green |
+| `sweeps/duplicate-movements.test.ts` | RE-POINTED | 15 | green |
+| `sweeps/equipment-tiers.test.ts` | RE-POINTED | 36 | green |
+| `sweeps/leg-accessory-trim-order.test.ts` | RE-POINTED | 8 | green |
+| `sweeps/leg-accessory.test.ts` | RE-POINTED | 8 | green |
+| `sweeps/leg-lift-placement.test.ts` | RE-POINTED | 5 | green |
+| `sweeps/long-run-day.test.ts` | RE-POINTED | 5 | green |
+| `sweeps/mile-anchor.test.ts` | RE-POINTED | 12 | green |
+| `sweeps/pace-clock.test.ts` | RE-POINTED | 10 | green |
+| `sweeps/program-output.test.ts` | RE-POINTED | 1 | green |
+| `sweeps/program-shape.test.ts` | RE-POINTED | 3 | green |
+| `sweeps/run-week-layout.test.ts` | RE-POINTED | 12 | green |
+| `sweeps/runner-armor-circuit.test.ts` | RE-POINTED | 9 | green |
+| `sweeps/session-budget.test.ts` | RE-POINTED | 16 | green |
+| `sweeps/swim.test.ts` | RE-POINTED | 9 | green |
+| `sweeps/swipe-deck.test.ts` | RE-POINTED | 3 | green |
+| `sweeps/test-week.test.ts` | RE-POINTED | 10 | green |
+| `unit/add-sheet-model.test.ts` | CARRIED | 3 | green |
+| `unit/bug-report-model.test.ts` | CARRIED | 5 | green |
+| `unit/cardio-card-model.test.ts` | CARRIED | 3 | green |
+| `unit/cardio-fields-model.test.ts` | CARRIED | 5 | green |
+| `unit/cardio-goal-model.test.ts` | CARRIED | 10 | green |
+| `unit/cardio-sheet-model.test.ts` | CARRIED | 7 | green |
+| `unit/change-sheet-model.test.ts` | CARRIED | 8 | green |
+| `unit/claims.test.ts` | KEEP | 4 | green |
+| `unit/clock-format.test.ts` | RE-POINTED | 6 | green |
+| `unit/day-detail-model.test.ts` | CARRIED | 9 | green |
+| `unit/deck-model.test.ts` | CARRIED | 4 | green |
+| `unit/design-tokens.test.ts` | KEEP | 4 | green |
+| `unit/dot-chart-model.test.ts` | CARRIED | 4 | green |
+| `unit/e2e-collage.test.ts` | KEEP | 38 | green |
+| `unit/e2e-flow.test.ts` | KEEP | 10 | green |
+| `unit/e2e-images.test.ts` | KEEP | 7 | green |
+| `unit/e2e-parity.test.ts` | KEEP | 6 | green |
+| `unit/e2e-report.test.ts` | KEEP | 20 | green |
+| `unit/engine-check.test.ts` | KEEP | 14 | green |
+| `unit/exercise-bench.test.ts` | RE-POINTED | 5 | green |
+| `unit/fit-file.test.ts` | KEEP | 4 | green |
+| `unit/goal-sheet-model.test.ts` | CARRIED | 6 | green |
+| `unit/gps-recording.test.ts` | KEEP | 38 | green |
+| `unit/landing.test.ts` | KEEP | 12 | green |
+| `unit/ledger-model.test.ts` | CARRIED | 7 | green |
+| `unit/mile-nudge-model.test.ts` | CARRIED | 14 | green |
+| `unit/mile-sheet-model.test.ts` | CARRIED | 5 | green |
+| `unit/native-backup-import.test.ts` | EXPO OWN | 9 | green |
+| `unit/native-deck-logging.test.ts` | EXPO OWN | 26 | green |
+| `unit/native-live-bar.test.ts` | EXPO OWN | 48 | green |
+| `unit/native-profile.test.ts` | EXPO OWN | 26 | green |
+| `unit/native-recording-screen.test.ts` | EXPO OWN | 66 | green |
+| `unit/native-tab-bar.test.ts` | EXPO OWN | 59 | green |
+| `unit/native-watch-import.test.ts` | EXPO OWN | 52 | green |
+| `unit/native-watch-setup.test.ts` | EXPO OWN | 41 | green |
+| `unit/pop-up-model.test.ts` | CARRIED | 4 | green |
+| `unit/program-chips-model.test.ts` | CARRIED | 4 | green |
+| `unit/program-detail-model.test.ts` | CARRIED | 3 | green |
+| `unit/program-list-model.test.ts` | CARRIED | 5 | green |
+| `unit/progress-model.test.ts` | CARRIED | 8 | green |
+| `unit/random-workout-model.test.ts` | CARRIED | 5 | green |
+| `unit/run-charts-model.test.ts` | CARRIED | 9 | green |
+| `unit/runlog.test.ts` | CARRIED | 15 | green |
+| `unit/semver.test.ts` | SPLIT | 19 | green |
+| `unit/session-log-model.test.ts` | CARRIED | 5 | green |
+| `unit/session-sections-model.test.ts` | CARRIED | 9 | green |
+| `unit/sheet-marks-model.test.ts` | CARRIED | 3 | green |
+| `unit/skip-pill-model.test.ts` | CARRIED | 6 | green |
+| `unit/swap-nudge-model.test.ts` | CARRIED | 2 | green |
+| `unit/swap-sheet-model.test.ts` | CARRIED | 6 | green |
+| `unit/watch-import.test.ts` | KEEP | 24 | green |
+| `unit/week-strip-model.test.ts` | CARRIED | 11 | green |
+| `unit/week-view-model.test.ts` | CARRIED | 11 | green |
+| `unit/wizard-model.test.ts` | CARRIED | 7 | green |
+| `unit/worktree-deps.test.ts` | KEEP | 7 | green |

@@ -10,7 +10,9 @@
 // table is the answer. Lattices are config input with cfg.seed pinned.
 import { DAY_KEYS } from '@ia/core';
 import type { Cfg, Day, DayKey, Equipment, Experience, Injury, InjuryTier, Item, LiftingFocus, Program, Section } from '@ia/core';
-import { fixtures, progDigest } from './app.ts';
+import { equipmentChoices } from '../../frontends/native/src/wizard/wizard-model';
+import { fixtures, progDigest } from './core-engine.ts';
+import { swapCandidates } from './expo-swaps.ts';
 import type { App } from './app.ts';
 import * as D from './duplicate-movements.ts';
 const DAYS: readonly DayKey[] = DAY_KEYS;
@@ -156,12 +158,10 @@ function surveyGear(IA: App, IAoff: App, cells: GearCell[]): GearSurvey {
 const countEq = (rows: TaggedItems[], nm: string): number => rows.reduce((n, r) => n + r.items.filter((x) => x.name === nm).length, 0);
 const countBy = (rows: TaggedItems[], re: RegExp): number => rows.reduce((n, r) => n + r.items.filter((x) => re.test(x.name)).length, 0);
 const firstBy = (rows: TaggedItems[], re: RegExp): string => { for (const r of rows) for (const x of r.items) if (re.test(x.name)) return r.tag + ' W' + x.wk + ' ' + x.d + ' ' + x.label + ' :: ' + x.name; return ''; };
-// The wizard's equipment cards, read straight out of the app's HTML.
-function wizardCards(html: string): Record<string, string> {
-  const re = /\{id:'([a-z_]+)',\s*icon:'[^']*',\s*label:'[^']*',\s*desc:'([^']*)'\}/g;
+// The wizard's equipment cards, as the Expo app's wizard draws them (wizard-model.ts equipmentChoices).
+function wizardCards(): Record<string, string> {
   const cards: Record<string, string> = {};
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(html))) if (GEAR_TIERS[m[1]] && GEAR_TIERS[m[1]].card) cards[m[1]] = m[2];
+  for (const c of equipmentChoices({} as Parameters<typeof equipmentChoices>[0])) if (GEAR_TIERS[c.id] && GEAR_TIERS[c.id].card) cards[c.id] = c.desc || '';
   return cards;
 }
 
@@ -235,7 +235,6 @@ export interface InvSurvey {
   olderHyp: Record<string, Record<string, number>>; hbSecond: { n: number; bad: string[] };
 }
 function surveyInventory(IA: App, cells: InvCell[], { swapSeeds = 2 }: { swapSeeds?: number } = {}): InvSurvey {
-  const swapCandidates = IA.swapCandidates || IA.eval('swapCandidates');
   const S: InvSurvey = { built: 0, errors: [], undefinedNames: 0, unclassed: {}, names: {}, denied: {}, deniedEx: {},
     universe: { size: {}, bad: {}, ex: {} }, sheet: { calls: {}, cands: {}, bad: {}, ex: {}, crash: 0 },
     olderHyp: { crossfit: {}, home_full: {} }, hbSecond: { n: 0, bad: [] } };
@@ -401,7 +400,6 @@ export interface StationSurvey {
   tItems: Record<string, number>; tUni: Record<string, number>; tUniSize: Record<string, number>; tBuilt: number;
 }
 function surveyStation(IA: App, cells: GhdCell[], travel?: EqCfg[] | null, { sheet = (x: GhdCell) => x.si < 2 }: { sheet?: (x: GhdCell) => boolean } = {}): StationSurvey {
-  const swapCandidates = IA.swapCandidates || IA.eval('swapCandidates');
   const S: StationSurvey = { built: 0, errors: [], items: {}, ex: {}, uni: {}, uniSize: {}, sheet: {}, calls: {}, cands: {}, sheetCrash: 0, hip: {}, tItems: {}, tUni: {}, tUniSize: {}, tBuilt: 0 };
   const scan = (p: Program, eq: string, into: Record<string, number>) => Object.keys(p.weeks || {}).forEach((w) => DAYS.forEach((d) => live(p.weeks[w][d]).forEach((s) => s.items.forEach((it) => {
     const n = clean(it.name);

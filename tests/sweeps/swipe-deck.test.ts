@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'vitest';
 import type { Cfg } from '@ia/core';
-import { fixtures, loadApp, pinClock } from '../support/app.ts';
-import { deckCards, labelHead, rxLine } from '../../frontends/app/src/app/screens/deck/deck-model.ts';
-import type { ExSection, SectionView } from '../../frontends/app/src/app/screens/day-detail/session-sections-model.ts';
+import { fixtures, loadCore, pinClock } from '../support/core-engine.ts';
+import { deckCards, labelHead, rxLine } from '../../frontends/native/src/deck/deck-model.ts';
+import type { ExSection, SectionView } from '../../frontends/native/src/day-detail/session-sections-model.ts';
 
 interface LatticeCell {
   tag: string;
@@ -19,7 +19,7 @@ interface LatticeCell {
 }
 const LATTICE: { FULL: LatticeCell[]; FULL_N: number } = createRequire(import.meta.url)('../lattice193.js');
 
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, new Date(2026, 10, 10, 12, 0, 0));
 
 const MARKS = /[—–;()~]/;

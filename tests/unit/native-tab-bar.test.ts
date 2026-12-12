@@ -31,7 +31,7 @@ import {
   GLIDE, type Pill, type TabBox, advance, aimAt, atRest, bandedCentre, boxOf, follow, grabs, keepRecent, pillOn, pillShape, releaseTab, settle, sharesOf, springStep, springsOf, velocityOf,
 } from '../../frontends/native/src/tab-bar/glide.ts';
 import { PRESS, SIGNAL_PRESS, SINK, dimmed, pressMove, scaleOf, signalPress, withoutScale } from '../../frontends/native/src/press-feel/press.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 
 const NATIVE = join(REPO, 'frontends', 'native', 'src');
 const read = (...p: string[]): string => readFileSync(join(NATIVE, ...p), 'utf8');

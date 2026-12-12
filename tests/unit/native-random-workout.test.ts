@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import type { ExCard, ExSection, SectionView } from '../../frontends/native/src/day-detail/session-sections-model.ts';
 import { sheetView } from '../../frontends/native/src/day-detail/sheet-screen.ts';
 import { type DeckProgram, newDayInHand, openedDay } from '../../frontends/native/src/deck/deck-screen.ts';

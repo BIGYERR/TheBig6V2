@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import type { CardioFields } from '../../frontends/native/src/day-detail/cardio-fields-model.ts';
 import { addCandidates, addSheetOf, addedDetailFor } from '../../frontends/native/src/day-detail/sheet-adds.ts';
 import {

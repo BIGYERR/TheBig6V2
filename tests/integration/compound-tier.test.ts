@@ -12,16 +12,23 @@
 // shape on the 49-config lattice (one cell: HALF_MANNY W11 Monday, Pallof press to Plank shoulder taps).
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, pinClock, fixtures, weekGrid, progDigest } from '../support/app.ts';
+import { readFileSync } from 'node:fs';
+import { APP, loadApp, pinClock, fixtures, weekGrid, progDigest } from '../support/app.ts';
+import { appCopy, count } from '../support/app-copy.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
 import * as SB from '../support/session-budget.ts';
 import type { App } from '../support/app.ts';
 import type { Cfg, Section } from '@ia/core';
-const { clone, DAYS, countIn } = SB;
+const { clone, DAYS } = SB;
+// The page, and the page with the clause taken out: this file reads the page's own swap and add lists on both.
+const countIn = (t: string): number => count(readFileSync(APP, 'utf8'), t);
+const pageOf = (file?: string | null): App => { const X = loadApp(file ? { file } : {}); pinClock(X, SB.CLOCK); return X; };
+let noClauseFile: string | undefined;
+const noClause = (): string => (noClauseFile ??= appCopy('no-core-clause', [[CLAUSE, '']]));
 
 const CLAUSE = "  if(_auxFamily(name)==='core') return 0;\n";
-const IA = SB.page();
-const MO = SB.page(SB.variant('no-core-clause', [[CLAUSE, '']]));
+const IA = pageOf();
+const MO = pageOf(noClause());
 const fn = (X: App, n: string) => X.eval(n);
 const T = (n: string) => fn(IA, '_compoundTier')(n), MT = (n: string) => fn(MO, '_compoundTier')(n);
 const LN = (a: string, b: string) => fn(IA, 'swapLoadNote')(a, b), MLN = (a: string, b: string) => fn(MO, 'swapLoadNote')(a, b);
@@ -105,12 +112,12 @@ test('the swap sheet tags Heavy compound from tier 3 outside the main slot, neve
 
 test('without the clause the sheet tags Pallof press HEAVY COMPOUND', () => {
   // E4
-  assert.ok(swapTags(SB.variant('no-core-clause', [[CLAUSE, '']]), DAY, 1, 2).includes('<span class="swap-tag">Heavy compound</span>'));
+  assert.ok(swapTags(noClause(), DAY, 1, 2).includes('<span class="swap-tag">Heavy compound</span>'));
 });
 
 test("HALF_MANNY without the clause matches tests/snapshots/compound-tier.json", () => {
   // F1a (the legacy MANNY_CORE_OFF_DIGEST_BY_VERSION row, current)
-  const a = progDigest(MO.buildProgram(clone(fixtures.HALF_MANNY))), b = progDigest(SB.page(SB.variant('no-core-clause', [[CLAUSE, '']])).buildProgram(clone(fixtures.HALF_MANNY)));
+  const a = progDigest(MO.buildProgram(clone(fixtures.HALF_MANNY))), b = progDigest(pageOf(noClause()).buildProgram(clone(fixtures.HALF_MANNY)));
   assert.equal(a, b, 'the counterfactual equals itself on two pages');
   matchSnapshot('compound-tier', { halfMannyWithoutTheCoreClause: a });
 });

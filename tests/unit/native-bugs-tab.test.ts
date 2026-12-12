@@ -21,7 +21,7 @@ import {
 import { BACKUP_TOASTS, applyBackup, firstScreen, loadIt, newBugForm, saveBackup, sendBug, setLook } from '../../frontends/native/src/bugs/bugs-writes.ts';
 import { newEngineState, startEngineCheck } from '../../frontends/native/src/engine-check-state.ts';
 import { loadChecked } from '../../frontends/native/src/store/backup-import.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import { sqliteTestStore } from '../support/sqlite-kv.ts';
 
 process.env['TZ'] = 'America/New_York';

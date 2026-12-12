@@ -22,7 +22,7 @@ import { newEngineState } from '../../frontends/native/src/engine-check-state.ts
 import { refreshReport } from '../../frontends/native/src/program-list/list-screen.ts';
 import { PLAN_CHANGE_FAILED } from '../../frontends/native/src/this-week/week-screen.ts';
 import { WATCH_COPY } from '../../frontends/native/src/watch-import/your-watch-model.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 
 const NATIVE = join(REPO, 'frontends', 'native', 'src');
 const read = (...p: string[]): string => readFileSync(join(NATIVE, ...p), 'utf8');

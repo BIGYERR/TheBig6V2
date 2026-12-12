@@ -2,11 +2,12 @@
 // hand table). Rulings: D42-c, D44, D46-c, D47, D49, D70c, D150, D149, D196. Helpers: tests/support/equipment-tiers.js.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp } from '../support/app.ts';
+import { loadCore } from '../support/core-engine.ts';
+import { swapCandidates } from '../support/expo-swaps.ts';
 import * as D from '../support/duplicate-movements.ts';
 import * as E from '../support/equipment-tiers.ts';
 import type { Experience, LiftingFocus } from '@ia/core';
-const IA = loadApp();
+const IA = loadCore();
 const once = <T>(f: () => T) => { let v: T | undefined; return (): T => (v === undefined ? (v = f()) : v); };
 
 // ══ D42-c: the shoulder slot prints a side (6 tiers x 4 foci x 40 seeds) ═══════════════════════════════════════
@@ -30,7 +31,7 @@ for (const [site, what] of [['S1', 'the heavy push Main pairing'], ['S2', 'the l
 
 // ══ D44 / D46-c / D47 / D49 on the 288-cell gear lattice ════════════════════════════════════════════════════════
 const gear = once(() => {
-  const off = loadApp();
+  const off = loadCore();
   off.eval('var __BUDGET_OFF = true;');
   return E.surveyGear(IA, off, E.gearLattice([1013, 3039, 76308]));
 });
@@ -82,7 +83,7 @@ test('every build on every injury path pulls something', () => {
 });
 
 test('a tier prescribed band work names bands on its card; the banded prehab rail stays on home_full and crossfit', () => {
-  const S = gear(), cards = E.wizardCards(D.appText()), IS_BAND = /(?<!\bIT )\bband(ed|s)?\b/i;
+  const S = gear(), cards = E.wizardCards(), IS_BAND = /(?<!\bIT )\bband(ed|s)?\b/i;
   for (const e of E.GEAR_EQUIP) {
     if (!E.GEAR_TIERS[e].card || e === 'commercial') continue;
     if (E.countBy(S.all[e], IS_BAND) > 0) assert.match(cards[e], /\bbands\b/i, e);
@@ -196,7 +197,6 @@ test('older hypertrophy below advanced 55+ on crossfit and home_full squats the 
 });
 
 test('under a shoulder or elbow plan no front squat prints, sits in the universe or is offered, and the squat slot is kept', () => {
-  const swapCandidates = IA.swapCandidates || IA.eval('swapCandidates');
   let n = 0, calls = 0;
   for (const eq of ['commercial', 'crossfit', 'home_full'] as const) for (const r of ['shoulder', 'elbow']) for (const tr of ['workaround', 'protect'] as const)
     for (const [f, e, a] of [['strength', 'intermediate', '18-35'], ['balanced', 'advanced', '18-35'], ['hypertrophy', 'beginner', '18-35'], ['hypertrophy', 'advanced', '55+']] satisfies [LiftingFocus, Experience, string][])

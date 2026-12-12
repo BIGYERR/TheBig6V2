@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { type StateStore, memoryStore } from '@ia/core/engine/state-store.ts';
 import { writeActiveProgramId, writePrograms } from '@ia/core/engine/state-programs.ts';
-import { REPO } from '../support/app.ts';
+import { REPO } from '../support/core-engine.ts';
 import {
   CARDIO_GOALS_BY_TYPE, GOAL_RANK, GOAL_REQ_INPUTS, HYBRID_EXCLUDED_GOALS, goalInputsValid, mileEntryState, progSelData, runAnchorChips, runAnchorSentence,
 } from '../../frontends/native/src/program-list/list-readers.ts';
