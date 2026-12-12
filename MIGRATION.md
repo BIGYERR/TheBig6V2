@@ -1240,6 +1240,16 @@ Each with the session's pick first.
     last Cordova build a file holding keys that build never wrote (`ia_wildlog_`, D302's mark). Pick was this order:
     no build into code about to be deleted, and he reaches the new app sooner. Against: the This Week fixes reach
     his phone a week or two later.
+27. **The liquid tab bar (D266) in the Expo app.** **Answered 2026-12-12: right after the move** ("right after"),
+    raised by Mario in the cutover's chat ("IA NEXT doesnt have our sweet bubble animation"). Today's tab highlight
+    stretches and glides to the tab tapped, can be grabbed and dragged, and every press sinks and springs back
+    (D266 P-LIQUIDTAB, v0.254.0, his "Fluid"; `docs/decisions/tab-bar.md`). The Expo app's highlight jumps, takes
+    no drag and shows no press: it went with decision 14's cut of motion, and the cutover's gap list did not name
+    it beside the edge swipe, which it should have. It is built in the Expo app to D266's own numbers as the first
+    build after the cutover's merge, ahead of the four ruled builds (decision 26), and goes up as the next build
+    with no version of its own. Pick was after the move: the rehearsal passed on this code, and the tab bar is in
+    the app's shell, which many tests name line for line. Against: he touches that bar on every screen, so for a
+    few days the new app feels flatter than the one it replaces.
 
 ---
 

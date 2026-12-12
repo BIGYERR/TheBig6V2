@@ -194,3 +194,19 @@ The bottom tab bar (`nav.tabbar`, `frontends/app/src/legacy/src/css/shell.css`),
 - **Proof that only the phone can give:** Mario types a load in the session sheet, closes the sheet with the keyboard
   still up, and the keyboard goes with it; the tab bar sits at the bottom on This Week and on Progress after a scroll.
   The same out of the swipe deck.
+
+## D266 in the Expo app: owed, built right after the cutover (Mario, 2026-12-12)
+
+- **Date:** 2026-12-12 (`chat/cutover`). **Ruled by:** Mario ("right after"), on the session's recommendation, after he
+  noticed the beta has no liquid tab bar. No new D-code: the ruling is D266's, carried unchanged, its own numbers
+  (the two edge springs at 260 and 23 and at 140 and 21, the thinning, the colour by the pill's share, the drag past
+  8 px on springs 2.6 times stiffer, the rubber band of 26, the release by position and 0.12 s of velocity, the
+  press that sinks over 100 ms and springs back over 340 ms). **Shipped:** not yet.
+- **The finding:** the Expo tab bar (`frontends/native/src/App.tsx`, `TabButton`) sets the active tab's background at
+  once, takes no drag and has no pressed style. It went with decision 14's cut of motion (`MIGRATION.md` section 6),
+  and the cutover's gap list did not name it. Recorded as decision 27.
+- **What changes, when built (the Expo app only):** items 1 to 3 of D266, the tab bar's pill, its drag and the press
+  feedback of the app's controls. It is the first build after the cutover's merge and goes up as the next build of
+  1.0.0's lane, with no version of its own.
+- **What deliberately does not change:** which tab a tap opens, the two refusals, the words, the bar's place.
+- **Before it is built:** which of today's 38 press styles have a counterpart in the Expo app is measured first.

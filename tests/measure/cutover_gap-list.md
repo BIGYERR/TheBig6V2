@@ -91,5 +91,10 @@ red on a break.
 3. Section 3.3's Maestro journeys and numbers check, which the e2e journeys' and the collage's deletion needs.
 4. The rest timer's tests at the deletion (decision 19, open).
 
+5. **Added 2026-12-12, missed by this list and raised by Mario in the cutover's chat:** the liquid tab bar (D266
+   P-LIQUIDTAB: the highlight that glides and stretches, the drag, the press that shows) is in today's app and not
+   in the beta. Row 1 read the tab bar as built because its words and refusals are held equal; its motion is not
+   compared (decision 14). Answered: built right after the move (`MIGRATION.md` section 6, decision 27).
+
 Two pieces are owed by decision, not missing: the rest timer (after the migration) and the cold start (the Profile
 session).
