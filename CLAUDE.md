@@ -173,8 +173,8 @@ issued D265 before the ruling was written, and it shipped as D266.
    - Pages: `gh api repos/bigyerr/TheBig6V2/pages/builds/latest --jq '.status, .commit'`, and whether that commit is `origin/main`;
    - live: `curl -s "https://bigyerr.github.io/TheBig6V2/?cb=$(date +%s)" | grep -oE 'name="ia-version" content="[^"]+"'`. Cache-bust the query string; `cache-control` is `max-age=600`, so an unbusted fetch can lie for ten minutes;
    - any local build that records its own version, when one exists (the native app's `frontends/app/config.xml`, a running local PWA server);
-   - TestFlight: `node frontends/app/scripts/testflight.mjs leg`, the TestFlight notice of the newest pipeline run on `main` (only CI holds the App Store Connect key): the build App Store Connect reports as processed, or why the upload skipped.
-   - TestFlight, the beta app (D288): `node frontends/native/scripts/testflight.mjs leg`, the "TestFlight next" notice of the same run: the Expo app's build, its version and build number, or why the upload skipped.
+   - TestFlight, today's lane: `node frontends/app/scripts/testflight.mjs leg`, the TestFlight notice of the newest pipeline run on `main` (only CI holds the App Store Connect key). From the cutover (D347) the lane has ended and the notice says so on every run.
+   - TestFlight, The Asylum (D288, D347): `node frontends/native/scripts/testflight.mjs leg`, the "TestFlight next" notice of the same run: the Expo app's build, its version and build number as App Store Connect reports it processed, or why the upload skipped. This is the build the phone gets.
    ```
    DEPLOY  local 0.239.1 (dev a1b2c3d, +0/-0 origin/dev)  dev 0.239.1  main 0.239.0  pages built e4f5a6b  live 0.239.0  native 0.239.1  testflight 0.239.0 processed  next 0.262.0 (101) processed
    ```
@@ -399,8 +399,10 @@ which does reach him arrives with a recommendation.
   builder writes the number Mario named and nothing else. When another chat takes that number first
   (`node tools/claims.mjs` names who holds it), the release takes the next number of the class he picked, and the
   report says so (Post-v0.259.4: PATCH 0.259.3 shipped as 0.259.4).
-- **A version goes up to TestFlight once** (Mario, Post-v0.251.1). App Store Connect refuses a second build of one
-  version, so a merge that carries a version it already holds skips the upload, and a fix is the next PATCH (Native).
+- **A build goes up to TestFlight once** (D288; The Asylum's rule from the cutover, D347). The Expo lane's build
+  number counts the commits that changed the app, so a merge that changes it goes up under the version it carries,
+  and one that does not skips (Native). Today's rule, a version goes up once and a fix is the next PATCH (Mario,
+  Post-v0.251.1), ended with today's lane.
 - Names from 0.239.1 on carry the dotted version with a lowercase v, and only where a version belongs (PRIORITY 1): the
   `ia-version` meta, tag `v0.239.1`, commit subject `v0.239.1: …`, digest line `- **v0.239.1** — …`, the release line
   of a decision entry, and a scratch copy of a release's body. Files made from Post-v0.239.1 on are named by feature,
@@ -541,7 +543,10 @@ before a merge into `main` touches the build).
   `native-run-log` artifact. Locally the same command is the fastest native build, minutes, run in the background. A
   chat's worktree builds into `~/Library/Caches/iron-asylum-ios/worktrees/<name>`, so two checkouts never overwrite
   each other's products (`scripts/build-root.mjs`, Post-v0.259.4); read the bundle's own version before trusting it.
-- **The phone: TestFlight from CI** (Mario, Post-v0.251.1). After the deploy proof on each push to `main` (and on a hand
+- **Today's TestFlight lane ended at the cutover** (D347, `docs/decisions/testflight.md`): the Cordova app's last
+  build is 0.263.0, its gate skips on every run, and its three jobs go at phase 5's delete step. What follows is how
+  it ran, kept until then.
+  **The phone: TestFlight from CI** (Mario, Post-v0.251.1). After the deploy proof on each push to `main` (and on a hand
   run of the pipeline on `main`), the TestFlight jobs archive the release (`npm run release-ios`, `scripts/ios.mjs
   release`), upload it and wait until App Store Connect has processed it; the phone's TestFlight app then offers it.
   Plain signing: one Apple Distribution certificate and the App Store profiles of the app and its RestTimerWidget
@@ -551,13 +556,14 @@ before a merge into `main` touches the build).
   already holds, so tests-only and docs merges stay green, and a fix is the next PATCH. Rhythm step 7's TestFlight leg is
   the newest main run's TestFlight notice; the native leg still reads config.xml. A session that changes the native app
   runs `device-ios` or `emulator-ios` and says which: the signed Release build first compiles on `main`.
-- **The beta app has a TestFlight lane of its own** (Mario, Post-v0.262.0, D288, `docs/decisions/testflight.md`). The Expo
-  app (`frontends/native`, `com.bigyerr.ironasylum.next`, with its RestTimerWidget extension) goes up through the three
-  `next TestFlight` jobs, beside today's lane and apart from it: no job of one needs a job of the other, and nothing
-  under `frontends/app` is the beta's. **A build goes up once**: its version is core's, its build number counts the
-  commits that changed `frontends/native`, `core` or `tests/semver.js`, so a merge that changes none of them skips, and
-  the rule above (a version goes up once) stays today's app's alone. Its secrets are today's five and its own two
-  profiles (`frontends/native/README.md`, TestFlight from CI). Its `ios/` is generated by `expo prebuild` and never
+- **The Expo app is The Asylum, and its lane is the phone's** (D288, Mario, Post-v0.262.0; D347, the cutover,
+  `docs/decisions/testflight.md`). The Expo app (`frontends/native`, `com.bigyerr.ironasylum` from 1.0.0, with its
+  RestTimerWidget extension; IA Next, `com.bigyerr.ironasylum.next`, before it) goes up through the three
+  `next TestFlight` jobs to The Asylum's record: no job of it needs a job of today's lane, and nothing
+  under `frontends/app` is its own. **A build goes up once**: its version is core's, its build number counts the
+  commits that changed `frontends/native`, `core` or `tests/semver.js`, so a merge that changes none of them skips.
+  Its secrets are the seven today's lane read, `IOS_PROFILE_APP` and `IOS_PROFILE_WIDGET` among them
+  (`frontends/native/README.md`, TestFlight from CI). Its `ios/` is generated by `expo prebuild` and never
   committed; the widget target (`targets/`) and the Swift modules (`modules/`) are the tracked native code. A session
   that changes it runs `npm run sim-ios` there (`npm run sim-ios:fast` skips prebuild and pod install while `ios/` is
   current, Post-v0.262.1), and `npm run archive-ios` when the release path changed. No file under `frontends/native`
@@ -594,7 +600,7 @@ before a merge into `main` touches the build).
   with no store named writes nothing and prints the program's runs (Post-v0.263.0: the recording screen's session
   wrote them from a throwaway test file under `tests/unit`, since nothing kept did it).
   The beta's data container moves at every install, so the store's path is read again after each build
-  (`xcrun simctl get_app_container booted com.bigyerr.ironasylum.next data`), and never kept from before it
+  (`xcrun simctl get_app_container booted com.bigyerr.ironasylum data`; `.next` before the cutover), and never kept from before it
   (Post-v0.263.0: three builds, three paths; a path kept from the first build read "unable to open database").
   The store is saved aside before the session's first `npm run sim-ios`, never after it: the build ends by
   launching the app, and a launch writes (the day after reminder raises and stores its marks). A copy made after

@@ -518,3 +518,83 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
   0.263.0 processed (uploaded before this run; a version goes up once, a fix is the next PATCH) (run 46226019841,
   8ddcee1)` and `testflight next 0.263.0 (133) processed (uploaded before this run; a build goes up once, the next
   change to the app is the next build) (run 46226019841, 8ddcee1)`. IA Next stays at 133.
+
+## D347 P-REALID: the Expo app takes The Asylum's bundle id and its lane, and today's lane ends (the cutover)
+
+- **Date:** written 2026-12-11 (`chat/cutover`). **Ruled by:** Mario, 2026-12-01, on the cutover's measures
+  (`tests/measure/cutover_bundle-move.md`): "yeah move it" (`MIGRATION.md` section 6, decision 20), and "Concur" to
+  1.0.0 at the cutover (decision 1). **Amends:** D288 (the beta's own lane and record) and D282 (the iOS 15 floor).
+  **Bump:** MAJOR, 1.0.0 (decision 1; asked again 2026-12-12, "MAJOR, 1.0.0"). **Shipped:** v1.0.0, built on
+  `chat/cutover`; its merge is the move, on Mario's second GO.
+- **The finding (measured 2026-12-01, read again 2026-12-11):** two apps, two bundle ids, two records, two lanes.
+  The update keeps an app's container only under one bundle id, so the Expo app reaches his phone as The Asylum only
+  by taking `com.bigyerr.ironasylum`. Until phase 5's delete step core's version, the `ia-version` meta and
+  `config.xml` still move together (decision 2), so a Cordova lane left on would upload a Cordova 1.0.0 to the record
+  the Expo app now uses. **Build numbers (asked 2026-12-11, Apple's Technical Note TN2420, Version Numbers and Build
+  Numbers):** for an iOS app a build number must be unique, and rise, inside one version's train only, and may be
+  used again in another. The record's earlier builds are numbered as versions (`0.263.0`), each in its own train;
+  1.0.0 starts a new train, so the Expo lane's count is taken there. App Store Connect itself was not asked: the
+  first upload is the proof.
+- **What changes:**
+  1. **The Expo app is The Asylum.** Its bundle id is `com.bigyerr.ironasylum`, its name The Asylum, its icon
+     today's (no NEXT band), its widget `com.bigyerr.ironasylum.RestTimerWidget` (still empty, decision 19). Where
+     the app names itself to the athlete it says The Asylum: the Health steps of the watch setup, the Run recorder's
+     ask, and the bug report's context line, whose `url` is the real bundle id.
+  2. **The Expo lane uploads to The Asylum's record,** signed with `IOS_PROFILE_APP` and `IOS_PROFILE_WIDGET` (and
+     the five shared secrets). **A build goes up once** (D288) is from now The Asylum's rule: the build number is
+     still the count of commits that changed `frontends/native`, `core` or `tests/semver.js`, and TestFlight shows
+     `1.0.0 (<count>)`. The lane's job names (`next TestFlight (gate)`, `(upload)`, `(processed)`) and its notice
+     title (`TestFlight next`) stay until the delete step, so nothing is renamed in the pipeline or the deploy
+     picture in the same commit that moves the id.
+  3. **Today's lane ends.** Its gate skips on every run, before it reads a secret or asks App Store Connect
+     anything, with the notice `testflight skipped: today's lane ended at the cutover (D347); The Asylum goes up from
+     the Expo lane`. Its upload and processed jobs stay in the file, never reached, and go with the Cordova project
+     at the delete step. The last Cordova build is 0.263.0, which stays in TestFlight's previous builds: the way
+     back (phase 5 step 4). **A version goes up once** (Post-v0.251.1) ends with the lane; `config.xml` still
+     carries core's version, and nothing uploads it.
+  4. **The simulator.** `frontends/native/scripts/ios.mjs` installs `com.bigyerr.ironasylum` and refuses any other
+     id, as it refused any but the beta's.
+  5. **Mario's hands, before the merge:** HealthKit with background delivery ticked on the App ID
+     `com.bigyerr.ironasylum` and `IOS_PROFILE_APP` made again (the Expo app asks for HealthKit, which today's
+     profile does not allow); whoever tests IA Next added to The Asylum's TestFlight group.
+  6. **The floor rises** from iOS 15 (D282) to 16.4 (Expo SDK 58) for The Asylum. A phone below it keeps 0.263.0.
+  7. **IA Next's record is left idle.** Its builds expire 90 days after upload. `IOS_PROFILE_NEXT_APP` and
+     `IOS_PROFILE_NEXT_WIDGET` are read by nothing; deleting them is Mario's, any time.
+- **What deliberately does not change:** nothing is deleted (the Cordova project, its `native (iOS simulator)` job,
+  the Angular app and the page all stay until the delete step); the page and what Pages serves; what any program
+  prescribes; the Expo app's screens and its store's format; the permission strings; the widget's emptiness; the
+  certificate and the API key. The web view's storage under `Library/WebKit` is neither read nor cleared (decision
+  11). No rest timer (decision 19) and no edge swipe back (D349, `swipe-back.md`).
+- **What a phone's data does on the update** (`cutover_bundle-move.md` section 4): the Expo app's store starts
+  empty and opens Programs; the athlete loads a backup; the recorder's raw runs cross by the update, not by the
+  backup; Location and Motion stay granted; Health is asked again; a running rest timer ends with the app.
+- **Expected values** (typed by hand): the bundle id `com.bigyerr.ironasylum`; the widget's
+  `com.bigyerr.ironasylum.RestTimerWidget`; the name `The Asylum`; the Expo lane's secrets the five shared and
+  `IOS_PROFILE_APP`, `IOS_PROFILE_WIDGET`; today's gate: no upload, the notice above, with every secret set and
+  with none; the bug report's context ending `url: com.bigyerr.ironasylum`.
+
+## D347 as built (v1.0.0, 2026-12-12)
+
+- **Where:** `frontends/native/app.config.js` (the id, the name, the slug `iron-asylum`, the icon, which is the repo
+  root's `apple-touch-icon.png` byte for byte; `scripts/make-icon.py`, which drew the NEXT band, is gone);
+  `scripts/ios.mjs` (`SIM_ID`); `scripts/testflight.mjs` (`NEXT_SECRETS` is today's seven; the HealthKit refusal names
+  the real App ID and `IOS_PROFILE_APP`); `.github/workflows/pipeline.yml` (the three `next TestFlight` jobs read
+  `IOS_PROFILE_APP` and `IOS_PROFILE_WIDGET`; no line names `IOS_PROFILE_NEXT_`); `frontends/app/scripts/testflight.mjs`
+  (`LANE_ENDED`, `ENDED_NOTICE`; the gate asks nothing while it is true); `src/bugs/bugs-screen.ts` (`APP_ID`, the
+  context's `ua`), `src/watch-import/watch-setup-model.ts` (`APP_NAME`), `src/run-recorder/RunRecorder.tsx`
+  (`ASK_TITLE`); `frontends/native/README.md` (the cutover's steps for Mario's hands); CLAUDE.md (Versioning, Native,
+  rhythm step 7).
+- **The record's name in App Store Connect is Deepseat** (Mario, 2026-12-12: "deepseat is what i called the first
+  version of the app"). "The Asylum's record" in this file is that record, of `com.bigyerr.ironasylum`; the lane
+  finds it by bundle id.
+- **Decisions the build made:** the Xcode project is named from the app's name, `TheAsylum`; the lane's job names and
+  notice title keep `next`; `IA_NEXT_BUILD` keeps its name (it is the lane's own variable).
+- **Seen on the simulator** (`tests/measure/cutover_rehearsal-run.md`, section 2): the Expo build installed over the
+  Cordova build as an update, the web view's storage and the raw runs untouched, the widget
+  `com.bigyerr.ironasylum.RestTimerWidget` built in. **Not seen:** the signed archive and the upload, which first run
+  on `main`; the counted build number on The Asylum's record (Apple's TN2420 says it is taken).
+- **Tests:** `tests/unit/native-shell.test.ts` (the id, the name, the Cordova app's id and name, the widget, the
+  simulator's guard, no code naming the beta's id or the web view's storage, the icon), `tests/unit/native-testflight.test.ts`
+  (the seven secrets, the archive's ids, the HealthKit refusal), `frontends/app/test/unit/testflight.test.ts` (the
+  ended lane), `tests/unit/native-bugs-tab.test.ts`, `native-watch-setup.test.ts`, `native-run-recorder.test.ts` (the
+  words). Each changed assertion is red on 0.263.0's tree.

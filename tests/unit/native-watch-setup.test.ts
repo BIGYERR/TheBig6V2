@@ -27,7 +27,7 @@ const src = (...p: string[]): string => readFileSync(join(NATIVE, 'src', ...p), 
 const require = createRequire(import.meta.url);
 
 /** The way back to Health's own switch, as Mario's phone showed it on 2026-11-29, the app named as Health lists the beta. */
-const ACCESS_OFF = 'Turned access off? Open Health. Tap your picture. Under Privacy, tap Apps, then IA Next. Turn on Workouts.';
+const ACCESS_OFF = 'Turned access off? Open Health. Tap your picture. Under Privacy, tap Apps, then The Asylum. Turn on Workouts.';
 
 describe('native watch setup: the words (D292 Amendment 3, its corrections, COROS alone)', () => {
   test('every word the setup holds, as the ruling types them', () => {
@@ -119,10 +119,10 @@ describe('native watch setup: the words (D292 Amendment 3, its corrections, CORO
     assert.deepStrictEqual(SETUP_WATCH, { name: 'COROS', source: 'COROS', via: 'Through Apple Health' });
   });
 
-  // Health lists the beta under its own name, not the product's: the tap path names the row that is there.
+  // Health lists the app under its own name, The Asylum from the cutover (D347): the tap path names the row that is there.
   test('the tap path names the app as Health lists it, which is the config\'s name', () => {
     const config = (require(join(NATIVE, 'app.config.js')) as () => { name: string })();
-    assert.equal(APP_NAME, 'IA Next');
+    assert.equal(APP_NAME, 'The Asylum');
     assert.equal(config.name, APP_NAME);
     assert.match(src('watch-import', 'watch-setup-model.ts'), /const ACCESS_OFF = 'Turned access off\? Open Health\. Tap your picture\. Under Privacy, tap Apps, then ' \+ APP_NAME \+ '\. Turn on Workouts\.';/);
   });

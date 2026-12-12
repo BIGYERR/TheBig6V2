@@ -28,16 +28,43 @@ function sources(dir: string): string[] {
     e.isDirectory() ? sources(join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [join(dir, e.name)] : []);
 }
 
-describe('native shell: beside today\'s app, never over it', () => {
-  test('the Expo app\'s bundle id is com.bigyerr.ironasylum.next', () => {
-    assert.equal(config.ios.bundleIdentifier, 'com.bigyerr.ironasylum.next');
+// The cutover (D347 P-REALID, docs/decisions/testflight.md): the Expo app is The Asylum. Typed by hand from the ruling.
+describe('native shell: the Expo app is The Asylum, and installs over the Cordova app as an update', () => {
+  test('the Expo app\'s bundle id is com.bigyerr.ironasylum, and its name The Asylum', () => {
+    assert.equal(config.ios.bundleIdentifier, 'com.bigyerr.ironasylum');
+    assert.equal(config.name, 'The Asylum');
   });
 
-  test('its bundle id is not today\'s app\'s, so installing it never replaces that app', () => {
+  test('its bundle id and its name are the Cordova app\'s, so the update keeps the app\'s container', () => {
     const xml = readFileSync(join(REPO, 'frontends', 'app', 'config.xml'), 'utf8');
     const today = /<widget id="([^"]+)"/.exec(xml)?.[1];
     assert.equal(today, 'com.bigyerr.ironasylum');
-    assert.notEqual(config.ios.bundleIdentifier, today);
+    assert.equal(config.ios.bundleIdentifier, today);
+    assert.equal(/<name>([^<]+)<\/name>/.exec(xml)?.[1], 'The Asylum');
+  });
+
+  test('its widget\'s id is the app\'s with .RestTimerWidget, today\'s widget\'s', () => {
+    const target = readFileSync(join(NATIVE, 'targets', 'RestTimerWidget', 'expo-target.config.js'), 'utf8');
+    assert.ok(target.includes("bundleIdentifier: '.RestTimerWidget',"));
+    assert.ok(target.includes("name: 'RestTimerWidget',"));
+  });
+
+  test('the simulator build installs that id and refuses any other', () => {
+    const ios = readFileSync(join(NATIVE, 'scripts', 'ios.mjs'), 'utf8');
+    assert.ok(ios.includes("const SIM_ID = 'com.bigyerr.ironasylum';"));
+    assert.ok(ios.includes("if (id !== SIM_ID) fail('refusing to install a bundle id that is not the Expo app\\'s');"));
+  });
+
+  test('no code of the app or its scripts names the beta\'s id, and none reads or clears the web view\'s storage (decision 11)', () => {
+    const files = [...sources(join(NATIVE, 'src')), join(NATIVE, 'app.config.js'), join(NATIVE, 'package.json'),
+      join(NATIVE, 'scripts', 'ios.mjs'), join(NATIVE, 'scripts', 'testflight.mjs'), join(NATIVE, 'targets', 'RestTimerWidget', 'expo-target.config.js')];
+    assert.ok(files.length > 100, String(files.length));
+    for (const f of files) {
+      const text = readFileSync(f, 'utf8');
+      assert.doesNotMatch(text, /ironasylum\.next|iron-asylum-next|IOS_PROFILE_NEXT/, f);
+      const code = text.split('\n').filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line)).join('\n');
+      assert.doesNotMatch(code, /WebKit|WebsiteData|localStorage/, f);
+    }
   });
 });
 
@@ -227,10 +254,9 @@ describe('native shell: the engine check is core\'s, as it is', () => {
   });
 });
 
-// The beta's own icon (Mario, 2026-11-14): today's icon with an orange band reading NEXT, so the two apps are told
-// apart on the home screen. Expected values typed by hand: Apple asks for 1024 square with no alpha; a PNG says so in
+// The icon (D347): today's icon, the repo root's apple-touch-icon.png, with no band. Expected values typed by hand: Apple asks for 1024 square with no alpha; a PNG says so in
 // its header (width and height at bytes 16 and 20, colour type 2, truecolour with no alpha, at byte 25).
-describe('native shell: the beta has an icon of its own', () => {
+describe('native shell: the app\'s icon is today\'s', () => {
   test('the config names assets/icon.png', () => {
     assert.equal(config.icon, './assets/icon.png');
   });
@@ -244,9 +270,9 @@ describe('native shell: the beta has an icon of its own', () => {
     assert.equal(png.readUInt8(25), 2);
   });
 
-  test('it is not today\'s icon, byte for byte', () => {
+  test('it is today\'s icon, byte for byte', () => {
     const sha = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex');
-    assert.notEqual(sha(join(NATIVE, 'assets', 'icon.png')), sha(join(REPO, 'apple-touch-icon.png')));
+    assert.equal(sha(join(NATIVE, 'assets', 'icon.png')), sha(join(REPO, 'apple-touch-icon.png')));
   });
 });
 

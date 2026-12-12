@@ -11,6 +11,10 @@
 //                                                    pipeline run on main, or the TestFlight job that failed in it
 //                                                    (only CI holds the key; needs gh logged in)
 //
+// THE LANE ENDED AT THE CUTOVER (D347, docs/decisions/testflight.md): the Expo app is The Asylum now and goes up
+// from its own lane (frontends/native/scripts/testflight.mjs), so this gate skips on every run, before it reads a
+// secret or asks App Store Connect anything. The rest stands as it was until phase 5's delete step.
+//
 // A version goes up once (Mario, Post-v0.251.1): App Store Connect refuses a second build of one version anyway, so
 // a merge that carries a version it holds skips the upload, and a fix is the next PATCH. The gate and wait read the
 // API key from ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (the .p8 file's text), filled from Mario's secrets, and print
@@ -63,12 +67,17 @@ export function ascToken({ keyId, issuerId, privateKey, now = Date.now() }) {
 const STATE_WORDS = { VALID: 'processed', PROCESSING: 'processing', FAILED: 'failed processing', INVALID: 'invalid' };
 const stateWord = (state) => STATE_WORDS[state] ?? String(state).toLowerCase();
 
+/** D347: today's lane ended at the cutover. While this is true the gate never uploads and asks nothing. */
+export const LANE_ENDED = true;
+export const ENDED_NOTICE = "testflight skipped: today's lane ended at the cutover (D347); The Asylum goes up from the Expo lane";
+
 /**
- * Whether this run uploads. `missing` names the unset secrets; `builds` are App Store Connect's builds with this build
- * number (none when it was not asked).
- * @param {{ version: string, missing: string[], builds: Array<{ state: string }> }} facts
+ * Whether this run uploads. An ended lane never does (D347). `missing` names the unset secrets; `builds` are App Store
+ * Connect's builds with this build number (none when it was not asked).
+ * @param {{ ended?: boolean, version: string, missing: string[], builds: Array<{ state: string }> }} facts
  */
-export function gateDecision({ version, missing, builds }) {
+export function gateDecision({ ended = LANE_ENDED, version, missing, builds }) {
+  if (ended) return { upload: false, notice: ENDED_NOTICE };
   if (missing.length) return { upload: false, notice: `testflight skipped: secrets not set (${missing.join(', ')})` };
   if (builds.length) {
     return {
@@ -159,7 +168,7 @@ async function gate() {
   const { bundleId, version, build } = release();
   const missing = SECRETS.filter((name) => process.env[`HAS_${name}`] !== 'true');
   let builds = [];
-  if (!missing.length) {
+  if (!LANE_ENDED && !missing.length) {
     const key = apiKey();
     builds = await buildsOf(key, await findApp(key, bundleId), build);
   }

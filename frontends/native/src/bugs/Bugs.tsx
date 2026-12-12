@@ -6,9 +6,9 @@
 //
 // The Bugs tab of the Expo app (MIGRATION.md phase 3, row 7, the second session), drawn as today's
 // (frontends/app/src/app/screens/bug-report/bug-report.ts, element for element): the top bar, the bug report, then
-// the rows Look (D261), Your data (D264; the file's kind this app's own, D297) and Engine (D286), and the build's
+// the rows Look (D261), Your data (D264; the file's kind today's, D348) and Engine (D286), and the build's
 // label. The Run recorder's row (D267) stands after Engine where the build holds the GPS module, and its screen is
-// the app's to draw over the tab bar (run-recorder/RunRecorder.tsx). D289's words stay under Your data until the cutover.
+// the app's to draw over the tab bar (run-recorder/RunRecorder.tsx). D289's words went at the cutover (D348).
 // The words and the reads are bugs-screen.ts, the writes bugs-writes.ts. This file draws, picks the file and hands
 // the saved one to the share sheet: the one file this app writes, into its own cache, and it deletes none.
 import { useRef, useState } from 'react';
@@ -28,7 +28,7 @@ import { DISPLAY, type Palette, TEXT } from '../theme';
 import { BarSpace } from '../run-recorder/LiveBar';
 import { YourWatch } from '../watch-import/YourWatch';
 import { Glow } from '../this-week/marks';
-import { BUGS_WORDS as W, type DataBlock, type Look, OWN_COPY, PROFILE_WORDS as PW, betaContext, buildLabel, cancelLoad, choose, newDataBlock } from './bugs-screen';
+import { BUGS_WORDS as W, type DataBlock, type Look, PROFILE_WORDS as PW, betaContext, buildLabel, cancelLoad, choose, newDataBlock } from './bugs-screen';
 import { BACKUP_TOASTS, type BugForm, loadIt, newBugForm, saveBackup, sendBug } from './bugs-writes';
 import { BackPill, Group, SettingsButton } from './profile-parts';
 import { Note, Opt, Row, Seg } from './rows';
@@ -180,7 +180,6 @@ export function Bugs({ palette: p, state, store, look, onLook, say, inHand, onAf
         </Row>
         <Row id="data-row" label={W.data} palette={p}>
           <Note palette={p}>{W.dataNote}</Note>
-          <Note id="backup-own-copy" palette={p}>{OWN_COPY}</Note>
           <Seg>
             <Opt id="backup-save" label={W.save} palette={p} onPress={save} />
             <Opt id="backup-load" label={W.load} palette={p} onPress={load} />

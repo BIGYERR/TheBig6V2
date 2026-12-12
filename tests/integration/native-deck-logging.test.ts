@@ -19,7 +19,7 @@ import { test } from 'vitest';
 import type { Cfg } from '@ia/core';
 import { importBackup, misses } from '../../frontends/native/src/store/backup-import.ts';
 import { fixtures } from '../support/app.ts';
-import { DAYS7 } from '../support/native-deck.ts';
+import { DAYS7, nativeDay } from '../support/native-deck.ts';
 import { POPUP_KEYS, TwoDecks, held, tally, workDay } from '../support/native-deck-logging.ts';
 import { both } from '../support/native-deck-swap.ts';
 import { launches } from '../support/native-launch.ts';
@@ -164,3 +164,48 @@ test('the first pop-up stores its pick and the button\'s words for the day, in t
   // Every key the beta holds is the page's, and the page holds no other.
   assert.deepStrictEqual(held(store), Q.dump());
 });
+
+// Found by the cutover's rehearsal on Mario's backup (Post-v0.263.0; MIGRATION.md phase 5 step 1): a phone with
+// several programs draws a kind no seeded walk drew. A stale load that comes from another program is spoken for once
+// by the warning; a pill whose load comes from a different program than the one the warning named carries that
+// program's name ("last month · <name>", set-logging.ts _nameIt). The bare page's skip redraws through the session
+// sheet's draw, which spends the warning afresh, where the app's deck redraws and keeps it; the walk now puts the
+// marks back around a skip as it does around a swap (support/native-deck-logging.ts redrawn). The keys are a test
+// phone's, made by hand: HALF_MANNY trained through the standard history, a second program holding newer loads for
+// every other lift, and a third, generated two months on, whose first week is walked.
+test('three programs: a stale load from another program than the warning named carries that program\'s name on its pill, and both apps keep it through a skip', () => {
+  const J = JSON.stringify;
+  const { phone } = life(fixtures.HALF_MANNY, CREATED);
+  const a: string = phone.ev('activeProgId');
+  const P = phone.launch('2026-10-20T09:00:00');
+  const b = P.generate(fixtures.HALF_MANNY);
+  assert.notEqual(b, a);
+  const logA = JSON.parse(P.dump()['ia_exw_' + a]!) as Record<string, { entries?: { weight?: number; ts?: number }[] }>;
+  const loaded = Object.keys(logA).sort().filter((k) => (logA[k]!.entries || []).some((e) => +(e.weight as number) > 0));
+  assert.ok(loaded.length >= 8, 'the first program logged loads for its lifts: ' + loaded.length);
+  const logB: typeof logA = {};
+  loaded.forEach((k, i) => {
+    if (i % 2) return;
+    const last = (logA[k]!.entries || []).filter((e) => +(e.weight as number) > 0).pop()!;
+    logB[k] = { ...logA[k], entries: [{ ...last, ts: Date.parse('2026-10-25T12:00:00') }] };
+  });
+  P.damage('ia_exw_' + b, J(logB));
+  const progs = JSON.parse(P.dump()['ia_programs']!) as { id: string; name: string }[];
+  progs.find((p) => p.id === b)!.name = 'SECOND BLOCK';
+  P.damage('ia_programs', J(progs));
+  const made = '2026-12-15T09:00:00';
+  const Q = P.launch(made);
+  const c = Q.generate({ ...fixtures.HALF_MANNY, raceDate: '2027-03-21' } as typeof fixtures.HALF_MANNY);
+  assert.ok(c !== a && c !== b);
+  const { first, start } = firstWeek(Q, made);
+  const { Q: W, store, grid } = both(Q.launch(at(start, 7 * (first - 1) + 1, '07:30')));
+  const week: number = W.ev('calcCurrentWeek()');
+  const days = training(W, week);
+  // The kind is drawn: on some day of the week a pill names a program, in the beta's own draw.
+  const named = days.filter((d) => / · (SECOND BLOCK|THE HALF MANNY)"/.test(J(nativeDay(store, grid, week, d, launchNow(W).getTime()).cards)));
+  assert.ok(named.length >= 2, 'days whose deck names another program on a pill: ' + named.length + ' of ' + days.length);
+  const T = tally();
+  let n = 0;
+  for (const d of days) workDay(W, store, grid, week, d, n++, T);
+  assert.ok(T.skips >= 4 && T.undos >= 3 && T.pills >= 1, 'skips, put backs and pills on those decks: ' + J(T));
+}, 60000);

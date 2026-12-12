@@ -1,3 +1,6 @@
+// The lane ended at the cutover (D347, docs/decisions/testflight.md): its gate never uploads, whatever the secrets and
+// App Store Connect say, and asks nothing. The rules it ran under until then are still held, with `ended: false`,
+// until phase 5's delete step takes the lane away.
 // The TestFlight lane's App Store Connect side (scripts/testflight.mjs) and its config: the gate skips cleanly while
 // any secret is unset and when App Store Connect already holds the build (a version goes up once; a fix is the next
 // PATCH), the wait ends only on a processed or failed build, the API token is an ES256 JWT in the raw signature form
@@ -10,34 +13,59 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SECRETS, ascToken, gateDecision, legLine, nativeRelease, processingVerdict } from '../../scripts/testflight.mjs';
+import { ENDED_NOTICE, LANE_ENDED, SECRETS, ascToken, gateDecision, legLine, nativeRelease, processingVerdict } from '../../scripts/testflight.mjs';
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REPO = join(APP, '..', '..');
 const config = readFileSync(join(APP, 'config.xml'), 'utf8');
 const pipeline = readFileSync(join(REPO, '.github', 'workflows', 'pipeline.yml'), 'utf8');
 
-describe('the gate uploads a version once, and only with every secret set', () => {
+// D347, typed by hand from the ruling: the notice, and no upload in any state.
+describe('the lane ended at the cutover: its gate never uploads (D347)', () => {
+  const NOTICE = "testflight skipped: today's lane ended at the cutover (D347); The Asylum goes up from the Expo lane";
+
+  it('is ended, and says so in one notice', () => {
+    assert.equal(LANE_ENDED, true);
+    assert.equal(ENDED_NOTICE, NOTICE);
+  });
+
+  it('skips with every secret set and a version App Store Connect does not hold, which used to upload', () => {
+    assert.deepEqual(gateDecision({ version: '1.0.0', missing: [], builds: [] }), { upload: false, notice: NOTICE });
+  });
+
+  it('skips the same way with secrets missing and with a build already held', () => {
+    assert.deepEqual(gateDecision({ version: '1.0.0', missing: ['IOS_PROFILE_APP'], builds: [] }), { upload: false, notice: NOTICE });
+    assert.deepEqual(gateDecision({ version: '0.263.0', missing: [], builds: [{ state: 'VALID' }] }), { upload: false, notice: NOTICE });
+  });
+
+  it('asks App Store Connect nothing: the script reads no key and looks up no app while the lane is ended', () => {
+    const script = readFileSync(join(APP, 'scripts', 'testflight.mjs'), 'utf8');
+    assert.ok(script.includes('  if (!LANE_ENDED && !missing.length) {\n    const key = apiKey();\n    builds = await buildsOf(key, await findApp(key, bundleId), build);\n  }'));
+    assert.ok(script.includes('export const LANE_ENDED = true;'));
+  });
+});
+
+describe('as it ran until the cutover: the gate uploads a version once, and only with every secret set', () => {
   it('skips, naming the unset secrets, while any is missing', () => {
-    const d = gateDecision({ version: '0.251.1', missing: ['IOS_PROFILE_APP', 'IOS_PROFILE_WIDGET'], builds: [] });
+    const d = gateDecision({ ended: false, version: '0.251.1', missing: ['IOS_PROFILE_APP', 'IOS_PROFILE_WIDGET'], builds: [] });
     assert.equal(d.upload, false);
     assert.equal(d.notice, 'testflight skipped: secrets not set (IOS_PROFILE_APP, IOS_PROFILE_WIDGET)');
   });
 
   it('skips a version App Store Connect already holds, saying what state it is in', () => {
-    const d = gateDecision({ version: '0.251.1', missing: [], builds: [{ state: 'VALID' }] });
+    const d = gateDecision({ ended: false, version: '0.251.1', missing: [], builds: [{ state: 'VALID' }] });
     assert.equal(d.upload, false);
     assert.equal(d.notice, 'testflight 0.251.1 processed (uploaded before this run; a version goes up once, a fix is the next PATCH)');
   });
 
   it('skips a version whose earlier upload failed processing: the fix is the next PATCH', () => {
-    const d = gateDecision({ version: '0.251.1', missing: [], builds: [{ state: 'INVALID' }] });
+    const d = gateDecision({ ended: false, version: '0.251.1', missing: [], builds: [{ state: 'INVALID' }] });
     assert.equal(d.upload, false);
     assert.match(d.notice, /^testflight 0\.251\.1 invalid /);
   });
 
   it('uploads a version App Store Connect does not hold', () => {
-    assert.equal(gateDecision({ version: '0.251.2', missing: [], builds: [] }).upload, true);
+    assert.equal(gateDecision({ ended: false, version: '0.251.2', missing: [], builds: [] }).upload, true);
   });
 });
 

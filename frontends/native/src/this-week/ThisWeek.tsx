@@ -601,7 +601,10 @@ const styles = StyleSheet.create({
   // 56 of line-height 1, so the baseline sits 48.7 down. iOS text stands the letters on the line's foot instead, the
   // baseline 44.1 down: the title sat 4.6 higher than today's (Mario's phone, 2026-11-14). The shift puts it back
   // and leaves the header's height alone.
-  titleText: { fontFamily: DISPLAY, fontSize: 56, fontWeight: '700', letterSpacing: -1.68, lineHeight: 56, transform: [{ translateY: 4.6 }] },
+  // Today's title does not wrap and is not cut (white-space:nowrap, no overflow rule): Race Day is wider than its
+  // 240 cell and runs on into the strip's own padding. A Text is cut to its parent's width unless it has one of
+  // its own, so the box runs to the padding's end (found by the cutover's rehearsal: the title read "Race…").
+  titleText: { width: TITLE_W - 20 + STRIP_PAD, fontFamily: DISPLAY, fontSize: 56, fontWeight: '700', letterSpacing: -1.68, lineHeight: 56, transform: [{ translateY: 4.6 }] },
   hurt: { position: 'absolute', right: 20, height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },
   hurtText: { fontFamily: DISPLAY, fontSize: 15, fontWeight: '700' },
 

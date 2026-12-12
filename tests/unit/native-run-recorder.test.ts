@@ -690,7 +690,7 @@ describe('native run recorder: the screen, top to bottom, as today\'s', () => {
   });
 
   test('Delete\'s question is the system\'s own, under the app\'s name, Cancel then OK', () => {
-    assert.ok(rec.includes("export const ASK_TITLE = 'IA Next';"));
+    assert.ok(rec.includes("export const ASK_TITLE = 'The Asylum';"));
     assert.ok(rec.includes("ask: (text, yes) => Alert.alert(ASK_TITLE, text, [{ text: 'Cancel', style: 'cancel' }, { text: 'OK', onPress: yes }]),"));
   });
 

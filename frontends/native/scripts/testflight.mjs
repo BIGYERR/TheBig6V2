@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// App Store Connect for the beta app's TestFlight lane (MIGRATION.md phase 2; D288, docs/decisions/testflight.md): the
-// Expo app, com.bigyerr.ironasylum.next, beside today's lane (frontends/app/scripts/testflight.mjs), which this file
-// only imports from and never changes. Plain Node with no packages, so the pipeline's Linux jobs run it with no install.
+// App Store Connect for the Expo app's TestFlight lane (D288 and, from the cutover, D347, docs/decisions/testflight.md):
+// the Expo app is The Asylum, com.bigyerr.ironasylum, and this lane uploads it to The Asylum's record. Today's lane
+// (frontends/app/scripts/testflight.mjs) ended at the cutover; this file only imports from it and never changes it. Plain Node with no packages, so the pipeline's Linux jobs run it with no install.
 //
 //   node frontends/native/scripts/testflight.mjs gate   CI, before the macOS upload: upload=false (exit 0, a skip, never
 //                                                       a failure) while any secret is unset, or when App Store Connect
@@ -37,8 +37,8 @@ export const NOTICE_TITLE = 'TestFlight next';
 export const JOB_PREFIX = 'next TestFlight';
 
 /**
- * Every secret the beta lane reads, as it is named in GitHub. The API key and the Apple Distribution certificate are
- * today's lane's own five; only the two App Store profiles are the beta's (one per signed target).
+ * Every secret the lane reads, as it is named in GitHub: the seven today's lane read (D347). The two App Store
+ * profiles are The Asylum's and its RestTimerWidget's (one per signed target).
  */
 export const NEXT_SECRETS = [
   'ASC_KEY_ID',
@@ -46,8 +46,8 @@ export const NEXT_SECRETS = [
   'ASC_KEY_P8',
   'IOS_DIST_CERT_P12',
   'IOS_DIST_CERT_PASSWORD',
-  'IOS_PROFILE_NEXT_APP',
-  'IOS_PROFILE_NEXT_WIDGET',
+  'IOS_PROFILE_APP',
+  'IOS_PROFILE_WIDGET',
 ];
 
 /** What the beta app is built from, as paths from the repo root: a commit that changes any of them is a new build. */
@@ -108,7 +108,7 @@ export function profileAllows(profile, entitlement) {
 export function healthkitProblem(profile) {
   if (profileAllows(profile.text, HEALTHKIT)) return null;
   return `the profile "${profile.name}" does not allow HealthKit, which the app asks for: tick HealthKit on the App ID ` +
-    'com.bigyerr.ironasylum.next, make the profile again and replace the secret IOS_PROFILE_NEXT_APP ' +
+    'com.bigyerr.ironasylum, make the profile again and replace the secret IOS_PROFILE_APP ' +
     '(frontends/native/README.md, HealthKit on the App ID)';
 }
 

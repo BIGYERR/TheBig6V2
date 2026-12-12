@@ -1,8 +1,16 @@
 # frontends/native: Iron Asylum in React Native
 
-The Expo app the React Native migration builds (`MIGRATION.md`, phases 2 and 3), beside today's app in `frontends/app/`,
-which it does not touch. Its bundle id is **com.bigyerr.ironasylum.next**, so it installs next to today's app
-(`com.bigyerr.ironasylum`) and never replaces it before cutover. `tests/unit/native-shell.test.ts` holds that.
+The Expo app the React Native migration built (`MIGRATION.md`). **From the cutover (1.0.0; D347,
+`docs/decisions/testflight.md`) it is The Asylum**: its bundle id is **com.bigyerr.ironasylum**, the Cordova app's
+(`frontends/app/config.xml`), so it installs over that app as an update and keeps its container; its name and icon
+are today's. The Cordova project in `frontends/app/` is not touched and stays until phase 5's delete step. Before
+the cutover this app was IA Next, `com.bigyerr.ironasylum.next`, beside today's. `tests/unit/native-shell.test.ts`
+holds the id, the name and the icon.
+
+**What the update does to a phone's data:** the store (`src/store/phone-store.ts`, SQLite) starts empty, so the
+app opens Programs and the athlete loads a backup. The Cordova app's web view storage (`Library/WebKit`) stays in
+the container; nothing here reads or clears it (`MIGRATION.md` section 6, decision 11). The recorder's raw runs
+(`Application Support/ia-gps/`) cross by the update, since both apps write that folder.
 
 **Today it holds three tabs.** **This Week** (phase 2 session 4, `src/this-week/`; D276, D278, D279 and D284 carried over,
 `docs/decisions/this-week.md`): today's screen drawn from the stored state; drawing it writes nothing. `week-view-model.ts` and
@@ -67,8 +75,9 @@ are the Bugs tab's, as they were built:
 byte; its context names this app, iOS, the engine and whether Swift answered); **Look** (D261,
 `docs/decisions/night-mode.md`): Auto, Day or Night, stored under `ia_theme` and read by the app to pick its palette;
 **Your data** (D264, `docs/decisions/data-backup.md`): Save a backup, which writes one file into the app's own cache
-and hands it to the share sheet, under a kind of its own, `asylum-next-backup`, which today's app turns away (D297);
-and Load a backup, which reads today's files and its own, asks before it replaces anything, loads all or nothing with
+and hands it to the share sheet, under today's kind, `asylum-backup` (D348: a file this app saves loads in the
+Cordova app too; before the cutover it saved `asylum-next-backup`, D297);
+and Load a backup, which reads both kinds, asks before it replaces anything, loads all or nothing with
 every key checked against the file (D287), and starts the app afresh. Under its note, D289's line: what is logged in
 this app stays in this app, and loading a backup replaces it. Then **Engine** (D286,
 `docs/decisions/engine-check.md`), core's `core/src/engine/engine-check.ts` run as it is, with `buildProgram` as the
@@ -109,9 +118,8 @@ core's version. A fast build skips prebuild and its pod install only while that 
 builds only what changed; the JavaScript under `src/` is bundled on every build either way. When anything prebuild
 reads has changed, or `ios/` is missing, it runs prebuild and says why. CI and the archive never use it.
 
-**The icon** is `assets/icon.png`: today's icon with an orange band reading NEXT, so the two apps are told apart on
-the home screen. `python3 scripts/make-icon.py` makes it again when today's icon changes (it needs Pillow; no build
-runs it).
+**The icon** is `assets/icon.png`: today's icon, the repo root's `apple-touch-icon.png` byte for byte (D347). Copy
+it again with `cp` when today's icon changes; `tests/unit/native-shell.test.ts` is red while the two differ.
 
 ## Native code (the spike, phase 2 session 3)
 
@@ -119,8 +127,9 @@ runs it).
 
 - **The widget target**, `targets/RestTimerWidget/`: added to the generated project on every prebuild by
   `@bacons/apple-targets` 5.0.0 (`plugins` in `app.config.js`). Its bundle id is
-  `com.bigyerr.ironasylum.next.RestTimerWidget`. It is empty on purpose (one `EmptyWidgetConfiguration`); phase 4
-  moves the rest stopwatch's Swift in. It takes the app's version and build number.
+  `com.bigyerr.ironasylum.RestTimerWidget` (the app's id with `.RestTimerWidget`; today's widget's App ID and
+  profile, D347). It is empty on purpose (one `EmptyWidgetConfiguration`): the rest timer is built after the
+  migration (`MIGRATION.md` section 6, decision 19). It takes the app's version and build number.
 - **The Swift module**, `modules/ia-spike/`: a local Expo module found by Expo's autolinking. It does nothing. The
   app asks it one question when the bundle loads (`src/native-spike.ts`), and every bug report says "Swift answers."
   or "Swift does not answer." in its context (`src/spike-line.ts`, `src/bugs/Bugs.tsx`).
@@ -150,17 +159,39 @@ runs it).
 
 `tests/unit/native-shell.test.ts` holds both.
 
-## TestFlight from CI (one time)
+## TestFlight from CI
 
 After each merge into `main`, the pipeline's three `next TestFlight` jobs archive this app with its widget, upload it
-to App Store Connect and wait until it is processed (D288, `docs/decisions/testflight.md`). The lane runs beside
-today's (`frontends/app/README.md`) and apart from it: it signs `com.bigyerr.ironasylum.next`, never
-`com.bigyerr.ironasylum`, and no job of one needs a job of the other. Until its seven secrets are set, its gate skips
-and stays green.
+to App Store Connect and wait until it is processed (D288, `docs/decisions/testflight.md`). **From the cutover
+(D347) the lane uploads The Asylum:** it signs `com.bigyerr.ironasylum` and its widget with the seven secrets
+today's lane read (`IOS_PROFILE_APP` and `IOS_PROFILE_WIDGET` are the two profiles), and goes up to The Asylum's
+record. Today's lane (`frontends/app/README.md`) ended there: its gate skips on every run. The job names keep
+`next` until phase 5's delete step. Until the seven secrets are set, the gate skips and stays green.
+
+**Mario's hands at the cutover, once** (never paste a secret or a profile's contents into a chat, an issue or a
+commit):
+
+1. developer.apple.com/account/resources/identifiers/list, the App ID `com.bigyerr.ironasylum` (not the
+   RestTimerWidget one): tick **HealthKit**, Save. Of its two boxes, Background Delivery only, where the page
+   offers them apart; never Clinical Health Records.
+2. Profiles: `Asylum App Store` now reads Invalid. Make it again (Distribution, App Store Connect, that App ID, the
+   same Apple Distribution certificate, the same name) and download it.
+3. In Terminal: `base64 -i ~/Downloads/Asylum_App_Store.mobileprovision | pbcopy`. On GitHub, Settings > Secrets
+   and variables > Actions, open `IOS_PROFILE_APP`, **Update**, paste, save.
+4. appstoreconnect.apple.com/apps, **Deepseat**, TestFlight: add whoever tested IA Next to its group. Deepseat is
+   the name the record of `com.bigyerr.ironasylum` was given when it was made (Mario, 2026-12-12); the phone shows
+   The Asylum. The lane finds the record by its bundle id, so the name changes nothing for a build.
+
+The widget's profile (`IOS_PROFILE_WIDGET`) does not change. Until step 3 is done the upload job stops before it
+archives and names these steps. `IOS_PROFILE_NEXT_APP` and `IOS_PROFILE_NEXT_WIDGET` are read by nothing now, and
+IA Next's record is left idle.
+
+**What follows is the record of how IA Next's lane was set up on 2026-11-13**, kept whole for the day a new app
+id is needed. Its ids, names and secrets are IA Next's, not The Asylum's.
 
 **A build goes up once.** The version is core's release version. The build number counts the commits that changed
 `frontends/native`, `core` or `tests/semver.js` (`node scripts/testflight.mjs build` prints it), so TestFlight shows
-`0.262.0 (101)`. A merge that changes none of them skips. A merge that changes any of them is the next build.
+`1.0.0 (143)`. A merge that changes none of them skips. A merge that changes any of them is the next build.
 
 The signing is today's lane's own code (`frontends/app/scripts/signing.mjs`), plain: the one Apple Distribution
 certificate today's lane already holds, and one App Store profile for each signed target. No EAS. Five of the seven

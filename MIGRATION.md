@@ -477,8 +477,34 @@ Each phase starts only on Mario's GO, one phase step per session.
   shared and deleted with no Save, and the watch's run then filled the run card with nothing tapped, From your watch
   under it, a time dose's two fields, its miles the watch's to the hundredth and its time 2 s over the watch's workout
   time (Health's total time): met (`docs/decisions/watch-import.md`, a run card filled by the watch). **Phase 4 is
-  done.**
-- **Next:** the cutover (phase 5), on Mario's GO for the rehearsal. Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+  done.** The record merged 2026-12-11 as pull request 103 (main 399eb2c, pipeline run 48897140347, docs only, no
+  build: both TestFlight lanes skipped, IA Next stays 0.263.0 (141)).
+- **Phase 5's entry gate, read 2026-12-11 (`chat/cutover`):** phase 4's six sessions merged and its exit gate met
+  (above); a start with no program opens Programs (D298, `tests/unit/native-profile.test.ts`, green); IA Next
+  0.263.0 (141) processed. Met. The gap list read again against what phase 4 landed
+  (`tests/measure/cutover_gap-list.md`): row 2 (the cold start) is built, row 14 is the Profile page with Settings
+  behind its button, and the pieces it named as owed to the beta are all built and seen on his phone. One thing it
+  could not count: the beta now stores three keys today's app never wrote (`ia_watch`, `ia_watch_invite`,
+  `ia_run_day`) and a log entry's `run_gps`, so from the cutover every backup the Expo app saves under today's kind
+  holds them, and decision 22's test loads them into today's page beside the two it names.
+- **Phase 5, the cutover's build and its rehearsal (v1.0.0, `chat/cutover`, 2026-12-12), not yet merged.** Built
+  as decisions 1, 20, 21 and 22 rule (D347, D348, D349): the Expo app is `com.bigyerr.ironasylum`, The Asylum, with
+  today's icon; the Expo lane uploads to The Asylum's record with today's seven secrets; today's lane skips on
+  every run; the app saves today's kind of backup. Decision 22's test is written and was red first. **Step 1, the
+  rehearsal, on his backup** (`tests/measure/cutover_rehearsal-run.md`): 252 steps of every walker, 0 differences
+  between the apps; on the simulator the Expo build installed over the Cordova build with the web view's storage
+  untouched, 36 of 36 keys loaded and saved back equal, the recorder's list holding the Cordova app's runs. Two
+  faults found and fixed (a walker's skip step; the title cut to "Race…"). The build number question (decision
+  20's measure left it open): Apple's TN2420 says an iOS build number is unique inside one version's train only.
+  **Mario's hands, done 2026-12-12:** HealthKit ticked on the App ID `com.bigyerr.ironasylum`; the profile Asylum
+  App Store made again (his own Terminal check read the HealthKit key true in it); the secret `IOS_PROFILE_APP`
+  updated (GitHub dates it 2026-12-12 15:45 UTC; only its name and date were read); the testers of today's app
+  already stand on its record's list (the record is named Deepseat in App Store Connect).
+  **Step 2, the engine check, met 2026-12-12:** on his phone, IA Next 0.263.0 (141) from TestFlight, Profile,
+  Settings, Engine: his word, "yep passes" (a pass reads Lattice 864 of 864 match. Half Manny matches.). Core's
+  engine is the same code in 1.0.0: the release changes `core/src/version.ts` alone in core.
+  **Left:** his second GO, step 3 (the merge), step 4 (the seven days).
+- **Next:** Mario's second GO for the move (phase 5 step 3). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its
@@ -1170,13 +1196,15 @@ Each with the session's pick first.
     retired. What follows: once the watch import lands, HealthKit (with background delivery) is ticked again on the
     real App ID and `IOS_PROFILE_APP` is made again, by Mario's hands; the next lane signs the real ids; the code
     that names `.next` changes with it (the measure's section 3), and `scripts/ios.mjs` takes the real id on the
-    simulator for the rehearsal's install over the Cordova build. Pick was move: one app, one lane, one record.
+    simulator for the rehearsal's install over the Cordova build. Written 2026-12-11 as D347 P-REALID
+    (`docs/decisions/testflight.md`). Pick was move: one app, one lane, one record.
     Against: IA Next would have stayed a place to try a build without touching his real data.
 21. **The edge swipe back (D277) in the Expo app.** **Answered 2026-12-01: drop it** ("Drop it"), on the cutover's
     gap list (`tests/measure/cutover_gap-list.md`, finding 1). The Expo app has no edge swipe: every page closes by
     its own Back, and from the cutover his phone has none. Today's swipe back goes with the Angular app at phase 5's
     delete step, and its tests (`frontends/app/test/unit/swipe-back.test.ts`) retire with it for this reason. The
-    rehearsal sees it as absent and nothing else. Pick was build it before cutover: he uses it today and asked for
+    rehearsal sees it as absent and nothing else. Written 2026-12-11 as D349 P-NOEDGESWIPE
+    (`docs/decisions/swipe-back.md`). Pick was build it before cutover: he uses it today and asked for
     it. Against: a session before the cutover, and decision 14 already cut the motion.
 22. **The kind of backup the Expo app saves from the cutover (D297's open question).** **Answered 2026-12-01: today's
     kind** ("Today's kind, just make a note we need to test the new wildcard logging"). From the cutover build the
@@ -1184,7 +1212,8 @@ Each with the session's pick first.
     build on the way back (phase 5 step 4); it still loads both kinds (D297 item 3). Until the cutover the beta keeps
     `asylum-next-backup`, as D297 rules. **Owed by the cutover, a test:** a file the Expo app saves holding the
     Wildcard's log (`ia_wildlog_<program>`, D301) and the done mark D302 stores, loaded into the last Cordova build,
-    and what that build then shows and keeps; red first on a break. Pick was today's kind: the way back can load the
+    and what that build then shows and keeps; red first on a break. Written 2026-12-11 as D348 P-ONEKIND
+    (`docs/decisions/data-backup.md`). Pick was today's kind: the way back can load the
     new app's backups. Against: the old app loads keys it may never have written, and that was untested.
 23. **Section 3.3's Maestro journeys and numbers check: build them, or let the walkers stand in.** **Answered
     2026-12-01: build them too** ("Build maestro too!"), on the cutover's gap list (finding 3). Section 3.3 stands as
@@ -1217,6 +1246,16 @@ Each with the session's pick first.
     last Cordova build a file holding keys that build never wrote (`ia_wildlog_`, D302's mark). Pick was this order:
     no build into code about to be deleted, and he reaches the new app sooner. Against: the This Week fixes reach
     his phone a week or two later.
+27. **The liquid tab bar (D266) in the Expo app.** **Answered 2026-12-12: right after the move** ("right after"),
+    raised by Mario in the cutover's chat ("IA NEXT doesnt have our sweet bubble animation"). Today's tab highlight
+    stretches and glides to the tab tapped, can be grabbed and dragged, and every press sinks and springs back
+    (D266 P-LIQUIDTAB, v0.254.0, his "Fluid"; `docs/decisions/tab-bar.md`). The Expo app's highlight jumps, takes
+    no drag and shows no press: it went with decision 14's cut of motion, and the cutover's gap list did not name
+    it beside the edge swipe, which it should have. It is built in the Expo app to D266's own numbers as the first
+    build after the cutover's merge, ahead of the four ruled builds (decision 26), and goes up as the next build
+    with no version of its own. Pick was after the move: the rehearsal passed on this code, and the tab bar is in
+    the app's shell, which many tests name line for line. Against: he touches that bar on every screen, so for a
+    few days the new app feels flatter than the one it replaces.
 
 ---
 

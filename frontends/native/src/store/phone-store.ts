@@ -1,6 +1,7 @@
 // The phone's store: the SQLite store (sqlite-store.ts) on expo-sqlite/kv-store, one database file in this app's own
-// container. This app has its own bundle id, so the file is never today's app's: nothing here reads or writes the
-// storage of the app Mario uses every day. The database opens on the first call, not at import.
+// container. From the cutover (D347) that container is The Asylum's, which the update keeps: the Cordova app's web
+// view storage (Library/WebKit) stays in it, and nothing here or anywhere in this app reads or clears it
+// (MIGRATION.md section 6, decision 11). The database opens on the first call, not at import.
 import { SQLiteStorage } from 'expo-sqlite/kv-store';
 
 import { sqliteStore } from './sqlite-store';

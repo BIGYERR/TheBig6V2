@@ -310,3 +310,55 @@ and its saved report. Tests: `tests/unit/data-backup.test.ts` and `tests/integra
   screenshot; run 46096340908): "All good on 131, got Sent ✓". He was asked to tap Day, Night and Auto, Save a
   backup, Load a backup and read its question, Load it, leave a report typed and come back to it, and run the
   check. Nothing named to fix.
+
+## D348 P-ONEKIND: from the cutover the Expo app saves today's kind of backup
+
+- **Date:** written 2026-12-11 (`chat/cutover`). **Ruled by:** Mario, 2026-12-01 ("Today's kind, just make a note we
+  need to test the new wildcard logging"; `MIGRATION.md` section 6, decision 22). **Amends:** D297 (the beta's own
+  kind) and D289 as built (its line on the page). **Bump:** inside 1.0.0. **Shipped:** v1.0.0, built on
+  `chat/cutover`; its merge is the move, on Mario's second GO.
+- **The finding:** D297 left the kind to the cutover. On the way back (phase 5 step 4) an older Cordova build is
+  installed over the Expo app, and what was logged since the cutover lives only in the Expo app's backups, which
+  today's reader turns away under the kind `asylum-next-backup`. Read 2026-12-11: the Expo app stores three keys
+  today's app never wrote (`ia_watch`, `ia_watch_invite`, `ia_run_day`) and a log entry's `run_gps`; D301's
+  `ia_wildlog_<program>` and D302's done mark will join them. A file saved under today's kind carries them into a
+  page that never wrote them, which was untested.
+- **What changes (the Expo app only):**
+  1. **The file it saves** is core's snapshot as it is: kind `asylum-backup`, format 1, named
+     `asylum-backup-<date>.json` by the phone's local date, as today's app names its own.
+  2. **It still loads both kinds:** today's, and `asylum-next-backup` (every file IA Next saved before the cutover).
+  3. **D289's second line goes** from under Your data (Sets you log here stay in this app. Today's app does not see
+     them. Loading a backup replaces everything here.): it stood "until the cutover", and this app is now the app.
+- **The test it owes (decision 22):** a file the Expo app saves, holding the keys today's page never wrote (the
+  three above, `run_gps` on a logged run, and `ia_wildlog_<program>` and D302's done mark shaped by hand as those
+  rulings say), loaded into today's page through its own Load: the question it asks, every key it then keeps, what
+  This Week then shows, and the file the page saves next. Red first on a break. The Wildcard and This Week builds
+  run it again on their keys as built.
+- **What deliberately does not change:** today's app, its page and core (`state-backup.ts`, `BACKUP_KIND`,
+  `BACKUP_FORMAT`); the format's counter; D287's check of every key after a load; what a backup holds (every `ia_`
+  key as stored; the recorder's raw runs are not in it).
+- **Expected values** (typed by hand): the kind `asylum-backup`; format 1; the name `asylum-backup-2026-11-27.json`
+  for a save at any local time on 2026-11-27; `asylum-next-backup` and `asylum-backup` both read, any other kind
+  **That file is not an Asylum backup.**; today's page on the Expo app's file: today's question, and after Load it
+  every key the file's, the ones it never wrote among them.
+
+## D348 as built (v1.0.0, 2026-12-12)
+
+- **Where:** `frontends/native/src/bugs/bugs-screen.ts` (`backupFileName` and `backupSnapshot` are core's kind;
+  `NEXT_KIND` stays, read by `asTodays` alone; `OWN_COPY` is gone) and `Bugs.tsx` (the line's Note is gone).
+- **The owed test, written and red first:** `tests/integration/native-bugs-tab.test.ts`, "D348 on today's page". The
+  file is the Expo app's own save of a seeded phone's third week with `ia_watch` and `ia_watch_invite` written by the
+  app's own writers, `ia_run_day` and `run_gps` as D272 types them, `ia_wildlog_<program>` as D301 item 1 types it, and
+  D302's done mark under a stand-in key of its own (`ia_liftdone_<program>`: the ruling fixes no name). Today's page
+  asks **Backup from <day>. 1 program. Loading it replaces everything on this phone.**, and Load it leaves every key
+  the file's. Launched again beside a phone loaded without them, the program in hand and This Week are the same but
+  for the one field the page does not read; the launch keeps the five keys byte for byte and writes nothing else it
+  would not write without them; the page's next save holds them. Red on each of four breaks: a load that drops a key
+  the page never wrote, a reader that turns the file away, a save that leaves out `ia_run_day`, a save that leaves
+  out the done mark. **Not covered, by design:** what today's page does with those keys when a program is deleted
+  (they stay, as nothing there names them); the Wildcard and This Week builds run the test again on their keys.
+- **The walk** (`tests/support/native-bugs-tab.ts`): the file the app saves is today's byte for byte, name included,
+  and today's page reads it as the app does; a file of IA Next's kind is still turned away by the page and read by
+  the app.
+- **On Mario's backup, on the simulator** (`tests/measure/cutover_rehearsal-run.md`): loaded, then saved: kind
+  `asylum-backup`, format 1, 36 keys, each equal by sha256 to the file loaded.

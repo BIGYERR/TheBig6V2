@@ -1,5 +1,5 @@
 // The Expo app's Bugs tab against today's (tests/integration/native-bugs-tab.test.ts and the sweep of that name;
-// MIGRATION.md phase 3, row 7, the second session; D261, D264, D289 and D297, docs/decisions/data-backup.md and
+// MIGRATION.md phase 3, row 7, the second session; D261, D264, D289, D297 and D348, docs/decisions/data-backup.md and
 // docs/decisions/night-mode.md). The tab on both apps over the same keys, then the same taps made on each:
 //
 //   the page   today's own handlers, run on the page of a test phone (support/stored-state.ts): setTheme and what a
@@ -15,9 +15,10 @@
 // the bug report's line, its colour, its text and its button are the same.
 //
 // Where the two differ, by ruling, the walk says so and holds each side to it:
-//   D297  the file the beta saves is today's file, key for key, under a kind and a name of its own. Today's page
-//         turns that file away and keeps every key. The beta reads it as today's page reads the same file under
-//         today's kind.
+//   D348  from the cutover the file the app saves is today's file, byte for byte, name and kind included, and
+//         each app reads the other's. A file IA Next saved before it (D297, the kind asylum-next-backup) is still
+//         turned away by today's page, which keeps every key; the app reads it as today's page reads the same
+//         file under today's kind.
 //   The bug report's context names the app where today's names the browser (four of its eight lines); the other
 //   four, and everything else the form is sent, are the same.
 //
@@ -171,8 +172,8 @@ export class TwoBugs {
   // ── Your data ────────────────────────────────────────────────────────────────────────────────────────────
   /**
    * Save a backup on both. Hands back the two files' texts, today's and the beta's, or null when the phone holds no
-   * program and each says so. The beta's file is today's but for its kind and its name (D297), and each app is then
-   * shown the other's file: today's turns the beta's away, the beta reads both.
+   * program and each says so. The app's file is today's, its name and every byte (D348), and each app is then
+   * shown the other's file: each asks the same question of it.
    */
   save(): { page: string; beta: string } | null {
     const pre = this.P.dump(), t0 = this.P.toasts.length, n0 = this.shared.length;
@@ -195,16 +196,23 @@ export class TwoBugs {
     assert.equal(this.shared.length, n0 + 1, this.say('one file is handed over'));
     assert.deepStrictEqual(this.P.toasts.slice(t0), [], this.say('a save that works is silent'));
     const [name, text] = this.shared[n0]!;
-    assert.equal(mine.name, name.replace(TODAYS_KIND, NEXT_KIND), this.say('the file\'s name is today\'s under the beta\'s kind'));
+    assert.equal(mine.name, name, this.say('the file\'s name is today\'s'));
+    assert.ok(name.startsWith(TODAYS_KIND + '-'), this.say('and carries today\'s kind'));
     const page = JSON.parse(text) as Record<string, unknown>, beta = JSON.parse(mine.text) as Record<string, unknown>;
     assert.equal(page['kind'], TODAYS_KIND);
-    assert.equal(beta['kind'], NEXT_KIND, this.say('the beta\'s file carries its own kind'));
-    assert.deepStrictEqual({ ...beta, kind: page['kind'] }, page, this.say('the beta\'s file is today\'s, whole, but for its kind'));
-    assert.equal(mine.text, underKind(text, NEXT_KIND), this.say('and as text, key for key in today\'s order'));
-    // Each app shown the other's file (D297).
-    assert.equal(this.P.ev(`backupMessage(readBackup(${J(mine.text)}))`), TURNED_AWAY, this.say('today\'s page turns the beta\'s file away'));
+    assert.equal(beta['kind'], TODAYS_KIND, this.say('the app\'s file carries today\'s kind'));
+    assert.deepStrictEqual(beta, page, this.say('the app\'s file is today\'s, whole'));
+    assert.equal(mine.text, text, this.say('and as text, byte for byte'));
+    // Each app shown the other's file (D348): today's page asks its question of the app's file, in the app's words for it.
+    const asked = newDataBlock();
+    choose(asked, mine.text);
+    assert.ok(asked.pending, this.say('the app asks about its own file'));
+    assert.notEqual(asked.message, TURNED_AWAY);
+    assert.equal(this.P.ev(`backupMessage(readBackup(${J(mine.text)}))`), asked.message, this.say('today\'s page reads the app\'s file as the app does'));
+    // A file IA Next saved before the cutover (D297): today's page still turns it away.
+    assert.equal(this.P.ev(`backupMessage(readBackup(${J(underKind(mine.text, NEXT_KIND))}))`), TURNED_AWAY, this.say('today\'s page turns IA Next\'s kind away'));
     const mineRead = readBackup(mine.text), theirs = readBackup(text);
-    assert.ok(mineRead.ok && theirs.ok, this.say('the beta reads its own file and today\'s'));
+    assert.ok(mineRead.ok && theirs.ok, this.say('the app reads its own file and today\'s'));
     if (mineRead.ok && theirs.ok) assert.deepStrictEqual(mineRead, theirs, this.say('and reads the same from each'));
     this.T.crossed++;
     bump(this.T.kinds, 'save: a file');
@@ -221,8 +229,8 @@ export class TwoBugs {
   }
 
   /**
-   * A file picked on both: its text, or null for one that cannot be read. `own` says the text is of the beta's kind
-   * (D297): today's page turns it away and changes nothing, and the beta reads it as the page reads the same file
+   * A file picked on both: its text, or null for one that cannot be read. `own` says the text is of IA Next's kind
+   * (D297, still read after D348): today's page turns it away and changes nothing, and the beta reads it as the page reads the same file
    * under today's kind, which the page is then handed so its block stands where the beta's does.
    */
   async pick(text: string | null, what: string, own = false): Promise<void> {
@@ -432,12 +440,13 @@ export async function walkBugs(from: Keys, other: string, T: BugsTally, what: st
   assert.equal(B.loadIt('Load it'), true);
   B = B.restart('another phone\'s backup');
 
-  // The beta's own file of what it now holds, loaded back: today's page turns it away, the beta asks and loads.
+  // What the phone now holds, as a file IA Next saved before the cutover (D297's kind over the app's own save):
+  // today's page turns it away, the app asks and loads.
   B.look('day');
   const own = B.save();
   assert.ok(own);
   B.look('night');
-  await B.pick(own.beta, 'the beta\'s own file', true);
+  await B.pick(underKind(own.beta, NEXT_KIND), 'the beta\'s own file', true);
   assert.equal(B.loadIt('Load it, the beta\'s own file'), true);
   B = B.restart('the beta\'s own file');
   await B.send('After a load.', 'sent');

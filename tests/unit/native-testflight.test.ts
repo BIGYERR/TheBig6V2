@@ -1,5 +1,6 @@
-// The beta app's TestFlight lane (D288 P-NEXTLANE, docs/decisions/testflight.md; MIGRATION.md phase 2): the Expo app,
-// com.bigyerr.ironasylum.next, uploaded beside today's lane and apart from it. What the lane decides from the version,
+// The Expo app's TestFlight lane (D288 P-NEXTLANE and, from the cutover, D347 P-REALID, docs/decisions/testflight.md):
+// the Expo app is The Asylum, com.bigyerr.ironasylum, uploaded to The Asylum's record with the seven secrets today's
+// lane read, and today's lane has ended. What the lane decides from the version,
 // the secrets present and what App Store Connect already holds; its build number, a count of the commits that changed
 // what the app is built from, so a build goes up once; the archive it refuses to upload; and the pipeline's wiring,
 // which must leave today's three TestFlight jobs and today's leg alone.
@@ -45,9 +46,9 @@ const T = (await import(pathToFileURL(join(REPO, 'frontends', 'app', 'scripts', 
 
 describe('beta lane: the gate uploads a build once, and only with every secret set', () => {
   test('it skips, naming the unset secrets, while any is missing', () => {
-    const d = L.nextGateDecision({ version: '0.262.0', build: '', missing: ['IOS_PROFILE_NEXT_APP', 'IOS_PROFILE_NEXT_WIDGET'], builds: [] });
+    const d = L.nextGateDecision({ version: '0.262.0', build: '', missing: ['IOS_PROFILE_APP', 'IOS_PROFILE_WIDGET'], builds: [] });
     assert.equal(d.upload, false);
-    assert.equal(d.notice, 'testflight next skipped: secrets not set (IOS_PROFILE_NEXT_APP, IOS_PROFILE_NEXT_WIDGET)');
+    assert.equal(d.notice, 'testflight next skipped: secrets not set (IOS_PROFILE_APP, IOS_PROFILE_WIDGET)');
   });
 
   test('it skips a build App Store Connect already holds, saying what state it is in', () => {
@@ -198,19 +199,19 @@ describe('beta lane: the wait and the leg speak of the beta build', () => {
 });
 
 describe('beta lane: an archive that is not the release is never uploaded', () => {
-  const want = { bundleId: 'com.bigyerr.ironasylum.next', widget: 'RestTimerWidget', version: '0.262.0', build: '101' };
-  const app = { id: 'com.bigyerr.ironasylum.next', version: '0.262.0', build: '101' };
-  const widget = { id: 'com.bigyerr.ironasylum.next.RestTimerWidget', version: '0.262.0', build: '101' };
+  const want = { bundleId: 'com.bigyerr.ironasylum', widget: 'RestTimerWidget', version: '0.262.0', build: '101' };
+  const app = { id: 'com.bigyerr.ironasylum', version: '0.262.0', build: '101' };
+  const widget = { id: 'com.bigyerr.ironasylum.RestTimerWidget', version: '0.262.0', build: '101' };
 
-  test('the app and its widget with the beta\'s ids, core\'s version and the build number pass', () => {
+  test('the app and its widget with The Asylum\'s ids, core\'s version and the build number pass', () => {
     assert.deepEqual(L.archiveProblems(want, { app, widget }), []);
   });
 
-  test('today\'s bundle id is refused, in the app and in the widget', () => {
-    assert.deepEqual(L.archiveProblems(want, { app: { ...app, id: 'com.bigyerr.ironasylum' }, widget }),
-      ['the app has the bundle id com.bigyerr.ironasylum, not com.bigyerr.ironasylum.next']);
-    assert.deepEqual(L.archiveProblems(want, { app, widget: { ...widget, id: 'com.bigyerr.ironasylum.RestTimerWidget' } }),
-      ['the widget has the bundle id com.bigyerr.ironasylum.RestTimerWidget, not com.bigyerr.ironasylum.next.RestTimerWidget']);
+  test('the beta\'s old bundle id is refused, in the app and in the widget (D347)', () => {
+    assert.deepEqual(L.archiveProblems(want, { app: { ...app, id: 'com.bigyerr.ironasylum.next' }, widget }),
+      ['the app has the bundle id com.bigyerr.ironasylum.next, not com.bigyerr.ironasylum']);
+    assert.deepEqual(L.archiveProblems(want, { app, widget: { ...widget, id: 'com.bigyerr.ironasylum.next.RestTimerWidget' } }),
+      ['the widget has the bundle id com.bigyerr.ironasylum.next.RestTimerWidget, not com.bigyerr.ironasylum.RestTimerWidget']);
   });
 
   test('a widget whose version or build number is not the app\'s is refused', () => {
@@ -245,8 +246,8 @@ describe('beta lane: the app\'s profile must allow HealthKit before anything is 
     assert.equal(L.profileAllows(profile(DELIVERY), 'com.apple.developer.healthkit'), false, 'background delivery alone is not HealthKit');
     assert.equal(L.profileAllows(profile('\t\t<key>com.apple.developer.healthkit</key>\n\t\t<false/>\n'), 'com.apple.developer.healthkit'), false);
     assert.equal(
-      L.healthkitProblem({ name: 'Asylum Next App Store', text: profile('') }),
-      'the profile "Asylum Next App Store" does not allow HealthKit, which the app asks for: tick HealthKit on the App ID com.bigyerr.ironasylum.next, make the profile again and replace the secret IOS_PROFILE_NEXT_APP (frontends/native/README.md, HealthKit on the App ID)',
+      L.healthkitProblem({ name: 'Asylum App Store', text: profile('') }),
+      'the profile "Asylum App Store" does not allow HealthKit, which the app asks for: tick HealthKit on the App ID com.bigyerr.ironasylum, make the profile again and replace the secret IOS_PROFILE_APP (frontends/native/README.md, HealthKit on the App ID)',
     );
   });
 
@@ -270,9 +271,9 @@ describe('beta lane: the app\'s own config', () => {
     }
   };
 
-  test('the lane looks up the beta\'s bundle id and core\'s version, never today\'s app', () => {
+  test('the lane looks up The Asylum\'s bundle id (D347) and core\'s version', () => {
     const r = L.nextRelease();
-    assert.equal(r.bundleId, 'com.bigyerr.ironasylum.next');
+    assert.equal(r.bundleId, 'com.bigyerr.ironasylum');
     assert.equal(semver.cmp(r.version, VERSION), 0);
   });
 
@@ -322,14 +323,14 @@ describe('beta lane: the pipeline runs it beside today\'s lane and apart from it
     assert.deepEqual([...next.matchAll(/^ {4}needs: (.+)$/gm)].map((m) => m[1]), ['deployed', 'next-testflight-gate', 'next-testflight']);
   });
 
-  test('it reads exactly its own seven secrets: today\'s key and certificate, and the beta\'s two profiles', () => {
+  test('it reads exactly the seven secrets today\'s lane read: the key, the certificate and The Asylum\'s two profiles (D347)', () => {
     assert.deepEqual(L.NEXT_SECRETS, ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY_P8', 'IOS_DIST_CERT_P12', 'IOS_DIST_CERT_PASSWORD',
-      'IOS_PROFILE_NEXT_APP', 'IOS_PROFILE_NEXT_WIDGET']);
+      'IOS_PROFILE_APP', 'IOS_PROFILE_WIDGET']);
     const read = new Set([...next.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]!));
     assert.deepEqual([...read].sort(), [...L.NEXT_SECRETS].sort());
-    assert.ok(!read.has('IOS_PROFILE_APP') && !read.has('IOS_PROFILE_WIDGET'), 'today\'s profiles are never read by the beta lane');
-    assert.deepEqual(L.NEXT_SECRETS.filter((s) => T.SECRETS.includes(s)),
-      ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY_P8', 'IOS_DIST_CERT_P12', 'IOS_DIST_CERT_PASSWORD']);
+    assert.ok(!read.has('IOS_PROFILE_NEXT_APP') && !read.has('IOS_PROFILE_NEXT_WIDGET'), 'IA Next\'s profiles are read by nothing');
+    assert.doesNotMatch(pipeline, /IOS_PROFILE_NEXT_/, 'anywhere in the pipeline, comments included');
+    assert.deepEqual(L.NEXT_SECRETS, T.SECRETS);
   });
 
   test('its gate is told whether each secret is set, never given the signing ones', () => {
@@ -337,7 +338,7 @@ describe('beta lane: the pipeline runs it beside today\'s lane and apart from it
     const flags = [...gate.matchAll(/HAS_([A-Z0-9_]+): \$\{\{ secrets\.([A-Z0-9_]+) != '' \}\}/g)];
     assert.deepEqual(flags.map((m) => m[1]).sort(), [...L.NEXT_SECRETS].sort());
     assert.ok(flags.every((m) => m[1] === m[2]), 'each HAS_ flag reads its own secret');
-    for (const name of ['IOS_DIST_CERT_P12', 'IOS_DIST_CERT_PASSWORD', 'IOS_PROFILE_NEXT_APP', 'IOS_PROFILE_NEXT_WIDGET']) {
+    for (const name of ['IOS_DIST_CERT_P12', 'IOS_DIST_CERT_PASSWORD', 'IOS_PROFILE_APP', 'IOS_PROFILE_WIDGET']) {
       assert.doesNotMatch(gate, new RegExp(`^\\s+${name}: \\$\\{\\{ secrets\\.`, 'm'), `${name}'s value stays out of the gate`);
     }
   });

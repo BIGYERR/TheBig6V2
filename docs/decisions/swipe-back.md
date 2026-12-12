@@ -42,3 +42,20 @@ to go back to; the app does it itself. Tests: `frontends/app/test/unit/swipe-bac
   scroll beside the edge) is for TestFlight.
 - **Tests:** `frontends/app/test/unit/swipe-back.test.ts` (the edge, the lock, the release, the speed, the top page);
   it fails on v0.257.0, where none of it exists.
+
+## D349 P-NOEDGESWIPE: from the cutover The Asylum has no edge swipe back
+
+- **Date:** written 2026-12-11 (`chat/cutover`). **Ruled by:** Mario, 2026-12-01 ("Drop it"; `MIGRATION.md` section
+  6, decision 21), on the cutover's gap list (`tests/measure/cutover_gap-list.md`, finding 1). **Amends:** D277.
+  **Bump:** inside 1.0.0. **Shipped:** v1.0.0 (nothing built; the cutover's merge is the day it holds).
+- **The finding:** D277 lives in today's Angular screens (`frames/swipe-back.ts`, `swipe-back-model.ts`). No code of
+  the Expo app names it, and no session of the migration planned it. The pick put to him was to build it before the
+  cutover, since he uses it and asked for it; against it stood a session before the cutover, and decision 14 had
+  already cut the motion.
+- **What changes:** from 1.0.0 The Asylum is the Expo app, and every page of it closes by its own Back alone: the
+  session sheet, the swap and add sheets, Random Workout, the rest day sheet, Traveling?, the goal sheet, the mile
+  sheet and its lock, the deck and the recorder. Nothing is built for it.
+- **What deliberately does not change:** today's code and its tests (`frontends/app/test/unit/swipe-back.test.ts`),
+  which stay until phase 5's delete step and retire there for this reason; every page's Back; the deck's own
+  sideways swipe between cards.
+- **Expected values:** the rehearsal sees the edge swipe as absent and nothing else.

@@ -127,7 +127,7 @@ const word = (rule, from, to) => [SM, rule, from, to];
 
 const BREAKS = [
   // ── the words (watch-setup-model.ts) ──
-  [SM, 'the tap path names the product, not the app Health lists', "export const APP_NAME = 'IA Next';", "export const APP_NAME = 'The Asylum';"],
+  [SM, 'the tap path names the beta, not the app Health lists (D347)', "export const APP_NAME = 'The Asylum';", "export const APP_NAME = 'IA Next';"],
   [SM, 'the tap path names a fixed app', S_OFF, S_OFF.replace("' + APP_NAME + '", "The Asylum")],
   [SM, 'the tap path skips Privacy', S_OFF, S_OFF.replace("Tap your picture. Under Privacy, tap Apps, then ", "Tap your picture, then Apps, then ")],
   [SM, 'the watch is named another', S_WATCH, S_WATCH.replace("name: 'COROS'", "name: 'Garmin'")],

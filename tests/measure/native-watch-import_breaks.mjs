@@ -550,7 +550,7 @@ const BREAKS = [
   [TF, 'an entitlement set false is allowed', "'</key>\\\\s*<true/>').test(profile);", "'</key>').test(profile);"],
   [TF, 'every profile allows HealthKit', "  if (profileAllows(profile.text, HEALTHKIT)) return null;", "  if (true) return null;"],
   [TF, 'no profile allows HealthKit', "  if (profileAllows(profile.text, HEALTHKIT)) return null;", "  if (false) return null;"],
-  [TF, 'the refusal does not name the secret', "make the profile again and replace the secret IOS_PROFILE_NEXT_APP ", "make the profile again "],
+  [TF, 'the refusal does not name the secret', "make the profile again and replace the secret IOS_PROFILE_APP ", "make the profile again "],
   // ── the wiring (App.tsx, bugs/Bugs.tsx, this-week/ThisWeek.tsx) ──
   [APP, 'the app starts as never connected', "  const [watchOn, setWatchOn] = useState(() => !!readWatch(phoneStore).since);", "  const [watchOn, setWatchOn] = useState(false);"],
   [APP, 'a pop-up does not cover the telling', A_COVER, "  coveredRef.current = !!toast;"],
