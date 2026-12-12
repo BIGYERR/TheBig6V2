@@ -496,9 +496,15 @@ Each phase starts only on Mario's GO, one phase step per session.
   untouched, 36 of 36 keys loaded and saved back equal, the recorder's list holding the Cordova app's runs. Two
   faults found and fixed (a walker's skip step; the title cut to "Race…"). The build number question (decision
   20's measure left it open): Apple's TN2420 says an iOS build number is unique inside one version's train only.
-  **Left:** Mario's hands, step 2 (the engine check on his phone), his second GO, step 3 (the merge), step 4 (the
-  seven days).
-- **Next:** Mario's hands and his second GO for the move (phase 5 step 3). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+  **Mario's hands, done 2026-12-12:** HealthKit ticked on the App ID `com.bigyerr.ironasylum`; the profile Asylum
+  App Store made again (his own Terminal check read the HealthKit key true in it); the secret `IOS_PROFILE_APP`
+  updated (GitHub dates it 2026-12-12 15:45 UTC; only its name and date were read); the testers of today's app
+  already stand on its record's list (the record is named Deepseat in App Store Connect).
+  **Step 2, the engine check, met 2026-12-12:** on his phone, IA Next 0.263.0 (141) from TestFlight, Profile,
+  Settings, Engine: his word, "yep passes" (a pass reads Lattice 864 of 864 match. Half Manny matches.). Core's
+  engine is the same code in 1.0.0: the release changes `core/src/version.ts` alone in core.
+  **Left:** his second GO, step 3 (the merge), step 4 (the seven days).
+- **Next:** Mario's second GO for the move (phase 5 step 3). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its
