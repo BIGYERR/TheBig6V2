@@ -511,9 +511,12 @@ Each phase starts only on Mario's GO, one phase step per session.
   back from the worktree's `temp/`: he had kept no copy on the phone, and had updated before a fresh one was saved.
   The old web view's storage stays in the app's container, untouched: until **2027-03-12** (90 days from the
   install, decision 11), then deleted only on his word.
-  **Step 4, the seven days, running:** from 2026-12-12 to 2026-12-19, on The Asylum 1.0.0; 0.263.0 stays in
-  TestFlight's previous builds; his word ends it. IA Next's record is idle.
-- **Next:** the hold's end on Mario's word (phase 5's exit gate), and the liquid tab bar (decision 27). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
+  **Step 4 and the exit gate, closed 2026-12-12 on his word:** he dropped the seven days the same day ("yeah close
+  it today"). 0.263.0 stays in TestFlight's previous builds while Apple keeps it; IA Next's record is idle. The
+  session's copy of his backup was deleted from the worktree's `temp/`.
+- **Next:** features, in the Expo app alone, as he brings them up: first the liquid tab bar (decision 27), then
+  the four ruled builds (decision 26). The delete step still waits for decision 24's session (the ledger) and
+  decision 23's (the Maestro flows and the numbers check). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
   day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its
@@ -877,7 +880,12 @@ for 2026-12-06: Mario lifted that hold on 2026-11-12, section 6 decision 13. A f
    untouched, as a second copy.
 4. **Seven days of holding.** Mario trains on the new app. The old build stays in TestFlight's previous builds.
 
-**Exit gate:** seven days with no data fault, and Mario's word.
+**Exit gate:** seven days with no data fault, and Mario's word. **Met 2026-12-12, on his word, the seven days dropped
+by him** ("can we just cutover today and then work on stuff as i bring them up?", then "yeah close it today"), on
+the session's recommendation: what protects his data does not hang on the week (the old web view's storage kept
+to 2027-03-12, 0.263.0 in TestFlight's previous builds, the new app's backups loading in the old build), and the
+delete step cannot come before decision 24's and decision 23's sessions anyway. **Phase 5 is done but for its
+delete step; the migration's building is finished.**
 
 **Deleted, only after the exit gate:** the Cordova project (`config.xml`, the plugin JavaScript and hook, `ios.mjs`),
 the Angular app, the legacy script, CSS and HTML, `build-index` and the VM harness, the RETIRE rows of the ledger, the
