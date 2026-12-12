@@ -178,7 +178,9 @@ commit):
    same Apple Distribution certificate, the same name) and download it.
 3. In Terminal: `base64 -i ~/Downloads/Asylum_App_Store.mobileprovision | pbcopy`. On GitHub, Settings > Secrets
    and variables > Actions, open `IOS_PROFILE_APP`, **Update**, paste, save.
-4. appstoreconnect.apple.com/apps, **The Asylum**, TestFlight: add whoever tested IA Next to its group.
+4. appstoreconnect.apple.com/apps, **Deepseat**, TestFlight: add whoever tested IA Next to its group. Deepseat is
+   the name the record of `com.bigyerr.ironasylum` was given when it was made (Mario, 2026-12-12); the phone shows
+   The Asylum. The lane finds the record by its bundle id, so the name changes nothing for a build.
 
 The widget's profile (`IOS_PROFILE_WIDGET`) does not change. Until step 3 is done the upload job stops before it
 archives and names these steps. `IOS_PROFILE_NEXT_APP` and `IOS_PROFILE_NEXT_WIDGET` are read by nothing now, and

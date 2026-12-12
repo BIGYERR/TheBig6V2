@@ -584,6 +584,9 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
   context's `ua`), `src/watch-import/watch-setup-model.ts` (`APP_NAME`), `src/run-recorder/RunRecorder.tsx`
   (`ASK_TITLE`); `frontends/native/README.md` (the cutover's steps for Mario's hands); CLAUDE.md (Versioning, Native,
   rhythm step 7).
+- **The record's name in App Store Connect is Deepseat** (Mario, 2026-12-12: "deepseat is what i called the first
+  version of the app"). "The Asylum's record" in this file is that record, of `com.bigyerr.ironasylum`; the lane
+  finds it by bundle id.
 - **Decisions the build made:** the Xcode project is named from the app's name, `TheAsylum`; the lane's job names and
   notice title keep `next`; `IA_NEXT_BUILD` keeps its name (it is the lane's own variable).
 - **Seen on the simulator** (`tests/measure/cutover_rehearsal-run.md`, section 2): the Expo build installed over the
