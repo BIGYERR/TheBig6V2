@@ -1310,6 +1310,12 @@ Each with the session's pick first.
     its own session: the ledger's 185 rows and the freeze in one chat risk a wrong call on either. Against: keeping
     the harness and the frozen `index.html` as the reference is cheaper and the walks run unchanged; but the first
     engine ruling (D270) makes core's programs differ from the frozen page's, and every walk goes red at once.
+    **Cut into four slices by its measure (2026-12-12, Mario's "Go" on the first):** 35 walks and 17 unit files
+    stand on the page, 2,158,053 comparisons whose values are 6.8 GB written out, so a record holds a digest for
+    what is compared and the value only for what a walk starts from (`tests/measure/walkers-freeze_measure.md`,
+    `tests/support/walk-tape.ts`). Slice 1 froze this week's launch walk, its sweep and the store, recorded the
+    stored state's golden walks and split 15 unit files; the deck's family, the sheets and lists, and the wizard
+    with the five small walks follow, each landing on its own (the handoff's section 12 has the order).
 
 ---
 

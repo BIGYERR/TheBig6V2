@@ -23,7 +23,7 @@ import { saveBackup } from '../../frontends/native/src/bugs/bugs-writes.ts';
 import { connectWatch, hideInvite } from '../../frontends/native/src/watch-import/watch-store.ts';
 import { fixtures } from '../support/app.ts';
 import { type Keys, bugsTally, keysOf, todaysBackup, walkBugs, walkEmpty } from '../support/native-bugs-tab.ts';
-import { pageGrid, pageShown, pageView } from '../support/native-this-week.ts';
+import { pageGrid, pageShown, pageView } from '../support/native-this-week-page.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { Phone, life } from '../support/stored-state.ts';
 

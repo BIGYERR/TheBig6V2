@@ -20,7 +20,7 @@ import { swapSheetOf, swapSheetOn } from '../../frontends/native/src/deck/deck-s
 import { type Session, type WildDay, act, swapMove, tapLog, undoSwap } from '../../frontends/native/src/deck/deck-writes.ts';
 import { RAND_POOLS } from '../../frontends/native/src/random-workout/random-pools.ts';
 import {
-  RAND_WORDS, RESET_ASK_MS, type RandProgram, type WildDraw, drawRandom, goalOf, inUnit, newRandState, openRandom, randCounter, wildFields, wildMoves, wildOrigin,
+  RESET_ASK_MS, type RandProgram, type WildDraw, drawRandom, goalOf, inUnit, newRandState, openRandom, randCounter, wildFields, wildMoves, wildOrigin,
   wildSections, wildSession,
 } from '../../frontends/native/src/random-workout/random-screen.ts';
 import { WILD_POP_MS, completeWildcard, fireWildcardPopup, resetWildcards, wildcardDayFor } from '../../frontends/native/src/random-workout/random-writes.ts';
@@ -58,23 +58,6 @@ const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(
 const read = (f: string): string => strip(readFileSync(join(NATIVE, f), 'utf8'));
 
 describe('native Random Workout: the model and the pools are today\'s files', () => {
-  test('random-workout-model.ts in frontends/native is frontends/app\'s, byte for byte', () => {
-    const today = readFileSync(join(REPO, 'frontends/app/src/app/screens/random-workout/random-workout-model.ts')), copy = readFileSync(join(NATIVE, 'random-workout/random-workout-model.ts'));
-    assert.ok(today.length > 500, 'today\'s file holds something');
-    assert.ok(today.equals(copy), 'the copy differs from today\'s random-workout-model.ts: copy it again');
-  });
-
-  test('every line of the page\'s table stands in random-pools.ts as the page holds it', () => {
-    const table = (file: string, first: string): string[] => {
-      const lines = readFileSync(join(REPO, file), 'utf8').split('\n');
-      const a = lines.findIndex((l) => l.startsWith(first)), b = lines.findIndex((l, i) => i > a && l === '};');
-      assert.ok(a >= 0 && b > a, file + ': the table was not found');
-      return lines.slice(a + 1, b);
-    };
-    const page = table('frontends/app/src/legacy/src/js/random-wildcard.ts', 'const RAND_POOLS'), copy = table('frontends/native/src/random-workout/random-pools.ts', 'export const RAND_POOLS');
-    assert.equal(page.length, 159);
-    assert.deepStrictEqual(copy, page, 'a workout changed on the page is copied into random-pools.ts again');
-  });
 
   test('the table: five pools, 149 workouts, its first four as the page lists them', () => {
     assert.deepStrictEqual(Object.keys(RAND_POOLS), ['strength', 'hypertrophy', 'fatloss', 'athletic', 'balanced']);
@@ -439,19 +422,6 @@ describe('native Random Workout: which files write, and what the screens say', (
       assert.ok(!/\.(set|remove)\(/.test(text.replace(/\bm\.set\(/g, '')), name + ' writes to the store itself');
     }
     assert.ok(!/writeWildcardDone|completeWildcard\(|resetWildcards\(/.test(view), 'random-screen.ts writes nothing');
-  });
-
-  test('the words are today\'s: the Angular screen\'s template and the page\'s own', () => {
-    const today = readFileSync(join(REPO, 'frontends/app/src/app/screens/random-workout/random-workout.ts'), 'utf8');
-    const page = readFileSync(join(REPO, 'frontends/app/src/legacy/src/js/random-wildcard.ts'), 'utf8');
-    assert.deepStrictEqual(RAND_WORDS, {
-      back: '← Back', reset: '↺ Reset', again: 'Tap again', resetLabel: 'Reset wildcard counter', badge: 'Wildcard', badgeDone: 'Done Before ✓',
-      doneBlock: '✓ You\'ve done this one before', complete: ' Complete — Mark Done', completeIcon: '✅',
-    });
-    for (const w of ['>← Back<', "'Tap again' : '↺ Reset'", 'aria-label="Reset wildcard counter"', "'Done Before ✓' : 'Wildcard'", '>✓ You\'ve done this one before<', "'✅', 14) + ' Complete — Mark Done'", "'Wildcard counter reset ✓'", '}, 3000);']) {
-      assert.ok(today.includes(w), 'today\'s screen no longer says ' + w);
-    }
-    for (const w of ["kicker:'Wildcard done'", "msg:'You showed up. That is the whole game.'", "'Streak holds.'", "showToast(title+' logged ✓')", 'fireWildcardPopup(isTraining),380)']) assert.ok(page.includes(w), 'today\'s page no longer says ' + w);
   });
 
   test('the screen draws today\'s pieces, and its cards are the session sheet\'s own', () => {

@@ -10,7 +10,7 @@
 //
 // Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch.ts';
+import '../support/native-launch-page.ts';
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { type Cfg, type WatchRun, gpsSummary, parseRecording } from '@ia/core';

@@ -12,6 +12,11 @@
 // The time zone is pinned (America/New_York): a log's ts is an instant, so the bytes depend on the zone.
 // Regenerate only when a ruling changes what the app stores:
 //   cd tests && UPDATE_SNAPSHOTS=1 npx vitest run integration/stored-state.test.ts
+//
+// Recorded at the walkers' freeze (MIGRATION.md section 6, decision 28): the keys before every launch of these 25
+// tests, with the instant and the zone, are in tests/snapshots/walks/integration-native-this-week.json, and
+// tests/integration/native-this-week.test.ts launches the Expo app on each from that record. This file is the page's
+// own and goes with it; it still runs here, and under UPDATE_WALKS=page inside that walk, while the page exists.
 process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { afterAll, test } from 'vitest';

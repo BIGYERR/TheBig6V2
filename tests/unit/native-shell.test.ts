@@ -35,14 +35,6 @@ describe('native shell: the Expo app is The Asylum, and installs over the Cordov
     assert.equal(config.name, 'The Asylum');
   });
 
-  test('its bundle id and its name are the Cordova app\'s, so the update keeps the app\'s container', () => {
-    const xml = readFileSync(join(REPO, 'frontends', 'app', 'config.xml'), 'utf8');
-    const today = /<widget id="([^"]+)"/.exec(xml)?.[1];
-    assert.equal(today, 'com.bigyerr.ironasylum');
-    assert.equal(config.ios.bundleIdentifier, today);
-    assert.equal(/<name>([^<]+)<\/name>/.exec(xml)?.[1], 'The Asylum');
-  });
-
   test('its widget\'s id is the app\'s with .RestTimerWidget, today\'s widget\'s', () => {
     const target = readFileSync(join(NATIVE, 'targets', 'RestTimerWidget', 'expo-target.config.js'), 'utf8');
     assert.ok(target.includes("bundleIdentifier: '.RestTimerWidget',"));

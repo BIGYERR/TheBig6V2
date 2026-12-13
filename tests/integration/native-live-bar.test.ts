@@ -9,7 +9,7 @@
 //
 // Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch.ts';
+import '../support/native-launch-page.ts';
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import type { Cfg } from '@ia/core';
@@ -25,7 +25,7 @@ import { fixtures } from '../support/app.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { DAYS7 } from '../support/native-deck.ts';
 import { both } from '../support/native-deck-swap.ts';
-import { launchNow, nativeView } from '../support/native-this-week.ts';
+import { launchNow, nativeView } from '../support/native-this-week-page.ts';
 import { Phone, at, firstWeek } from '../support/stored-state.ts';
 
 process.env['TZ'] = 'America/New_York';

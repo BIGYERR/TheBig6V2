@@ -21,7 +21,7 @@ import { type Tally, TwoDecks, held, pageSheet } from './native-deck-logging.ts'
 import type { PopSession } from '../../frontends/native/src/pop-up/pop-ups.ts';
 import { pops, sameReminder, seedBoth } from './native-pop-ups.ts';
 import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
-import { launchNow } from './native-this-week.ts';
+import { launchNow } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { Phone } from './stored-state.ts';
 

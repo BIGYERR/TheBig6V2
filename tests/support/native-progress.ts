@@ -22,7 +22,7 @@ import {
 import { deleteProgram, restoreProgram } from '../../frontends/native/src/progress/progress-writes.ts';
 import { DAY, NIGHT } from '../../frontends/native/src/theme.ts';
 import { iso } from './native-deck-swap.ts';
-import { launchNow } from './native-this-week.ts';
+import { launchNow } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { Phone, at, firstWeek, training } from './stored-state.ts';
 

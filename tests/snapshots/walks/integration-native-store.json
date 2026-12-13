@@ -1,0 +1,13 @@
+{
+ "walk": "integration/native-store",
+ "zone": "America/New_York",
+ "rolled": false,
+ "tests": {
+  "core's readers read the SQLite store as they read the plain map, over a whole history": {"seal": "8414ebb79ec4bdcc9d72", "entries": [
+   ["keys","the keys the standard history left",{"set":{"ia_active":"prog_1788008400000","ia_comp_prog_1788008400000":["#","da18dbefe7d84cb83734b16d"],"ia_edits_prog_1788008400000":"{}","ia_exw_prog_1788008400000":["#","6b58191b5dc0ef4fd35e4856"],"ia_hist_prog_1788008400000":["#","3183e2b7be9aa39cba2be4b7"],"ia_logs_prog_1788008400000":["#","1cba88fae28963cead5975b4"],"ia_moves_prog_1788008400000":"{\"w2_wed\":{\"from\":\"sat\",\"ts\":1788962400000}}","ia_parts_prog_1788008400000":"{\"w1_sat\":{\"lift\":1}}","ia_pop_dismiss_prog_1788008400000":"{\"date\":\"2026-9-16\",\"idx\":5}","ia_pop_idx_prog_1788008400000":"{\"workout\":10,\"streak\":1,\"reminder\":2}","ia_programs":["#","d7bad4107cc3a810b3aff890"],"ia_remind_last_prog_1788008400000":"2026-9-16","ia_reminded_prog_1788008400000":"{\"w1_sat\":true,\"w2_tue\":true,\"w3_tue\":true}","ia_swapct_prog_1788008400000":"{\"Close-grip bench press\":{\"to\":\"Barbell bench press\",\"n\":1,\"offered\":false}}","ia_swaps_prog_1788008400000":["#","05fd198d08798ea88cad0935"],"ia_wild_prog_1788008400000":"[{\"title\":\"Golden record wildcard\",\"ts\":1788962400000,\"week\":2,\"dayKey\":\"wed\"}]"},"del":[]}]
+  ]},
+  "core's writers leave the SQLite store holding what they leave in the plain map": {"seal": "8414ebb79ec4bdcc9d72", "entries": [
+   ["keys","the keys the standard history left",{"set":{"ia_active":"prog_1788008400000","ia_comp_prog_1788008400000":["#","da18dbefe7d84cb83734b16d"],"ia_edits_prog_1788008400000":"{}","ia_exw_prog_1788008400000":["#","6b58191b5dc0ef4fd35e4856"],"ia_hist_prog_1788008400000":["#","3183e2b7be9aa39cba2be4b7"],"ia_logs_prog_1788008400000":["#","1cba88fae28963cead5975b4"],"ia_moves_prog_1788008400000":"{\"w2_wed\":{\"from\":\"sat\",\"ts\":1788962400000}}","ia_parts_prog_1788008400000":"{\"w1_sat\":{\"lift\":1}}","ia_pop_dismiss_prog_1788008400000":"{\"date\":\"2026-9-16\",\"idx\":5}","ia_pop_idx_prog_1788008400000":"{\"workout\":10,\"streak\":1,\"reminder\":2}","ia_programs":["#","d7bad4107cc3a810b3aff890"],"ia_remind_last_prog_1788008400000":"2026-9-16","ia_reminded_prog_1788008400000":"{\"w1_sat\":true,\"w2_tue\":true,\"w3_tue\":true}","ia_swapct_prog_1788008400000":"{\"Close-grip bench press\":{\"to\":\"Barbell bench press\",\"n\":1,\"offered\":false}}","ia_swaps_prog_1788008400000":["#","05fd198d08798ea88cad0935"],"ia_wild_prog_1788008400000":"[{\"title\":\"Golden record wildcard\",\"ts\":1788962400000,\"week\":2,\"dayKey\":\"wed\"}]"},"del":[]}]
+  ]}
+ }
+}

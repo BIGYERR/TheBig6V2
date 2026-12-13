@@ -15,7 +15,7 @@
 // The reference is today's page, on purpose. No key is left out.
 //
 // Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key.
-import '../support/native-launch.ts';
+import '../support/native-launch-page.ts';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
@@ -24,7 +24,7 @@ import type { RandProgram } from '../../frontends/native/src/random-workout/rand
 import { fixtures } from '../support/app.ts';
 import { both, iso } from '../support/native-deck-swap.ts';
 import { TwoRandoms, randTally, walkRandom } from '../support/native-random-workout.ts';
-import { launchNow } from '../support/native-this-week.ts';
+import { launchNow } from '../support/native-this-week-page.ts';
 import { life, Phone } from '../support/stored-state.ts';
 
 process.env['TZ'] = 'America/New_York';

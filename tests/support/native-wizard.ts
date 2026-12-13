@@ -47,7 +47,7 @@ import {
   wizardNext, wizardView,
 } from '../../frontends/native/src/wizard/wizard-screen.ts';
 import { GENERATING, LENGTH_WORDS, beginGenerate, finishGenerate, lengthWarning, refusal } from '../../frontends/native/src/wizard/wizard-writes.ts';
-import { launchNow, nativeView, pageShown, pageView, phoneStore } from './native-this-week.ts';
+import { launchNow, nativeView, pageShown, pageView, phoneStore } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import type { Phone } from './stored-state.ts';
 

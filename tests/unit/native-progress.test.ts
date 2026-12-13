@@ -23,7 +23,6 @@ import { PURGE_FAMILIES, cleanLiftLog, deleteProgram, restoreProgram } from '../
 import { DAY, NIGHT } from '../../frontends/native/src/theme.ts';
 
 const NATIVE = join(REPO, 'frontends/native/src');
-const TODAY = join(REPO, 'frontends/app/src/app/screens/progress');
 const read = (f: string): string => readFileSync(join(NATIVE, f), 'utf8');
 const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 const NOW = new Date(2026, 8, 23, 8, 0, 0).getTime();   // a Wednesday, the fourth week from 2026-08-31
@@ -32,17 +31,6 @@ const icon = (n: string, s: number): string => '[' + n + '/' + s + ']';
 /** A frozen day: a Main section whose first item is the day's main lift, then an accessory section. */
 const card = (main: string, mainDetail: string, acc: [string, string][] = []) => ({ sections: [{ label: 'Main Lift', items: [{ name: main, detail: mainDetail }] }, { label: 'Accessory', items: acc.map(([name, detail]) => ({ name, detail })) }] });
 const en = (week: number, day: string, weight: number | string, setsDone: number[], setsReps = '', ts = week) => ({ week, day, weight, setsDone, setsReps, ts });
-
-describe('native progress: the models are today\'s files', () => {
-  for (const f of ['progress-model.ts', 'program-chips-model.ts', 'charts/dot-chart-model.ts', 'charts/chart-card-model.ts', 'charts/run-charts-model.ts', 'charts/ledger-model.ts']) {
-    test(f + ' in frontends/native is frontends/app\'s, byte for byte', () => {
-      const today = readFileSync(join(TODAY, f));
-      const copy = readFileSync(join(NATIVE, 'progress', f));
-      assert.ok(today.length > 1500);
-      assert.ok(copy.equals(today), f + ' differs from today\'s: copy it again (cp), never edit the copy');
-    });
-  }
-});
 
 describe('native progress: the Lift Ledger\'s rows (ledgerModel)', () => {
   test('a lift is main by its slot, item 0 of a Main section, and an accessory anywhere else (D11)', () => {
@@ -509,22 +497,6 @@ describe('native progress: a run card\'s markup, its type and its picture', () =
 
 describe('native progress: the screen\'s words and wiring', () => {
   const screen = read('progress/Progress.tsx'), cards = read('progress/ChartCards.tsx'), app = read('App.tsx');
-  const today = readFileSync(join(TODAY, 'progress-screen.ts'), 'utf8') + readFileSync(join(TODAY, 'program-chips.ts'), 'utf8') + readFileSync(join(TODAY, 'charts/ledger-cards.ts'), 'utf8') + readFileSync(join(TODAY, 'charts/dot-chart.ts'), 'utf8');
-  test('every sentence on the screen is today\'s, word for word', () => {
-    for (const words of [
-      'No data yet', 'Start logging your sessions and your progress will appear here as dotted line charts.', 'Log sessions to see progress charts, exercise history, and your training journal here.',
-      'This program is archived — history only.', 'Delete Forever', 'Other programs are using these loads as starting points — those will go blank.', 'Delete this program forever',
-      'Optional — estimate a one-rep max from any recent set, just for your own records. Your training still runs on RPE.', 'e.g. 185', 'e.g. 5',
-      'ready to move up', ' across these lifts this block. Hit the top of the range on every set, then add weight and start back at the bottom.', 'Add weight', 'Total logged: ', ' · Peak week: ',
-    ]) {
-      assert.ok(today.includes(words), 'today\'s screen says: ' + words);
-      assert.ok((screen + cards).includes(words), 'the Expo screen says: ' + words);
-    }
-    for (const words of ["'This erases all logs, weights, and history for “' + b.name + '”. It cannot be undone.'", '>Restore</Text>', '>Cancel</Text>', "{'Week ' + wk.week}", '>Weight</Text>', '>Reps</Text>', "' Session Journal'", "' 1RM Estimator'", "{r.toGo + ' to go'}", "{'Opened at '}", '>Progress</Text>', '>The Asylum</Text>']) {
-      assert.ok((screen + cards).includes(words), 'the Expo screen holds: ' + words);
-    }
-    assert.ok(read('progress/progress-screen.ts').includes("rest: ' — for your reference; the app coaches by RPE.'") && today.includes('— for your reference; the app coaches by RPE.'));
-  });
   test('each tap makes today\'s call, then a draw: a chip, Restore and its toast, the trash, Delete Forever and its toast, Cancel', () => {
     assert.ok(screen.includes('show: (id: string): void => { showProgram(st, id); redraw(); },'));
     assert.ok(screen.includes('restore: (id: string): void => { const toast = restoreProgram(store, id); redraw(); if (toast) say(toast); },'));

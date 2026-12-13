@@ -23,7 +23,7 @@ import type { DeckProgram } from '../../frontends/native/src/deck/deck-screen.ts
 import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
 import { fixtures } from '../support/app.ts';
 import { DAYS7, type DayDeck, everyDeck, nativeDay, pageDay, seen } from '../support/native-deck.ts';
-import { launchNow } from '../support/native-this-week.ts';
+import { launchNow } from '../support/native-this-week-page.ts';
 import { Phone, at, cards, firstWeek, life, trainDay, training } from '../support/stored-state.ts';
 
 const CREATED = '2026-08-29T09:00:00';

@@ -4,7 +4,7 @@
 // compared whole; then every training day of the week in view is worked through its sheet on both, the stores, the
 // form and the toasts held equal after every tap (support/native-session-sheet.ts). Every launch a phone makes here is
 // a launch of the beta's seam too (support/native-launch.ts).
-import '../support/native-launch.ts';
+import '../support/native-launch-page.ts';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';

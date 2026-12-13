@@ -38,15 +38,6 @@ const read = (s: StateStore, k: string): unknown => { const v = s.get(k); return
 const item = (prog: DeckProgram, si: number, ii: number) => prog.weeks[1]!['mon']!.sections![si]!.items![ii]!;
 const names = (rows: { name: string }[]): string[] => rows.map((r) => r.name).sort();
 
-describe('native deck swap: the sheet\'s model is today\'s file', () => {
-  test('swap-sheet-model.ts in frontends/native is frontends/app\'s, byte for byte', () => {
-    const today = readFileSync(join(REPO, 'frontends/app/src/app/screens/swap-sheet/swap-sheet-model.ts'));
-    const copy = readFileSync(join(REPO, 'frontends/native/src/swap-sheet/swap-sheet-model.ts'));
-    assert.ok(today.length > 4000, 'today\'s model is there');
-    assert.ok(today.equals(copy), 'the copy differs from today\'s swap-sheet-model.ts: copy it again');
-  });
-});
-
 describe('native deck swap: what the sheet lists', () => {
   test('a squat\'s sheet: the other squats the kit holds and the day does not, no lift of another region, and the tags and the dose it keeps', () => {
     const prog = program();

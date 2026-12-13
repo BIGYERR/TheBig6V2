@@ -36,7 +36,7 @@ import { currentWeek } from '../../frontends/native/src/this-week/week-readers.t
 import { liveProgram, midnight } from '../../frontends/native/src/this-week/week-screen.ts';
 import { held } from './native-deck-logging.ts';
 import { iso } from './native-deck-swap.ts';
-import { launchNow } from './native-this-week.ts';
+import { launchNow } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { Phone } from './stored-state.ts';
 

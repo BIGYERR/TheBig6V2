@@ -24,7 +24,6 @@ import { DATE_TOASTS, type DatedProgram, resolveStartDate, rsRace, setProgRace, 
 
 process.env['TZ'] = 'America/New_York';
 const NATIVE = join(REPO, 'frontends/native/src');
-const TODAY = join(REPO, 'frontends/app/src/app/screens');
 const read = (f: string): string => readFileSync(join(NATIVE, f), 'utf8');
 const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 const DAY = 86400000;
@@ -37,14 +36,6 @@ const ov = (id: string, o: Record<string, unknown>): StoredOverlay => ({ id, not
 const told: string[] = [];
 const report = { overlay: () => { told.push('overlay'); }, freeze: () => { told.push('freeze'); }, rebuild: () => { told.push('rebuild'); } };
 const draft = (over: Partial<OverlayDraft> = {}): OverlayDraft => ({ ...newOverlayDraft(), ...over });
-
-describe('native change sheet: the sheet\'s model is today\'s file', () => {
-  test('change-sheet-model.ts in frontends/native is frontends/app\'s, byte for byte', () => {
-    const today = readFileSync(join(TODAY, 'change-sheet', 'change-sheet-model.ts'));
-    assert.ok(today.length > 5000, 'today\'s file was read');
-    assert.ok(today.equals(readFileSync(join(NATIVE, 'change-sheet', 'change-sheet-model.ts'))));
-  });
-});
 
 describe('native change sheet: the date words (V175, D29)', () => {
   test('a date as the sheet prints it: the month and the day, the weekday with no comma, Set date for none', () => {
@@ -593,10 +584,6 @@ describe('native change sheet: the screens\' wiring', () => {
     // The check in is drawn as any chip: week-view.css gives .reassess-card a red edge, and .change-chip, later in the sheet, takes it back.
     assert.ok(chipsFile.includes('style={[s.chip, { backgroundColor: p.surface, borderColor: p.border2, borderLeftColor: p.accent }]}'));
     assert.ok(chipsFile.includes("style={({ pressed }) => [s.act, { borderColor: p.red }, pressed && s.pressed]}") && chipsFile.includes('<Text style={[s.actText, { color: p.red }]}>I’m back</Text>'), 'I\'m back in red');
-  });
-  test('the sheet\'s own words are the Angular sheet\'s', () => {
-    const today = readFileSync(join(TODAY, 'change-sheet', 'change-sheet.ts'), 'utf8');
-    for (const w of ['What you’ll have', 'Where’s the problem', 'How bad is it', 'Apply change', 'Got it']) assert.ok(today.includes(w) && sheet.includes("'" + w + "'"), w);
   });
   test('a card and a date box write the draft through setDraft, and the app keeps the draft', () => {
     assert.ok(sheet.includes('onPress={() => hold(setDraft(now.current, c.key, c.id, new Date()))}'));

@@ -43,7 +43,7 @@ import { midnight } from '../../frontends/native/src/this-week/week-screen.ts';
 import { type El, el, held } from './native-deck-logging.ts';
 import { pops, sameView, seedBoth } from './native-pop-ups.ts';
 import { pageSheet as pageDaySheet } from './native-session-sheet.ts';
-import { nativeView, pageShown, pageView } from './native-this-week.ts';
+import { nativeView, pageShown, pageView } from './native-this-week-page.ts';
 import type { Phone } from './stored-state.ts';
 
 const J = JSON.stringify;

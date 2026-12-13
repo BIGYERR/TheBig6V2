@@ -56,22 +56,6 @@ const program = (over: Partial<SheetProgram> = {}): SheetProgram => ({
 const session = (store: StateStore, prog: SheetProgram, dayKey = 'mon'): Session => ({ store, prog, week: 1, dayKey });
 
 describe('native session sheet: the models are today\'s files', () => {
-  // The Expo app draws the sheet from copies of the Angular sheet's models. A copy can drift, so each is held equal
-  // to the byte: a change to today's turns this red until the copy is made again.
-  for (const f of ['day-detail-model.ts', 'session-log-model.ts', 'cardio-fields-model.ts', 'cardio-card-model.ts', 'sheet-marks-model.ts']) {
-    test(f + ' in frontends/native is frontends/app\'s, byte for byte', () => {
-      const today = readFileSync(join(REPO, 'frontends/app/src/app/screens/day-detail', f));
-      const copy = readFileSync(join(NATIVE, 'day-detail', f));
-      assert.ok(today.length > 2000);
-      assert.ok(copy.equals(today), f + ' differs from today\'s: copy it again (cp), never edit the copy');
-    });
-  }
-  test('add-sheet-model.ts in frontends/native is frontends/app\'s, byte for byte', () => {
-    const today = readFileSync(join(REPO, 'frontends/app/src/app/screens/add-sheet/add-sheet-model.ts'));
-    const copy = readFileSync(join(NATIVE, 'add-sheet/add-sheet-model.ts'));
-    assert.ok(today.length > 2000);
-    assert.ok(copy.equals(today), 'add-sheet-model.ts differs from today\'s: copy it again (cp), never edit the copy');
-  });
   test('the sheet\'s folder holds the screen, its view, its readers, the add sheet\'s readers, its writes and the seven models, and the cardio log\'s block, wheel and rules; the add sheet\'s holds its screen and its model', () => {
     assert.deepStrictEqual(readdirSync(join(NATIVE, 'day-detail')).sort(), [
       'CardioLogBlock.tsx', 'SessionSheet.tsx', 'Wheel.tsx', 'cardio-card-model.ts', 'cardio-fields-model.ts', 'cardio-log.ts', 'cardio-sheet-model.ts', 'day-detail-model.ts', 'session-log-model.ts',

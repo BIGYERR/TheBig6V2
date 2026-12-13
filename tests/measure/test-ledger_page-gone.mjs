@@ -7,7 +7,7 @@
 //
 // In the copy it removes what the delete step removes of the page: frontends/app (the Angular app, the legacy script,
 // the page's build), dist-github-pages, the root index.html and tests/harness.js. Then it runs every test file whose
-// plan in tests/measure/test-ledger_rows.json needs no page (KEEP, RE-POINTED, SPLIT, CARRIED, NEW, EXPO OWN), with a
+// plan in tests/measure/test-ledger_rows.json needs no page (KEEP, RE-POINTED, SPLIT, CARRIED, NEW, EXPO OWN, FROZEN), with a
 // Vitest config that builds no page first, and writes tests/measure/test-ledger_page-gone.md here: each file, its
 // tests, and whether it is green. --fast leaves the sweeps out (they take minutes). The website, the admin and what
 // they share are copied in from this checkout when the copy lacks them: the delete step leaves them. A file that still reaches the
@@ -40,7 +40,7 @@ if (!config.includes("globalSetup: ['./support/global-setup.ts'],")) { console.e
 writeFileSync(join(TESTS, 'vitest.page-gone.config.mts'), config.replace("    globalSetup: ['./support/global-setup.ts'],\n", ''));
 
 const rows = JSON.parse(readFileSync(join(HERE, 'test-ledger_rows.json'), 'utf8'));
-const STAY = new Set(['KEEP', 'RE-POINTED', 'SPLIT', 'CARRIED', 'NEW', 'EXPO OWN']);
+const STAY = new Set(['KEEP', 'RE-POINTED', 'SPLIT', 'CARRIED', 'NEW', 'EXPO OWN', 'FROZEN']);
 const files = Object.keys(rows).filter((f) => f.startsWith('tests/') && STAY.has(rows[f].plan) && (!fast || !f.startsWith('tests/sweeps/'))).sort();
 const json = join(tree, 'page-gone.json');
 rmSync(json, { force: true });
