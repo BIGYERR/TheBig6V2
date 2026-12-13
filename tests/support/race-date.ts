@@ -11,20 +11,14 @@
 //                         the 46 wizard rows, each with its hand expectation: an aligned race goal's start is the
 //                         Monday of race week minus (plan - 1) weeks, and the days its flag holds outside are its
 //                         days dated start <= d < 2026-09-24.
-import type { CardioGoal, CardioGoals, Cfg, DayKey, Program } from '@ia/core';
-import { loadApp, pinClock, fixtures } from './app.ts';
+import type { CardioGoal, CardioGoals, Cfg, Program } from '@ia/core';
+import { fixtures } from './core-engine.ts';
 import type { App } from './app.ts';
 import * as T from './test-week.ts';
 import { registryDom } from './test-length.ts';
 // ── the countdown (D182) ────────────────────────────────────────────────────────────────────────────────────────
 /** The app booted with a keeping document, its element registry, and its clock pin. */
 export interface CountdownVM { IA: App; els: ReturnType<typeof registryDom>; pin: (iso: string) => number }
-function countdownVM(): CountdownVM {
-  const IA = loadApp();
-  const els = registryDom(IA);
-  IA.eval('showToast = function(){}');
-  return { IA, els, pin: (iso: string) => pinClock(IA, T.localAt(iso)) };
-}
 /** key/value rows of a card: <span class="k">key</span><span class="v">value</span> (or summary-key / summary-val). */
 function kv(html: unknown): Record<string, string[]> {
   const out: Record<string, string[]> = {}, re = /<span class="(?:k|summary-key)">([^<]*)<\/span><span class="(?:v|summary-val)"[^>]*>([^<]*)<\/span>/g;
@@ -78,14 +72,6 @@ const dayISO = (start: string, w: number, i: number): string => T.addDays(T.from
 const HOOKS = '(function(){const m={};const o=document.getElementById;document.getElementById=function(id){return m[id]||(m[id]=o(id));};globalThis.__els=m;})();'
   + 'globalThis.__toasts=[];(function(){const f=showToast;showToast=function(t){__toasts.push(String(t));return f.apply(this,arguments);};})();'
   + "globalThis.__pops=[];(function(){const f=popFire;popFire=function(t,o){__pops.push(t+'::'+String((o&&o.msg)||''));return f.apply(this,arguments);};})();";
-function boot(store?: Record<string, string> | null): App {
-  const IA = loadApp();
-  pinClock(IA, PIN);
-  IA.localStorage.clear();
-  if (store) for (const [k, v] of Object.entries(store)) IA.localStorage.setItem(k, v);
-  IA.eval(HOOKS); IA.eval('activeProgId=null;activeProg=null;'); IA.eval('init()'); IA.flushTimers(30);
-  return IA;
-}
 const dump = (IA: App): Record<string, string> => Object.fromEntries(IA.localStorage._map);
 /** A program as the app stores it in ia_programs: _applyWizardStart adds the day the block opened. */
 export type StoredProgram = Program & { blockOpen?: string };
@@ -144,27 +130,6 @@ const LAT_JS = '(function(){const D=["mon","tue","wed","thu","fri","sat","sun"];
 export interface LatticeTally { aligned: number; carry: number; plain: number; clean: number; moves: Record<string, number>; startOff: string[]; flips: string[] }
 /** One lattice row as LAT_JS reads it back. */
 interface LatRead { inBO: string; inStart: string; outBO: string; own: boolean; hasKey: boolean; flips: string; days: string[] }
-function lattice(rows: LRow[]): LatticeTally {
-  const IA = boot(), R: LatticeTally = { aligned: 0, carry: 0, plain: 0, clean: 0, moves: {}, startOff: [], flips: [] };
-  for (const r of rows) {
-    const c = JSON.stringify(JSON.parse(JSON.stringify(r.cfg)));
-    IA.eval('__P=buildProgram(' + c + ');_applyWizardStart(__P,' + c + ');__P.id="PX";__P.name="M";__R=refreshProgram(JSON.parse(JSON.stringify(__P)));');
-    const o: LatRead = JSON.parse(IA.eval(LAT_JS));
-    let exp = '';
-    if (r.aligned) {
-      R.aligned++;
-      if (o.inBO === TODAY_ISO && o.outBO === TODAY_ISO && o.own && o.hasKey) R.carry++;
-      if (o.inStart !== r.hStart) R.startOff.push(r.goal + ' ' + r.cfg.raceDate + ' start ' + o.inStart + ' want ' + r.hStart);
-      exp = o.days.map(x => x.split(':')).filter(([w, d]) => { const x = dayISO(r.hStart!, +w, T.ISO7.indexOf(d as DayKey)); return x >= r.hStart! && x < TODAY_ISO; }).map(([w, d]) => 'W' + w + d).join(' ');
-      if (exp) R.moves[r.goal] = (R.moves[r.goal] || 0) + 1;
-    } else {
-      R.plain++;
-      if (o.inBO === 'absent' && !o.hasKey) R.clean++;
-    }
-    if (o.flips !== exp) R.flips.push(r.goal + ' ' + (r.cfg.raceDate || r.kind) + ' want [' + exp.slice(0, 40) + '] got [' + o.flips.slice(0, 40) + ']');
-  }
-  return R;
-}
 
 /** The wizard rows: lift only, base goals, HALF_MANNY, each race goal undated, event off and at six race distances, pace goals. */
 /** A wizard row: its name, whether its start aligns to a race, its race goal, and the wizard data it sets. */
@@ -202,40 +167,7 @@ const WROWS: WRow[] = [];
  */
 /** One wizard row's run (wizardRun). */
 export interface WizardRead { row: WRow; cw: number; landing: string; keysDiff: string; capW1: string; stored: Partial<StoredProgram>; rbW1: string; hStart?: string; hPre?: string }
-function wizardRun(rows: WRow[]): WizardRead[] {
-  const I0 = loadApp(); pinClock(I0, PIN);
-  const p0 = I0.buildProgram(Object.assign({}, HM, { seed: 1000 })); p0.id = 'P0'; p0.name = 'Prog0'; p0.startDate = '2026-09-07';
-  const P0JSON = JSON.stringify([p0]);
-  return rows.map(r => {
-    const IA = boot({ ia_programs: P0JSON, ia_active: 'P0' }); IA.eval('currentDayKey="tue";currentWeek=3;');
-    const ctx = IA.ctx, ob = ctx.buildProgram; let cap = null as Record<string, unknown> | null; // set inside the wrapper below
-    ctx.buildProgram = function (this: unknown, ...a: unknown[]) { const x = ob.apply(this, a); if (!cap) cap = x; return x; };
-    const id = wizard(IA, r.cfg); ctx.buildProgram = ob;
-    const cw = IA.eval('currentWeek'), landing = weekHTML(IA);
-    const ap = IA.eval('activeProg') || {};
-    const keysDiff = cap ? [...new Set([...Object.keys(ap), ...Object.keys(cap)])].filter(k => JSON.stringify(ap[k]) !== JSON.stringify(cap![k])).sort().join(',') : 'no capture';
-    ctx.__cap = cap; IA.eval('globalThis.__ap=activeProg;activeProg=__cap;'); const capW1 = cap ? render(IA, 1) : ''; IA.eval('activeProg=__ap;');
-    const stored = storedP(IA, id);
-    const rbW1 = render(boot(dump(IA)), 1);
-    const o: WizardRead = { row: r, cw, landing, keysDiff, capW1, stored, rbW1 };
-    if (r.aligned) {
-      const hs = handStart(r.goal!, r.cfg.raceDate!);
-      o.hStart = hs;
-      o.hPre = T.ISO7.filter((d, j) => { const x = dayISO(hs, 1, j); return x >= hs && x < TODAY_ISO; }).join(' ');
-    }
-    return o;
-  });
-}
-/** HALF_MANNY through the wizard's start: race Sun 2026-12-06, so start Mon 2026-11-30 minus 13 weeks = 2026-08-31. */
-function fixtureStore(): { fix: StoredProgram; store: Record<string, string> } {
-  const I = loadApp(); pinClock(I, PIN);
-  I.eval('__F=buildProgram(' + JSON.stringify(HM) + ');_applyWizardStart(__F,' + JSON.stringify(HM) + ');__F.id="HM1";__F.name="THE HALF MANNY";');
-  const fix = JSON.parse(JSON.stringify(I.eval('__F')));
-  return { fix, store: { ia_programs: JSON.stringify([fix]), ia_active: 'HM1' } };
-}
 
 export {
-  countdownVM, kv, one, cfgOf, progOf, card, copyLine, eventParts, sheet, review,
-  TODAY_ISO, PIN, PLAN_WEEKS, handStart, plus, dayISO, boot, dump, storedP, weekHTML, render, text, wizard, parseWeek,
-  HM, runG, LROWS, lattice, WROWS, wizardRun, fixtureStore,
+  kv, one, cfgOf, progOf, card, copyLine, eventParts, sheet, review, TODAY_ISO, PIN, PLAN_WEEKS, handStart, plus, dayISO, dump, storedP, weekHTML, render, text, wizard, parseWeek, HM, runG, LROWS, WROWS, HOOKS, type LatRead, LAT_JS,
 };

@@ -3,7 +3,7 @@
 //
 // Oracles here are written from the authoring contract, never read back from the app: refItemSets and refStrip parse
 // the two authored grammars ('N×reps' and 'N sets — RPE x'), and the lattice is config input typed by hand.
-import { fixtures } from './app.ts';
+import { fixtures } from './core-engine.ts';
 import type { App } from './app.ts';
 
 /** A config as these tests write it: Mario's program with the lattice's axes over it. */
@@ -140,9 +140,11 @@ export interface RoundsSurvey {
 
 /**
  * Builds every cell once and reads what the round-count claims need from the generated sections. Nothing here asks
- * the app what a count should be: every comparison is against refItemSets / refStrip.
+ * the app what a count should be: every comparison is against refItemSets / refStrip. `render: false` leaves out the
+ * one read that needs the old page (each superset drawn by its buildSectionsHTML, D176): the engine's tests run it so
+ * from core alone, and the page's test of the drawn rows asks for it (the OPEN split, Post-v1.1.0).
  */
-export function surveyRounds(IA: App, cells: RoundsCell[]): RoundsSurvey {
+export function surveyRounds(IA: App, cells: RoundsCell[], render = true): RoundsSurvey {
   const out: RoundsSurvey = {
     cells: cells.length, built: 0, errors: [], cfgMutated: 0,
     supersets: 0, noCount: [], nonPositive: [], contradictions: [], desynced: [],
@@ -197,6 +199,7 @@ export function surveyRounds(IA: App, cells: RoundsCell[]): RoundsSurvey {
                   if (BARE.test(refStrip(i && i.detail))) out.rows.bare++;
                   else out.rows.nonBare++;
                 }
+                if (!render) continue;
                 let got: string[];
                 try {
                   got = renderedDetails(callApp(IA, 'buildSectionsHTML', [sec], 0));

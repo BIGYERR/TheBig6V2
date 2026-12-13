@@ -15,8 +15,18 @@
 // HAND ORACLES (typed here, never asked of the app): the D177 floor table and window rewrite, the toast sentences, the
 // D193 hold (the cue, the held test text, the RPE 7 gloss by shape), the workaround cap table per region.
 import type { Cfg } from '@ia/core';
-import { loadApp, pinClock, fixtures } from './app.ts';
+import { loadCore, pinClock, fixtures } from './core-engine.ts';
 import type { App } from './app.ts';
+import { auxSwapCandidates as expoAuxCandidates, swapCandidates as expoSwapCandidates } from './expo-swaps.ts';
+
+// How this module boots an app. By itself it boots the engine from core alone, so a test of the engine that reaches
+// these helpers needs no page (the OPEN split, Post-v1.1.0); a helper that then asks for one of the page's own names
+// fails on that name. The page half (support/swaps-page.ts) hands it the old page's boot, and a page test imports
+// that file.
+let bootApp: () => App = () => loadCore();
+let onPage = false;
+/** Hands this module the old page's boot; support/swaps-page.ts calls it once. */
+function bootWith(boot: () => App): void { bootApp = boot; onPage = true; }
 
 /** A day as the app renders and stores it, read through the VM and edited in place by the swap sheet: untyped app data. */
 type AppDay = any;
@@ -161,7 +171,7 @@ const HELP = "globalThis.__cands=function(day,w,name){var c=swapCandidates(name,
   + "globalThis.__T=[];showToast=function(m){__T.push(String(m));};";
 /** A fresh page: the app booted, its clock pinned to CLOCK noon, the sheet helpers and a toast recorder installed. */
 function page(at?: string): App {
-  const IA = loadApp();
+  const IA = bootApp();
   pinClock(IA, new Date((at || CLOCK) + 'T12:00:00'));
   IA.eval(HELP);
   return IA;
@@ -451,7 +461,7 @@ function l1All(): SwapCfg[] {
 const BED_DONOR = 'Single-leg hip thrust (shoulders on bed)';
 /** One page with the screens stubbed out, so applySwapChoice and undoSwap run on a program the test hands them. */
 function floorPage(): App {
-  const IA = loadApp();
+  const IA = bootApp();
   pinClock(IA, new Date(CLOCK + 'T12:00:00'));
   IA.eval("globalThis.__T=null;showToast=function(m){globalThis.__T=m;};openDetail=function(){};closeSwapSheet=function(){};"
     + "renderWeekView=function(){};showScreen=function(){};bumpSwapCount=function(){return false;};activeProgId='P1';");
@@ -573,11 +583,26 @@ function cards(cfg: SwapCfg): Map<string, Card> {
  * The preference population: per region, every natively cued source on the injured build with no preference (a card
  * ending with the cue), and its targets: the sheet's own candidates on the first day it is cued. `limit` caps the
  * targets per source and `srcLimit` the sources per region (a seeded sample); Infinity takes them all.
+ *
+ * Whose sheet: with the old page's boot handed in, the page's (its swap and aux lists on the booted program). With no
+ * page, the Expo app's own (frontends/native/src/deck/deck-swaps.ts, through support/expo-swaps.ts) on the built
+ * program's day, joined as the page's helper joined them: the lift's own family when it has no pattern, else tier 1
+ * then tier 2.
  */
 function prefPopulation(regions: string[], limit?: number, srcLimit?: number) {
   const out: { reg: string; src: string; tgt: string }[] = [];
   for (const reg of regions) {
     const cfg = prefCfg(reg), nat = [...cards(cfg).values()], cued = nat.filter(c => c.det.endsWith(CUE));
+    if (!onPage) {
+      const P = page(), prog: any = P.buildProgram(clone(cfg)), auxFamily = E(P, '_auxFamily');
+      for (const s of shuffled([...new Set(cued.map(c => c.n))], reg).slice(0, srcLimit === undefined ? Infinity : srcLimit)) {
+        const c0 = cued.find(c => c.n === s) as Card, day = prog.weeks[c0.w][c0.d];
+        const c = expoSwapCandidates(s, day, c0.w, prog);
+        const all: string[] = !c.pattern && auxFamily(s) ? expoAuxCandidates(s, day, prog).slice() : c.tier1.concat(c.tier2);
+        shuffled(all.filter(t => t !== s), reg + '|' + s).slice(0, limit).forEach(t => out.push({ reg, src: s, tgt: t }));
+      }
+      continue;
+    }
     const P = page(); P.localStorage.clear(); const st = clone(P.buildProgram(clone(cfg)));
     Object.assign(st, { id: 'PM', name: 'M', created: 1, startDate: START, cfg: clone(cfg) });
     P.ctx.__SP = st; E(P, 'savePrograms([__SP]);'); boot(P);
@@ -610,7 +635,7 @@ DUR.ADDN = 'Dumbbell hammer curl'; DUR.ADDSWAP = 'Dumbbell biceps curl';
 
 function durableWorld() {
   const { W, D, KEY, DONOR, GOB, LP, DONOR_M, EXPG, EXPLP, PAIRS, ADDN, ADDSWAP, CLOCKS } = DUR;
-  const X = loadApp();
+  const X = bootApp();
   const pin = (iso: string) => pinClock(X, new Date(iso + 'T12:00:00'));
   const ev = (c: string) => X.eval(c);
   ev("showToast=function(){};globalThis.__cut=null;(function(){var f=pruneDayEditsBefore;pruneDayEditsBefore=function(s,p,c){globalThis.__cut=c;return f(s,p,c);};})();");
@@ -753,4 +778,5 @@ export {
   CUE, CAP, stripCue, cueIff,
   HAND_FLOOR, handFloor, GRAM, handRewrite, stripRep, handKind, T3, T119, TSAME, HOLD, T3H, T119H, TSAMEH,
   stripHold, holdHand, rpeHand, CONVERTS, bucketHand, capHand,
+  bootWith,
 };

@@ -8,10 +8,10 @@
 //     program of it under no injury, halfstep and easy (180 programs per swap, four swaps).
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { loadApp, pinClock } from '../support/app.ts';
+import { loadCore, pinClock } from '../support/core-engine.ts';
 import * as X from '../support/run-session-class.ts';
 const NOON = new Date(2026, 9, 11, 12, 0, 0);
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, NOON);
 const buildAll = (L: X.FamCfg[]) => L.map(e => ({ fam: e.fam, cfg: e.cfg, prog: IA.buildProgram(X.clone(e.cfg)) }));
 
@@ -27,17 +27,6 @@ test('the key lattice: every key reached, every NSW run card keyed by its label,
   assert.deepEqual(KA.disagree, []);
   assert.ok(KA.other > 0);
   assert.deepEqual(KA.otherKeyed, []);
-});
-
-test('the chip lattice: every keyed NSW run wears its ruled chip on the day and the strip, renamed or not', () => {
-  // B0, B1, B2, B4
-  const L = X.chipLattice(), CA = X.chipAudit(X.chipReaders(IA), buildAll(L));
-  assert.equal(L.length, 180);
-  assert.ok(CA.nsw > 0 && CA.unkeyed > 0);
-  assert.deepEqual(CA.day, []);
-  assert.deepEqual(CA.strip, []);
-  assert.ok(CA.relabels > 0);
-  assert.deepEqual(CA.relabel, []);
 });
 
 const RLAT = X.readersLattice();
@@ -62,7 +51,7 @@ test('the readers\' lattice: halfstep and easy mode act by key, strides park who
 
 test('the rename surgery: no swap of either quality label moves any of the 180 pace programs', () => {
   // L:0b3d9a6a, L:6a421523
-  const RN = X.renameAudit(IA, IA.html, RLAT, RA.get, V => pinClock(V, NOON));
+  const RN = X.renameAudit(IA, IA.js, RLAT, RA.get, V => pinClock(V, NOON));
   assert.equal(RN.cells, 180);
   for (const s of RN.swaps) assert.deepEqual(s.moved, [], s.slot + ' "' + s.from + '" to "' + s.to + '"');
 });

@@ -10,8 +10,19 @@
 // Every expected value lives in the tests or in the hand tables below (the cap table, the hold shapes, the cue, the
 // held-test text, the toasts). The engine's _pattern only names a movement's pattern; the plan is what is under test.
 import type { CardioGoalId, Cfg, Day, DayKey, Equipment, Experience, Injury, InjuryTier, Item, LiftingFocus, Section, Weeks } from '@ia/core';
-import { loadApp, pinClock, fixtures } from './app.ts';
+import { loadCore, pinClock, fixtures } from './core-engine.ts';
 import type { App } from './app.ts';
+
+// How this module boots an app. By itself it boots the engine from core alone, so a test of the engine that reaches
+// these helpers needs no page (the OPEN split, Post-v1.1.0); a helper that then asks for one of the page's own names
+// fails on that name. The page half (support/injury-overlays-page.ts) hands it the old page's boot, and a page test
+// imports that file. `file` is a copy of the page, which only the page's boot takes.
+let bootApp: (file?: string) => App = (file) => {
+  if (file) throw new Error('injury-overlays: a copy of the page needs the page boot (support/injury-overlays-page.ts)');
+  return loadCore();
+};
+/** Hands this module another boot; support/injury-overlays-page.ts calls it once with the old page's. */
+function bootWith(boot: (file?: string) => App): void { bootApp = boot; }
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 /** A host-realm copy of a value read out of the app's VM. */
@@ -123,7 +134,7 @@ const HELP = "globalThis.__T=[];showToast=function(m){__T.push(String(m));};open
   + "globalThis.__weekLists=function(w){var o={};['mon','tue','wed','thu','fri','sat','sun'].forEach(function(d){o[d]=__dayLists(w,d);});return JSON.stringify(o);};";
 /** A fresh app with its clock at noon on `clock` and the shim installed. */
 function appAt(clock: string, file?: string): App {
-  const X = loadApp(file ? { file } : {});
+  const X = bootApp(file);
   pinClock(X, new Date(clock + 'T12:00:00'));
   X.eval(HELP);
   return X;
@@ -380,7 +391,7 @@ const rowKey = (d: string, r: ListRow): string => `${d}|${r.k}|${r.si}_${r.ii}|$
 /** Names the plan rejects under a config, judged in a separate app. */
 type Judge = (names: string[], cfg: Cfg) => string[];
 function judgeMaker(): Judge {
-  const J = loadApp();
+  const J = bootApp();
   const memo = new Map<string, boolean>();
   return (names, cfg) => names.filter((n0) => {
     const n = String(n0).replace(/^[gmo]:/, '');
@@ -595,5 +606,6 @@ export {
   appAt, sharedApp, E, setup, bootFrom, stored, writeInjury, progAt, dayOf, weekOf, stampOf, slotOf, findSlot, hop, undoLast, swapRecord, cardsOf,
   lensApp, lensCards, patternOf,
   POOL_GEAR, injuryPoolAssignments, resolvePool, POOL_DEBT,
+  bootWith,
 };
 export type { Pres, Slot, SlotAt };

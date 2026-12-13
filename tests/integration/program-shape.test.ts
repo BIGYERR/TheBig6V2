@@ -8,17 +8,19 @@
 // marathon plan is 14 weeks, a week holds seven days); and, for the broken copies, problem lines typed by hand. The
 // week 1 days named below are read off tests/snapshots/program-output.json: Monday is a lifting day with a speed run
 // and a main lift, Sunday is a rest day.
+//
+// The engine runs from core alone (the OPEN split, Post-v1.1.0). The one record written by the old page's own
+// handlers is walked through the same types in integration/program-shape-page.test.ts.
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { checkCfg, checkLogBook, checkLogEntry, checkProgram, isProgram } from '@ia/core';
 import type { Program } from '@ia/core';
-import { fixtures, loadApp, pinClock } from '../support/app.ts';
+import { fixtures, loadCore, pinClock } from '../support/core-engine.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { sharedObjects } from '../support/shared-objects.ts';
-import { stopwatchRig } from '../support/rest-timer.ts';
 
 const TODAY = new Date(2026, 9, 11, 12, 0, 0);
-const IA = loadApp();
+const IA = loadCore();
 pinClock(IA, TODAY);
 
 /** A deep copy of Mario's program, to break on purpose. */
@@ -106,23 +108,6 @@ describe('a broken program is caught, with the path of what broke', () => {
 });
 
 describe('the session log the app writes has the LogEntry shape', () => {
-  test('a set draft and a Done tap on a training day', () => {
-    const r = stopwatchRig();
-    assert.equal(r.open(), null, 'the day opens');
-    assert.equal(r.seam("writeSetDraft('Close-grip bench press',['5','5'],['135',''],'lb')"), null, 'a set draft is written');
-    assert.equal(r.seam("handleDayStatus('" + r.day + "','x','complete')"), null, 'Done');
-    const stored = r.IA.localStorage.getItem('ia_logs_rest-timer');
-    assert.ok(stored, 'the log is stored');
-    const book = JSON.parse(stored);
-    const key = 'w1_' + r.day;
-    assert.deepEqual(Object.keys(book), [key], 'one entry, keyed w<week>_<day>');
-    const report = checkLogBook(book);
-    assert.deepEqual(report.problems, []);
-    assert.equal(report.walked['logEntry'], 1);
-    assert.equal(report.walked['setDraft'], 1);
-    assert.deepEqual(book[key].sets['Close-grip bench press'], { r: ['5', '5'], w: ['135', ''], L: 'lb' });
-    assert.equal(book[key].week, 1);
-  });
 
   test('a broken entry is caught', () => {
     assert.deepEqual(checkLogEntry({ week: 1, sets: { x: { r: [5], w: [], L: '' } }, mood: 'good' }).problems, [

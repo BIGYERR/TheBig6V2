@@ -4,7 +4,7 @@
 process.env.TZ = 'America/New_York';
 import { test, describe, beforeAll } from 'vitest';
 import assert from 'node:assert/strict';
-import * as L from '../support/test-length.ts';
+import * as L from '../support/test-length-page.ts';
 for (const [zone, tz] of [['New York', 'America/New_York'], ['UTC', 'UTC']]) {
   describe('in ' + zone, () => {
     let V: L.WizardVM;

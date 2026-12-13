@@ -14,7 +14,7 @@
 // orderings, 36 untouched cells).
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import * as X from '../support/swaps.ts';
+import * as X from '../support/swaps-page.ts';
 
 const { DUR } = X;
 const V = X.durableWorld();

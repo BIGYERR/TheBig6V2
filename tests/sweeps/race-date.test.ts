@@ -5,7 +5,7 @@
 process.env.TZ = 'America/New_York';
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import * as R from '../support/race-date.ts';
+import * as R from '../support/race-date-page.ts';
 test('every row of the refreshProgram lattice: aligned rows carry blockOpen, others carry no key, and the days held outside are the date-arithmetic set', () => {
   // I1a, I1b, I1c: 402 rows
   const L = R.lattice(R.LROWS);

@@ -6,11 +6,11 @@
 //
 // The oracles are hand tables: the label each key goes with, the chip each key wears, the two injury sets, the strides
 // text rule, the V176 interference arithmetic. The lattices are the three the gates swept; each returns {fam, cfg}.
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+//
+// Nothing here boots the old page (the OPEN split, Post-v1.1.0): the label swap runs on a copy of the engine's script
+// from core (coreCopy), and the chip readers are handed the page by the one test file that still reads it.
 import type { Cardio, CardioGoal, CardioGoals, CardioType, Cfg, Day, DayKey, Experience, Injury, Program, Section } from '@ia/core';
-import { loadApp, fixtures } from './app.ts';
+import { coreCopy, loadCore, fixtures } from './core-engine.ts';
 import type { App } from './app.ts';
 const ALL: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const WEEK: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -205,22 +205,16 @@ function chipReaders(IA: App): ChipReaders {
 }
 
 /**
- * The app with one of the run builder's quality labels swapped by source surgery ("    subtype = '<from>' + (isTaperWeek ...").
- * Written to a temporary file, booted, removed. The labels are found structurally: exactly two, the LI then the SI.
+ * The engine with one of the run builder's quality labels swapped by source surgery ("    subtype = '<from>' + (isTaperWeek ...").
+ * `script` is the engine's script as loaded (IA.js); the copy is made from core's files and run from core alone. The
+ * labels are found structurally: exactly two, the LI then the SI.
  */
 const LABEL_RX = /    subtype = '([^']+)' \+ \(isTaperWeek \? ' — Taper' : ''\);\n/g;
-const qualityLabels = (html: string): string[] => [...html.matchAll(LABEL_RX)].map(m => m[1]);
-function swappedApp(html: string, from: string, to: string): App {
+const qualityLabels = (script: string): string[] => [...script.matchAll(LABEL_RX)].map(m => m[1]);
+function swappedApp(script: string, from: string, to: string): App {
   const anchor = "    subtype = '" + from + "' + (isTaperWeek ? ' — Taper' : '');\n";
-  if (html.split(anchor).length !== 2) throw new Error('the label anchor for "' + from + '" is not unique');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ia-run-class-'));
-  const file = path.join(dir, 'index.html');
-  try {
-    fs.writeFileSync(file, html.replace(anchor, anchor.replace("'" + from + "'", "'" + to + "'")));
-    return loadApp({ file });
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+  if (script.split(anchor).length !== 2) throw new Error('the label anchor for "' + from + '" is not unique');
+  return loadCore({ copy: coreCopy('run-class-label', [[anchor, anchor.replace("'" + from + "'", "'" + to + "'")]]) });
 }
 
 /** The chip audit (B0 to B4) over built programs: every keyed NSW run's day chip and strip code, and relabelled copies. */
@@ -341,15 +335,15 @@ function readersAudit(IA: App, lattice: ReaderRow[]): { H: HalfstepAudit; E: Eas
  */
 /** One label swap and the programs it moved. */
 export interface Swap { slot: string; from: string; to: string; moved: string[] }
-function renameAudit(IA: App, html: string, lattice: ReaderRow[], get: (i: number, inj: string) => Built, prepare?: (V: App) => void): { labels: string[]; cells: number; swaps: Swap[] } {
-  const [chiL, intL] = qualityLabels(html);
+function renameAudit(IA: App, script: string, lattice: ReaderRow[], get: (i: number, inj: string) => Built, prepare?: (V: App) => void): { labels: string[]; cells: number; swaps: Swap[] } {
+  const [chiL, intL] = qualityLabels(script);
   const other = (cur: string, want: string, alt: string) => (cur === want ? alt : want);
   const SW = [['LI', chiL, other(chiL, 'Long Interval (LI)', 'Continuous High Intensity (CHI)')], ['LI', chiL, 'Zqx Session (ZQX)'],
     ['SI', intL, other(intL, 'Short Interval (SI)', 'Interval (INT)')], ['SI', intL, 'Zqy Session (ZQY)']];
   const cells: [number, string][] = [];
   lattice.forEach((b, i) => { if (b.fam === 'pace') for (const inj of ['none', 'halfstep', 'easy']) cells.push([i, inj]); });
   return { labels: [chiL, intL], cells: cells.length, swaps: SW.map(([slot, from, to]) => {
-    const V = swappedApp(html, from, to); if (prepare) prepare(V);
+    const V = swappedApp(script, from, to); if (prepare) prepare(V);
     const moved: string[] = [];
     for (const [i, inj] of cells) {
       const q = JSON.parse(JSON.stringify(V.buildProgram(withInj(lattice[i].cfg, inj))).split(to).join(from)); delete q.created; delete q.id;

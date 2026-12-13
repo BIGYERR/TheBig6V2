@@ -3,17 +3,27 @@
 // against a prescription (selectKBSize writes it and nothing else); ia_hist_ is the snapshot of the card shown.
 //
 // Method: the stored program's week 4 carries sentinel bytes on the probe day (mon) and the control day (thu), so a day
-// rebuilt by the engine is visibly not the stored card. A reboot is the app's own boot path, refreshProgram(stored),
-// against the same storage. Each store gets its own fresh app with only that store written, so each claim is
-// attributable to one store (with both stores in one week either alone lifts the cut past both days).
+// rebuilt by the engine is visibly not the stored card. A reboot is the launch's own path, core's refreshStoredProgram
+// (core/src/engine/state-refresh.ts), against the same store. Each store gets its own fresh store with only that key
+// written, so each claim is attributable to one store (with both stores in one week either alone lifts the cut past
+// both days).
+//
+// It runs on core's files alone, with no page booted (the OPEN split, Post-v1.1.0): the old page's refreshProgram was
+// a thin caller that handed refreshStoredProgram its store and the instant, which the fixture now hands it itself.
 //
 // Oracle: the fixture's own stored bytes (the sentinel week written to ia_programs, the snapshot written to ia_hist_).
 // The engine is never asked what the frozen card should be; one test proves the live build differs from the sentinel,
 // so "frozen" is a real claim, and the control day proves a day with nothing stored still rebuilds.
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import type { Program } from '@ia/core';
-import { loadApp, pinClock, progDigest } from '../support/app.ts';
+import type { Cfg } from '@ia/core';
+import { buildProgram } from '@ia/core/engine/budget-engine-d.ts';
+import { exStoreKey } from '@ia/core/engine/exercise-library.ts';
+import { dayStoreKey } from '@ia/core/engine/state-day-log.ts';
+import { refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
+import type { RefreshReport, StoredProgram } from '@ia/core/engine/state-refresh.ts';
+import { memoryStore } from '@ia/core/engine/state-store.ts';
+import { progDigest } from '../support/core-engine.ts';
 
 const TODAY = new Date(2026, 9, 11, 12, 0, 0);
 const clone = (v: unknown) => JSON.parse(JSON.stringify(v));
@@ -41,15 +51,20 @@ const WK = 4;          // a future week: the program starts this week, so the cu
 const PROBE = 'mon';   // the only day with a record, in each scenario
 const CONTROL = 'thu'; // nothing written
 
-function app() { const IA = loadApp(); pinClock(IA, TODAY); IA.eval('showToast=function(){};'); return IA; }
+// The clock every build and every launch here reads: noon on Sunday 2026-10-11.
+vi.useFakeTimers({ now: TODAY, toFake: ['Date'] });
+// Sunday is a rest day for this config, so the block opens on the Monday after: 2026-10-12, by the calendar.
+const START = '2026-10-12';
+const build = (): any => buildProgram(clone(CFG) as Cfg);
+// What a failed part of the launch tells the caller; the page logged it and went on, and so does this.
+const QUIET: RefreshReport = { overlay: () => {}, freeze: () => {}, rebuild: () => {} };
 
 /** A stored program whose week WK carries sentinels, with exactly one store written for the probe day; then a reboot. */
 function scenario(only: string) {
-  const V = app();
-  const stored = clone(V.buildProgram(clone(CFG)));
+  const V = memoryStore();
+  const stored = clone(build());
   stored.id = 'p_freeze_' + only;
-  const r = V.eval("resolveStartDate(_isoToday(),['sun','wed'])");
-  stored.startDate = (r && r.start) || V.eval('_isoToday()');
+  stored.startDate = START;
   for (const d of [PROBE, CONTROL]) {
     const day = stored.weeks[WK][d];
     day.title = 'SENTINEL ' + d.toUpperCase() + ' w' + WK;
@@ -57,31 +72,31 @@ function scenario(only: string) {
     if (first) first.items[0].name = 'Sentinel movement ' + d;
   }
   const SENT = clone(stored.weeks[WK]);
-  V.localStorage.setItem('ia_programs', JSON.stringify([stored]));
-  V.localStorage.setItem('ia_active', stored.id);
+  V.set('ia_programs', JSON.stringify([stored]));
+  V.set('ia_active', stored.id);
   let HIST: Record<string, unknown> | null = null, histKey: string | null = null;
   if (only === 'hist') {
-    histKey = V.eval('completedKey(' + WK + ",'" + PROBE + "')");
+    histKey = dayStoreKey(WK, PROBE);
     HIST = { [histKey as string]: clone(SENT[PROBE]) };
-    V.localStorage.setItem('ia_hist_' + stored.id, JSON.stringify(HIST));
+    V.set('ia_hist_' + stored.id, JSON.stringify(HIST));
   } else {
     // keyed by exercise slug through the app's one writer of that slug; the week and day live on the entry
     const exName = exNamesOf(SENT[PROBE])[0] || 'Back squat';
-    const EXW = { [V.exStoreKey(exName)]: { name: exName, entries: [{ weight: 135, setsReps: '3x5', setsDone: [], setsW: [], week: WK, day: PROBE, ts: 1 }] } };
-    V.localStorage.setItem('ia_exw_' + stored.id, JSON.stringify(EXW));
+    const EXW = { [exStoreKey(exName)]: { name: exName, entries: [{ weight: 135, setsReps: '3x5', setsDone: [], setsW: [], week: WK, day: PROBE, ts: 1 }] } };
+    V.set('ia_exw_' + stored.id, JSON.stringify(EXW));
   }
-  const stores = ['ia_comp_', 'ia_logs_', 'ia_hist_', 'ia_exw_'].filter(p => V.localStorage.getItem(p + stored.id) !== null);
-  const after = V.refreshProgram(JSON.parse(V.localStorage.getItem('ia_programs') as string)[0]);
+  const stores = ['ia_comp_', 'ia_logs_', 'ia_hist_', 'ia_exw_'].filter(p => V.get(p + stored.id) !== null);
+  const after: any = refreshStoredProgram(V, JSON.parse(V.get('ia_programs') as string)[0] as StoredProgram, TODAY.getTime(), QUIET);
   return { SENT, HIST, histKey, after, A: (after.weeks && after.weeks[WK]) || {}, stores };
 }
 
-const LIVE = app().buildProgram(clone(CFG));
+const LIVE = build();
 const SX = scenario('exw');
 const SH = scenario('hist');
 
 test('the pinned config builds the same program twice', () => {
   // R0
-  assert.equal(progDigest(app().buildProgram(clone(CFG))), progDigest(LIVE));
+  assert.equal(progDigest(build()), progDigest(LIVE));
 });
 
 test('the fixture week carries the probe day and the control day', () => {

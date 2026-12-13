@@ -14,7 +14,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { progDigest } from '../support/app.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
-import * as X from '../support/swaps.ts';
+import * as X from '../support/swaps-page.ts';
 import * as SP from '../support/sport-swap.ts';
 const { clean, clone, E } = X;
 

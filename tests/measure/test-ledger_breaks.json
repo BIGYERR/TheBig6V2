@@ -579,5 +579,54 @@
   "from": "  const displayTotal = path === 'body' ? total - 1 : total;",
   "to": "  const displayTotal = path !== 'body' ? total - 1 : total;",
   "what": "an equality turned round"
+ },
+ {
+  "test": "tests/unit/native-change-sheet.test.ts",
+  "file": "frontends/native/src/change-sheet/overlay-writes.ts",
+  "from": "  if (!R || !INJURY_REGIONS[R]) return { toast: OVERLAY_TOASTS.region, closed: false };",
+  "to": "  if (!R || !INJURY_REGIONS[R]) return { toast: OVERLAY_TOASTS.region, closed: true };",
+  "what": "a false turned true"
+ },
+ {
+  "test": "tests/integration/native-change-sheet.test.ts",
+  "file": "frontends/native/src/change-sheet/overlay-readers.ts",
+  "from": "        : ((r ? r.label : 'Injury') + (inj.tier === 'protect' ? ' (protected)' : ' (working around it)'));",
+  "to": "        : ((r ? r.label : 'Injury') + (inj.tier !== 'protect' ? ' (protected)' : ' (working around it)'));",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/sweeps/native-change-sheet.test.ts",
+  "file": "frontends/native/src/change-sheet/change-sheet-model.ts",
+  "from": "        title: (T === 'protect' ? 'Protected' : 'Working around it') + ' · ' + label,",
+  "to": "        title: (T !== 'protect' ? 'Protected' : 'Working around it') + ' · ' + label,",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/week-freeze.test.ts",
+  "file": "core/src/engine/state-refresh.ts",
+  "from": "        try{ Object.assign(_touched, JSON.parse(store.get('ia_hist_'+prog.id)||'{}')); }catch(e){}",
+  "to": "        try{ Object.assign(_touched, JSON.parse(store.get('ia_hits_'+prog.id)||'{}')); }catch(e){}",
+  "what": "a store key a letter off"
+ },
+ {
+  "test": "tests/integration/test-length.test.ts",
+  "file": "core/src/engine/state-refresh.ts",
+  "from": "  if(prog.cfg._testWeek == null){",
+  "to": "  if(prog.cfg._testWeek != null){",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/run-session-class.test.ts",
+  "file": "core/src/engine/state-progress.ts",
+  "from": "  if(/benchmark/i.test(s)) return null;",
+  "to": "  if(/benchmark/i.test(s)) return 'Easy';",
+  "what": "a null turned a class"
+ },
+ {
+  "test": "tests/integration/swaps.test.ts",
+  "file": "frontends/native/src/deck/deck-swaps.ts",
+  "from": "    if (!p) return;",
+  "to": "    if (p) return;",
+  "what": "a not dropped"
  }
 ]

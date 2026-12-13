@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of the code a stand-in tests, made in a copy of the tree, the stand-in run there, the line put back. Red means the stand-in failed on it.
 
-83 of 83 breaks run. 83 turned their stand-in red. 0 were let through.
+90 of 90 breaks run. 90 turned their stand-in red. 0 were let through.
 
 | # | Stand-in | The break | In | Result |
 |---|---|---|---|---|
@@ -89,3 +89,10 @@ Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of
 | 81 | `unit/week-strip-model.test.ts` | a both turned either | `src/this-week/week-strip.ts` line 48 | red: 3 of 11 tests failed |
 | 82 | `unit/week-view-model.test.ts` | an equality turned round | `src/this-week/week-view-model.ts` line 233 | red: 7 of 11 tests failed |
 | 83 | `unit/wizard-model.test.ts` | an equality turned round | `src/wizard/wizard-model.ts` line 30 | red: 1 of 7 tests failed |
+| 84 | `unit/native-change-sheet.test.ts` | a false turned true | `src/change-sheet/overlay-writes.ts` line 91 | red: 1 of 64 tests failed |
+| 85 | `integration/native-change-sheet.test.ts` | an equality turned round | `src/change-sheet/overlay-readers.ts` line 139 | red: 5 of 9 tests failed |
+| 86 | `sweeps/native-change-sheet.test.ts` | an equality turned round | `src/change-sheet/change-sheet-model.ts` line 207 | red: 14 of 14 tests failed |
+| 87 | `integration/week-freeze.test.ts` | a store key a letter off | `core/src/engine/state-refresh.ts` line 201 | red: 1 of 9 tests failed |
+| 88 | `integration/test-length.test.ts` | an equality turned round | `core/src/engine/state-refresh.ts` line 101 | red: 4 of 8 tests failed |
+| 89 | `integration/run-session-class.test.ts` | a null turned a class | `core/src/engine/state-progress.ts` line 154 | red: 1 of 13 tests failed |
+| 90 | `integration/swaps.test.ts` | a not dropped | `src/deck/deck-swaps.ts` line 59 | red: 2 of 9 tests failed |
