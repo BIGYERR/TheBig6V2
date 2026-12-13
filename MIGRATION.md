@@ -1318,8 +1318,10 @@ Each with the session's pick first.
     the pop-ups, the deck's logging, its swaps, the session sheet and the cardio sheet, six helpers cut in two and
     twelve walk files (15 FROZEN, 21 still on the page). Slice 3 (2026-12-13) froze the sheets and the lists:
     Random Workout, the change sheet, the rest sheet with the mile nudge, the Programs tab, Progress and the Bugs
-    tab, six more helpers and twelve walk files (27 FROZEN, 9 still on the page). The wizard with the five small
-    walks follows, landing on its own (the handoff's section 12 has the order).
+    tab, six more helpers and twelve walk files (27 FROZEN, 9 still on the page). Slice 4 (2026-12-13) froze the
+    wizard and the five small walks (the live bar, the recording screen, the watch import, its guided setup and
+    Profile) and took out the last of the live walk: 34 FROZEN, and one file left on the page,
+    `unit/native-testflight.test.ts`, which the delete step decides. The freeze is done.
 
 ---
 

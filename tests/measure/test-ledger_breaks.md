@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of the code a stand-in tests, made in a copy of the tree, the stand-in run there, the line put back. Red means the stand-in failed on it.
 
-89 of 89 breaks run. 89 turned their stand-in red. 0 were let through.
+93 of 93 breaks run. 93 turned their stand-in red. 0 were let through.
 
 | # | Stand-in | The break | In | Result |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of
 | 62 | `unit/native-shell.test.ts` | an equality turned round | `src/spike-line.ts` line 9 | red: 1 of 30 tests failed |
 | 63 | `unit/native-tab-bar.test.ts` | a both turned either | `src/tab-bar/glide.ts` line 98 | red: 4 of 59 tests failed |
 | 64 | `unit/native-this-week.test.ts` | a both turned either | `src/this-week/week-readers.ts` line 66 | red: 1 of 47 tests failed |
-| 65 | `unit/native-wizard.test.ts` | a both turned either | `src/wizard/cardio-goal-model.ts` line 179 | red: 2 of 77 tests failed |
+| 65 | `unit/native-wizard.test.ts` | a both turned either | `src/wizard/cardio-goal-model.ts` line 179 | red: 1 of 75 tests failed |
 | 66 | `unit/pop-up-model.test.ts` | a both turned either | `src/pop-up/pop-up-model.ts` line 78 | red: 2 of 4 tests failed |
 | 67 | `unit/program-chips-model.test.ts` | an equality turned round | `src/progress/program-chips-model.ts` line 41 | red: 1 of 4 tests failed |
 | 68 | `unit/program-detail-model.test.ts` | the word for no rest day changed | `src/program-list/program-detail-model.ts` line 69 | red: 1 of 3 tests failed |
@@ -95,3 +95,7 @@ Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of
 | 87 | `integration/test-length.test.ts` | an equality turned round | `core/src/engine/state-refresh.ts` line 101 | red: 4 of 8 tests failed |
 | 88 | `integration/run-session-class.test.ts` | a null turned a class | `core/src/engine/state-progress.ts` line 154 | red: 1 of 13 tests failed |
 | 89 | `integration/swaps.test.ts` | a not dropped | `src/deck/deck-swaps.ts` line 59 | red: 2 of 9 tests failed |
+| 90 | `integration/native-live-bar.test.ts` | a both turned either | `src/run-recorder/live-run.ts` line 206 | red: 3 of 17 tests failed |
+| 91 | `integration/native-profile.test.ts` | an equality turned round | `src/bugs/bugs-writes.ts` line 46 | red: 3 of 5 tests failed |
+| 92 | `integration/native-watch-import.test.ts` | a check turned round | `src/watch-import/watch-writes.ts` line 64 | red: 34 of 46 tests failed |
+| 93 | `integration/native-watch-setup.test.ts` | a both turned either | `src/watch-import/watch-setup-model.ts` line 181 | red: 3 of 8 tests failed |

@@ -6,9 +6,17 @@
 // the same numbers typed into the hand log on a second copy of the same phone leave every stored key equal, but for
 // the one field the recorder adds: the run's file id.
 //
-// Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
+// Every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch-page.ts';
+//
+// Frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the page stored and showed at every step is
+// in tests/snapshots/walks/integration-native-recording-screen.json, and this file runs the Expo app alone against it
+// (support/walk-tape.ts). It starts from both apps launched on one set of keys (support/native-deck-swap.ts both); the
+// page's half is support/native-run-day-page.ts with support/native-launch-page.ts, booted only under
+// UPDATE_WALKS=page, where every comparison is made live against the page as before and the record is written; from
+// the record each launch the page made is replayed where it fell. The day a walk picks from the page's own program is
+// the record's, and is read again on the beta's grid.
+process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { type Cfg, runLogFields } from '@ia/core';
@@ -26,13 +34,12 @@ import { DAY_NAME, dayGuard, recordingView } from '../../frontends/native/src/ru
 import { type RecordAfter, type RecordingDeps, recordingSave } from '../../frontends/native/src/run-recorder/recording-rules.ts';
 import type { GpsLine } from '../../frontends/native/src/run-recorder/run-recorder-model.ts';
 import { runLine } from '../../frontends/native/src/this-week/week-view-model.ts';
-import { fixtures } from '../support/app.ts';
-import { DAYS7 } from '../support/native-deck-page.ts';
-import { both } from '../support/native-deck-swap-page.ts';
+import { fixtures } from '../support/core-engine.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { Phone, at, firstWeek } from '../support/stored-state.ts';
+import { both } from '../support/native-deck-swap.ts';
+import { sameLaunch } from '../support/native-launch.ts';
+import { walkTape } from '../support/walk-tape.ts';
 
-process.env['TZ'] = 'America/New_York';
 const CREATED = '2026-08-29T09:00:00';
 const MILE = 1609.344;
 const NOW = Date.UTC(2026, 10, 30, 15, 0, 0);
@@ -40,20 +47,24 @@ const RUN = 'run-1764514800000';
 
 type Day = { rest?: boolean; cardio?: (CardioDay & { dose?: { k?: string; cap?: number; tgt?: number } | null }) | null };
 
+
+const T = walkTape('integration/native-recording-screen');
+T.on('launch', (what: string) => sameLaunch(T, null, null, what));
+// The page's half: its test phones, only while the record is made.
+const PAGE = T.fromPage ? await import('../support/native-run-day-page.ts') : null;
+if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+
 /** A phone on the first day of `cfg`'s program whose run `want` picks, the beta's own store and grid over its keys. */
 function onRun(cfg: Cfg, want: (c: NonNullable<Day['cardio']>) => boolean) {
-  const P = new Phone().launch(CREATED);
-  P.generate(cfg);
-  const { start } = firstWeek(P, CREATED);
-  for (let w = 1; w <= P.prog.totalWeeks; w++) for (const d of DAYS7) {
-    const day = P.day(w, d as never) as Day | null;
-    if (!day || day.rest || !day.cardio || String(day.cardio.type).toLowerCase() !== 'run' || !want(day.cardio)) continue;
-    P.launch(at(start, 7 * (w - 1) + DAYS7.indexOf(d)));
-    const { store, grid } = both(P);
-    const cardio = (grid.weeks[w]![d] as unknown as Day).cardio!;
-    return { store, grid, week: w, d, cardio, s: { store, prog: grid, week: w, dayKey: d } as Session };
-  }
-  throw new Error('no such run');
+  const isRun = (day: Day | null | undefined): boolean => !!day && !day.rest && !!day.cardio && String(day.cardio.type).toLowerCase() === 'run' && want(day.cardio);
+  const found = PAGE ? PAGE.firstDay(cfg, CREATED, (day: Day | null) => isRun(day)) : null;
+  const at = T.input('the run\'s day, as the page\'s program holds it', () => (found ? found.at : null));
+  if (!at) throw new Error('no such run');
+  const { store, grid } = both(T, PAGE, found ? found.phone : null);
+  const w = at.week, d = at.d;
+  const day = grid.weeks[w]![d] as unknown as Day;
+  assert.ok(isRun(day), 'the beta\'s grid holds that run on the day the page picked');
+  return { store, grid, week: w, d, cardio: day.cardio!, s: { store, prog: grid, week: w, dayKey: d } as Session };
 }
 
 /** A second copy of the phone: the same keys in a store of its own, the same grid. */

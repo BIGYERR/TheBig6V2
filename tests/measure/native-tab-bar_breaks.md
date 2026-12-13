@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-tab-bar_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-tab-bar.test.ts`, `unit/native-profile.test.ts`, `unit/native-live-bar.test.ts`, `unit/native-look.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 185 tests and all pass.
+- The fast files, run on each break: `unit/native-tab-bar.test.ts`, `unit/native-profile.test.ts`, `unit/native-live-bar.test.ts`, `unit/native-look.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 180 tests and all pass.
 - The bar writes no key, so there is no sweep.
 
 | # | File | The rule broken | Files red | Tests red | Which |

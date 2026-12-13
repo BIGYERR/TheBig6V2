@@ -8,9 +8,17 @@
 // And the same numbers typed into the hand log, or the rest sheet, on a second copy of the same phone leave every
 // stored key equal but the import's own.
 //
-// Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
+// Every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch-page.ts';
+//
+// Frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the page stored and showed at every step is
+// in tests/snapshots/walks/integration-native-watch-import.json, and this file runs the Expo app alone against it
+// (support/walk-tape.ts). It starts from both apps launched on one set of keys (support/native-deck-swap.ts both); the
+// page's half is support/native-run-day-page.ts with support/native-launch-page.ts, booted only under
+// UPDATE_WALKS=page, where every comparison is made live against the page as before and the record is written; from
+// the record each launch the page made is replayed where it fell. The day a walk picks from the page's own program is
+// the record's, and is read again on the beta's grid.
+process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { type Cfg, type WatchRun, gpsSummary, parseRecording } from '@ia/core';
@@ -32,13 +40,12 @@ import { WATCH_TOAST, allowWatch, programFor, readOnce, tellOf, watchReader } fr
 import { WATCH_KEY, type WatchRecord, connectWatch, readWatch, watchShows } from '../../frontends/native/src/watch-import/watch-store.ts';
 import { type ImportProgram, dayOnDate, freshRuns, importRuns, phoneIdsFor } from '../../frontends/native/src/watch-import/watch-writes.ts';
 import { watchBlock } from '../../frontends/native/src/watch-import/your-watch-model.ts';
-import { fixtures } from '../support/app.ts';
-import { DAYS7 } from '../support/native-deck-page.ts';
-import { both } from '../support/native-deck-swap-page.ts';
+import { fixtures } from '../support/core-engine.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { Phone, at, firstWeek } from '../support/stored-state.ts';
+import { both } from '../support/native-deck-swap.ts';
+import { sameLaunch } from '../support/native-launch.ts';
+import { walkTape } from '../support/walk-tape.ts';
 
-process.env['TZ'] = 'America/New_York';
 const CREATED = '2026-08-29T09:00:00';
 const MILE = 1609.344;
 const RUN = 'run-1764514800000';
@@ -49,6 +56,19 @@ type Dose = { k?: string; key?: string; cap?: number; tgt?: number };
 type Day = { rest?: boolean; title?: string; cardio?: (CardioDay & { dose?: Dose | null }) | null; sections?: { items?: unknown[] }[] };
 type Prog = ImportProgram & DeckProgram;
 
+const T = walkTape('integration/native-watch-import');
+T.on('launch', (what: string) => sameLaunch(T, null, null, what));
+// The page's half: its test phones, only while the record is made.
+const PAGE = T.fromPage ? await import('../support/native-run-day-page.ts') : null;
+if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+
+const pad = (n: number): string => String(n).padStart(2, '0');
+/** `iso` plus `days`, at `hh:mm`, as a local date and time (support/stored-state.ts at, which goes with the page). */
+function at(iso: string, days: number, time = '18:00'): string {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  const x = new Date(y, m - 1, d + days);
+  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}T${time}:00`;
+}
 /** The phone's own instant of a local date and time. */
 const local = (date: string, hh: number, mm = 0): number => { const [y, m, d] = date.split('-').map(Number); return new Date(y!, m! - 1, d!, hh, mm, 0, 0).getTime(); };
 
@@ -57,20 +77,16 @@ const local = (date: string, hh: number, mm = 0): number => { const [y, m, d] = 
  * watch connected that day. The day's date is counted here on the calendar, from the Monday of the program's start.
  */
 function onDay(cfg: Cfg, want: (day: Day) => boolean) {
-  const P = new Phone().launch(CREATED);
-  P.generate(cfg);
-  const { start } = firstWeek(P, CREATED);
-  for (let w = 1; w <= P.prog.totalWeeks; w++) for (const d of DAYS7) {
-    const day = P.day(w, d as never) as Day | null;
-    const n = 7 * (w - 1) + DAYS7.indexOf(d), date = at(start, n).slice(0, 10);
-    if (!day || !want(day) || date < String(P.prog.startDate || '')) continue;
-    P.launch(at(start, n));
-    const { store, grid } = both(P);
-    connectWatch(store, date);
-    const prog = grid as unknown as Prog;
-    return { store, prog, week: w, d, date, now: local(date, 20), day: prog.weeks[w]![d] as Day, s: { store, prog: grid, week: w, dayKey: d } as Session };
-  }
-  throw new Error('no such day');
+  const found = PAGE ? PAGE.firstDay(cfg, CREATED, (day: Day | null, _w, _d, date, startDate) => !!day && want(day) && date >= startDate) : null;
+  const picked = T.input('the day, as the page\'s program holds it', () => (found ? found.at : null));
+  if (!picked) throw new Error('no such day');
+  const { store, grid } = both(T, PAGE, found ? found.phone : null);
+  const w = picked.week, d = picked.d, date = picked.date;
+  connectWatch(store, date);
+  const prog = grid as unknown as Prog;
+  const day = prog.weeks[w]![d] as Day;
+  assert.ok(day && want(day) && date >= String(prog.startDate || ''), 'the beta\'s grid holds that day on the date the page picked');
+  return { store, prog, week: w, d, date, now: local(date, 20), day, s: { store, prog: grid, week: w, dayKey: d } as Session };
 }
 
 const runDay = (want: (c: NonNullable<Day['cardio']>) => boolean) => (day: Day): boolean => !day.rest && !!day.cardio && String(day.cardio.type).toLowerCase() === 'run' && want(day.cardio);

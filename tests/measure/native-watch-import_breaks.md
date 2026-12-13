@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/watch-import.test.ts`, `unit/native-watch-import.test.ts`, `integration/native-watch-import.test.ts`, `unit/native-shell.test.ts`, `unit/native-run-recorder.test.ts`, `unit/native-testflight.test.ts`. Unbroken, they hold 237 tests and all pass.
+- The fast files, run on each break: `unit/watch-import.test.ts`, `unit/native-watch-import.test.ts`, `integration/native-watch-import.test.ts`, `unit/native-shell.test.ts`, `unit/native-run-recorder.test.ts`, `unit/native-testflight.test.ts`. Unbroken, they hold 230 tests and all pass.
 - The import has no sweep: a run card is written through the hand log's own writer and a rest day as the rest sheet writes it, which the session sheet's, the cardio sheet's and the rest sheet's lists hold.
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -51,7 +51,7 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 42 | `import.ts` | every app's workouts are read | **2** | 3 | integration/native-watch-import 2, unit/watch-import 1 |
 | 43 | `import.ts` | the app's name is matched by its case | **1** | 1 | unit/watch-import 1 |
 | 44 | `import.ts` | the app's name is matched with its spaces | **1** | 1 | unit/watch-import 1 |
-| 45 | `import.ts` | a run from before the day connected is read | **2** | 2 | integration/native-watch-import 1, unit/watch-import 1 |
+| 45 | `import.ts` | a run from before the day connected is read | **2** | 2 | unit/watch-import 1, integration/native-watch-import 1 |
 | 46 | `import.ts` | a run on the day connected is not read | **2** | 38 | integration/native-watch-import 36, unit/watch-import 2 |
 | 47 | `import.ts` | the watch read by default is another | **3** | 39 | integration/native-watch-import 37, unit/native-watch-import 1, unit/watch-import 1 |
 | 48 | `watch-store.ts` | the key is another | **1** | 1 | unit/native-watch-import 1 |
@@ -80,12 +80,12 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 71 | `watch-store.ts` | the watch app is not stored | **1** | 1 | unit/native-watch-import 1 |
 | 72 | `watch-store.ts` | a later answer moves the day connected | **2** | 2 | integration/native-watch-import 1, unit/native-watch-import 1 |
 | 73 | `watch-store.ts` | the day connected is not stored | **2** | 40 | integration/native-watch-import 39, unit/native-watch-import 1 |
-| 74 | `watch-store.ts` | an import of another kind counts as the day's | **2** | 3 | integration/native-watch-import 1, unit/native-watch-import 2 |
+| 74 | `watch-store.ts` | an import of another kind counts as the day's | **2** | 3 | unit/native-watch-import 2, integration/native-watch-import 1 |
 | 75 | `watch-store.ts` | an import of another program counts as the day's | **1** | 1 | unit/native-watch-import 1 |
 | 76 | `watch-store.ts` | an import of another week counts as the day's | **1** | 1 | unit/native-watch-import 1 |
 | 77 | `watch-store.ts` | an import of another day counts as the day's | **1** | 2 | unit/native-watch-import 2 |
 | 78 | `watch-store.ts` | the oldest import of a day is the one read | **1** | 1 | unit/native-watch-import 1 |
-| 79 | `watch-store.ts` | the miles are not compared | **2** | 7 | unit/native-watch-import 4, integration/native-watch-import 3 |
+| 79 | `watch-store.ts` | the miles are not compared | **2** | 7 | integration/native-watch-import 3, unit/native-watch-import 4 |
 | 80 | `watch-store.ts` | the pace is not compared | **2** | 4 | integration/native-watch-import 3, unit/native-watch-import 1 |
 | 81 | `watch-store.ts` | the minutes are not compared | **2** | 3 | integration/native-watch-import 2, unit/native-watch-import 1 |
 | 82 | `watch-store.ts` | the reps are not compared | **1** | 2 | unit/native-watch-import 2 |
@@ -112,8 +112,8 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 103 | `watch-rules.ts` | a rest record with a time alone is none | **1** | 2 | unit/native-watch-import 2 |
 | 104 | `watch-rules.ts` | a rest record with a distance alone is none | **1** | 1 | unit/native-watch-import 1 |
 | 105 | `watch-rules.ts` | a rest day reads its walk as its run | **2** | 3 | integration/native-watch-import 1, unit/native-watch-import 2 |
-| 106 | `watch-rules.ts` | a rest day holding a run is written over | **2** | 2 | unit/native-watch-import 1, integration/native-watch-import 1 |
-| 107 | `watch-rules.ts` | a rest day holding the watch's own run is not added to | **2** | 2 | unit/native-watch-import 1, integration/native-watch-import 1 |
+| 106 | `watch-rules.ts` | a rest day holding a run is written over | **2** | 2 | integration/native-watch-import 1, unit/native-watch-import 1 |
+| 107 | `watch-rules.ts` | a rest day holding the watch's own run is not added to | **2** | 2 | integration/native-watch-import 1, unit/native-watch-import 1 |
 | 108 | `watch-rules.ts` | a rest day adds to a card's import | **1** | 1 | unit/native-watch-import 1 |
 | 109 | `watch-rules.ts` | a rest day adds to a record edited since | **1** | 1 | unit/native-watch-import 1 |
 | 110 | `watch-rules.ts` | a rest day's second run replaces the first | **2** | 2 | integration/native-watch-import 1, unit/native-watch-import 1 |
@@ -145,7 +145,7 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 136 | `watch-rules.ts` | an entry with no file id is taken for a recording | **1** | 1 | unit/native-watch-import 1 |
 | 137 | `watch-rules.ts` | a recording edited since is written over | **2** | 3 | integration/native-watch-import 2, unit/native-watch-import 1 |
 | 138 | `watch-rules.ts` | a typed run is written over, after the watch's and the phone's | **2** | 10 | integration/native-watch-import 6, unit/native-watch-import 4 |
-| 139 | `watch-rules.ts` | a typed run is named as skipped | **2** | 10 | integration/native-watch-import 6, unit/native-watch-import 4 |
+| 139 | `watch-rules.ts` | a typed run is named as skipped | **2** | 10 | unit/native-watch-import 4, integration/native-watch-import 6 |
 | 140 | `watch-rules.ts` | a card's fields are the run's own, not the sum | **2** | 2 | integration/native-watch-import 1, unit/native-watch-import 1 |
 | 141 | `watch-rules.ts` | a card's fields ignore the dose | **2** | 20 | integration/native-watch-import 16, unit/native-watch-import 4 |
 | 142 | `watch-rules.ts` | a card's record keeps the run's own seconds | **2** | 2 | integration/native-watch-import 1, unit/native-watch-import 1 |
@@ -228,7 +228,7 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 219 | `watch-read.ts` | a read asks from the day connected every time | **2** | 3 | integration/native-watch-import 1, unit/native-watch-import 2 |
 | 220 | `watch-read.ts` | the window is counted from the instant, not its midnight | **2** | 3 | integration/native-watch-import 1, unit/native-watch-import 2 |
 | 221 | `watch-read.ts` | the window is counted in days of milliseconds | **1** | 1 | unit/native-watch-import 1 |
-| 222 | `watch-read.ts` | the day connected is read a month late | **2** | 5 | integration/native-watch-import 4, unit/native-watch-import 1 |
+| 222 | `watch-read.ts` | the day connected is read a month late | **2** | 5 | unit/native-watch-import 1, integration/native-watch-import 4 |
 | 223 | `watch-read.ts` | a file that fails to read stops the read | **1** | 1 | integration/native-watch-import 1 |
 | 224 | `watch-read.ts` | a recording's totals are changed over | **1** | 1 | integration/native-watch-import 1 |
 | 225 | `watch-read.ts` | the active program is taken to be the one in hand | **1** | 1 | integration/native-watch-import 1 |
@@ -360,7 +360,7 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 351 | `YourWatch.tsx` | where a run went is not drawn | **1** | 1 | unit/native-watch-import 1 |
 | 352 | `YourWatch.tsx` | the block draws no button | **1** | 1 | unit/native-watch-import 1 |
 | 353 | `YourWatch.tsx` | the block reads no setup from the shell | **1** | 1 | unit/native-watch-import 1 |
-| 354 | `YourWatch.tsx` | the block's button is drawn as chosen | **1** | 1 | unit/native-watch-import 1 |
+| 354 | `YourWatch.tsx` | the block's button is drawn as an outline, not in ink | **1** | 1 | unit/native-watch-import 1 |
 | 355 | `FromWatch.tsx` | the line shows on every done run | **1** | 1 | unit/native-watch-import 1 |
 | 356 | `FromWatch.tsx` | the line never shows | **1** | 1 | unit/native-watch-import 1 |
 | 357 | `FromWatch.tsx` | the line asks the shell about another day | **1** | 1 | unit/native-watch-import 1 |
@@ -369,8 +369,8 @@ Written by `node tests/measure/native-watch-import_breaks.mjs` (read-only here; 
 | 360 | `FromWatch.tsx` | the line draws other words | **1** | 1 | unit/native-watch-import 1 |
 | 361 | `record-writes.ts` | Save writes the recording over the watch's numbers | **2** | 4 | integration/native-watch-import 3, unit/native-watch-import 1 |
 | 362 | `record-writes.ts` | Save keeps whatever the entry held | **2** | 6 | integration/native-watch-import 5, unit/native-watch-import 1 |
-| 363 | `record-writes.ts` | Save reads the watch's import of another week | **2** | 4 | integration/native-watch-import 3, unit/native-watch-import 1 |
-| 364 | `record-writes.ts` | Save reads the watch's import against no entry | **2** | 4 | unit/native-watch-import 1, integration/native-watch-import 3 |
+| 363 | `record-writes.ts` | Save reads the watch's import of another week | **2** | 4 | unit/native-watch-import 1, integration/native-watch-import 3 |
+| 364 | `record-writes.ts` | Save reads the watch's import against no entry | **2** | 4 | integration/native-watch-import 3, unit/native-watch-import 1 |
 | 365 | `app.config.js` | the read string is another | **1** | 1 | unit/native-watch-import 1 |
 | 366 | `app.config.js` | the write string is left out, which App Store Connect refuses | **1** | 1 | unit/native-watch-import 1 |
 | 367 | `app.config.js` | the write string is left to the plugin | **1** | 1 | unit/native-watch-import 1 |

@@ -7,8 +7,8 @@ Written by `node tests/measure/native-watch-setup_breaks.mjs` (read-only here; e
 
 | # | File | The rule broken | Files red | Tests red | Which |
 |---|---|---|---|---|---|
-| 1 | `watch-setup-model.ts` | the tap path names the product, not the app Health lists | **1** | 4 | unit/native-watch-setup 4 |
-| 2 | `watch-setup-model.ts` | the tap path names a fixed app | **1** | 4 | unit/native-watch-setup 4 |
+| 1 | `watch-setup-model.ts` | the tap path names the beta, not the app Health lists (D347) | **1** | 4 | unit/native-watch-setup 4 |
+| 2 | `watch-setup-model.ts` | the tap path names a fixed app | **1** | 1 | unit/native-watch-setup 1 |
 | 3 | `watch-setup-model.ts` | the tap path skips Privacy | **1** | 4 | unit/native-watch-setup 4 |
 | 4 | `watch-setup-model.ts` | the watch is named another | **2** | 10 | integration/native-watch-setup 1, unit/native-watch-setup 9 |
 | 5 | `watch-setup-model.ts` | the watch is read under another app's name | **1** | 2 | unit/native-watch-setup 2 |
@@ -144,7 +144,7 @@ Written by `node tests/measure/native-watch-setup_breaks.mjs` (read-only here; e
 | 135 | `watch-check.ts` | every app's runs count as the watch's | **2** | 5 | integration/native-watch-setup 3, unit/native-watch-setup 2 |
 | 136 | `watch-check.ts` | the check counts COROS whatever the store reads | **2** | 2 | integration/native-watch-setup 1, unit/native-watch-setup 1 |
 | 137 | `watch-check.ts` | the check counts by the name letter for letter | **1** | 1 | unit/native-watch-setup 1 |
-| 138 | `watch-check.ts` | the check cuts the count at a day | **2** | 4 | unit/native-watch-setup 1, integration/native-watch-setup 3 |
+| 138 | `watch-check.ts` | the check cuts the count at a day | **2** | 4 | integration/native-watch-setup 3, unit/native-watch-setup 1 |
 | 139 | `watch-check.ts` | the check counts one more | **2** | 5 | integration/native-watch-setup 3, unit/native-watch-setup 2 |
 | 140 | `watch-check.ts` | the entries are asked though a run came back | **1** | 1 | unit/native-watch-setup 1 |
 | 141 | `watch-check.ts` | only the watch's runs say Health is open | **2** | 3 | integration/native-watch-setup 1, unit/native-watch-setup 2 |
@@ -160,7 +160,7 @@ Written by `node tests/measure/native-watch-setup_breaks.mjs` (read-only here; e
 | 151 | `health-bridge.ts` | moved says yes with none handed back | **1** | 1 | unit/native-watch-setup 1 |
 | 152 | `health-bridge.ts` | moved says no with one handed back | **1** | 1 | unit/native-watch-setup 1 |
 | 153 | `health-bridge.ts` | a throw reads as an entry | **1** | 1 | unit/native-watch-setup 1 |
-| 154 | `watch-store.ts` | the hide is kept under the import's key | **2** | 4 | unit/native-watch-setup 1, integration/native-watch-setup 3 |
+| 154 | `watch-store.ts` | the hide is kept under the import's key | **2** | 4 | integration/native-watch-setup 3, unit/native-watch-setup 1 |
 | 155 | `watch-store.ts` | the hide is kept under a key no backup carries | **2** | 3 | integration/native-watch-setup 2, unit/native-watch-setup 1 |
 | 156 | `watch-store.ts` | the hide writes another mark | **2** | 3 | integration/native-watch-setup 2, unit/native-watch-setup 1 |
 | 157 | `watch-store.ts` | the hide writes the import's key | **2** | 3 | integration/native-watch-setup 2, unit/native-watch-setup 1 |
@@ -173,7 +173,7 @@ Written by `node tests/measure/native-watch-setup_breaks.mjs` (read-only here; e
 | 164 | `your-watch-model.ts` | the line counts one more | **2** | 2 | integration/native-watch-setup 1, unit/native-watch-setup 1 |
 | 165 | `your-watch-model.ts` | runs listed hide the count | **1** | 1 | unit/native-watch-setup 1 |
 | 166 | `your-watch-model.ts` | the count is never said | **2** | 2 | integration/native-watch-setup 1, unit/native-watch-setup 1 |
-| 167 | `your-watch-model.ts` | the counted line does not say when | **3** | 4 | integration/native-watch-setup 1, unit/native-watch-import 1, unit/native-watch-setup 2 |
+| 167 | `your-watch-model.ts` | the counted line does not say when | **3** | 4 | unit/native-watch-import 1, unit/native-watch-setup 2, integration/native-watch-setup 1 |
 | 168 | `your-watch-model.ts` | the counted line says runs for one | **1** | 2 | unit/native-watch-setup 2 |
 | 169 | `your-watch-model.ts` | the button after reads View | **3** | 6 | integration/native-watch-setup 1, unit/native-watch-import 2, unit/native-watch-setup 3 |
 | 170 | `setup-context.ts` | with no shell the card is not hidden | **1** | 1 | unit/native-watch-setup 1 |

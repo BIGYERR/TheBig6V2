@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. In the copy: `frontends/app`, `dist-github-pages`, `index.html`, `tests/harness.js` removed, and no page built before the run.
 
-156 files. 156 green, 0 red. 2476 tests ran (2474 passed, 0 failed, 2 skipped).
+164 files. 164 green, 0 red. 2708 tests ran (2706 passed, 0 failed, 2 skipped).
 
 | File | Plan | Tests that ran | With the old app gone |
 |---|---|---|---|
@@ -30,14 +30,20 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `integration/native-deck-logging.test.ts` | FROZEN | 6 | green |
 | `integration/native-deck-swap.test.ts` | FROZEN | 4 | green |
 | `integration/native-deck.test.ts` | FROZEN | 4 | green |
+| `integration/native-live-bar.test.ts` | FROZEN | 17 | green |
 | `integration/native-pop-ups.test.ts` | FROZEN | 3 | green |
+| `integration/native-profile.test.ts` | FROZEN | 5 | green |
 | `integration/native-program-list.test.ts` | FROZEN | 13 | green |
 | `integration/native-progress.test.ts` | FROZEN | 8 | green |
 | `integration/native-random-workout.test.ts` | FROZEN | 5 | green |
+| `integration/native-recording-screen.test.ts` | FROZEN | 13 | green |
 | `integration/native-rest-sheet.test.ts` | FROZEN | 6 | green |
 | `integration/native-session-sheet.test.ts` | FROZEN | 7 | green |
 | `integration/native-store.test.ts` | FROZEN | 4 | green |
 | `integration/native-this-week.test.ts` | FROZEN | 30 | green |
+| `integration/native-watch-import.test.ts` | FROZEN | 46 | green |
+| `integration/native-watch-setup.test.ts` | FROZEN | 8 | green |
+| `integration/native-wizard.test.ts` | FROZEN | 12 | green |
 | `integration/pace-clock.test.ts` | SPLIT | 19 | green |
 | `integration/power-block.test.ts` | RE-POINTED | 8 | green |
 | `integration/program-output.test.ts` | RE-POINTED | 5 | green |
@@ -80,6 +86,7 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `sweeps/native-rest-sheet.test.ts` | FROZEN | 11 | green |
 | `sweeps/native-session-sheet.test.ts` | FROZEN | 2 | green |
 | `sweeps/native-this-week.test.ts` | FROZEN | 5 | green |
+| `sweeps/native-wizard.test.ts` | FROZEN | 46 | green |
 | `sweeps/pace-clock.test.ts` | RE-POINTED | 10 | green |
 | `sweeps/program-output.test.ts` | RE-POINTED | 1 | green |
 | `sweeps/program-shape.test.ts` | RE-POINTED | 3 | green |
@@ -133,13 +140,14 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `unit/native-random-workout.test.ts` | EXPO OWN | 35 | green |
 | `unit/native-recording-screen.test.ts` | EXPO OWN | 66 | green |
 | `unit/native-rest-sheet.test.ts` | EXPO OWN | 66 | green |
-| `unit/native-run-recorder.test.ts` | EXPO OWN | 40 | green |
+| `unit/native-run-recorder.test.ts` | EXPO OWN | 50 | green |
 | `unit/native-session-sheet.test.ts` | EXPO OWN | 89 | green |
 | `unit/native-shell.test.ts` | EXPO OWN | 30 | green |
 | `unit/native-tab-bar.test.ts` | EXPO OWN | 59 | green |
 | `unit/native-this-week.test.ts` | EXPO OWN | 47 | green |
 | `unit/native-watch-import.test.ts` | EXPO OWN | 52 | green |
 | `unit/native-watch-setup.test.ts` | EXPO OWN | 41 | green |
+| `unit/native-wizard.test.ts` | EXPO OWN | 75 | green |
 | `unit/pop-up-model.test.ts` | CARRIED | 4 | green |
 | `unit/program-chips-model.test.ts` | CARRIED | 4 | green |
 | `unit/program-detail-model.test.ts` | CARRIED | 3 | green |

@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-profile_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-profile.test.ts`, `integration/native-profile.test.ts`, `unit/native-bugs-tab.test.ts`, `unit/native-watch-import.test.ts`, `unit/native-this-week.test.ts`, `unit/native-program-list.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 261 tests and all pass.
+- The fast files, run on each break: `unit/native-profile.test.ts`, `integration/native-profile.test.ts`, `unit/native-bugs-tab.test.ts`, `unit/native-watch-import.test.ts`, `unit/native-this-week.test.ts`, `unit/native-program-list.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 255 tests and all pass.
 - The page has no sweep: it writes no key of its own, and the start's one write (a pointer that leads to no program, cleared) is held by these files and by the Bugs tab's list.
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -13,7 +13,7 @@ Written by `node tests/measure/native-profile_breaks.mjs` (read-only here; each 
 | 4 | `bugs-screen.ts` | the report's label is the old title | **1** | 1 | unit/native-profile 1 |
 | 5 | `bugs-screen.ts` | the group's label reads Testing | **1** | 1 | unit/native-profile 1 |
 | 6 | `bugs-screen.ts` | the Bugs words hold a title again | **2** | 2 | unit/native-bugs-tab 1, unit/native-profile 1 |
-| 7 | `bugs-screen.ts` | a cold start with no program opens this tab | **3** | 9 | unit/native-bugs-tab 2, unit/native-profile 3, integration/native-profile 4 |
+| 7 | `bugs-screen.ts` | a cold start with no program opens this tab | **3** | 9 | integration/native-profile 4, unit/native-bugs-tab 2, unit/native-profile 3 |
 | 8 | `bugs-screen.ts` | a start after a load with no program opens this tab | **3** | 9 | integration/native-profile 4, unit/native-bugs-tab 2, unit/native-profile 3 |
 | 9 | `bugs-screen.ts` | every start opens Programs | **3** | 7 | integration/native-profile 3, unit/native-bugs-tab 2, unit/native-profile 2 |
 | 10 | `bugs-screen.ts` | every start opens This Week | **3** | 9 | integration/native-profile 4, unit/native-bugs-tab 2, unit/native-profile 3 |
@@ -21,7 +21,7 @@ Written by `node tests/measure/native-profile_breaks.mjs` (read-only here; each 
 | 12 | `bugs-screen.ts` | the first tab's read clears the pointer itself | **2** | 3 | unit/native-bugs-tab 1, unit/native-profile 2 |
 | 13 | `week-screen.ts` | a failed plan change is flagged in Bugs | **4** | 4 | integration/native-profile 1, unit/native-profile 1, unit/native-program-list 1, unit/native-this-week 1 |
 | 14 | `week-screen.ts` | a failed plan change is flagged in Settings | **4** | 4 | integration/native-profile 1, unit/native-profile 1, unit/native-program-list 1, unit/native-this-week 1 |
-| 15 | `list-screen.ts` | the list's report says today's page's words | **3** | 3 | unit/native-profile 1, unit/native-program-list 1, integration/native-profile 1 |
+| 15 | `list-screen.ts` | the list's report says today's page's words | **3** | 3 | integration/native-profile 1, unit/native-profile 1, unit/native-program-list 1 |
 | 16 | `list-screen.ts` | the list's report says a failed plan change twice | **3** | 3 | integration/native-profile 1, unit/native-profile 1, unit/native-program-list 1 |
 | 17 | `marks.tsx` | the person's head is smaller than the icon set's | **1** | 1 | unit/native-profile 1 |
 | 18 | `marks.tsx` | the person has no shoulders | **1** | 1 | unit/native-profile 1 |

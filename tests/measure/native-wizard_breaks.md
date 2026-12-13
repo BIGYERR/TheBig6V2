@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-wizard.test.ts`, `integration/native-wizard.test.ts`, `unit/native-program-list.test.ts`, `unit/native-change-sheet.test.ts`, `unit/native-look.test.ts`. Unbroken, they hold 236 tests and all pass.
+- The fast files, run on each break: `unit/native-wizard.test.ts`, `integration/native-wizard.test.ts`, `unit/native-program-list.test.ts`, `unit/native-change-sheet.test.ts`, `unit/native-look.test.ts`. Unbroken, they hold 225 tests and all pass.
 - The sweep, run only on a break the fast files let through: `sweeps/native-wizard.test.ts` (46 tests, all passing unbroken).
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -31,11 +31,11 @@ Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each b
 | 22 | `wizard-readers.ts` | the lifting advisory's words | **1** | 1 | unit/native-wizard 1 |
 | 23 | `wizard-readers.ts` | the cardio advisory fires at its own number | **1** | 5 | sweeps/native-wizard 5 (the sweep was run) |
 | 24 | `wizard-readers.ts` | the cardio advisory's words | **1** | 1 | unit/native-wizard 1 |
-| 25 | `wizard-readers.ts` | the interval advisory asks for two days | **1** | 2 | sweeps/native-wizard 2 (the sweep was run) |
+| 25 | `wizard-readers.ts` | the interval advisory asks for two days | **1** | 1 | sweeps/native-wizard 1 (the sweep was run) |
 | 26 | `wizard-readers.ts` | the interval advisory for any goal | **1** | 1 | unit/native-wizard 1 |
 | 27 | `wizard-readers.ts` | the interval advisory reads two sports as one | **1** | 1 | unit/native-wizard 1 |
 | 28 | `wizard-readers.ts` | the interval advisory's fixes are swapped | **1** | 1 | unit/native-wizard 1 |
-| 29 | `wizard-readers.ts` | the interval advisory says 1 running days | **1** | 2 | sweeps/native-wizard 2 (the sweep was run) |
+| 29 | `wizard-readers.ts` | the interval advisory says 1 running days | **1** | 1 | sweeps/native-wizard 1 (the sweep was run) |
 | 30 | `wizard-readers.ts` | the interval advisory's icon size | **1** | 1 | unit/native-wizard 1 |
 | 31 | `wizard-readers.ts` | the floor is two | **2** | 4 | integration/native-wizard 1, unit/native-wizard 3 |
 | 32 | `wizard-readers.ts` | the floor is the lowest of the goals' | **2** | 5 | integration/native-wizard 2, unit/native-wizard 3 |
@@ -50,13 +50,13 @@ Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each b
 | 41 | `wizard-readers.ts` | a moved start is not said | **2** | 3 | integration/native-wizard 2, unit/native-wizard 1 |
 | 42 | `wizard-readers.ts` | a moved start's words | **2** | 3 | integration/native-wizard 2, unit/native-wizard 1 |
 | 43 | `wizard-readers.ts` | a short week is not said | **2** | 9 | integration/native-wizard 7, unit/native-wizard 2 |
-| 44 | `wizard-readers.ts` | a short week's days are a day late | **2** | 9 | unit/native-wizard 2, integration/native-wizard 7 |
+| 44 | `wizard-readers.ts` | a short week's days are a day late | **2** | 9 | integration/native-wizard 7, unit/native-wizard 2 |
 | 45 | `wizard-readers.ts` | a short week of one day is listed as several | **2** | 4 | integration/native-wizard 2, unit/native-wizard 2 |
 | 46 | `wizard-readers.ts` | a short week's last day joins with a comma | **2** | 7 | integration/native-wizard 6, unit/native-wizard 1 |
 | 47 | `wizard-readers.ts` | a short week's full week starts this Monday | **2** | 9 | integration/native-wizard 7, unit/native-wizard 2 |
 | 48 | `wizard-readers.ts` | a whole week's words | **2** | 3 | integration/native-wizard 1, unit/native-wizard 2 |
 | 49 | `wizard-readers.ts` | the summary's start set by a race says nothing of it | **2** | 5 | integration/native-wizard 3, unit/native-wizard 2 |
-| 50 | `wizard-readers.ts` | the summary's start never says short first week | **2** | 11 | integration/native-wizard 7, unit/native-wizard 4 |
+| 50 | `wizard-readers.ts` | the summary's start never says short first week | **2** | 11 | unit/native-wizard 4, integration/native-wizard 7 |
 | 51 | `wizard-readers.ts` | the summary's start has no year | **2** | 11 | integration/native-wizard 7, unit/native-wizard 4 |
 | 52 | `wizard-readers.ts` | a race plan is not counted back on the hybrid path | **1** | 1 | unit/native-wizard 1 |
 | 53 | `wizard-readers.ts` | a race plan is counted back on the strength path too | **1** | 1 | unit/native-wizard 1 |
@@ -92,9 +92,9 @@ Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each b
 | 83 | `wizard-readers.ts` | a lift only program is four weeks | **2** | 3 | integration/native-wizard 1, unit/native-wizard 2 |
 | 84 | `wizard-readers.ts` | the name step's length forgets the test week | **2** | 3 | integration/native-wizard 2, unit/native-wizard 1 |
 | 85 | `wizard-readers.ts` | the default name counts the stored programs alone | **2** | 7 | integration/native-wizard 6, unit/native-wizard 1 |
-| 86 | `wizard-readers.ts` | a draft with no name stays unnamed | **2** | 7 | unit/native-wizard 1, integration/native-wizard 6 |
-| 87 | `wizard-readers.ts` | the default name carries the focus's id | **2** | 7 | unit/native-wizard 1, integration/native-wizard 6 |
-| 88 | `wizard-readers.ts` | a draft with no start stays without one | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
+| 86 | `wizard-readers.ts` | a draft with no name stays unnamed | **2** | 7 | integration/native-wizard 6, unit/native-wizard 1 |
+| 87 | `wizard-readers.ts` | the default name carries the focus's id | **2** | 7 | integration/native-wizard 6, unit/native-wizard 1 |
+| 88 | `wizard-readers.ts` | a draft with no start stays without one | **2** | 2 | unit/native-wizard 1, integration/native-wizard 1 |
 | 89 | `wizard-readers.ts` | the cardio row's Lift only | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
 | 90 | `wizard-readers.ts` | the cardio row joins sports with a comma | **1** | 3 | integration/native-wizard 3 |
 | 91 | `wizard-readers.ts` | the cardio row leaves the goal out | **2** | 7 | integration/native-wizard 6, unit/native-wizard 1 |
@@ -114,9 +114,9 @@ Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each b
 | 105 | `wizard-screen.ts` | Back does not skip the cardio goals on the strength path | **2** | 3 | integration/native-wizard 2, unit/native-wizard 1 |
 | 106 | `wizard-screen.ts` | Continue does not skip the cardio goals on the strength path | **2** | 3 | integration/native-wizard 2, unit/native-wizard 1 |
 | 107 | `wizard-screen.ts` | Continue walks past the last step | **2** | 10 | integration/native-wizard 8, unit/native-wizard 2 |
-| 108 | `wizard-screen.ts` | the hybrid path skips the cardio goals too | **2** | 6 | integration/native-wizard 5, unit/native-wizard 1 |
+| 108 | `wizard-screen.ts` | the hybrid path skips the cardio goals too | **2** | 6 | unit/native-wizard 1, integration/native-wizard 5 |
 | 109 | `wizard-screen.ts` | a unit writes nothing | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
-| 110 | `wizard-screen.ts` | a training day rests below the floor | **2** | 3 | unit/native-wizard 2, integration/native-wizard 1 |
+| 110 | `wizard-screen.ts` | a training day rests below the floor | **2** | 3 | integration/native-wizard 1, unit/native-wizard 2 |
 | 111 | `wizard-screen.ts` | the floor's toast carries a lock | **2** | 3 | integration/native-wizard 1, unit/native-wizard 2 |
 | 112 | `wizard-screen.ts` | a resting day at the floor stays resting | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
 | 113 | `wizard-screen.ts` | a resting day does not come back | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
@@ -145,14 +145,14 @@ Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each b
 | 136 | `wizard-screen.ts` | a line keeps its tags as words | **1** | 1 | unit/native-wizard 1 |
 | 137 | `wizard-screen.ts` | the words after the last run are dropped | **1** | 2 | unit/native-wizard 2 |
 | 138 | `wizard-screen.ts` | the cardio goals do not prepare the draft | **2** | 12 | integration/native-wizard 9, unit/native-wizard 3 |
-| 139 | `cardio-goal-model.ts` | the goal the draft holds is not marked | **2** | 9 | integration/native-wizard 7, unit/native-wizard 2 |
+| 139 | `cardio-goal-model.ts` | the goal the draft holds is not marked | **2** | 8 | integration/native-wizard 7, unit/native-wizard 1 |
 | 140 | `wizard-screen.ts` | the hybrid path lists the taper goals | **2** | 6 | integration/native-wizard 5, unit/native-wizard 1 |
-| 141 | `cardio-goal-model.ts` | every sport is drawn shut | **2** | 19 | integration/native-wizard 10, unit/native-wizard 9 |
+| 141 | `cardio-goal-model.ts` | every sport is drawn shut | **2** | 18 | integration/native-wizard 10, unit/native-wizard 8 |
 | 142 | `wizard-screen.ts` | the equipment step draws the paths | **1** | 11 | integration/native-wizard 11 |
 | 143 | `wizard-screen.ts` | the lifting step reads no path's focuses | **1** | 9 | integration/native-wizard 9 |
 | 144 | `wizard-screen.ts` | the rest days' floor is always three | **1** | 2 | unit/native-wizard 2 |
 | 145 | `wizard-screen.ts` | the rest days are handed no advisories | **1** | 1 | unit/native-wizard 1 |
-| 146 | `wizard-screen.ts` | the bar counts every path as seven steps | **2** | 13 | integration/native-wizard 12, unit/native-wizard 1 |
+| 146 | `wizard-screen.ts` | the bar counts every path as seven steps | **2** | 13 | unit/native-wizard 1, integration/native-wizard 12 |
 | 147 | `wizard-screen.ts` | a path step's line loses its mark | **2** | 13 | integration/native-wizard 12, unit/native-wizard 1 |
 | 148 | `wizard-screen.ts` | the experience's label | **1** | 11 | integration/native-wizard 11 |
 | 149 | `wizard-screen.ts` | the equipment's line | **1** | 11 | integration/native-wizard 11 |
@@ -219,8 +219,8 @@ Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each b
 | 210 | `generating-figure.ts` | the second spark flies the other way | **1** | 1 | unit/native-wizard 1 |
 | 211 | `generating-figure.ts` | the ease is not the page's | **1** | 2 | unit/native-wizard 2 |
 | 212 | `generating-figure.ts` | a value jumps to its next key | **1** | 1 | unit/native-wizard 1 |
-| 213 | `wizard-model.ts` | wizard-model.ts is not today's: the count is spaced | **2** | 14 | integration/native-wizard 12, unit/native-wizard 2 |
-| 214 | `cardio-goal-model.ts` | cardio-goal-model.ts is not today's: no race date is written | **2** | 12 | integration/native-wizard 9, unit/native-wizard 3 |
+| 213 | `wizard-model.ts` | wizard-model.ts is not today's: the count is spaced | **2** | 13 | integration/native-wizard 12, unit/native-wizard 1 |
+| 214 | `cardio-goal-model.ts` | cardio-goal-model.ts is not today's: no race date is written | **2** | 11 | integration/native-wizard 9, unit/native-wizard 2 |
 | 215 | `Wizard.tsx` | Back's words are not drawn | **1** | 1 | unit/native-wizard 1 |
 | 216 | `Wizard.tsx` | the bar does not fill | **1** | 1 | unit/native-wizard 1 |
 | 217 | `Wizard.tsx` | the count is not drawn | **1** | 1 | unit/native-wizard 1 |
@@ -433,17 +433,17 @@ Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each b
 | 424 | `wizard-screen.ts` | a goal picked over another drops its baseline | **2** | 5 | integration/native-wizard 4, unit/native-wizard 1 |
 | 425 | `wizard-screen.ts` | a goal is named by its id | **2** | 7 | integration/native-wizard 6, unit/native-wizard 1 |
 | 426 | `wizard-screen.ts` | the pace unit is written as the swim's | **2** | 4 | integration/native-wizard 3, unit/native-wizard 1 |
-| 427 | `wizard-screen.ts` | the swim unit is written as the pace's | **2** | 3 | unit/native-wizard 1, integration/native-wizard 2 |
+| 427 | `wizard-screen.ts` | the swim unit is written as the pace's | **2** | 3 | integration/native-wizard 2, unit/native-wizard 1 |
 | 428 | `wizard-screen.ts` | the seed's mile keeps sixty seconds | **1** | 1 | unit/native-wizard 1 |
 | 429 | `wizard-screen.ts` | the seed's mile is marked as entered | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
 | 430 | `wizard-screen.ts` | the seed's baseline is always in miles | **1** | 1 | unit/native-wizard 1 |
 | 431 | `wizard-screen.ts` | Use this data does not mark the seed applied | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
 | 432 | `wizard-screen.ts` | Start fresh does not turn the seed down | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
-| 433 | `wizard-screen.ts` | Just building fitness keeps the race date | **2** | 5 | integration/native-wizard 4, unit/native-wizard 1 |
+| 433 | `wizard-screen.ts` | Just building fitness keeps the race date | **2** | 5 | unit/native-wizard 1, integration/native-wizard 4 |
 | 434 | `wizard-screen.ts` | Just building fitness keeps the weeks | **1** | 1 | unit/native-wizard 1 |
 | 435 | `wizard-screen.ts` | I have a race date sets today over a date picked | **1** | 1 | unit/native-wizard 1 |
 | 436 | `wizard-screen.ts` | the shorter plan's toast loses its check | **2** | 3 | integration/native-wizard 2, unit/native-wizard 1 |
-| 437 | `wizard-screen.ts` | the shorter plan keeps the longer one's name | **2** | 3 | unit/native-wizard 1, integration/native-wizard 2 |
+| 437 | `wizard-screen.ts` | the shorter plan keeps the longer one's name | **2** | 3 | integration/native-wizard 2, unit/native-wizard 1 |
 | 438 | `wizard-screen.ts` | a target's seconds are not padded | **2** | 5 | integration/native-wizard 4, unit/native-wizard 1 |
 | 439 | `wizard-screen.ts` | a swim target does not write its m:ss | **2** | 4 | integration/native-wizard 3, unit/native-wizard 1 |
 | 440 | `wizard-screen.ts` | a swim target repaints nothing | **2** | 5 | integration/native-wizard 3, unit/native-wizard 2 |
@@ -456,7 +456,7 @@ Written by `node tests/measure/native-wizard_breaks.mjs` (read-only here; each b
 | 447 | `wizard-screen.ts` | a baseline is stored with no unit | **2** | 6 | integration/native-wizard 5, unit/native-wizard 1 |
 | 448 | `wizard-screen.ts` | a typed bike or swim baseline repaints the length line | **1** | 1 | integration/native-wizard 1 |
 | 449 | `wizard-screen.ts` | a run baseline repaints nothing | **1** | 2 | integration/native-wizard 2 |
-| 450 | `wizard-screen.ts` | a picked race day is not held by the field | **2** | 6 | unit/native-wizard 1, integration/native-wizard 5 |
+| 450 | `wizard-screen.ts` | a picked race day is not held by the field | **2** | 6 | integration/native-wizard 5, unit/native-wizard 1 |
 | 451 | `wizard-screen.ts` | a blank from the race date's field is not written | **2** | 2 | integration/native-wizard 1, unit/native-wizard 1 |
 | 452 | `wizard-screen.ts` | a framed line's reach sentence is not cut out | **1** | 1 | unit/native-wizard 1 |
 | 453 | `wizard-screen.ts` | the red line is read as a card | **1** | 1 | unit/native-wizard 1 |

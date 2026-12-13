@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-recording-screen_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-recording-screen.test.ts`, `integration/native-recording-screen.test.ts`, `unit/gps-recording.test.ts`, `unit/native-run-recorder.test.ts`, `unit/native-shell.test.ts`, `unit/native-session-sheet.test.ts`, `unit/native-pop-ups.test.ts`, `integration/program-shape.test.ts`. Unbroken, they hold 344 tests and all pass.
+- The fast files, run on each break: `unit/native-recording-screen.test.ts`, `integration/native-recording-screen.test.ts`, `unit/gps-recording.test.ts`, `unit/native-run-recorder.test.ts`, `unit/native-shell.test.ts`, `unit/native-session-sheet.test.ts`, `unit/native-pop-ups.test.ts`, `integration/program-shape.test.ts`. Unbroken, they hold 330 tests and all pass.
 - The screen has no sweep: Save to the day is one write, held against the hand log's on real programs in the integration file.
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -20,7 +20,7 @@ Written by `node tests/measure/native-recording-screen_breaks.mjs` (read-only he
 | 11 | `run-log.ts` | a dose by reps of time is not by reps | **2** | 3 | unit/gps-recording 2, unit/native-recording-screen 1 |
 | 12 | `run-log.ts` | a dose by reps of distance is not by reps | **3** | 6 | integration/native-recording-screen 1, unit/gps-recording 2, unit/native-recording-screen 3 |
 | 13 | `run-log.ts` | a run with no dose is not saved | **3** | 6 | integration/native-recording-screen 1, unit/gps-recording 4, unit/native-recording-screen 1 |
-| 14 | `run-log.ts` | a run by reps is saved | **3** | 3 | integration/native-recording-screen 1, unit/gps-recording 1, unit/native-recording-screen 1 |
+| 14 | `run-log.ts` | a run by reps is saved | **3** | 3 | unit/gps-recording 1, unit/native-recording-screen 1, integration/native-recording-screen 1 |
 | 15 | `run-log.ts` | the fields are made for a run by reps | **2** | 2 | unit/gps-recording 1, integration/native-recording-screen 1 |
 | 16 | `run-log.ts` | the moving time is not counted in whole seconds | **1** | 2 | unit/gps-recording 2 |
 | 17 | `run-log.ts` | the moving time is cut to whole seconds | **1** | 2 | unit/gps-recording 2 |
