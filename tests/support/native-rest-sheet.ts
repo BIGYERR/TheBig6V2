@@ -34,9 +34,9 @@ import { type RestTap, applyRestCardio, applyRestMove, clearRestCardio } from '.
 import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
 import { readDayLogs } from '@ia/core/engine/state-day-log.ts';
 import { readCompleted } from '@ia/core/engine/state-day-status.ts';
-import { cardioTally, TwoCards } from './native-cardio-sheet.ts';
-import { iso } from './native-deck-swap.ts';
-import { sheetTally } from './native-session-sheet.ts';
+import { cardioTally, TwoCards } from './native-cardio-sheet-page.ts';
+import { iso } from './native-deck-swap-page.ts';
+import { sheetTally } from './native-session-sheet-page.ts';
 import { launchNow, nativeView, pageView } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { DAYS, Phone, at, mondayOf } from './stored-state.ts';

@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. In the copy: `frontends/app`, `dist-github-pages`, `index.html`, `tests/harness.js` removed, and no page built before the run.
 
-132 files. 132 green, 0 red. 2326 tests ran (2324 passed, 0 failed, 2 skipped).
+144 files. 144 green, 0 red. 2363 tests ran (2361 passed, 0 failed, 2 skipped).
 
 | File | Plan | Tests that ran | With the old app gone |
 |---|---|---|---|
@@ -24,6 +24,12 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `integration/leg-lift-placement.test.ts` | RE-POINTED | 12 | green |
 | `integration/long-run-day.test.ts` | RE-POINTED | 12 | green |
 | `integration/mile-anchor.test.ts` | SPLIT | 14 | green |
+| `integration/native-cardio-sheet.test.ts` | FROZEN | 3 | green |
+| `integration/native-deck-logging.test.ts` | FROZEN | 6 | green |
+| `integration/native-deck-swap.test.ts` | FROZEN | 4 | green |
+| `integration/native-deck.test.ts` | FROZEN | 4 | green |
+| `integration/native-pop-ups.test.ts` | FROZEN | 3 | green |
+| `integration/native-session-sheet.test.ts` | FROZEN | 7 | green |
 | `integration/native-store.test.ts` | FROZEN | 4 | green |
 | `integration/native-this-week.test.ts` | FROZEN | 30 | green |
 | `integration/pace-clock.test.ts` | SPLIT | 19 | green |
@@ -55,6 +61,12 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `sweeps/leg-lift-placement.test.ts` | RE-POINTED | 5 | green |
 | `sweeps/long-run-day.test.ts` | RE-POINTED | 5 | green |
 | `sweeps/mile-anchor.test.ts` | RE-POINTED | 12 | green |
+| `sweeps/native-cardio-sheet.test.ts` | FROZEN | 1 | green |
+| `sweeps/native-deck-logging.test.ts` | FROZEN | 1 | green |
+| `sweeps/native-deck-swap.test.ts` | FROZEN | 1 | green |
+| `sweeps/native-deck.test.ts` | FROZEN | 1 | green |
+| `sweeps/native-pop-ups.test.ts` | FROZEN | 1 | green |
+| `sweeps/native-session-sheet.test.ts` | FROZEN | 2 | green |
 | `sweeps/native-this-week.test.ts` | FROZEN | 5 | green |
 | `sweeps/pace-clock.test.ts` | RE-POINTED | 10 | green |
 | `sweeps/program-output.test.ts` | RE-POINTED | 1 | green |
@@ -110,7 +122,7 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `unit/native-recording-screen.test.ts` | EXPO OWN | 66 | green |
 | `unit/native-rest-sheet.test.ts` | EXPO OWN | 65 | green |
 | `unit/native-run-recorder.test.ts` | EXPO OWN | 40 | green |
-| `unit/native-session-sheet.test.ts` | EXPO OWN | 87 | green |
+| `unit/native-session-sheet.test.ts` | EXPO OWN | 89 | green |
 | `unit/native-shell.test.ts` | EXPO OWN | 30 | green |
 | `unit/native-tab-bar.test.ts` | EXPO OWN | 59 | green |
 | `unit/native-this-week.test.ts` | EXPO OWN | 47 | green |
@@ -132,7 +144,7 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `unit/stored-state.test.ts` | SPLIT | 97 | green |
 | `unit/swap-nudge-model.test.ts` | CARRIED | 2 | green |
 | `unit/swap-sheet-model.test.ts` | CARRIED | 6 | green |
-| `unit/walk-tape.test.ts` | NEW | 25 | green |
+| `unit/walk-tape.test.ts` | NEW | 26 | green |
 | `unit/watch-import.test.ts` | KEEP | 24 | green |
 | `unit/week-strip-model.test.ts` | CARRIED | 11 | green |
 | `unit/week-view-model.test.ts` | CARRIED | 11 | green |

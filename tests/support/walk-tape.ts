@@ -417,11 +417,14 @@ export class Tape {
     if (!c.rollIn) c.rollIn = { left: e[1] as number, n: e[1] as number, want: '', hash: createHash('sha256'), first: '' };
     if (--c.rollIn.left <= 0) { c.rollIn = null; c.at++; }
   }
-  /** From the record: every step with a handler that the record holds next, replayed now. */
-  pump(): void {
+  /**
+   * From the record: every step with a handler that the record holds next, replayed now; or, given `limit`, the
+   * first that many of them (the one launch a walk makes itself, where the page's next launches follow it).
+   */
+  pump(limit = Infinity): void {
     if (this.mode === 'page') return;
     const c = this.open();
-    for (;;) {
+    for (let n = 0; n < limit; n++) {
       if (c.rollIn) return;
       const e = c.old![c.at];
       if (!e || e[0] !== 'mark') return;

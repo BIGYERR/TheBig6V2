@@ -1314,8 +1314,10 @@ Each with the session's pick first.
     stand on the page, 2,158,053 comparisons whose values are 6.8 GB written out, so a record holds a digest for
     what is compared and the value only for what a walk starts from (`tests/measure/walkers-freeze_measure.md`,
     `tests/support/walk-tape.ts`). Slice 1 froze this week's launch walk, its sweep and the store, recorded the
-    stored state's golden walks and split 15 unit files; the deck's family, the sheets and lists, and the wizard
-    with the five small walks follow, each landing on its own (the handoff's section 12 has the order).
+    stored state's golden walks and split 15 unit files. Slice 2 (2026-12-13) froze the deck's family: the deck,
+    the pop-ups, the deck's logging, its swaps, the session sheet and the cardio sheet, six helpers cut in two and
+    twelve walk files (15 FROZEN, 21 still on the page). The sheets and lists, and the wizard with the five small
+    walks, follow, each landing on its own (the handoff's section 12 has the order).
 
 ---
 

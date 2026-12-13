@@ -21,7 +21,7 @@ import { answerOf, checklist, inviteShows } from '../../frontends/native/src/wat
 import { WATCH_INVITE_KEY, WATCH_KEY, hideInvite, inviteHidden, readWatch } from '../../frontends/native/src/watch-import/watch-store.ts';
 import { watchBlock } from '../../frontends/native/src/watch-import/your-watch-model.ts';
 import { fixtures } from '../support/app.ts';
-import { both } from '../support/native-deck-swap.ts';
+import { both } from '../support/native-deck-swap-page.ts';
 import { Phone } from '../support/stored-state.ts';
 
 process.env['TZ'] = 'America/New_York';

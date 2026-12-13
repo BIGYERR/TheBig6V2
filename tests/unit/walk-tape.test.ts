@@ -251,6 +251,30 @@ describe('the steps the page drove', () => {
     assert.deepStrictEqual(c, a);
     assert.deepStrictEqual(d, b);
   });
+  test('a walk that makes one launch itself replays that one alone, and the launches that follow it where they fell', () => {
+    const dir = fresh(), at = { name: 'two launches running' };
+    // The walk's own launch, then one the page's history makes before the next thing the walk starts from.
+    const walk = (T: Tape, seen: string[]): void => {
+      T.on<string>('launch', (what) => { seen.push(what); T.same('the launch', what, () => what); });
+      const launch = (what: string): void => { T.mark('launch', what); seen.push(what); T.same('the launch', what, () => what); };
+      T.same('a step', 1, () => 1);
+      if (T.fromPage) launch('the walk\'s own');
+      T.pump(1);
+      seen.push('counted');
+      if (T.fromPage) launch('the history\'s');
+      seen.push('asked ' + T.input('what the walk starts from next', () => 7));
+      T.endSection(true);
+    };
+    const a: string[] = [], b: string[] = [];
+    const T = tape(dir, 'page', at);
+    walk(T, a);
+    T.close();
+    const R = tape(dir, 'replay', at);
+    walk(R, b);
+    R.close();
+    assert.deepStrictEqual(a, ['the walk\'s own', 'counted', 'the history\'s', 'asked 7']);
+    assert.deepStrictEqual(b, a);
+  });
   test('only the page marks a step, and under the page the record is not asked for one', () => {
     const dir = fresh(), at = { name: 't' };
     const T = tape(dir, 'page', at);

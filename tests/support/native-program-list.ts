@@ -23,7 +23,7 @@ import {
 } from '../../frontends/native/src/program-list/list-screen.ts';
 import { type Outcome, archiveProgram, commitGoalChange, commitMileChange, deleteProgram, renameProgram, setActive } from '../../frontends/native/src/program-list/list-writes.ts';
 import type { ScreenProgram } from '../../frontends/native/src/this-week/week-screen.ts';
-import { iso } from './native-deck-swap.ts';
+import { iso } from './native-deck-swap-page.ts';
 import { launchNow } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { Phone } from './stored-state.ts';

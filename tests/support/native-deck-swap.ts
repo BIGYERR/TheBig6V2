@@ -1,7 +1,10 @@
-// The Expo deck's swap sheet against today's (tests/integration/native-deck-swap.test.ts and the sweep of that name;
-// MIGRATION.md phase 3, the deck's third session). It stands on support/native-deck-logging.ts, whose two decks make
-// each tap on today's page and on the beta and hold the stores, the fields, the cards and the toasts equal after it.
+// The Expo deck's swap sheet, held to the old page's (tests/integration/native-deck-swap.test.ts and the sweep of that
+// name; MIGRATION.md phase 3, the deck's third session). The walkers' freeze (MIGRATION.md section 6, decision 28):
+// it stands on support/native-deck-logging.ts, whose two decks make each tap on the beta and hold its store, fields,
+// cards and toasts to what the page stored, drew and said, on the walk's tape (support/walk-tape.ts).
 //
+//   both         both apps launched on one set of keys: the walk's start, which the frozen walks of the deck, the
+//                sheets and the pop-ups all take.
 //   everySheet   every move that offers a swap, on every day of the live grid: the beta's sheet (deck-swaps.ts
 //                swapSheetOf) is today's (the Angular sheet's open() over the page), whole. Reads only.
 //   swapDay      one day worked through its deck on both apps with swaps among the logging: a sheet opened on every
@@ -10,24 +13,35 @@
 //                one pick at a time or all the way, a lift left swapped, the same pair picked three times running
 //                (the nudge comes due on both, and is answered on both), then Call it.
 //
-// The expected value of every comparison is today's page, on purpose: the page stays the reference until the
-// cutover. The hand-typed values are in tests/unit/native-deck-swap.test.ts.
+// The page's half is support/native-deck-swap-page.ts, driven only under UPDATE_WALKS=page. The hand-typed values
+// are in tests/unit/native-deck-swap.test.ts.
 import assert from 'node:assert/strict';
-import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { type DeckProgram, dayCards, movesOf } from '../../frontends/native/src/deck/deck-screen.ts';
 import { type SwapOpen, swapSheetOf } from '../../frontends/native/src/deck/deck-swaps.ts';
-import { DAYS7 } from './native-deck.ts';
-import { type Tally, TwoDecks, held, pageSheet } from './native-deck-logging.ts';
 import type { PopSession } from '../../frontends/native/src/pop-up/pop-ups.ts';
-import { pops, sameReminder, seedBoth } from './native-pop-ups.ts';
 import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
-import { launchNow } from './native-this-week-page.ts';
+import { DAYS7 } from './native-deck.ts';
+import { type DeckLoggingPage, type Tally, type Two, TwoDecks, held } from './native-deck-logging.ts';
+import { sameReminder, seedBoth } from './native-pop-ups.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import { Phone } from './stored-state.ts';
+import type { PagePhone, Tape } from './walk-tape.ts';
 
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const pad = (n: number): string => String(n).padStart(2, '0');
 export const iso = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+/** The page's half, as these walks call it (support/native-deck-swap-page.ts; null when the walk runs from its record). */
+export interface DeckSwapPage extends DeckLoggingPage {
+  /** A second phone launched on the first one's keys at its instant (today's page), its pop-ups recorded from here on. */
+  secondPhone(P: any): any;
+  /** That phone launched again at another instant, on what the walk left. */
+  relaunch(Q: any, atMs: number): void;
+  /** The week the page has in view, and its training days. */
+  weekInView(Q: any): number;
+  trainingDays(Q: any, week: number): string[];
+  /** Today's swap sheet for one lift of a day (the Angular sheet's open() over the page). */
+  swapSheetOnPage(Q: any, week: number, dayKey: string, secIdx: number, itemIdx: number): unknown;
+}
 
 let launched = 0;
 /**
@@ -37,25 +51,42 @@ let launched = 0;
  * the engine built (D291; a copy hid that the engine once shared some of them between days and builds). Then the
  * launch's reminder, which today's raises 600 ms in: the same pop-up on both, or none, left unanswered, and the
  * stores equal after it (support/native-pop-ups.ts answers one, over whole programs).
+ *
+ * `P` is the page's first phone, null from the record: the keys, the instant and the launch's place among the file's
+ * launches (which seeds the pop-up's line) are then the record's.
  */
-export function both(P: Phone): { Q: Phone; store: StateStore; grid: DeckProgram } {
-  const pre = P.dump();
-  const Q = new Phone();
-  for (const [k, v] of Object.entries(pre)) Q.damage(k, v);
-  Q.launch(iso(launchNow(P)));
+export function both<PG extends DeckSwapPage>(T: Tape, PAGE: PG | null, P: PagePhone | null): Two<PG> {
+  const pre = T.inputStore('the keys both apps launch on', () => P!.dump());
+  const Q: PagePhone | null = PAGE ? PAGE.secondPhone(P) : null;
+  const now = T.input('the instant both apps launch at', () => Q!.ev('Date.now()') as number);
   const store = sqliteTestStore();
   for (const [k, v] of Object.entries(pre)) store.set(k, v);
-  const grid = liveProgram(store, launchNow(Q).getTime(), { overlay: () => {}, freeze: () => {}, rebuild: () => {} }) as unknown as DeckProgram;
+  const grid = liveProgram(store, now, { overlay: () => {}, freeze: () => {}, rebuild: () => {} }) as unknown as DeckProgram;
   assert.ok(grid, 'the store holds an active program');
-  assert.deepStrictEqual(held(store), Q.dump(), 'after its own launch the beta holds the keys today\'s launch left');
-  pops(Q);
-  sameReminder(Q, { store, prog: grid } as unknown as PopSession, seedBoth(Q, (++launched * 69069 + 1) % 4294967296), null, 'the launch both apps made');
-  return { Q, store, grid };
+  T.sameStore('after its own launch the beta holds the keys today\'s launch left', held(store), () => Q!.dump());
+  const X = { T, PAGE, P: Q };
+  const nth = T.input('the launch\'s place among the file\'s', () => ++launched);
+  sameReminder(X, { store, prog: grid } as unknown as PopSession, new Date(now), seedBoth(X, (nth * 69069 + 1) % 4294967296), null, 'the launch both apps made');
+  return { T, PAGE, P: Q, store, grid, now };
+}
+
+/** The week the page has in view after the launch both apps made, and its training days. */
+export function weekInView(B: Two<DeckSwapPage>): { week: number; days: string[] } {
+  return B.T.input('the week in view and its training days', () => { const week = B.PAGE!.weekInView(B.P); return { week, days: B.PAGE!.trainingDays(B.P, week) }; });
+}
+/**
+ * The next morning, both launch on what the day's work left. Under the page the phone is launched, and its launch is
+ * compared as every launch is (support/native-launch.ts); from the record that launch is replayed here.
+ */
+export function nextMorning(B: Two<DeckSwapPage>): void {
+  if (B.PAGE) B.PAGE.relaunch(B.P, B.now + 86400000);
+  // That one launch alone: the launches the page's history makes next follow it on the tape.
+  B.T.pump(1);
 }
 
 /** Every swap sheet of every day of the live grid, the beta's against today's. Returns how many it compared. */
-export function everySheet(P: Phone, store: StateStore, grid: DeckProgram, T: Tally, what: string): number {
-  const now = launchNow(P).getTime();
+export function everySheet(B: Two<DeckSwapPage>, T: Tally, what: string): number {
+  const { store, grid, now } = B;
   const before = held(store);
   let seen = 0;
   for (const w of Object.keys(grid.weeks).map(Number).sort((a, b) => a - b)) for (const d of DAYS7) {
@@ -63,9 +94,9 @@ export function everySheet(P: Phone, store: StateStore, grid: DeckProgram, T: Ta
     if (!day || day.rest || !Array.isArray(day.sections) || !day.sections.length) continue;
     for (const x of movesOf(dayCards(store, grid, w, d, now))) {
       if (!x.swap) continue;
-      const page = pageSheet(P, w, d, x.swap.secIdx, x.swap.itemIdx);
-      const beta = swapSheetOf(grid, w, d, x.swap.secIdx, x.swap.itemIdx);
-      assert.deepStrictEqual(beta ? plain(beta.view) : null, page, what + ', week ' + w + ', ' + d + ': the swap sheet of ' + x.name);
+      const sw = x.swap;
+      const beta = swapSheetOf(grid, w, d, sw.secIdx, sw.itemIdx);
+      B.T.same(what + ', week ' + w + ', ' + d + ': the swap sheet of ' + x.name, beta ? plain(beta.view) : null, () => B.PAGE!.swapSheetOnPage(B.P, w, d, sw.secIdx, sw.itemIdx));
       assert.ok(beta, what + ', week ' + w + ', ' + d + ': a move that offers a swap has a sheet');
       seen++;
       T.sheets++;
@@ -84,8 +115,8 @@ const rowsOf = (sh: SwapOpen): string[] => [...sh.view.sameJob, ...sh.view.other
  * One day worked through its deck on both apps, with swaps among the logging. The taps are chosen from what the day
  * holds and from `n`, so each kind falls on some card across a week. False where no deck opens.
  */
-export function swapDay(P: Phone, store: StateStore, grid: DeckProgram, week: number, dayKey: string, n: number, T: Tally, mark = true): boolean {
-  const D = new TwoDecks(P, store, grid, week, dayKey, T, 'week ' + week + ', ' + dayKey);
+export function swapDay(B: Two, week: number, dayKey: string, n: number, T: Tally, mark = true): boolean {
+  const D = new TwoDecks(B, week, dayKey, T, 'week ' + week + ', ' + dayKey);
   if (!D.open()) return false;
   const keys = D.view.cards.map((c) => c.key);
   /** The move standing at one place of the day, as the deck draws it now. */
