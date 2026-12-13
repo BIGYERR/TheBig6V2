@@ -10,6 +10,9 @@
 //   tests/support/app.ts, app-copy.ts        the VM boot of the page and its patched copies (tests/harness.js)
 //   tests/support/engine-modules.ts          the engine read from the page's source folder
 //   frontends/app/                           the Angular app, the legacy script, the page's build
+// A frozen walk (the walkers' freeze, tests/support/walk-tape.ts) names its page half on lines that begin their
+// condition with `T.fromPage`: `const PAGE = T.fromPage ? await import('...') : null;`. Those imports run only under
+// UPDATE_WALKS=page, while the record is made, so they are not counted: with the record in hand the file reaches nothing.
 // A file that reaches none of them runs with the page's folder gone. The delete step (MIGRATION.md phase 5) may
 // remove a file that reaches one only when the ledger names what stands in for it.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -36,7 +39,12 @@ function runtimeImports(text) {
   }
   // An import for its effects alone (`import './stored-state.test.ts';`): a test file that runs another's tests.
   for (const d of text.matchAll(/(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g)) out.push(d[1]);
-  for (const d of text.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)) out.push(d[1]);
+  for (const d of text.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+    // The page half of a frozen walk: its line says T.fromPage before the import (see the head).
+    const line = text.slice(text.lastIndexOf('\n', d.index) + 1, d.index);
+    if (/\bT\.fromPage\b/.test(line)) continue;
+    out.push(d[1]);
+  }
   for (const d of text.matchAll(/\brequire\(\s*['"]([^'"]+)['"]\s*\)/g)) out.push(d[1]);
   return out;
 }

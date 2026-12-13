@@ -3,15 +3,15 @@
 // life), and at each of its five stretches every training day of the week in view is worked through its deck on both
 // apps, the stores, the fields and the toasts held equal after every tap (support/native-deck-logging.ts). Every
 // launch a phone makes here is a launch of the beta's seam too (support/native-launch.ts).
-import '../support/native-launch.ts';
+import '../support/native-launch-page.ts';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import type { Cfg } from '@ia/core';
 import { tally, workDay } from '../support/native-deck-logging.ts';
 import { both } from '../support/native-deck-swap.ts';
-import { launches } from '../support/native-launch.ts';
-import { launchNow } from '../support/native-this-week.ts';
+import { launches } from '../support/native-launch-page.ts';
+import { launchNow } from '../support/native-this-week-page.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { life, training } from '../support/stored-state.ts';
 

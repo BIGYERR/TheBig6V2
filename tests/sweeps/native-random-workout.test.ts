@@ -6,7 +6,7 @@
 // sheet and the toasts held equal after every tap, and each Complete raising the same pop-up on both
 // (support/native-random-workout.ts). On each program's third week every workout of See All is shown on both.
 // Every launch a phone makes here is a launch of the beta's seam too (support/native-launch.ts).
-import '../support/native-launch.ts';
+import '../support/native-launch-page.ts';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';

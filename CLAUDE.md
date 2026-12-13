@@ -298,6 +298,16 @@ issued D265 before the ruling was written, and it shipped as D266.
   60-second check never runs them. Every golden file it turns red is classified against the ruling, regenerated under it
   and named in its blast radius, in the same commit. v0.250.0 regenerated the two program output files, and CI then
   failed on two sweep censuses D260 also moved.
+- **Walk records** (the walkers' freeze, Post-v1.1.0; `MIGRATION.md` section 6, decision 28). A frozen walk
+  (`tests/integration/native-<feature>.test.ts` and its sweep, plan FROZEN in the test ledger) runs the Expo app alone
+  against `tests/snapshots/walks/<folder>-<feature>.json` (a sweep's is `.json.br`; the keys a walk starts from are in
+  `.values.br`): what the old page showed at every step, recorded once through `tests/support/walk-tape.ts`. Regenerate
+  one only when a ruling moves what the app shows: `cd tests && UPDATE_WALKS=1 npx vitest run <the whole file>`, then
+  review the git diff and the changes the run prints. The expectations are pinned again from the Expo app and the
+  inputs are kept. `UPDATE_WALKS=page` records from the old page, with every comparison made live, and ends with the
+  page. A record is never edited by hand (each test's entries carry a seal) and never regenerated to turn a red walk
+  green without a ruling. `IA_WALK_TRACE=<file>`, with `IA_WALK_SHOW=<words of a label>`, writes each comparison's
+  digest and the value asked for: run on two commits, the two files are the difference.
 
 ## Proof for new work (Mario, Post-v0.239.1)
 - **CI is the gate.** The unit and integration tests and the type check run in the 60-second check and in CI on every

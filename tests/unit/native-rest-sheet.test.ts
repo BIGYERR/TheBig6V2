@@ -12,7 +12,7 @@ import { describe, test } from 'vitest';
 import { type StateStore, memoryStore } from '@ia/core/engine/state-store.ts';
 import { REPO } from '../support/core-engine.ts';
 import type { NudgeOffer } from '../../frontends/native/src/mile-nudge/mile-nudge-model.ts';
-import { NUDGE_DELAY_MS, afterLog, answer, update } from '../../frontends/native/src/mile-nudge/nudge-screen.ts';
+import { afterLog, answer, update } from '../../frontends/native/src/mile-nudge/nudge-screen.ts';
 import {
   type CardioView, type MoveView, REST_TOASTS, type RestDraft, type RestLogs, type RestProgram, cardioView, dayRegion, faceInput, moveView, openRest, pickSession,
   pickType, restDayEligible, restIsRec, restJogEligible, restMoveCandidates, restMoveCollisions, restNum, restSame, restSeed, restView, tapRpe, toCardio,
@@ -21,7 +21,6 @@ import { applyRestCardio, applyRestMove, clearRestCardio, readRestMoves } from '
 
 process.env['TZ'] = 'America/New_York';
 const NATIVE = join(REPO, 'frontends/native/src');
-const TODAY = join(REPO, 'frontends/app/src/app/screens');
 const read = (f: string): string => readFileSync(join(NATIVE, f), 'utf8');
 const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 const J = JSON.stringify;
@@ -38,18 +37,6 @@ const prog = (over: Record<string, unknown> = {}, cfg: Record<string, unknown> =
 const THU = new Date(2026, 8, 3, 8, 0, 0);
 const draft = (over: Partial<RestDraft> = {}): RestDraft => ({ w: 1, day: 'tue', view: 'cardio', pick: null, type: 'run', mins: '', dist: '', rpe: null, armed: false, ...over });
 const stored = (s: StateStore, k: string): unknown => JSON.parse(s.get(k) || 'null');
-
-describe('native rest sheet: the nudge\'s model is today\'s file', () => {
-  test('mile-nudge-model.ts in frontends/native is frontends/app\'s, byte for byte', () => {
-    const today = readFileSync(join(TODAY, 'mile-nudge', 'mile-nudge-model.ts'));
-    assert.ok(today.length > 1000, 'today\'s file was read');
-    assert.ok(today.equals(readFileSync(join(NATIVE, 'mile-nudge', 'mile-nudge-model.ts'))));
-  });
-  test('the wait before the sheet rises is today\'s 700 ms', () => {
-    assert.equal(NUDGE_DELAY_MS, 700);
-    assert.match(readFileSync(join(TODAY, 'mile-nudge', 'mile-nudge.ts'), 'utf8'), /export const NUDGE_DELAY_MS = 700;/);
-  });
-});
 
 describe('native rest sheet: where the sheet opens', () => {
   test('a rest day opens once its date has come: Tuesday and today, not Saturday, not next week', () => {
@@ -524,9 +511,5 @@ describe('native rest sheet: the screens\' wiring', () => {
     assert.equal(nudge.split('onPress=').length - 1, 2, 'the scrim takes no press');
     assert.match(app, /\{nudge && <MileNudge palette=\{p\} text=\{nudgeText\(nudge\.offer\)\} calm=\{calm\}/);
     assert.match(nudge, /if \(calm\) return;\s*Animated\.timing\(scrim, \{ toValue: 1, duration: 240,[^\n]*\n\s*Animated\.timing\(rise, \{ toValue: 0, duration: 360,/);
-  });
-  test('the menu, Not resting?, is not built: no screen of today\'s iOS app opens it', () => {
-    for (const f of ['rest-sheet/rest-sheet-model.ts', 'rest-sheet/RestSheet.tsx']) assert.doesNotMatch(strip(read(f)), /Not resting\?|Train a session here/);
-    assert.match(readFileSync(join(TODAY, 'week-view', 'week-view.ts'), 'utf8'), /this\.bridge\.call\('openRestSheet', week, key, mode\);/);
   });
 });

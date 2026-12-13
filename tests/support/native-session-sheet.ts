@@ -42,7 +42,7 @@ import { type PopSession, fireCompletionPopup } from '../../frontends/native/src
 import { DAYS7 } from './native-deck.ts';
 import { held } from './native-deck-logging.ts';
 import { pops, sameView, seedBoth } from './native-pop-ups.ts';
-import { launchNow, nativeGrid, phoneStore } from './native-this-week.ts';
+import { launchNow, nativeGrid, phoneStore } from './native-this-week-page.ts';
 import type { Phone } from './stored-state.ts';
 
 const J = JSON.stringify;

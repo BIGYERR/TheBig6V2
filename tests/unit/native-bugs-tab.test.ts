@@ -18,7 +18,7 @@ import {
   APP_ID, BUGS_WORDS, NEXT_KIND, asTodays, backupFileName, backupMessage, backupSnapshot, betaContext, buildLabel, cancelLoad, choose, firstTab,
   lookFace, newDataBlock, readBackup, readLook,
 } from '../../frontends/native/src/bugs/bugs-screen.ts';
-import { BACKUP_TOASTS, applyBackup, firstScreen, loadIt, newBugForm, saveBackup, sendBug, setLook } from '../../frontends/native/src/bugs/bugs-writes.ts';
+import { applyBackup, firstScreen, loadIt, newBugForm, saveBackup, sendBug, setLook } from '../../frontends/native/src/bugs/bugs-writes.ts';
 import { newEngineState, startEngineCheck } from '../../frontends/native/src/engine-check-state.ts';
 import { loadChecked } from '../../frontends/native/src/store/backup-import.ts';
 import { REPO } from '../support/core-engine.ts';
@@ -26,19 +26,12 @@ import { sqliteTestStore } from '../support/sqlite-kv.ts';
 
 process.env['TZ'] = 'America/New_York';
 const NATIVE = join(REPO, 'frontends', 'native', 'src');
-const APP = join(REPO, 'frontends', 'app', 'src');
 const read = (...p: string[]): string => readFileSync(join(NATIVE, ...p), 'utf8');
 const J = JSON.stringify;
 const contents = (s: StateStore): Record<string, string> => Object.fromEntries(s.keys().sort().map((k) => [k, s.get(k)!]));
 const PROGS = '[{"id":"P1","name":"ONE","goal":"strength"}]';
 /** A store that throws on every call, as a phone whose storage cannot be reached. */
 const broken: StateStore = { get: () => { throw new Error('x'); }, set: () => { throw new Error('x'); }, remove: () => { throw new Error('x'); }, keys: () => { throw new Error('x'); } };
-
-describe('native Bugs tab: the bug report\'s model is today\'s', () => {
-  test('bug-report-model.ts in frontends/native is frontends/app\'s, byte for byte', () => {
-    assert.ok(readFileSync(join(NATIVE, 'bugs', 'bug-report-model.ts')).equals(readFileSync(join(APP, 'app', 'screens', 'bug-report', 'bug-report-model.ts'))));
-  });
-});
 
 describe('native Bugs tab: the words', () => {
   test('every word of the screen is today\'s', () => {
@@ -63,24 +56,6 @@ describe('native Bugs tab: the words', () => {
       build: 'Build ',
     });
   });
-  test('today\'s screen and sheets still say what the beta copies', () => {
-    const today = readFileSync(join(APP, 'app', 'screens', 'bug-report', 'bug-report.ts'), 'utf8');
-    for (const [k, w] of Object.entries(BUGS_WORDS)) {
-      if (k === 'app') { assert.ok(today.includes('The <span>Asylum</span>')); continue; }
-      // In the template as its own text, inside an attribute's double quotes, or in the script's single quotes.
-      assert.ok(today.includes('>' + w + '<') || today.includes('"' + w + '"') || today.includes('\'' + w.replace(/'/g, '\\\'') + '\''), 'today\'s screen holds: ' + w);
-    }
-    const shell = readFileSync(join(APP, 'legacy', 'src', 'css', 'shell.css'), 'utf8'), look = readFileSync(join(APP, 'legacy', 'src', 'css', 'look.css'), 'utf8');
-    assert.ok(shell.includes('.look-row{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:16px;margin-top:6px;}'));
-    assert.ok(shell.includes('.look-seg{display:flex;gap:8px;}'));
-    assert.ok(shell.includes('.look-opt{flex:1;background:transparent;border:1px solid var(--border2);border-radius:4px;color:var(--muted);font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:0;padding:11px 0;cursor:pointer;}'));
-    assert.ok(shell.includes(':root:not([data-theme]) .look-opt[data-look="auto"],:root[data-theme="day"] .look-opt[data-look="day"],:root[data-theme="night"] .look-opt[data-look="night"]{background:var(--accent);border-color:var(--accent);color:var(--on-ink);}'));
-    assert.ok(shell.includes('.look-note{font-size:12px;color:var(--muted);line-height:1.5;}'));
-    assert.ok(/[,}]\.look-lbl[,{][^}]*\{font-size:13px;font-weight:600;letter-spacing:0;\}/.test(look.replace(/\{/g, '{').replace(/\n/g, '')) || /\.look-lbl[^{]*\{font-size:13px;font-weight:600;letter-spacing:0;\}/.test(look), 'look.css draws the label at 13 and 600');
-    assert.ok(/\.look-opt[^{]*\{border-radius:var\(--r-pill\);\}/.test(look), 'look.css rounds the buttons to pills');
-    assert.ok(/\.input-field,[^{]*\{border-radius:var\(--r-field\);\}/.test(look), 'look.css rounds the field');
-    assert.ok(today.includes('style="padding:16px 20px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:40px"'));
-  });
   test('D289\'s words went at the cutover (D348), and the build\'s label is today\'s', () => {
     for (const f of ['bugs-screen.ts', 'Bugs.tsx']) {
       const text = readFileSync(join(REPO, 'frontends/native/src/bugs', f), 'utf8');
@@ -88,11 +63,6 @@ describe('native Bugs tab: the words', () => {
     }
     assert.equal(buildLabel('0.263.0'), 'Build v0.263.0');
     assert.equal(buildLabel('239'), 'Build v0.239.0');
-  });
-  test('the toasts of Your data are today\'s', () => {
-    assert.deepStrictEqual(BACKUP_TOASTS, { empty: 'Nothing to back up yet.', failed: 'Backup failed. Try again.', refused: 'Loading failed. Nothing changed.' });
-    const today = readFileSync(join(APP, 'legacy', 'src', 'js', 'data-backup.ts'), 'utf8');
-    for (const t of Object.values(BACKUP_TOASTS)) assert.ok(today.includes('\'' + t + '\''), 'today\'s page says: ' + t);
   });
 });
 

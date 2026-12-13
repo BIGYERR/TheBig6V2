@@ -39,19 +39,6 @@ const prog = () => ({ id: PID, startDate: '2026-11-02', totalWeeks: 2, weeks: { 
 const session = (keys: Record<string, unknown> = {}): PopSession => ({ store: filled(keys), prog: prog() });
 const done = (...days: string[]): Record<string, unknown> => Object.fromEntries(days.map((k) => [k, { title: 'x', ts: 1, status: 'complete' }]));
 
-describe('native pop-ups: the two models are today\'s files', () => {
-  for (const [f, from, to] of [
-    ['pop-up-model.ts', 'frontends/app/src/app/screens/pop-up', 'frontends/native/src/pop-up'],
-    ['swap-nudge-model.ts', 'frontends/app/src/app/screens/swap-nudge', 'frontends/native/src/swap-nudge'],
-  ] as const) {
-    test(f + ' in frontends/native is frontends/app\'s, byte for byte', () => {
-      const today = readFileSync(join(REPO, from, f)), copy = readFileSync(join(REPO, to, f));
-      assert.ok(today.length > 500, 'today\'s file holds something');
-      assert.ok(today.equals(copy), 'the copy differs from today\'s ' + f + ': copy it again');
-    });
-  }
-});
-
 describe('native pop-ups: the lines and who may draw one', () => {
   test('the pools hold the page\'s lines, and the tiers their look', () => {
     assert.equal(POP_POOLS['workout']![0], 'Congrats... you actually showed up. Just, you know, faster next time. 🎉');

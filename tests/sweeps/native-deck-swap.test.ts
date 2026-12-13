@@ -6,15 +6,15 @@
 // (support/native-deck-swap.ts), each nudge that comes due answered on both and each day marked done raising the same
 // pop-up on both. Every launch a phone makes here is a launch of the beta's seam too
 // (support/native-launch.ts), so each launch after swapped days is compared as well.
-import '../support/native-launch.ts';
+import '../support/native-launch-page.ts';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import type { Cfg } from '@ia/core';
 import { tally } from '../support/native-deck-logging.ts';
 import { both, everySheet, iso, swapDay } from '../support/native-deck-swap.ts';
-import { launches } from '../support/native-launch.ts';
-import { launchNow } from '../support/native-this-week.ts';
+import { launches } from '../support/native-launch-page.ts';
+import { launchNow } from '../support/native-this-week-page.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { life, training } from '../support/stored-state.ts';
 

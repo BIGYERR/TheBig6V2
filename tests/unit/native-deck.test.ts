@@ -6,7 +6,7 @@
 // app: the comparison with today's deck is tests/integration/native-deck.test.ts.
 process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
@@ -27,20 +27,6 @@ const filled = (keys: Record<string, unknown>): StateStore => { const s = memory
 const held = (s: StateStore): Record<string, string> => Object.fromEntries(s.keys().sort().map((k) => [k, s.get(k)!]));
 
 describe('native deck: the two models are today\'s files', () => {
-  // The Expo app draws from copies of the Angular deck's model and of the session sheet's card model, which the deck's
-  // model stands on. A copy can drift, so each is held equal to the byte: a change to today's turns this red until
-  // the copy is made again. The copies sit at the same two paths under src/, so the import between them is today's.
-  for (const [f, from, to] of [
-    ['deck-model.ts', 'frontends/app/src/app/screens/deck', 'frontends/native/src/deck'],
-    ['session-sections-model.ts', 'frontends/app/src/app/screens/day-detail', 'frontends/native/src/day-detail'],
-  ] as const) {
-    test(f + ' in frontends/native is frontends/app\'s, byte for byte', () => {
-      const today = readFileSync(join(REPO, from, f));
-      const copy = readFileSync(join(REPO, to, f));
-      assert.ok(today.length > 10000);
-      assert.ok(copy.equals(today), f + ' differs from today\'s: copy it again (cp), never edit the copy');
-    });
-  }
   test('the deck\'s model reaches the card model by the path the copies keep', () => {
     assert.ok(readFileSync(join(REPO, 'frontends/native/src/deck/deck-model.ts'), 'utf8').includes("from '../day-detail/session-sections-model.ts';"));
   });

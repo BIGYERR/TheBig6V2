@@ -47,17 +47,6 @@ function opened(store: StateStore, dayKey = 'mon'): { s: Session; f: LogForm; c:
 }
 const entry = (store: StateStore, dayKey = 'mon'): Record<string, unknown> => (JSON.parse(store.get('ia_logs_p1') || '{}') as Record<string, Record<string, unknown>>)['w1_' + dayKey] || {};
 
-describe('native cardio sheet: the models are today\'s files', () => {
-  for (const [f, from] of [['day-detail/cardio-sheet-model.ts', 'day-detail/cardio-sheet-model.ts']] as const) {
-    test(f + ' in frontends/native is frontends/app\'s, byte for byte', () => {
-      const today = readFileSync(join(REPO, 'frontends/app/src/app/screens', from));
-      const copy = readFileSync(join(NATIVE, f));
-      assert.ok(today.length > 2000);
-      assert.ok(copy.equals(today), f + ' differs from today\'s: copy it again (cp), never edit the copy');
-    });
-  }
-});
-
 describe('native cardio sheet: the wheels\' rules', () => {
   test('a row is 44 points and a wheel is read 90 ms after it last moved', () => {
     assert.equal(WHEEL_ROW, 44);
@@ -400,10 +389,5 @@ describe('native rest timer: there is none (D295 P-ISLANDONLY)', () => {
     for (const f of ['App.tsx', 'day-detail/SessionSheet.tsx', 'deck/Deck.tsx', 'deck/DeckOpening.tsx']) {
       assert.doesNotMatch(strip(read(f)), /rest-timer|RestTimer|RestClock|resetIfIdle|\brest\.reset\b|showsOn/, f + ' names the rest timer');
     }
-  });
-  test('the page keeps its own floating timer, which a web page needs (the PWA has no Dynamic Island)', () => {
-    const page = readFileSync(join(REPO, 'frontends/app/src/legacy/src/js/rest-timer.ts'), 'utf8');
-    assert.ok(page.includes('function _rtInit('), 'the page\'s timer is still wired');
-    assert.ok(existsSync(join(REPO, 'frontends/app/src/app/screens/rest-timer/rest-timer-model.ts')), 'and today\'s iOS app keeps its own');
   });
 });

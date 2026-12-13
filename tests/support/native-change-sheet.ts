@@ -28,7 +28,7 @@ import { type DatedProgram, setProgRace, setProgStart, titleAfterDate } from '..
 import { liveProgram, midnight } from '../../frontends/native/src/this-week/week-screen.ts';
 import { iso } from './native-deck-swap.ts';
 import { pops, sameView, seedBoth } from './native-pop-ups.ts';
-import { launchNow, nativeView, pageShown, pageView } from './native-this-week.ts';
+import { launchNow, nativeView, pageShown, pageView } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { Phone } from './stored-state.ts';
 

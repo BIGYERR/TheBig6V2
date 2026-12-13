@@ -3,19 +3,17 @@
 // under node:sqlite with expo-sqlite/kv-store 58.0.17's own statements (support/sqlite-kv.ts), under the app's own
 // sqliteStore and importBackup (frontends/native/src/store).
 //
-// 1. Every golden record of tests/integration/stored-state.test.ts, made again with each test phone's storage in that
-//    SQLite store, and held against the same golden file (tests/snapshots/stored-state.json), to the byte: the import
-//    of support/sqlite-phone.ts below puts every phone there, and the import after it runs that file's tests here.
-//    The sweeps do the same for theirs (tests/sweeps/native-store.test.ts, CI only).
+// 1. The old page's own golden records made again on that store are the page's tests, and went with it to
+//    tests/integration/native-store-page.test.ts (the walkers' freeze, MIGRATION.md section 6, decision 28).
 // 2. Core's state-*.ts readers and writers on the SQLite store and on the plain map, from the same history: equal.
+//    The history's keys are the page's, taken once into tests/snapshots/walks/integration-native-store.json
+//    (support/walk-tape.ts); the page is booted for them only under UPDATE_WALKS=page.
 // 3. Every backup in the corpus imported by the app: every key's value and sha256 the file's (node:crypto's, the
 //    oracle), its size the file's in UTF-8 bytes, the program the one HALF_MANNY made.
 //
 // What only the simulator proves: expo-sqlite's own SQLite build and Hermes's strings crossing into it and back,
 // sha256Hex under Hermes, the document picker and the file read, and the screen.
 process.env['TZ'] = 'America/New_York';
-import '../support/sqlite-phone.ts';
-import './stored-state.test.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -35,26 +33,20 @@ import {
 } from '@ia/core/engine/state-programs.ts';
 import { seedFromStoredPrograms } from '@ia/core/engine/state-progress.ts';
 import { importBackup } from '../../frontends/native/src/store/backup-import.ts';
-import { fixtures } from '../support/app.ts';
+import { fixtures } from '../support/core-engine.ts';
 import { SNAPSHOT_DIR } from '../support/snapshot.ts';
-import { Phone, life } from '../support/stored-state.ts';
-import { StoreMap, sqliteTestStore } from '../support/sqlite-kv.ts';
-import { newest } from '../support/sqlite-phone.ts';
+import { sqliteTestStore } from '../support/sqlite-kv.ts';
+import { walkTape } from '../support/walk-tape.ts';
+
+const T = walkTape('integration/native-store');
+// The page's half: its test phone, kept in the SQLite store as before, and its standard history.
+if (T.fromPage) await import('../support/sqlite-phone.ts');
+const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
+/** The keys HALF_MANNY's standard history leaves, as the page stored them. */
+const history = (): Record<string, string> => T.inputStore('the keys the standard history left', () => PHONE!.life(fixtures.HALF_MANNY, '2026-08-29T09:00:00').phone.dump());
 
 const sha256 = (s: string): string => createHash('sha256').update(s, 'utf8').digest('hex');
 const CORPUS = join(SNAPSHOT_DIR, 'backups');
-
-test('a test phone here keeps its storage in SQLite: the table holds every ia_ key the page wrote, value for value', () => {
-  const before = newest.opened;
-  const P = new Phone().launch('2026-08-29T09:00:00');
-  P.generate(fixtures.HALF_MANNY);
-  assert.ok(newest.opened > before, 'the launch opened a SQLite database');
-  assert.ok(P.IA.localStorage._map instanceof StoreMap, 'the page\'s storage is the SQLite store');
-  const rows = newest.db!.prepare('SELECT key, value FROM storage ORDER BY key;').all() as { key: string; value: string }[];
-  const table = Object.fromEntries(rows.filter((r) => r.key.startsWith('ia_')).map((r) => [r.key, r.value]));
-  assert.deepStrictEqual(table, P.dump(), 'the record reads what the table holds');
-  assert.ok(Object.keys(table).includes('ia_programs') && Object.keys(table).includes('ia_active'));
-});
 
 /** The same keys in two stores. */
 function both(data: Record<string, string>): [StateStore, StateStore] {
@@ -65,7 +57,7 @@ function both(data: Record<string, string>): [StateStore, StateStore] {
 const sorted = (s: StateStore): Record<string, string> => Object.fromEntries(s.keys().sort().map((k) => [k, s.get(k)!]));
 
 test('core\'s readers read the SQLite store as they read the plain map, over a whole history', () => {
-  const dump = life(fixtures.HALF_MANNY, '2026-08-29T09:00:00').phone.dump();
+  const dump = history();
   const [sql, mem] = both(dump);
   assert.deepStrictEqual(sorted(sql), dump, 'the SQLite store holds the history to the byte');
   const id = readActiveProgramId(sql);
@@ -86,7 +78,7 @@ test('core\'s readers read the SQLite store as they read the plain map, over a w
 });
 
 test('core\'s writers leave the SQLite store holding what they leave in the plain map', () => {
-  const dump = life(fixtures.HALF_MANNY, '2026-08-29T09:00:00').phone.dump();
+  const dump = history();
   const [sql, mem] = both(dump);
   const id = readActiveProgramId(mem)!;
   for (const s of [sql, mem]) {

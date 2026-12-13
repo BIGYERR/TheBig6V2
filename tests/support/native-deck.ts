@@ -14,7 +14,7 @@ import { type DeckCard, deckCards, deckOpens } from '../../frontends/app/src/app
 import { type ExSection, sectionsView } from '../../frontends/app/src/app/screens/day-detail/session-sections-model.ts';
 import { sectionReads } from '../../frontends/app/src/app/screens/day-detail/session-sections-reads.ts';
 import { type DeckProgram, type DeckView, dayCards, deckView } from '../../frontends/native/src/deck/deck-screen.ts';
-import { launchNow, nativeGrid, phoneStore } from './native-this-week.ts';
+import { launchNow, nativeGrid, phoneStore } from './native-this-week-page.ts';
 import type { Phone } from './stored-state.ts';
 
 /** One day, drawn: its cards, and the deck Start opens, or null where it opens none. */

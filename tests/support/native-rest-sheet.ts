@@ -37,7 +37,7 @@ import { readCompleted } from '@ia/core/engine/state-day-status.ts';
 import { cardioTally, TwoCards } from './native-cardio-sheet.ts';
 import { iso } from './native-deck-swap.ts';
 import { sheetTally } from './native-session-sheet.ts';
-import { launchNow, nativeView, pageView } from './native-this-week.ts';
+import { launchNow, nativeView, pageView } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { DAYS, Phone, at, mondayOf } from './stored-state.ts';
 

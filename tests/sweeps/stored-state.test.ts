@@ -6,6 +6,10 @@
 //
 // Regenerate only when a ruling changes what the app stores:
 //   cd tests && UPDATE_SNAPSHOTS=1 npx vitest run sweeps/stored-state.test.ts
+//
+// Recorded at the walkers' freeze (MIGRATION.md section 6, decision 28): every launch of these histories is in
+// tests/snapshots/walks/sweeps-native-this-week.json.br, replayed by tests/sweeps/native-this-week.test.ts. This file
+// is the page's own and goes with it.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';

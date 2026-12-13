@@ -210,13 +210,6 @@
   "what": "an inequality turned round"
  },
  {
-  "test": "tests/sweeps/native-store.test.ts",
-  "file": "frontends/native/src/store/sqlite-store.ts",
-  "from": "    set: (key, value) => { kv.setItemSync(String(key), String(value)); },",
-  "to": "    set: (key, value) => { kv.setItemSync(String(key), String(value) + ' '); },",
-  "what": "every value stored a space longer"
- },
- {
   "test": "tests/sweeps/native-this-week.test.ts",
   "file": "frontends/native/src/this-week/week-screen.ts",
   "from": "  return day && day.rest ? 'Rest day. The streak sits this one out.' : ((day && day.title) || 'Your session') + ' is still on the board.';",

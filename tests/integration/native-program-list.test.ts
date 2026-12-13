@@ -7,7 +7,7 @@
 //
 // Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch.ts';
+import '../support/native-launch-page.ts';
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { runAnchorChips, runAnchorSentence } from '../../frontends/native/src/program-list/list-readers.ts';
