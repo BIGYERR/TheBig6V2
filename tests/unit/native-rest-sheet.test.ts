@@ -12,7 +12,7 @@ import { describe, test } from 'vitest';
 import { type StateStore, memoryStore } from '@ia/core/engine/state-store.ts';
 import { REPO } from '../support/core-engine.ts';
 import type { NudgeOffer } from '../../frontends/native/src/mile-nudge/mile-nudge-model.ts';
-import { afterLog, answer, update } from '../../frontends/native/src/mile-nudge/nudge-screen.ts';
+import { NUDGE_DELAY_MS, afterLog, answer, update } from '../../frontends/native/src/mile-nudge/nudge-screen.ts';
 import {
   type CardioView, type MoveView, REST_TOASTS, type RestDraft, type RestLogs, type RestProgram, cardioView, dayRegion, faceInput, moveView, openRest, pickSession,
   pickType, restDayEligible, restIsRec, restJogEligible, restMoveCandidates, restMoveCollisions, restNum, restSame, restSeed, restView, tapRpe, toCardio,
@@ -511,5 +511,15 @@ describe('native rest sheet: the screens\' wiring', () => {
     assert.equal(nudge.split('onPress=').length - 1, 2, 'the scrim takes no press');
     assert.match(app, /\{nudge && <MileNudge palette=\{p\} text=\{nudgeText\(nudge\.offer\)\} calm=\{calm\}/);
     assert.match(nudge, /if \(calm\) return;\s*Animated\.timing\(scrim, \{ toValue: 1, duration: 240,[^\n]*\n\s*Animated\.timing\(rise, \{ toValue: 0, duration: 360,/);
+  });
+});
+
+// Typed by hand at the walkers' freeze, slice 3. Until the unit split these rules were held only by a test that also
+// read the old app's files, which moved whole to unit/native-rest-sheet-page.test.ts and goes with the old app: the
+// older break list (tests/measure/native-rest-sheet_breaks.mjs) let each through once that file was no longer run with this
+// one. The values are typed from the rulings' words as the screens say them, never asked of the app.
+describe('native rest sheet: the nudge\'s wait, typed by hand', () => {
+  test('the sheet rises 700 ms after the Log that left an offer', () => {
+    assert.equal(NUDGE_DELAY_MS, 700);
   });
 });

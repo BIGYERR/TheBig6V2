@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { REPO } from '../support/app.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { Phone } from '../support/stored-state.ts';
-import { runsLife } from '../support/native-progress.ts';
+import { runsLife } from '../support/native-progress-page.ts';
 
 const out: string[] = [];
 const NOW = '2026-08-29T09:00:00';   // a Saturday, the day the seeded walks are made on

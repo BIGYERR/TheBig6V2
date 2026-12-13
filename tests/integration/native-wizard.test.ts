@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { PROGRAMS } from '../support/programs.ts';
-import { runsLife } from '../support/native-progress.ts';
+import { runsLife } from '../support/native-progress-page.ts';
 import { Phone } from '../support/stored-state.ts';
 import {
   type WizardTally, addOnThenRaceWalk, fillOf, goalToGenerate, goalsWalk, hybridWalk, raceWalk, reachWalk, refusedWalk, seedWalk, seededGoalsWalk, strengthWalk, testWeekWalk, wholeWalk, wizardTally,

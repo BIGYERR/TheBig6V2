@@ -1316,8 +1316,10 @@ Each with the session's pick first.
     `tests/support/walk-tape.ts`). Slice 1 froze this week's launch walk, its sweep and the store, recorded the
     stored state's golden walks and split 15 unit files. Slice 2 (2026-12-13) froze the deck's family: the deck,
     the pop-ups, the deck's logging, its swaps, the session sheet and the cardio sheet, six helpers cut in two and
-    twelve walk files (15 FROZEN, 21 still on the page). The sheets and lists, and the wizard with the five small
-    walks, follow, each landing on its own (the handoff's section 12 has the order).
+    twelve walk files (15 FROZEN, 21 still on the page). Slice 3 (2026-12-13) froze the sheets and the lists:
+    Random Workout, the change sheet, the rest sheet with the mile nudge, the Programs tab, Progress and the Bugs
+    tab, six more helpers and twelve walk files (27 FROZEN, 9 still on the page). The wizard with the five small
+    walks follows, landing on its own (the handoff's section 12 has the order).
 
 ---
 

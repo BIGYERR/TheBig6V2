@@ -12,63 +12,66 @@
 // 4. Complete on each day of a week and off the program's calendar: the same record, the same pop-up, whole.
 // 5. A kilogram program: a Wildcard's cards read pounds until a day has been opened, on both.
 //
-// The reference is today's page, on purpose. No key is left out.
+// No key is left out. Every launch a phone makes here is a launch of the beta's seam too, held equal key for key
+// (support/native-launch.ts).
 //
-// Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key.
-import '../support/native-launch-page.ts';
+// Frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the page stored, drew and said at every tap
+// is in tests/snapshots/walks/integration-native-random-workout.json, and this file runs the Expo app alone against it
+// (support/walk-tape.ts). The page's half is support/native-random-workout-page.ts with support/native-launch-page.ts,
+// booted only under UPDATE_WALKS=page, where every comparison is made live against the page as before and the record
+// is written; from the record each launch the page made is replayed where it fell.
+process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { RAND_POOLS } from '../../frontends/native/src/random-workout/random-pools.ts';
-import type { RandProgram } from '../../frontends/native/src/random-workout/random-screen.ts';
-import { fixtures } from '../support/app.ts';
-import { both, iso } from '../support/native-deck-swap-page.ts';
-import { TwoRandoms, randTally, walkRandom } from '../support/native-random-workout.ts';
-import { launchNow } from '../support/native-this-week-page.ts';
-import { life, Phone } from '../support/stored-state.ts';
+import { fixtures } from '../support/core-engine.ts';
+import { both } from '../support/native-deck-swap.ts';
+import { sameLaunch } from '../support/native-launch.ts';
+import type { Two } from '../support/native-deck-logging.ts';
+import { type RandomWorkoutPage, TwoRandoms, randTally, walkRandom } from '../support/native-random-workout.ts';
+import { type PagePhone, walkTape } from '../support/walk-tape.ts';
 
-process.env['TZ'] = 'America/New_York';
 const CREATED = '2026-08-29T09:00:00';
 const J = JSON.stringify;
-/** A phone on the same keys, launched `days` on at noon. */
-function later(P: Phone, days: number): Phone {
-  const Q = new Phone();
-  for (const [k, v] of Object.entries(P.dump())) Q.damage(k, v);
-  const d = new Date(launchNow(P).getTime() + days * 86400000);
-  d.setHours(12, 0, 0, 0);
-  return Q.launch(iso(d));
-}
+
+const T = walkTape('integration/native-random-workout');
+T.on('launch', (what: string) => sameLaunch(T, null, null, what));
+// The page's half: its test phone, its histories and today's handlers, only while the record is made.
+const PAGE = T.fromPage ? await import('../support/native-random-workout-page.ts') : null;
+const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
+if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
 
 test('the pools the beta holds are the pools today\'s page boots with', () => {
-  const P = new Phone().launch(CREATED);
-  const page = JSON.parse(P.ev('JSON.stringify(RAND_POOLS)') as string) as Record<string, { title: string }[]>;
-  assert.deepStrictEqual(JSON.parse(J(RAND_POOLS)), page);
+  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
+  const mine = JSON.parse(J(RAND_POOLS)) as Record<string, { title: string }[]>;
+  T.same('the pools', mine, () => PAGE!.pagePools(P!));
   // Typed from the page's table: five pools, 149 workouts (the fat loss pool holds 29).
-  assert.deepStrictEqual(Object.keys(page), ['strength', 'hypertrophy', 'fatloss', 'athletic', 'balanced']);
-  assert.deepStrictEqual(Object.values(page).map((p) => p.length), [30, 30, 29, 30, 30]);
+  assert.deepStrictEqual(Object.keys(mine), ['strength', 'hypertrophy', 'fatloss', 'athletic', 'balanced']);
+  assert.deepStrictEqual(Object.values(mine).map((p) => p.length), [30, 30, 29, 30, 30]);
 });
 
 test('HALF_MANNY: every workout of See All is the same sheet on both apps, in the third week and two weeks unopened', () => {
-  const T = randTally();
+  const C = randTally();
   let stages = 0;
-  life(fixtures.HALF_MANNY, CREATED, undefined, (stage, P) => {
+  let P: PagePhone | null = null;
+  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
     if (stage !== '3 third week' && stage !== '4 after two weeks away') return;
-    const { Q, store, grid } = both(P);
-    const R = new TwoRandoms(Q, store, grid as RandProgram, 4242, T, stage);
+    const R = new TwoRandoms(both(T, PAGE, P), 4242, C, stage);
     for (let i = 0; i < 149; i++) R.show(i);
     for (const type of ['Bike', 'Swim', 'Rower']) {
       const w = { title: 'Made up ' + type, cardio: { type, detail: '20 min easy' }, note: 'A note', sections: [{ label: 'Main', items: [{ name: 'Back squat', detail: '3×5' }] }] };
-      R.showWorkout(JSON.parse(J(w)), JSON.parse(J(w)), 'a made up workout');
+      R.showWorkout(JSON.parse(J(w)), 'a made up workout');
     }
     stages++;
   });
   assert.equal(stages, 2);
-  assert.equal(T.shown, 304, J(T));
+  assert.equal(C.shown, 304, J(C));
   // The pools' cardio is a run in every workout that has one; the other three blocks the model can hand back are
   // drawn from a workout made up here, on both apps.
-  for (const k of ['cardio: bike-block', 'cardio: swim-block', 'cardio: cardio-block']) assert.equal(T.kinds[k], 2, k + ': ' + J(T.kinds));
-  if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'] + '.shown', J(T));
-  const K = T.kinds;
+  for (const k of ['cardio: bike-block', 'cardio: swim-block', 'cardio: cardio-block']) assert.equal(C.kinds[k], 2, k + ': ' + J(C.kinds));
+  if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'] + '.shown', J(C));
+  const K = C.kinds;
   // Every kind the model's builders can hand back, drawn and compared. The floors sit under what was measured.
   for (const k of ['head: not done', 'cardio: none', 'cardio: run-block', 'note', 'section: block', 'section: round',
     'item: card', 'card: offers a swap', 'card: offers a minus', 'card: a log', 'card: set rows', 'card: a load field', 'card: a reuse pill', 'card: a stale reuse pill', 'card: the stale warning spoken']) {
@@ -80,30 +83,28 @@ test('HALF_MANNY: every workout of See All is the same sheet on both apps, in th
 });
 
 test('HALF_MANNY through the standard history: Random Workout worked through on both apps at each stretch, the stores equal after every tap', () => {
-  const T = randTally();
+  const C = randTally();
   let n = 0, stages = 0;
-  life(fixtures.HALF_MANNY, CREATED, undefined, (stage, P) => {
-    for (const day of [false, true]) {
-      const { Q, store, grid } = both(P);
-      walkRandom(Q, store, grid as RandProgram, n++, T, stage + (day ? ', a day opened first' : ', no day opened'), { day });
-    }
+  let P: PagePhone | null = null;
+  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
+    for (const day of [false, true]) walkRandom(both(T, PAGE, P), n++, C, stage + (day ? ', a day opened first' : ', no day opened'), { day });
     stages++;
   });
   assert.equal(stages, 5);
-  if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'], J(T));
+  if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'], J(C));
   // Each kind of tap was made and compared. The floors sit under what was measured when this was written.
-  assert.ok(T.checks >= T.taps && T.taps >= 150, J(T));
-  assert.ok(T.opens >= 15 && T.filters >= 30 && T.draws >= 60, J(T));
-  assert.ok(T.daysOpened >= 5, 'a day opened before the Wildcard: ' + J(T));
-  assert.ok(T.sheets >= 8 && T.picks >= 8 && T.unswaps >= 4, 'swaps: ' + J(T));
-  assert.ok(T.skips >= 10 && T.undos >= 5, 'a minus and its put back: ' + J(T));
-  assert.ok(T.steps >= 10 && T.typed >= 10 && T.logs >= 12, 'set logging: ' + J(T));
-  assert.ok(T.resets >= 4 && T.completes >= 8 && T.weeks >= 8, 'the reset and Complete: ' + J(T));
-  const K = T.kinds;
+  assert.ok(C.checks >= C.taps && C.taps >= 150, J(C));
+  assert.ok(C.opens >= 15 && C.filters >= 30 && C.draws >= 60, J(C));
+  assert.ok(C.daysOpened >= 5, 'a day opened before the Wildcard: ' + J(C));
+  assert.ok(C.sheets >= 8 && C.picks >= 8 && C.unswaps >= 4, 'swaps: ' + J(C));
+  assert.ok(C.skips >= 10 && C.undos >= 5, 'a minus and its put back: ' + J(C));
+  assert.ok(C.steps >= 10 && C.typed >= 10 && C.logs >= 12, 'set logging: ' + J(C));
+  assert.ok(C.resets >= 4 && C.completes >= 8 && C.weeks >= 8, 'the reset and Complete: ' + J(C));
+  const K = C.kinds;
   for (const k of ['head: not done', 'section: a skipped round', 'item: skipped', 'card: swapped in', 'card: logged on the day in hand']) assert.ok((K[k] || 0) >= 1, k + ' was never drawn: ' + J(K));
   // What each tap stored, on both apps (the measure's table, tests/measure/native-row7_today.md): a draw, a filter,
   // a swap, a minus and each put back store nothing; Complete and the reset store the Wildcard's record alone.
-  const W = T.wrote;
+  const W = C.wrote;
   for (const k of Object.keys(W)) {
     const [tap, keys] = k.split(': ') as [string, string];
     if (['open', 'a filter', 'a swap', 'a swap put back', 'a minus', 'a put back'].includes(tap)) assert.equal(keys, 'nothing', k);
@@ -116,18 +117,17 @@ test('HALF_MANNY through the standard history: Random Workout worked through on 
 });
 
 test('HALF_MANNY: Complete on each day of a week and a year on stores the same record and raises the same pop-up on both', () => {
-  const T = randTally();
-  let third: Phone | null = null;
-  life(fixtures.HALF_MANNY, CREATED, undefined, (stage, P) => {
-    if (stage !== '3 third week') return;
-    const Q = new Phone();
-    for (const [k, v] of Object.entries(P.dump())) Q.damage(k, v);
-    third = Q.launch(iso(launchNow(P)));
-  });
-  assert.ok(third);
+  const C = randTally();
+  // The third week's keys on a phone of their own (a second phone, launched at the history's instant), under the page.
+  let third: PagePhone | null = null;
+  let thirds = 0;
+  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { if (stage === '3 third week') third = PAGE!.secondPhone(phone as never); step(stage); }); }, (stage) => { if (stage === '3 third week') thirds++; });
+  assert.equal(thirds, 1);
   for (const days of [0, 1, 2, 3, 4, 5, 6, 400]) {
-    const { Q, store, grid } = both(later(third, days));
-    const R = new TwoRandoms(Q, store, grid as RandProgram, 99 + days, T, 'Complete ' + days + ' days on');
+    const later: PagePhone | null = T.fromPage ? PAGE!.laterPhone(third as never, days) : null;
+    const B: Two<RandomWorkoutPage> = both<RandomWorkoutPage>(T, PAGE, later);
+    const { store, grid } = B;
+    const R = new TwoRandoms(B, 99 + days, C, 'Complete ' + days + ' days on');
     R.open();
     R.complete();
     R.weekAfter();
@@ -136,23 +136,20 @@ test('HALF_MANNY: Complete on each day of a week and a year on stores the same r
     R.show(Object.values(RAND_POOLS).flat().findIndex((w) => w.title === last.title));
     assert.equal(R.sheet.head.done, true);
   }
-  assert.equal(T.completes, 8);
+  assert.equal(C.completes, 8);
   // Typed from the page's fireWildcardPopup: a training day names the streak, a rest day and a day off the calendar do not.
-  assert.deepStrictEqual(Object.keys(T.landed).sort(), ['a rest day → Streak holds.', 'a training day → Streak: N.', 'no day of the program → Streak holds.']);
-  assert.ok((T.kinds['head: done before'] || 0) >= 8, J(T.kinds));
+  assert.deepStrictEqual(Object.keys(C.landed).sort(), ['a rest day → Streak holds.', 'a training day → Streak: N.', 'no day of the program → Streak holds.']);
+  assert.ok((C.kinds['head: done before'] || 0) >= 8, J(C.kinds));
 });
 
 test('a kilogram program: a Wildcard\'s cards read pounds until a day has been opened, on both apps', () => {
-  const T = randTally();
+  const C = randTally();
   const kinds: Record<string, number> = {};
-  const P = new Phone().launch(CREATED);
-  P.generate({ ...fixtures.HALF_MANNY, unit: 'kg' });
-  const first = new Phone();
-  for (const [k, v] of Object.entries(P.dump())) first.damage(k, v);
-  first.launch('2026-09-09T18:00:00');
+  const first = T.fromPage ? PAGE!.madePhone({ ...fixtures.HALF_MANNY, unit: 'kg' }, CREATED, '2026-09-09T18:00:00') : null;
   for (const day of [false, true]) {
-    const { Q, store, grid } = both(first);
-    const R = walkRandom(Q, store, grid as RandProgram, day ? 2 : 1, T, 'kilograms' + (day ? ', a day opened first' : ''), { day });
+    const B = both(T, PAGE, first);
+    const { store, grid } = B;
+    const R = walkRandom(B, day ? 2 : 1, C, 'kilograms' + (day ? ', a day opened first' : ''), { day });
     assert.equal(R.hand.unit, day ? 'kg' : 'lbs');
     // A load of 60 typed on a card that has a load field, then Log. Typed by hand from the page's saveExWeight: the
     // load field is turned by the program's unit (60 kilograms is round(60 × 2.20462), 132 pounds) and the toast
@@ -163,13 +160,12 @@ test('a kilogram program: a Wildcard\'s cards read pounds until a day has been o
     assert.ok(x, 'a card with a load field was drawn');
     const rows = !!(x.log!.sets && x.log!.sets.rows.some((r) => r.weight));
     R.typeLoad(x.exKey, '60');
-    const t0 = Q.toasts.length;
     R.log(x);
-    assert.deepStrictEqual(Q.toasts.slice(t0), ['60 kg logged ✓']);
+    assert.deepStrictEqual(R.said, ['60 kg logged ✓']);
     const row = (JSON.parse(store.get('ia_exw_' + grid.id)!) as Record<string, { entries: { weight: number }[] }>)[x.exKey]!;
     assert.equal(row.entries[row.entries.length - 1]!.weight, day || !rows ? 132 : 60);
     kinds[(day ? 'a day opened' : 'no day opened') + (rows ? ', set rows' : ', a load field alone')] = 1;
   }
-  assert.ok(T.logs >= 4 && T.daysOpened === 1, J(T));
+  assert.ok(C.logs >= 4 && C.daysOpened === 1, J(C));
   assert.ok(kinds['no day opened, set rows'], 'the case the two units part on was walked: ' + J(kinds));
 });

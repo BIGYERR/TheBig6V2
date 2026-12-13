@@ -19,8 +19,9 @@ import { type DeckProgram, newDayInHand, openedDay } from '../../frontends/nativ
 import { swapSheetOf, swapSheetOn } from '../../frontends/native/src/deck/deck-swaps.ts';
 import { type Session, type WildDay, act, swapMove, tapLog, undoSwap } from '../../frontends/native/src/deck/deck-writes.ts';
 import { RAND_POOLS } from '../../frontends/native/src/random-workout/random-pools.ts';
+import { RAND_FILTERS } from '../../frontends/native/src/random-workout/random-workout-model.ts';
 import {
-  RESET_ASK_MS, type RandProgram, type WildDraw, drawRandom, goalOf, inUnit, newRandState, openRandom, randCounter, wildFields, wildMoves, wildOrigin,
+  RAND_WORDS, RESET_ASK_MS, type RandProgram, type WildDraw, drawRandom, goalOf, inUnit, newRandState, openRandom, randCounter, wildFields, wildMoves, wildOrigin,
   wildSections, wildSession,
 } from '../../frontends/native/src/random-workout/random-screen.ts';
 import { WILD_POP_MS, completeWildcard, fireWildcardPopup, resetWildcards, wildcardDayFor } from '../../frontends/native/src/random-workout/random-writes.ts';
@@ -464,5 +465,21 @@ describe('native Random Workout: which files write, and what the screens say', (
     assert.ok(/openedDay\(inHand, grid, key\)/.test(weekScreen) && /sheetView\(store, grid, week, key, Date\.now\(\), inHand\)/.test(weekScreen));
     assert.ok(/sheetView\(store, g, open\.week, open\.dayKey, Date\.now\(\), inHand\)/.test(read('day-detail/SessionSheet.tsx')));
     assert.equal((app.match(/inHand\.dayKey = null/g) || []).length, 3, 'a switch, the active program gone, and Generate');
+  });
+});
+
+// Typed by hand at the walkers' freeze, slice 3. Until the unit split these rules were held only by a test that also
+// read the old app's files, which moved whole to unit/native-random-workout-page.test.ts and goes with the old app: the
+// older break list (tests/measure/native-random-workout_breaks.mjs) let each through once that file was no longer run with this
+// one. The values are typed from the rulings' words as the screens say them, never asked of the app.
+describe('native Random Workout: the sheet\'s words and its two filters, typed by hand', () => {
+  test('the words the sheet says: Back, the reset and its second ask, the badge both ways, the done block, Complete and its mark', () => {
+    assert.deepStrictEqual(RAND_WORDS, {
+      back: '← Back', reset: '↺ Reset', again: 'Tap again', resetLabel: 'Reset wildcard counter', badge: 'Wildcard', badgeDone: 'Done Before ✓',
+      doneBlock: '✓ You\'ve done this one before', complete: ' Complete — Mark Done', completeIcon: '✅',
+    });
+  });
+  test('the two filters, in order, by their ids and labels', () => {
+    assert.deepStrictEqual(RAND_FILTERS.map((f) => [f.id, f.label]), [['mine', 'My Goal'], ['all', 'See All']]);
   });
 });

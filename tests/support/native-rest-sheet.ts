@@ -1,10 +1,12 @@
-// The rest day sheet and the coach's mile nudge, the Expo app's against today's page (MIGRATION.md phase 3, row 5,
-// its second session). Two apps over one stored state: the page in the VM harness (a Phone), and the Expo app's
-// model (frontends/native/src/rest-sheet/rest-sheet-model.ts), writers (rest-writes.ts) and nudge
+// The rest day sheet and the coach's mile nudge, the Expo app's, held to the old page's
+// (tests/integration/native-rest-sheet.test.ts and the sweep of that name; MIGRATION.md phase 3, row 5, its second
+// session). The walkers' freeze (MIGRATION.md section 6, decision 28): the Expo app's model
+// (frontends/native/src/rest-sheet/rest-sheet-model.ts), writers (rest-writes.ts) and nudge
 // (mile-nudge/nudge-screen.ts) over its own SQLite store, on the grid its own launch handed back (liveProgram: the
-// structure as the app holds it, never a copy). After every tap the two are held equal: the page's draft, every byte
-// of the sheet's markup, each toast, whether the sheet closed, the grid in hand, This Week under the sheet, and
-// every ia_ key, value for value.
+// structure as the app holds it, never a copy), and what the page stored, drew and said after every tap on the
+// walk's tape (support/walk-tape.ts). After every tap the two are held equal: the page's draft, every byte of the
+// sheet's markup, each toast, whether the sheet closed, the grid in hand, This Week under the sheet, and every ia_
+// key, value for value.
 //
 // THE PAGE WRITES MARKUP. Today's sheet has no model: rest-day-shell.ts writes its body as a string. The Expo app's
 // view is printed here as that string (restMarkup, typed by hand from the page's builders, the wheels included) and
@@ -12,18 +14,16 @@
 // nothing (a wheel's rest, Clear's first tap): the walk reads that button, then has the page draw its sheet again
 // (renderRestSheet, which changes nothing it holds) and compares the whole.
 //
-// The reference is today's page on purpose. No Angular screen provides a function this walk calls on the page, bar
-// two: openDetail, which the rest sheet calls after a write on a day that holds a session and a jog (in the app the
-// session sheet's own redraw: counted here, never run), and the nudge, which is the Angular screen's alone: its
-// judge is made here as that screen makes it (mile-nudge.ts afterLog), the Angular model handed the page's readers.
+// The page's half is support/native-rest-sheet-page.ts, driven only under UPDATE_WALKS=page, where every comparison
+// below is made live and recorded. A walk starts from a phone of the page's just launched: what the Expo side starts
+// from (the phone's keys as that launch left them, and its instant) is on the tape whole, with the few facts a walk
+// takes from the page to choose its steps (a program's easy cards before the Expo app has launched on it, its mile).
 import assert from 'node:assert/strict';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
-import { type NudgeOffer, easyTarget, judgeNudge, nudgeText, offerFields } from '../../frontends/app/src/app/screens/mile-nudge/mile-nudge-model.ts';
-import { mileField, mileLockFacts, mileLocked } from '../../frontends/app/src/app/screens/mile-sheet/mile-sheet-model.ts';
 import type { WheelView } from '../../frontends/native/src/day-detail/cardio-fields-model.ts';
 import { wheelFormat } from '../../frontends/native/src/day-detail/wheels.ts';
 import { type PendingNudge, afterLog, answer, update } from '../../frontends/native/src/mile-nudge/nudge-screen.ts';
-import { nudgeText as nativeNudgeText } from '../../frontends/native/src/mile-nudge/mile-nudge-model.ts';
+import { type NudgeOffer, easyTarget, nudgeText, offerFields } from '../../frontends/native/src/mile-nudge/mile-nudge-model.ts';
 import type { MileOpen } from '../../frontends/native/src/program-list/list-screen.ts';
 import { commitMileChange } from '../../frontends/native/src/program-list/list-writes.ts';
 import {
@@ -31,19 +31,21 @@ import {
   restHeld, restMoveCollisions, restView, tapRpe, toCardio,
 } from '../../frontends/native/src/rest-sheet/rest-sheet-model.ts';
 import { type RestTap, applyRestCardio, applyRestMove, clearRestCardio } from '../../frontends/native/src/rest-sheet/rest-writes.ts';
-import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
+import { currentWeek } from '../../frontends/native/src/this-week/week-readers.ts';
+import { liveProgram, midnight } from '../../frontends/native/src/this-week/week-screen.ts';
+import type { WeekView } from '../../frontends/native/src/this-week/week-view-model.ts';
 import { readDayLogs } from '@ia/core/engine/state-day-log.ts';
 import { readCompleted } from '@ia/core/engine/state-day-status.ts';
-import { cardioTally, TwoCards } from './native-cardio-sheet-page.ts';
-import { iso } from './native-deck-swap-page.ts';
-import { sheetTally } from './native-session-sheet-page.ts';
-import { launchNow, nativeView, pageView } from './native-this-week-page.ts';
+import { type CardioSheetPage, TwoCards, cardioTally } from './native-cardio-sheet.ts';
+import { held } from './native-pop-ups.ts';
+import { sheetTally } from './native-session-sheet.ts';
+import { nativeView } from './native-this-week.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import { DAYS, Phone, at, mondayOf } from './stored-state.ts';
+import type { PagePhone, Tape } from './walk-tape.ts';
 
 const J = JSON.stringify;
 const plain = <T>(x: T): T => JSON.parse(J(x)) as T;
-const held = (s: StateStore): Record<string, string> => Object.fromEntries(s.keys().filter((k) => k.startsWith('ia_')).sort().map((k) => [k, s.get(k)!]));
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 /** This Week's strip is Sunday first. */
 const COL: Record<string, number> = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 
@@ -90,21 +92,67 @@ function cardioMarkup(v: CardioView): string {
 /** The Expo app's view as the markup today's page writes into its sheet. */
 export const restMarkup = (v: RestView): string => (v.kind === 'move' ? moveMarkup(v) : cardioMarkup(v));
 
-/** A phone holding another's keys, launched at a local date and time. */
-export function phoneAt(P: Phone, when: string): Phone {
-  const Q = new Phone();
-  for (const [k, v] of Object.entries(P.dump())) Q.damage(k, v);
-  Q.launch(when);
-  Q.settle();
-  return Q;
+/** What one tap did on the page: its toasts, whether it drew the sheet (true), closed or refused it (false) or neither (null), and how often it drew the session sheet under it again. */
+export interface PageRestTap { toasts: string[]; open: boolean | null; redrew: number }
+/** The rest day sheet on the page of a test phone just launched (support/native-rest-sheet-page.ts PageRests). */
+export interface PageRest {
+  /** The grid the page holds, as its JSON text, and the week holding today. */
+  weeks(): string;
+  calcWeek(): number;
+  /** What stands after a tap: see TwoRests.tap, which builds the Expo app's side. */
+  shown(open: boolean, byHand: 'restLogBtn' | 'restClearBtn' | null, what: string): { draft: unknown; hand: string | null; sheet: string | null; weeks: string };
+  door(w: number, day: string, view: string): PageRestTap;
+  back(): PageRestTap;
+  pick(day: string): PageRestTap;
+  instead(): PageRestTap;
+  move(): PageRestTap;
+  chip(t: string): PageRestTap;
+  rpe(v: number): PageRestTap;
+  input(id: string, value: string): PageRestTap;
+  log(): PageRestTap;
+  clear(): PageRestTap;
+  weekView(title: number, col: number): unknown;
+  sessionSheetOpen(w: number, day: string): void;
+  copySections(w: number, from: string, a: string, b: string): void;
 }
-/** A phone holding another's keys, launched at the same instant. */
-export const twin = (P: Phone): Phone => phoneAt(P, isoMinute(launchNow(P)));
-const isoMinute = (d: Date): string => iso(d).slice(0, 10) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':00';
+/** The nudge on the page of a test phone just launched (support/native-rest-sheet-page.ts PageNudges). */
+export interface PageNudge {
+  weeks(): string;
+  anchor(progId: string): number;
+  mile(progId: string, mins: string, secs: string): void;
+  /** The judge as the Angular MileNudge makes it after a Log, and the sheet's words for its offer. */
+  judge(week: number, day: string): { offer: unknown; words: unknown };
+  record(progId: string, cards: [string, string], anchor: number): void;
+  pencil(progId: string, pre: { mins: string; secs: string }): unknown;
+}
+/** An easy card of a grid: the day and what its run prescribes (sec/mi). */
+export interface EasyDay { week: number; day: string; tgt: number }
+/** The page's half, as these walks call it (support/native-rest-sheet-page.ts; null when the walk runs from its record). */
+export interface RestSheetPage extends CardioSheetPage {
+  pageRests(P: any): PageRest;
+  pageNudges(P: any): PageNudge;
+  /** A phone holding another's keys, launched at the same instant. */
+  twin(P: any): any;
+  /** The Sunday evening of a week of the phone's program, and the Monday morning after it. */
+  sundayOf(P: any, w: number): any;
+  mondayAfter(P: any, w: number): any;
+  /** A twin with days of week `w` marked done on the page: the one named, or every training day of the week. */
+  trainedTwin(P: any, w: number, day: string | null): any;
+  /** A twin with a rest log written into the day's entry as the page stores one. */
+  restLogged(P: any, w: number, day: string, restLog: unknown): any;
+  easyDays(P: any, from: number, weeks?: number): EasyDay[];
+}
+/** A walk's two sides: its tape and the page's half (null from the record). */
+export interface Side { T: Tape; PAGE: RestSheetPage | null }
+type Ph = PagePhone | null;
+/** The page's phones a walk is made on, each null from the record. */
+const twin = (S: Side, P: Ph): Ph => (S.PAGE ? S.PAGE.twin(P) : null);
+const sundayOf = (S: Side, P: Ph, w: number): Ph => (S.PAGE ? S.PAGE.sundayOf(P, w) : null);
 
 /** Both apps on the rest day sheet over one stored state. */
 export class TwoRests {
-  readonly P: Phone;
+  /** The page's phone (null from the record), which the next phone of a walk is launched from. */
+  readonly P: Ph;
   readonly store: StateStore;
   /** The grid the Expo app's own launch handed back: the one its sheet reads and Move writes on. */
   readonly prog: RestProgram;
@@ -118,88 +166,78 @@ export class TwoRests {
   wrote: string[] = [];
   /** The toast the last tap said, or null. */
   said: string | null = null;
-  /** How many times the page drew the session sheet under the rest sheet again on the last tap (openDetail). */
-  redrew = 0;
+  /** Under the page: how many times it drew the session sheet under the rest sheet again on the last tap (openDetail); null from the record. */
+  redrew: number | null = null;
+  private readonly tape: Tape;
+  /** The sheet on the page: null from the record. */
+  private readonly PR: PageRest | null;
 
-  /** `P` is a phone just launched; the Expo app's store takes its keys, and makes its own launch on them. */
-  constructor(P: Phone, T: RestTally, what: string) {
+  /** `P` is a phone of the page's just launched (null from the record); the Expo app's store takes its keys, and makes its own launch on them. */
+  constructor(S: Side, P: Ph, T: RestTally, what: string) {
     this.P = P; this.T = T; this.what = what;
-    P.settle();
+    this.tape = S.T;
+    // The page's side first: its launch's queued timers run, as before the keys are read.
+    this.PR = S.PAGE ? S.PAGE.pageRests(P) : null;
     this.store = sqliteTestStore();
-    for (const [k, v] of Object.entries(P.dump())) this.store.set(k, v);
-    this.now = P.ev('Date.now()') as number;
+    for (const [k, v] of Object.entries(this.tape.inputStore('the keys the phone\'s launch left', () => P!.dump()))) this.store.set(k, v);
+    this.now = this.tape.input('the instant', () => P!.ev('Date.now()') as number);
     const failures: string[] = [];
     const prog = liveProgram(this.store, this.now, { overlay: () => { failures.push('overlay'); }, freeze: () => { failures.push('freeze'); }, rebuild: () => { failures.push('rebuild'); } });
     assert.deepStrictEqual(failures, [], what + ': a part of the launch failed');
     this.prog = prog as unknown as RestProgram;
-    assert.deepStrictEqual(held(this.store), P.dump(), what + ': the Expo app\'s launch leaves the keys today\'s launch left');
-    if (prog) assert.equal(J(prog.weeks), J(P.prog.weeks), what + ': the launch\'s grid is today\'s');
-    // The page's own calls the walk reads: the sheet drawn, the sheet closed, and the session sheet drawn again.
-    const ctx = P.IA.ctx as Record<string, unknown>;
-    ctx['__rs'] = { drawn: 0, closed: 0, detail: 0 };
-    P.ev('renderRestSheet=(function(o){return function(){__rs.drawn++;return o.apply(this,arguments);};})(renderRestSheet);');
-    P.ev('closeRestSheet=(function(o){return function(){__rs.closed++;return o.apply(this,arguments);};})(closeRestSheet);');
-    P.ev('openDetail=function(){__rs.detail++;};');
+    this.tape.sameStore(what + ': the Expo app\'s launch leaves the keys today\'s launch left', held(this.store), () => P!.dump());
+    if (prog) this.tape.same(what + ': the launch\'s grid is today\'s', J(prog.weeks), () => this.PR!.weeks());
   }
 
   private n(k: string, by = 1): void { this.T[k] = (this.T[k] || 0) + by; }
   private get logs(): RestLogs { return readDayLogs(this.store, this.prog.id) as unknown as RestLogs; }
   private get session() { return { store: this.store, prog: this.prog }; }
-  private calls(): { drawn: number; closed: number; detail: number } { return JSON.parse(this.P.ev('JSON.stringify(__rs)')); }
 
   /**
    * One tap on both, then everything equal. `page` is today's call. `native` makes the same tap: it hands back the
    * toast and whether the sheet is now shut (opening refused, or closed by the tap). `byHand` names the button the
-   * page changes by hand on a tap that draws nothing.
+   * page changes by hand on a tap that draws nothing. After it, as one comparison: the toast, whether the sheet is
+   * open, the draft, that button, every byte of the sheet and the grid in hand; then the stores, key for key.
    */
-  private tap(name: string, page: string, native: () => { toast: string | null; shut: boolean }, byHand?: 'restLogBtn' | 'restClearBtn'): void {
+  private tap(name: string, page: (d: PageRest) => PageRestTap, native: () => { toast: string | null; shut: boolean }, byHand?: 'restLogBtn' | 'restClearBtn'): void {
     const what = this.what + ', ' + name;
-    this.P.settle();
-    const t0 = this.P.toasts.length, c0 = this.calls(), wasOpen = !!this.draft;
+    const wasOpen = !!this.draft;
     const pre = held(this.store);
-    this.P.ev(page); this.P.settle();
+    const pg = this.PR ? page(this.PR) : null;
     const out = native();
     this.said = out.toast;
     if (out.shut) { this.draft = null; this.view = null; }
-    const c1 = this.calls();
-    assert.deepStrictEqual(out.toast ? [out.toast] : [], this.P.toasts.slice(t0), what + ': the toast is not today\'s');
-    // The page's sheet is open once it drew and until it closes.
-    const pageOpen = c1.closed > c0.closed ? false : c1.drawn > c0.drawn ? true : wasOpen && !/^openRestSheet/.test(page);
-    assert.equal(!!this.draft, pageOpen, what + ': the sheet is ' + (pageOpen ? 'open' : 'shut') + ' on today\'s page');
-    this.redrew = c1.detail - c0.detail;
+    this.redrew = pg ? pg.redrew : null;
+    let hand: string | null = null, sheet: string | null = null;
     if (this.draft) {
-      assert.deepStrictEqual(plain(this.draft), plain(this.P.ev('_restDraft')), what + ': the draft is not today\'s');
       const comp = readCompleted(this.store, this.prog.id) as Record<string, unknown>;
       this.view = restView(this.draft, this.prog, comp, this.logs);
-      if (byHand) {
-        const text = String(this.P.ev(`document.getElementById('${byHand}').textContent`));
-        assert.equal(byHand === 'restLogBtn' ? (this.view as CardioView).log : (this.view as CardioView).clear, text, what + ': the button the page rewrote by hand');
-        this.n('a button rewritten by hand compared');
-      }
-      this.P.ev('renderRestSheet()');
-      const theirs = String(this.P.ev("document.getElementById('restBody').innerHTML"));
-      assert.ok(theirs.length > 300 && theirs.startsWith('<div class="ov-kicker">'), what + ': the page\'s sheet was read');
-      assert.equal(restMarkup(this.view), theirs, what + ': the sheet is not today\'s, byte for byte');
-      this.n('markup bytes compared', theirs.length);
-      this.count(this.view);
+      if (byHand) hand = String(byHand === 'restLogBtn' ? (this.view as CardioView).log : (this.view as CardioView).clear);
+      sheet = restMarkup(this.view);
     }
-    assert.equal(J(this.prog.weeks), J(this.P.prog.weeks), what + ': the grid in hand is not today\'s');
-    const mine = held(this.store), theirs = this.P.dump();
-    assert.deepStrictEqual(mine, theirs, what + ': the store is not today\'s, key for key');
+    const open = !!this.draft;
+    // The page's sheet is open once it drew and until it closes.
+    this.tape.same(what + ': the toast, whether the sheet is open, the draft, the sheet and the grid in hand',
+      { toasts: out.toast ? [out.toast] : [], open, draft: this.draft ? plain(this.draft) : null, hand, sheet, weeks: J(this.prog.weeks) },
+      () => ({ toasts: pg!.toasts, open: pg!.open === null ? wasOpen : pg!.open, ...this.PR!.shown(open, byHand ?? null, what) }));
+    // Counted once held equal: the button rewritten by hand, the sheet's bytes, and what the draw held.
+    if (this.view && sheet !== null) { if (hand !== null) this.n('a button rewritten by hand compared'); this.n('markup bytes compared', sheet.length); this.count(this.view); }
+    const mine = held(this.store);
+    this.tape.sameStore(what + ': the store is not today\'s, key for key', mine, () => this.P!.dump());
     this.wrote = [...new Set([...Object.keys(pre), ...Object.keys(mine)])].filter((k) => pre[k] !== mine[k]).map((k) => k.split(this.prog.id).join('<id>')).sort();
-    this.n('taps'); this.n('keys compared', Object.keys(theirs).length);
+    this.n('taps'); this.n('keys compared', Object.keys(mine).length);
   }
 
   /**
    * This Week under the sheet, with the day picked: the Expo app's draw against today's. The strip is Sunday first,
    * so a program week's Sunday sits in the next title (week-view-model.ts).
    */
-  week(w: number, day: string): ReturnType<typeof pageView> {
+  week(w: number, day: string): WeekView {
     const title = day === 'sun' ? w + 1 : w;
-    const page = pageView(this.P, title, COL[day]!, true);
-    assert.deepStrictEqual(nativeView(this.store, this.prog as never, new Date(this.now), title, COL[day]!, true), page, this.what + ': This Week under the sheet is not today\'s (week ' + w + ', ' + day + ')');
+    const mine = nativeView(this.store, this.prog as never, new Date(this.now), title, COL[day]!, true);
+    this.tape.same(this.what + ': This Week under the sheet is not today\'s (week ' + w + ', ' + day + ')', mine, () => this.PR!.weekView(title, COL[day]!));
     this.n('This Week compared');
-    return page;
+    return mine;
   }
 
   /** Every kind of thing a draw of the sheet holds, counted. */
@@ -235,7 +273,7 @@ export class TwoRests {
   // ── The doors ──
   /** A door's tap (This Week's rest card, the session sheet's Edit cardio). Returns whether the sheet opened. */
   open(w: number, day: string, view: 'move' | 'cardio'): boolean {
-    this.tap('the sheet asked on ' + view + ' (week ' + w + ', ' + day + ')', `openRestSheet(${w},${J(day)},${J(view)})`, () => {
+    this.tap('the sheet asked on ' + view + ' (week ' + w + ', ' + day + ')', (d) => d.door(w, day, view), () => {
       const r = openRest(this.prog, this.logs, w, day, view, new Date(this.now));
       if ('toast' in r) return { toast: r.toast, shut: true };
       this.draft = r.draft;
@@ -246,15 +284,15 @@ export class TwoRests {
     return true;
   }
   /** Back. */
-  back(): void { this.tap('Back', 'closeRestSheet()', () => ({ toast: null, shut: true })); }
+  back(): void { this.tap('Back', (d) => d.back(), () => ({ toast: null, shut: true })); }
 
   // ── Move ──
-  pick(day: string): void { this.tap('a session picked', `_rdSet('pick',${J(day)})`, () => { this.draft = pickSession(this.draft!, day); return { toast: null, shut: false }; }); }
-  instead(): void { this.tap('Log cardio instead', "_rdSet('view','cardio')", () => { this.draft = toCardio(this.draft!); return { toast: null, shut: false }; }); }
+  pick(day: string): void { this.tap('a session picked', (d) => d.pick(day), () => { this.draft = pickSession(this.draft!, day); return { toast: null, shut: false }; }); }
+  instead(): void { this.tap('Log cardio instead', (d) => d.instead(), () => { this.draft = toCardio(this.draft!); return { toast: null, shut: false }; }); }
   /** Move it here (also with no row picked, where the page says so and stays). */
   move(): void {
     const d = this.draft!;
-    this.tap('Move it here', 'applyRestMove()', () => this.done(applyRestMove(this.session, d, this.now)));
+    this.tap('Move it here', (p) => p.move(), () => this.done(applyRestMove(this.session, d, this.now)));
     if (this.said === 'Pick a session') { this.n('toast: Pick a session'); return; }
     assert.deepEqual(this.wrote, ['ia_moves_<id>', 'ia_programs'], this.what + ': a move writes the move and the grid');
     assert.match(this.said || '', /^Moved\. \w+day is your rest now ✓$/);
@@ -264,11 +302,11 @@ export class TwoRests {
   }
 
   // ── Log cardio ──
-  chip(t: string): void { this.tap('the ' + t + ' chip', `_rdType(${J(t)})`, () => { this.draft = pickType(this.draft!, restHeld(this.logs, this.draft!.w, this.draft!.day), t); return { toast: null, shut: false }; }); }
-  rpe(v: number): void { this.tap('effort ' + v, `_rdRpe(${v})`, () => { this.draft = tapRpe(this.draft!, v); return { toast: null, shut: false }; }); }
+  chip(t: string): void { this.tap('the ' + t + ' chip', (d) => d.chip(t), () => { this.draft = pickType(this.draft!, restHeld(this.logs, this.draft!.w, this.draft!.day), t); return { toast: null, shut: false }; }); }
+  rpe(v: number): void { this.tap('effort ' + v, (d) => d.rpe(v), () => { this.draft = tapRpe(this.draft!, v); return { toast: null, shut: false }; }); }
   /** A wheel's rest on a face (the values of its columns), or a key in the distance box: the page's input listener. */
   private input(id: 'rest_mins' | 'rest_dist', value: string): void {
-    this.tap(id + ' to ' + (value || 'nothing'), `_restInput({target:{id:${J(id)},value:${J(value)}}})`, () => { this.draft = faceInput(this.draft!, id, value); return { toast: null, shut: false }; }, 'restLogBtn');
+    this.tap(id + ' to ' + (value || 'nothing'), (d) => d.input(id, value), () => { this.draft = faceInput(this.draft!, id, value); return { toast: null, shut: false }; }, 'restLogBtn');
     this.n('cardio: a face set');
   }
   time(h: number, m: number, s: number): void { this.input('rest_mins', wheelFormat('hms', [String(h), String(m), String(s)])); }
@@ -277,7 +315,7 @@ export class TwoRests {
   /** Log it, or Logged ✓. */
   log(): void {
     const d = this.draft!, rec = restHeld(this.logs, d.w, d.day), had = Object.keys(rec).length;
-    this.tap('Log it', 'applyRestCardio()', () => this.done(applyRestCardio(this.session, d, this.now)));
+    this.tap('Log it', (p) => p.log(), () => this.done(applyRestCardio(this.session, d, this.now)));
     if (this.draft) { this.n('toast: ' + this.said); assert.deepEqual(this.wrote, [], this.what + ': a refused log writes nothing'); return; }
     if (this.said === null) { this.n('Logged ✓ unchanged: closed, nothing written'); assert.deepEqual(this.wrote, []); return; }
     assert.deepEqual(this.wrote, ['ia_logs_<id>'], this.what + ': a jog writes the day\'s log alone');
@@ -294,7 +332,7 @@ export class TwoRests {
   clear(): void {
     const d = this.draft!, armed = d.armed;
     const before = restHeld(this.logs, d.w, d.day);
-    this.tap(armed ? 'Clear, the second tap' : 'Clear, the first tap', 'clearRestCardio()', () => this.done(clearRestCardio(this.session, d)), armed ? undefined : 'restClearBtn');
+    this.tap(armed ? 'Clear, the second tap' : 'Clear, the first tap', (p) => p.clear(), () => this.done(clearRestCardio(this.session, d)), armed ? undefined : 'restClearBtn');
     if (!armed) { assert.deepEqual(this.wrote, [], this.what + ': the first tap of Clear writes nothing'); this.n('clear armed'); return; }
     assert.deepEqual(this.wrote, ['ia_logs_<id>']);
     assert.match(this.said || '', /^(Run|Ride|Swim|Row|Walk) cleared$/);
@@ -310,27 +348,33 @@ export class TwoRests {
 
   /** The day's session sheet marked open on the page (the harness's class list holds nothing), as it is under an Edit cardio tap. */
   sessionSheetOpen(w: number, day: string): void {
-    this.P.ev(`currentWeek=${w};currentDayKey=${J(day)};`);
-    this.P.ev("document.getElementById('detailOverlay').classList={add:function(){},remove:function(){},toggle:function(){},contains:function(c){return c==='open';}};");
-    assert.equal(this.P.ev("document.getElementById('detailOverlay').classList.contains('open')"), true);
+    if (this.PR) this.PR.sessionSheetOpen(w, day);
+  }
+  /** One day's sections copied onto two others of both grids in hand, in memory only: nothing is stored. */
+  copySections(w: number, from: string, a: string, b: string): void {
+    if (this.PR) this.PR.copySections(w, from, a, b);
+    const wk = this.prog.weeks![w]!, sections = wk[from]!.sections;
+    wk[a]!.sections = JSON.parse(J(sections)); wk[b]!.sections = JSON.parse(J(sections));
+  }
+  /** The week holding today and the program's weeks, the Expo app's, the first held to the page's. */
+  weekNow(): { cur: number; total: number } {
+    const cur = currentWeek(this.prog as never, midnight(new Date(this.now)));
+    this.tape.same(this.what + ': the week holding today', cur, () => this.PR!.calcWeek());
+    return { cur, total: this.prog.totalWeeks || 6 };
   }
 }
 
 // ── The walks ────────────────────────────────────────────────────────────────────────────────────────────────────
-/** The Sunday evening of a week of the phone's program, nothing more trained: every rest day of the week has come. */
-export function sundayOf(P: Phone, w: number): Phone {
-  return phoneAt(P, at(mondayOf(P.prog.startDate), 7 * (w - 1) + 6, '19:00'));
-}
-const restDays = (two: TwoRests, w: number): string[] => DAYS.filter((d) => { const x = two.P.day(w, d); return x && x.rest; });
+const restDays = (two: TwoRests, w: number): string[] => DAYS.filter((d) => { const x = (two.prog.weeks![w] || {})[d]; return !!(x && x.rest); });
 const types = (two: TwoRests): string[] => { const t = ((two.prog.cfg && two.prog.cfg.cardioTypes) || []).slice(); if (!t.includes('walk')) t.push('walk'); return t; };
 
 /**
  * The doors, on the phone as launched: both views asked on every day of the weeks around the one in view. Each ask
  * is refused with today's words, or opens today's view with today's draft and markup; an open sheet is shut by Back.
  */
-export function doorWalk(P: Phone, T: RestTally, what: string, weeks?: number[]): void {
-  const two = new TwoRests(twin(P), T, what);
-  const cur = Number(two.P.ev('calcCurrentWeek()')), total = two.P.prog.totalWeeks || 6;
+export function doorWalk(S: Side, P: Ph, T: RestTally, what: string, weeks?: number[]): void {
+  const two = new TwoRests(S, twin(S, P), T, what);
+  const { cur, total } = two.weekNow();
   for (const w of weeks || [cur - 1, cur, cur + 1]) {
     if (w < 1 || w > total) continue;
     for (const d of DAYS) for (const v of ['move', 'cardio'] as const) if (two.open(w, d, v)) two.back();
@@ -343,9 +387,9 @@ export function doorWalk(P: Phone, T: RestTally, what: string, weeks?: number[])
  * launch read; once, Move it here with no row picked, the old day asked for Move anyway, and the new day asked.
  * Returns how many moves.
  */
-export function moveWalk(P: Phone, w: number, T: RestTally, what: string, limit = Infinity): number {
-  const base = sundayOf(P, w);
-  const probe = new TwoRests(twin(base), T, what);
+export function moveWalk(S: Side, P: Ph, w: number, T: RestTally, what: string, limit = Infinity): number {
+  const base = sundayOf(S, P, w);
+  const probe = new TwoRests(S, twin(S, base), T, what);
   let moves = 0, first = true;
   for (const rest of restDays(probe, w)) {
     if (!probe.open(w, rest, 'move')) continue;
@@ -354,7 +398,7 @@ export function moveWalk(P: Phone, w: number, T: RestTally, what: string, limit 
     if (v.kind !== 'move' || v.none) continue;
     for (const row of v.rows) {
       if (moves >= limit) return moves;
-      const two = new TwoRests(twin(base), T, what + ', ' + row.day + ' onto ' + rest);
+      const two = new TwoRests(S, twin(S, base), T, what + ', ' + row.day + ' onto ' + rest);
       two.open(w, rest, 'move');
       if (first) two.move();
       two.pick(row.day);
@@ -363,7 +407,7 @@ export function moveWalk(P: Phone, w: number, T: RestTally, what: string, limit 
       two.move();
       moves++;
       // The next morning: both launches lay the stored move over the rebuilt grid (support/native-launch.ts holds them equal).
-      const next = new TwoRests(phoneAt(two.P, at(mondayOf(two.P.prog.startDate), 7 * w, '07:00')), T, what + ', the next morning');
+      const next = new TwoRests(S, S.PAGE ? S.PAGE.mondayAfter(two.P, w) : null, T, what + ', the next morning');
       assert.equal(next.prog.weeks![w]![rest]!.movedFrom, row.day, what + ': the move is still on the grid at the next launch');
       assert.equal(next.prog.weeks![w]![row.day]!.moved, true);
       T['move kept at the next launch'] = (T['move kept at the next launch'] || 0) + 1;
@@ -397,15 +441,16 @@ function setFace(two: TwoRests, t: string, mins: [number, number, number] | null
  * sheet's Edit cardio on that double day (Log, then Clear with the session trained); and a record of a sport the
  * program does not train. Returns the day, or null when the week has no such rest day.
  */
-export function cardioWalk(P: Phone, w: number, T: RestTally, what: string): string | null {
-  const base = sundayOf(P, w);
-  const probe = new TwoRests(twin(base), T, what);
+export function cardioWalk(S: Side, P: Ph, w: number, T: RestTally, what: string): string | null {
+  const base = sundayOf(S, P, w);
+  const probe = new TwoRests(S, twin(S, base), T, what);
   const r = restDays(probe, w).find((d) => { const ok = probe.open(w, d, 'move'); const mv = ok && probe.draft!.view === 'move'; if (ok) probe.back(); return mv; });
   if (!r) return null;
   const sports = types(probe);
-  let logged: Phone | null = null;
+  // The phone the first sport's jog was logged on (the page's, null from the record).
+  let logged: Ph = null;
   for (const t of sports) {
-    const two = new TwoRests(twin(base), T, what + ', ' + t);
+    const two = new TwoRests(S, twin(S, base), T, what + ', ' + t);
     two.open(w, r, 'cardio');
     two.chip(t);
     two.log();
@@ -418,7 +463,7 @@ export function cardioWalk(P: Phone, w: number, T: RestTally, what: string): str
     const heldNow = two.P;
     if (t === sports[0]) logged = heldNow;
     // Edit cardio: the face is the record.
-    let e = new TwoRests(twin(heldNow), T, what + ', ' + t + ' edited');
+    let e = new TwoRests(S, twin(S, heldNow), T, what + ', ' + t + ' edited');
     e.open(w, r, 'cardio');
     assert.equal((e.view as CardioView).log, 'Logged ✓');
     e.log();
@@ -441,21 +486,21 @@ export function cardioWalk(P: Phone, w: number, T: RestTally, what: string): str
     e.clear(); e.clear();
     if (t !== 'walk') {
       // A distance alone: the toast leads with the distance.
-      e = new TwoRests(twin(base), T, what + ', ' + t + ' by distance');
+      e = new TwoRests(S, twin(S, base), T, what + ', ' + t + ' by distance');
       e.open(w, r, 'cardio'); e.chip(t);
       setFace(e, t, null);
       e.log();
     }
   }
-  if (logged) {
+  if (sports.length) {
     // A second sport on the day, then Clear of one leaves the other.
-    const two = new TwoRests(twin(logged), T, what + ', a second sport');
+    const two = new TwoRests(S, twin(S, logged), T, what + ', a second sport');
     const other = sports.find((x) => x !== sports[0])!;
     two.open(w, r, 'cardio'); two.chip(other); setFace(two, other); two.log();
-    const both = twin(two.P);
+    const both = twin(S, two.P);
     two.open(w, r, 'cardio'); two.clear(); two.clear();
     // A session moved onto the day that holds the jogs: Already logged here, and a double day.
-    const dd = new TwoRests(twin(both), T, what + ', a double day');
+    const dd = new TwoRests(S, twin(S, both), T, what + ', a double day');
     dd.open(w, r, 'move');
     const mv = dd.view as MoveView;
     if (mv.rows.length) {
@@ -466,23 +511,21 @@ export function cardioWalk(P: Phone, w: number, T: RestTally, what: string): str
       assert.equal(dd.open(w, r, 'cardio'), true);
       T['door opened on a double day'] = (T['door opened on a double day'] || 0) + 1;
       dd.time(0, 50, 0); dd.log();
-      assert.equal(dd.redrew, 1, what + ': the session sheet under the rest sheet is drawn again after a Log');
+      if (dd.redrew !== null) assert.equal(dd.redrew, 1, what + ': the session sheet under the rest sheet is drawn again after a Log');
       dd.open(w, r, 'move');
       assert.equal(dd.draft!.view, 'cardio', what + ': a double day takes no move');
       dd.clear(); dd.clear();
-      assert.equal(dd.redrew, 1, what + ': and after a Clear');
+      if (dd.redrew !== null) assert.equal(dd.redrew, 1, what + ': and after a Clear');
       T['the session sheet drawn again'] = (T['the session sheet drawn again'] || 0) + 2;
       // The session trained on the double day, then its last jog cleared: the day's entry keeps what the session logged.
-      const trained = twin(dd.P);
-      trained.open(w, r as never); trained.mark(r as never, 'complete'); trained.settle();
-      const kept = new TwoRests(twin(trained), T, what + ', a double day trained');
+      const trained: Ph = S.PAGE ? S.PAGE.trainedTwin(dd.P, w, r) : null;
+      const kept = new TwoRests(S, twin(S, trained), T, what + ', a double day trained');
       kept.sessionSheetOpen(w, r);
       kept.open(w, r, 'cardio'); kept.clear(); kept.clear();
     }
     // Every session of the week done: nothing left to move, and Log cardio instead.
-    const done = twin(base);
-    for (const d of DAYS) { const x = done.day(w, d); if (x && !x.rest) { done.open(w, d); done.mark(d, 'complete'); done.settle(); } }
-    const none = new TwoRests(twin(done), T, what + ', every session done');
+    const done: Ph = S.PAGE ? S.PAGE.trainedTwin(base, w, null) : null;
+    const none = new TwoRests(S, twin(S, done), T, what + ', every session done');
     none.open(w, r, 'move');
     assert.ok((none.view as MoveView).none, what + ': Nothing left to move');
     none.instead();
@@ -490,9 +533,8 @@ export function cardioWalk(P: Phone, w: number, T: RestTally, what: string): str
     none.back();
     // A record of a sport the program does not train: its chip is drawn ahead of Walk, and the sheet opens on it.
     if (!sports.includes('row')) {
-      const seeded = twin(base);
-      seeded.ev(`(function(){var l=getLogs();l['w${w}_${r}']={restLog:{row:{mins:15,dist:3000}},week:${w},ts:1};saveLogs(l);})()`);
-      const odd = new TwoRests(twin(seeded), T, what + ', a row the program does not train');
+      const seeded: Ph = S.PAGE ? S.PAGE.restLogged(base, w, r, { row: { mins: 15, dist: 3000 } }) : null;
+      const odd = new TwoRests(S, twin(S, seeded), T, what + ', a row the program does not train');
       odd.open(w, r, 'cardio');
       const chips = (odd.view as CardioView).chips.map((c) => c.type);
       assert.deepEqual(chips.slice(-2), ['row', 'walk'], what + ': the record\'s chip stands ahead of Walk');
@@ -501,9 +543,8 @@ export function cardioWalk(P: Phone, w: number, T: RestTally, what: string): str
       odd.clear(); odd.clear();
     }
     // A record above the time wheel's ceiling: the sheet opens on its stored value as Logged ✓, and a look writes nothing (D228).
-    const high = twin(base);
-    high.ev(`(function(){var l=getLogs();l['w${w}_${r}']={restLog:{walk:{mins:800}},week:${w},ts:1};saveLogs(l);})()`);
-    const peg = new TwoRests(twin(high), T, what + ', a record above the dial');
+    const high: Ph = S.PAGE ? S.PAGE.restLogged(base, w, r, { walk: { mins: 800 } }) : null;
+    const peg = new TwoRests(S, twin(S, high), T, what + ', a record above the dial');
     peg.open(w, r, 'cardio');
     assert.deepEqual([peg.draft!.mins, (peg.view as CardioView).log], ['800', 'Logged ✓'], what + ': the face is the stored value');
     peg.log();
@@ -518,22 +559,20 @@ export function cardioWalk(P: Phone, w: number, T: RestTally, what: string): str
  * on a rest day with a training day on each side, both neighbours are given the picked session's own sections, on
  * the page's grid and on the Expo app's alike, and the pick is drawn. Returns whether the week had such a rest day.
  */
-export function bothNeighboursWalk(P: Phone, w: number, T: RestTally, what: string): boolean {
-  const two = new TwoRests(twin(sundayOf(P, w)), T, what);
+export function bothNeighboursWalk(S: Side, P: Ph, w: number, T: RestTally, what: string): boolean {
+  const two = new TwoRests(S, twin(S, sundayOf(S, P, w)), T, what);
   for (const rest of restDays(two, w)) {
-    const i = DAYS.indexOf(rest as never);
+    const i = DAYS.indexOf(rest);
     const a = DAYS[i - 1], b = DAYS[i + 1];
     if (!a || !b) continue;
-    const da = two.P.day(w, a), db = two.P.day(w, b);
+    const da = two.prog.weeks![w]![a], db = two.prog.weeks![w]![b];
     if (!da || da.rest || !db || db.rest) continue;
     if (!two.open(w, rest, 'move') || two.draft!.view !== 'move') { if (two.draft) two.back(); continue; }
     const rows = (two.view as MoveView).rows;
     const src = rows.find((r) => restMoveCollisions(two.prog, w, rest, two.prog.weeks![w]![r.day]).length > 0) || null;
     if (!src) { two.back(); continue; }
     // The same edit to both grids in hand, in memory only: nothing is stored.
-    two.P.ev(`(function(){var wk=activeProg.weeks[${w}],s=wk[${J(src.day)}].sections;wk[${J(a)}].sections=JSON.parse(JSON.stringify(s));wk[${J(b)}].sections=JSON.parse(JSON.stringify(s));})()`);
-    const wk = two.prog.weeks![w]!, sections = wk[src.day]!.sections;
-    wk[a]!.sections = JSON.parse(J(sections)); wk[b]!.sections = JSON.parse(J(sections));
+    two.copySections(w, src.day, a, b);
     two.pick(src.day);
     assert.match((two.view as MoveView).warn!.sub, / on \w+day and \w+day too\./, what + ': the warning names both neighbours');
     return true;
@@ -542,42 +581,13 @@ export function bothNeighboursWalk(P: Phone, w: number, T: RestTally, what: stri
 }
 
 // ── The coach's mile nudge ───────────────────────────────────────────────────────────────────────────────────────
-/** The judge as the Angular MileNudge makes it on the page after a Log (mile-nudge.ts afterLog). */
-function pageJudge(P: Phone, week: number, day: string): NudgeOffer | null {
-  const call = <R>(name: string, ...a: unknown[]): R => (P.ev(name) as (...x: unknown[]) => R)(...a);
-  const pid = P.ev('activeProgId');
-  const p = (call<any[]>('getPrograms')).find((x) => x.id === pid);
-  if (!p || !p.cfg) return null;
-  const info = call<{ anchorSec: number } | null>('runAnchorInfo', p.cfg);
-  if (!info) return null;
-  return judgeNudge({
-    week, day, hist: plain(call('getDayHist')), logs: plain(call('getLogs')), comp: plain(call('getCompleted')),
-    anchor: info.anchorSec, curWeek: Number(call('_goalCurWeek', p)), totalWeeks: p.totalWeeks || 6, record: p.mileNudge ?? null,
-    implied: (pace) => call<{ mile: number }>('paceChartLookup', 'recovery', pace).mile,
-  });
-}
-/** The mile pencil's tap as the Angular MileSheet makes it on the page, the nudge's offer in its fields (program-list's pageMile). */
-function pageMile(P: Phone, progId: string, pre: { mins: string; secs: string }): MileOpen | null {
-  const p = (P.ev('getPrograms()') as any[]).find((x) => x.id === progId);
-  if (!p) return null;
-  const tw = p.totalWeeks || 6;
-  const week: number = (P.ev('_goalCurWeek') as (x: unknown) => number)(p);
-  if (mileLocked(week, tw)) {
-    return plain({ kind: 'lock', facts: mileLockFacts(p.cfg?.raceDate, week, tw, {
-      countdown: (i) => (P.ev('raceCountdown') as (x: string) => any)(i), words: (cd) => (P.ev('raceCountdownWords') as (x: unknown) => any)(cd), day: (i) => (P.ev('_fmtStartDay') as (x: string, y: boolean) => string)(i, true),
-    }) }) as MileOpen;
-  }
-  void mileField;
-  return { kind: 'edit', progId, mins: pre.mins, secs: pre.secs };
-}
-
-/** The easy cards of the grid in hand, in order, from week `from`: the day and what its run prescribes (sec/mi). */
-export function easyDays(P: Phone, from: number, weeks = 3): { week: number; day: string; tgt: number }[] {
-  const out: { week: number; day: string; tgt: number }[] = [];
-  const total = P.prog.totalWeeks || 6;
+/** The easy cards of a grid in hand, in order, from week `from`: the day and what its run prescribes (sec/mi). */
+function easyDaysOf(prog: RestProgram, from: number, weeks = 3): EasyDay[] {
+  const out: EasyDay[] = [];
+  const total = prog.totalWeeks || 6;
   for (let w = from; w < from + weeks && w <= total; w++) for (const d of DAYS) {
-    const x = P.day(w, d);
-    const tgt = x && !x.rest ? easyTarget(plain(x)) : null;
+    const x = (prog.weeks![w] || {})[d];
+    const tgt = x && !x.rest ? easyTarget(plain(x) as never) : null;
     if (tgt) out.push({ week: w, day: d, tgt });
   }
   return out;
@@ -585,23 +595,28 @@ export function easyDays(P: Phone, from: number, weeks = 3): { week: number; day
 
 /** Both apps through runs logged by hand, the nudge judged after each Log. */
 export class TwoNudges {
-  readonly P: Phone;
+  readonly P: Ph;
   readonly store: StateStore;
   prog: RestProgram;
   readonly T: RestTally;
   readonly what: string;
   private readonly now: number;
+  private readonly S: Side;
+  private readonly tape: Tape;
+  /** The nudge on the page: null from the record. */
+  private readonly PN: PageNudge | null;
   /** The offer the last Log left waiting in the Expo app, or null. */
   pending: PendingNudge | null = null;
 
-  constructor(P: Phone, T: RestTally, what: string) {
-    this.P = P; this.T = T; this.what = what;
-    P.settle();
+  constructor(S: Side, P: Ph, T: RestTally, what: string) {
+    this.S = S; this.P = P; this.T = T; this.what = what;
+    this.tape = S.T;
+    this.PN = S.PAGE ? S.PAGE.pageNudges(P) : null;
     this.store = sqliteTestStore();
-    for (const [k, v] of Object.entries(P.dump())) this.store.set(k, v);
-    this.now = P.ev('Date.now()') as number;
+    for (const [k, v] of Object.entries(this.tape.inputStore('the keys the phone\'s launch left', () => P!.dump()))) this.store.set(k, v);
+    this.now = this.tape.input('the instant', () => P!.ev('Date.now()') as number);
     this.prog = liveProgram(this.store, this.now, { overlay: () => {}, freeze: () => {}, rebuild: () => {} }) as unknown as RestProgram;
-    assert.deepStrictEqual(held(this.store), P.dump(), what + ': both apps start from the same keys');
+    this.tape.sameStore(what + ': both apps start from the same keys', held(this.store), () => P!.dump());
   }
   private n(k: string): void { this.T[k] = (this.T[k] || 0) + 1; }
 
@@ -611,61 +626,58 @@ export class TwoNudges {
    */
   log(week: number, day: string, tgt: number, off: number, miles = 3): NudgeOffer | null {
     const what = this.what + ', week ' + week + ' ' + day;
-    const S = new TwoCards(this.P, this.store, this.prog as never, week, day, sheetTally(), cardioTally(), what);
-    assert.ok(S.open(), what + ': the day\'s sheet opens');
+    const C = new TwoCards({ T: this.tape, PAGE: this.S.PAGE, P: this.P, store: this.store, grid: this.prog as never, now: this.now }, week, day, sheetTally(), cardioTally(), what);
+    assert.ok(C.open(), what + ': the day\'s sheet opens');
     const secs = Math.round(miles * (tgt + off));
-    S.face('log_run_mins', [String(Math.floor(secs / 3600)), String(Math.floor((secs % 3600) / 60)), String(secs % 60)]);
-    S.face('log_run_dist', [String(miles), '0', '0']);
-    assert.equal(S.log(), 'Run logged ✓', what);
+    C.face('log_run_mins', [String(Math.floor(secs / 3600)), String(Math.floor((secs % 3600) / 60)), String(secs % 60)]);
+    C.face('log_run_dist', [String(miles), '0', '0']);
+    assert.equal(C.log(), 'Run logged ✓', what);
     return this.judge(week, day);
   }
-  /** The program's mile on the page, in seconds (runAnchorInfo). */
+  /** The program's mile on the page, in seconds (runAnchorInfo): what the walk sets the pencil from. */
   anchor(): number {
-    const p = (this.P.ev('getPrograms()') as any[]).find((x) => x.id === this.prog.id);
-    return (this.P.ev('runAnchorInfo') as (c: unknown) => { anchorSec: number })(p.cfg).anchorSec;
+    return this.tape.input('the program\'s mile, in seconds', () => this.PN!.anchor(this.prog.id));
   }
+  /** The easy cards of the grid in hand, in order, from week `from`. */
+  easyDays(from: number, weeks = 3): EasyDay[] { return easyDaysOf(this.prog, from, weeks); }
   /** The mile pencil's save on both (program-list's commitMile): the store, and the grid each app then holds. */
   mile(mins: string, secs: string): void {
     const what = this.what + ', the mile saved as ' + mins + ':' + secs;
-    (this.P.IA.ctx as Record<string, unknown>)['__mileDraft'] = { progId: this.prog.id };
-    this.P.ev('_mileDraft=__mileDraft');
-    this.P.type('mileSheetMins', mins); this.P.type('mileSheetSecs', secs);
-    this.P.ev('commitMileChange()'); this.P.settle();
+    if (this.PN) this.PN.mile(this.prog.id, mins, secs);
     const o = commitMileChange(this.store, this.prog.id, mins, secs, this.prog.id, this.now, { overlay: () => {}, freeze: () => {}, rebuild: () => {} });
     assert.ok(o.saved && o.prog, what + ': saved');
     this.prog = o.prog as unknown as RestProgram;
-    assert.deepStrictEqual(held(this.store), this.P.dump(), what + ': the store is not today\'s');
-    assert.equal(J(this.prog.weeks), J(this.P.prog.weeks), what + ': the rebuilt grid is not today\'s');
+    this.tape.sameStore(what + ': the store is not today\'s', held(this.store), () => this.P!.dump());
+    this.tape.same(what + ': the rebuilt grid is not today\'s', J(this.prog.weeks), () => this.PN!.weeks());
   }
   /** The judge on both, on a card: after any tap of its Log, whatever the tap stored. */
   judge(week: number, day: string): NudgeOffer | null {
     const what = this.what + ', week ' + week + ' ' + day;
-    const theirs = pageJudge(this.P, week, day);
     this.pending = afterLog(this.store, this.prog.id, week, day, new Date(this.now));
-    assert.deepStrictEqual(plain(this.pending ? this.pending.offer : null), plain(theirs), what + ': the judge is not today\'s');
-    assert.deepStrictEqual(held(this.store), this.P.dump(), what + ': the judge writes nothing');
+    const mine = this.pending ? this.pending.offer : null;
+    this.tape.same(what + ': the judge and the sheet\'s words are not today\'s', { offer: plain(mine), words: mine ? plain(nudgeText(mine)) : null }, () => this.PN!.judge(week, day));
+    this.tape.sameStore(what + ': the judge writes nothing', held(this.store), () => this.P!.dump());
     this.n('nudge: judged');
-    if (!this.pending) return null;
-    assert.deepStrictEqual(nativeNudgeText(this.pending.offer), nudgeText(theirs!), what + ': the sheet\'s words');
-    this.n(theirs!.dir > 0 ? 'nudge: an offer to go slower' : 'nudge: an offer to go faster');
-    this.n(theirs!.cards[0].tgt === theirs!.cards[1].tgt ? 'nudge: against one pace' : 'nudge: against two paces');
-    return theirs;
+    if (!mine) return null;
+    this.n(mine.dir > 0 ? 'nudge: an offer to go slower' : 'nudge: an offer to go faster');
+    this.n(mine.cards[0].tgt === mine.cards[1].tgt ? 'nudge: against one pace' : 'nudge: against two paces');
+    return mine;
   }
   /** Keep, or Update mile time: the record on the program on both, and for Update the mile pencil with the offer in its fields. */
   answer(update_: boolean): MileOpen | null {
     const n = this.pending!, what = this.what + (update_ ? ', Update mile time' : ', Keep');
     const pre = held(this.store);
-    this.P.ev(`(function(){var ps=getPrograms();var q=ps.find(function(x){return x.id===${J(n.progId)};});q.mileNudge=${J({ cards: [n.offer.cards[0].key, n.offer.cards[1].key], anchor: n.offer.anchor })};savePrograms(ps);})()`);
+    if (this.PN) this.PN.record(n.progId, [n.offer.cards[0].key, n.offer.cards[1].key], n.offer.anchor);
     answer(this.store, n);
     const mine = held(this.store);
-    assert.deepStrictEqual(mine, this.P.dump(), what + ': the store is not today\'s, key for key');
+    this.tape.sameStore(what + ': the store is not today\'s, key for key', mine, () => this.P!.dump());
     assert.deepEqual(Object.keys(mine).filter((k) => pre[k] !== mine[k]), ['ia_programs'], what + ': an answer writes the program list alone');
     this.pending = null;
     this.n(update_ ? 'nudge: Update mile time' : 'nudge: Keep');
     if (!update_) return null;
     const open = update(this.store, n, new Date(this.now));
-    assert.deepStrictEqual(plain(open), pageMile(this.P, n.progId, offerFields(n.offer.offer)), what + ': the mile pencil is not today\'s');
-    assert.deepStrictEqual(held(this.store), this.P.dump(), what + ': opening the pencil writes nothing');
+    this.tape.same(what + ': the mile pencil is not today\'s', plain(open), () => this.PN!.pencil(n.progId, offerFields(n.offer.offer)));
+    this.tape.sameStore(what + ': opening the pencil writes nothing', held(this.store), () => this.P!.dump());
     this.n(open && open.kind === 'edit' ? 'nudge: the pencil opened on the offer' : 'nudge: the pencil opened on the lock');
     return open;
   }
@@ -677,15 +689,16 @@ export class TwoNudges {
  * Update mile time, one slow and one fast (no offer), and both slow in the program's last three weeks (the pencil
  * locked: no offer). Returns how many easy cards the walk found (it needs two).
  */
-export function nudgeWalk(P: Phone, from: number, T: RestTally, what: string): number {
-  const base = sundayOf(P, from);
-  const easy = easyDays(base, from);
+export function nudgeWalk(S: Side, P: Ph, from: number, T: RestTally, what: string): number {
+  const base = sundayOf(S, P, from);
+  // The program's easy cards from that week, as the page's grid holds them: the Expo app has not launched on it yet.
+  const easy = S.T.input('the easy cards of the three weeks from week ' + from, () => S.PAGE!.easyDays(base, from));
   if (easy.length < 2) return easy.length;
   const [a, b] = [easy[0]!, easy[1]!];
-  const at2 = (): Phone => sundayOf(base, b.week);
+  const at2 = (): Ph => sundayOf(S, base, b.week);
   const bump = (k: string): void => { T[k] = (T[k] || 0) + 1; };
 
-  let two = new TwoNudges(at2(), T, what + ', both slow');
+  let two = new TwoNudges(S, at2(), T, what + ', both slow');
   assert.equal(two.log(a.week, a.day, a.tgt, 150), null, what + ': one run off the plan offers nothing');
   bump('nudge: no offer, the first easy card');
   const offer = two.log(b.week, b.day, b.tgt, 150);
@@ -694,34 +707,34 @@ export function nudgeWalk(P: Phone, from: number, T: RestTally, what: string): n
   assert.equal(two.judge(b.week, b.day), null, what + ': the judge stays shut on a card it has answered');
   bump('nudge: no offer, a record in the way');
 
-  two = new TwoNudges(at2(), T, what + ', both fast');
+  two = new TwoNudges(S, at2(), T, what + ', both fast');
   two.log(a.week, a.day, a.tgt, -150);
   const fast = two.log(b.week, b.day, b.tgt, -150);
   assert.ok(fast && fast.dir === -1, what + ': two fast easy runs in a row offer a faster mile');
   const open = two.answer(true);
   assert.ok(open && open.kind === 'edit' && Number(open.mins) * 60 + Number(open.secs) === fast.offer, what + ': the pencil holds the offer');
 
-  two = new TwoNudges(at2(), T, what + ', one slow and one fast');
+  two = new TwoNudges(S, at2(), T, what + ', one slow and one fast');
   two.log(a.week, a.day, a.tgt, 150);
   assert.equal(two.log(b.week, b.day, b.tgt, -150), null, what + ': runs off the plan in opposite ways offer nothing');
   bump('nudge: no offer, off the plan in opposite ways');
 
   // The mile moved between the two runs (the pencil, one row slower): the first card keeps the pace it was run
   // against, the second is rebuilt off the new mile, and the sheet names both paces.
-  two = new TwoNudges(at2(), T, what + ', two paces');
+  two = new TwoNudges(S, at2(), T, what + ', two paces');
   two.log(a.week, a.day, a.tgt, 150);
   const mile = two.anchor() + 30;
   two.mile(String(Math.floor(mile / 60)), String(mile % 60));
-  const rebuilt = easyDays(two.P, b.week, 1).find((x) => x.day === b.day);
+  const rebuilt = two.easyDays(b.week, 1).find((x) => x.day === b.day);
   assert.ok(rebuilt && rebuilt.tgt !== b.tgt, what + ': the second card is rebuilt off the new mile');
   const both = two.log(b.week, b.day, rebuilt.tgt, 150);
   assert.ok(both && both.cards[0].tgt !== both.cards[1].tgt, what + ': an offer against two paces');
 
   // The program's last three weeks: the pencil is locked, and the judge is silent.
-  const total = base.prog.totalWeeks || 6;
-  const late = easyDays(base, total - 2, 3);
+  const total = two.prog.totalWeeks || 6;
+  const late = S.T.input('the easy cards of the program\'s last three weeks', () => S.PAGE!.easyDays(base, total - 2, 3));
   if (late.length >= 2) {
-    two = new TwoNudges(sundayOf(base, late[1]!.week), T, what + ', the pencil locked');
+    two = new TwoNudges(S, sundayOf(S, base, late[1]!.week), T, what + ', the pencil locked');
     two.log(late[0]!.week, late[0]!.day, late[0]!.tgt, 150);
     assert.equal(two.log(late[1]!.week, late[1]!.day, late[1]!.tgt, 150), null, what + ': no offer once the mile is locked');
     bump('nudge: no offer, the pencil locked');

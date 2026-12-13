@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-change-sheet.test.ts`, `unit/native-program-list.test.ts`, `integration/native-change-sheet.test.ts`. Unbroken, they hold 134 tests and all pass.
+- The fast files, run on each break: `unit/native-change-sheet.test.ts`, `unit/native-program-list.test.ts`, `integration/native-change-sheet.test.ts`. Unbroken, they hold 130 tests and all pass.
 - The sweep, run only on a break the fast files let through: `sweeps/native-change-sheet.test.ts` (14 tests, all passing unbroken).
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -41,7 +41,7 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 32 | `overlay-readers.ts` | CrossFit Box has no name on a chip | **1** | 2 | unit/native-change-sheet 2 |
 | 33 | `overlay-readers.ts` | Minimal / Travel has no name on a chip | **1** | 3 | unit/native-change-sheet 3 |
 | 34 | `overlay-readers.ts` | the ✕ is called Remove | **1** | 1 | unit/native-change-sheet 1 |
-| 35 | `overlay-readers.ts` | a change that ended yesterday is drawn | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
+| 35 | `overlay-readers.ts` | a change that ended yesterday is drawn | **2** | 3 | unit/native-change-sheet 1, integration/native-change-sheet 2 |
 | 36 | `overlay-readers.ts` | a change that ends today is hidden | **1** | 2 | unit/native-change-sheet 2 |
 | 37 | `overlay-readers.ts` | a change outside the program is drawn | **1** | 1 | unit/native-change-sheet 1 |
 | 38 | `overlay-readers.ts` | back to normal is the last day covered | **2** | 8 | integration/native-change-sheet 5, unit/native-change-sheet 3 |
@@ -57,7 +57,7 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 48 | `overlay-readers.ts` | a gear with no name reads Modified | **1** | 1 | unit/native-change-sheet 1 |
 | 49 | `overlay-readers.ts` | a change with no gear reads as nothing | **1** | 3 | unit/native-change-sheet 3 |
 | 50 | `overlay-readers.ts` | an injury with an end still says Tap I'm back | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
-| 51 | `overlay-readers.ts` | an open injury says Open-ended | **2** | 6 | integration/native-change-sheet 5, unit/native-change-sheet 1 |
+| 51 | `overlay-readers.ts` | an open injury says Open-ended | **2** | 6 | unit/native-change-sheet 1, integration/native-change-sheet 5 |
 | 52 | `overlay-readers.ts` | a trip with no end says Tap I'm back | **1** | 2 | unit/native-change-sheet 2 |
 | 53 | `overlay-readers.ts` | a return week's line says when it ends | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
 | 54 | `overlay-readers.ts` | a return week is titled Injury | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
@@ -76,7 +76,7 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 67 | `overlay-readers.ts` | the check in comes a day early | **2** | 4 | integration/native-change-sheet 1, unit/native-change-sheet 3 |
 | 68 | `overlay-readers.ts` | the check in waits a millisecond more | **1** | 2 | unit/native-change-sheet 2 |
 | 69 | `overlay-readers.ts` | the check in names a region with no name as nothing | **1** | 1 | unit/native-change-sheet 1 |
-| 70 | `overlay-readers.ts` | the check in keeps its region's capitals | **2** | 3 | unit/native-change-sheet 2, integration/native-change-sheet 1 |
+| 70 | `overlay-readers.ts` | the check in keeps its region's capitals | **2** | 3 | integration/native-change-sheet 1, unit/native-change-sheet 2 |
 | 71 | `overlay-readers.ts` | the check in asks How does it feel | **2** | 4 | integration/native-change-sheet 1, unit/native-change-sheet 3 |
 | 72 | `overlay-readers.ts` | the check in is titled Checking in | **2** | 3 | integration/native-change-sheet 1, unit/native-change-sheet 2 |
 | 73 | `overlay-readers.ts` | the check in's Same and Worse change places | **2** | 3 | integration/native-change-sheet 1, unit/native-change-sheet 2 |
@@ -99,7 +99,7 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 90 | `overlay-readers.ts` | a choice is not written to the draft | **2** | 7 | integration/native-change-sheet 6, unit/native-change-sheet 1 |
 | 91 | `overlay-readers.ts` | the sheet takes any span as inside the program | **2** | 2 | integration/native-change-sheet 1, unit/native-change-sheet 1 |
 | 92 | `overlay-readers.ts` | the sheet reads a program of 99 weeks | **1** | 1 | unit/native-change-sheet 1 |
-| 93 | `change-sheet-model.ts` | the sheet's model drifts from today's | **2** | 6 | integration/native-change-sheet 5, unit/native-change-sheet 1 |
+| 93 | `change-sheet-model.ts` | the sheet's model drifts from today's | **1** | 5 | integration/native-change-sheet 5 |
 | 94 | `overlay-writes.ts` | Pick a region is reworded | **2** | 4 | integration/native-change-sheet 2, unit/native-change-sheet 2 |
 | 95 | `overlay-writes.ts` | the date outside the program is reworded | **2** | 4 | integration/native-change-sheet 2, unit/native-change-sheet 2 |
 | 96 | `overlay-writes.ts` | Working around it is reworded | **2** | 5 | integration/native-change-sheet 4, unit/native-change-sheet 1 |
@@ -138,10 +138,10 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 129 | `overlay-writes.ts` | an injury is stored with an end | **1** | 5 | integration/native-change-sheet 5 |
 | 130 | `overlay-writes.ts` | an injury is stored worked around whatever was picked | **1** | 2 | integration/native-change-sheet 2 |
 | 131 | `overlay-writes.ts` | an injury is stored in another region | **1** | 2 | integration/native-change-sheet 2 |
-| 132 | `overlay-writes.ts` | an injury stores no note | **1** | 4 | integration/native-change-sheet 4 |
-| 133 | `overlay-writes.ts` | an injury is not stamped | **1** | 4 | integration/native-change-sheet 4 |
-| 134 | `overlay-writes.ts` | an injury is not stored before the rebuild | **1** | 4 | integration/native-change-sheet 4 |
-| 135 | `overlay-writes.ts` | an injury rebuilds nothing | **2** | 5 | integration/native-change-sheet 4, unit/native-change-sheet 1 |
+| 132 | `overlay-writes.ts` | an injury stores no note | **1** | 5 | integration/native-change-sheet 5 |
+| 133 | `overlay-writes.ts` | an injury is not stamped | **1** | 5 | integration/native-change-sheet 5 |
+| 134 | `overlay-writes.ts` | an injury is not stored before the rebuild | **1** | 5 | integration/native-change-sheet 5 |
+| 135 | `overlay-writes.ts` | an injury rebuilds nothing | **2** | 6 | integration/native-change-sheet 5, unit/native-change-sheet 1 |
 | 136 | `overlay-writes.ts` | an injury leaves the sheet open | **1** | 5 | integration/native-change-sheet 5 |
 | 137 | `overlay-writes.ts` | Protect it says Working around it | **1** | 2 | integration/native-change-sheet 2 |
 | 138 | `overlay-writes.ts` | Work around it says Protected | **1** | 4 | integration/native-change-sheet 4 |
@@ -219,7 +219,7 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 210 | `week-dates.ts` | a goal with the event off has a test date | **1** | 1 | unit/native-change-sheet 1 |
 | 211 | `week-dates.ts` | a date that does not read is the epoch | **1** | 1 | unit/native-change-sheet 1 |
 | 212 | `week-dates.ts` | a Monday is a short week | **2** | 5 | integration/native-change-sheet 2, unit/native-change-sheet 3 |
-| 213 | `week-dates.ts` | the entered day is not trained | **2** | 4 | unit/native-change-sheet 2, integration/native-change-sheet 2 |
+| 213 | `week-dates.ts` | the entered day is not trained | **2** | 4 | integration/native-change-sheet 2, unit/native-change-sheet 2 |
 | 214 | `week-dates.ts` | rest days are trained | **2** | 6 | integration/native-change-sheet 2, unit/native-change-sheet 4 |
 | 215 | `week-dates.ts` | the week ends on its Saturday | **1** | 1 | unit/native-change-sheet 1 |
 | 216 | `week-dates.ts` | a test on the entered day is not held | **1** | 1 | unit/native-change-sheet 1 |
@@ -258,7 +258,7 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 249 | `week-dates.ts` | a dated test's start rebuilds nothing | **1** | 1 | unit/native-change-sheet 1 |
 | 250 | `week-dates.ts` | every start date rebuilds | **1** | 1 | unit/native-change-sheet 1 |
 | 251 | `week-dates.ts` | the start date is not stored | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
-| 252 | `week-dates.ts` | a week that holds the test says only that it is short | **2** | 3 | unit/native-change-sheet 1, integration/native-change-sheet 2 |
+| 252 | `week-dates.ts` | a week that holds the test says only that it is short | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
 | 253 | `week-dates.ts` | a moved start says only that it is set | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
 | 254 | `week-dates.ts` | a moved start's toast names the entered day | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
 | 255 | `week-dates.ts` | a moved start's toast is reworded | **2** | 3 | integration/native-change-sheet 2, unit/native-change-sheet 1 |
@@ -270,11 +270,11 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 261 | `week-dates.ts` | the title always goes back to today's | **1** | 1 | unit/native-change-sheet 1 |
 | 262 | `week-dates.ts` | the title never goes back to today's | **1** | 1 | unit/native-change-sheet 1 |
 | 263 | `week-dates.ts` | the screen keeps the week it held after a date | **2** | 4 | integration/native-change-sheet 3, unit/native-change-sheet 1 |
-| 264 | `date-box.ts` | the calendar opens on today whatever the field holds | **1** | 1 | unit/native-change-sheet 1 |
-| 265 | `date-box.ts` | a blank field's calendar opens on the epoch | **1** | 1 | unit/native-change-sheet 1 |
-| 266 | `date-box.ts` | a blank field's calendar keeps the hour | **1** | 1 | unit/native-change-sheet 1 |
+| 264 | `date-box.ts` | the calendar opens on today whatever the field holds | **1** | 2 | unit/native-change-sheet 2 |
+| 265 | `date-box.ts` | a blank field's calendar opens on the epoch | **1** | 2 | unit/native-change-sheet 2 |
+| 266 | `date-box.ts` | a blank field's calendar keeps the hour | **1** | 2 | unit/native-change-sheet 2 |
 | 267 | `date-box.ts` | a picked day is written as its day in Greenwich | **1** | 1 | unit/native-change-sheet 1 |
-| 268 | `date-box.ts` | Reset writes a zero | **1** | 1 | unit/native-change-sheet 1 |
+| 268 | `date-box.ts` | Reset writes a zero | **1** | 2 | unit/native-change-sheet 2 |
 | 269 | `date-box.ts` | Reset is named Clear | **1** | 1 | unit/native-change-sheet 1 |
 | 270 | `date-box.ts` | Done is named OK | **1** | 1 | unit/native-change-sheet 1 |
 | 271 | `list-readers.ts` | the copied text's first line is reworded | **2** | 3 | integration/native-change-sheet 1, unit/native-change-sheet 2 |
@@ -290,7 +290,7 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 281 | `list-readers.ts` | the copied length has no unit | **2** | 3 | integration/native-change-sheet 1, unit/native-change-sheet 2 |
 | 282 | `list-readers.ts` | lifts from experience are not marked | **1** | 1 | unit/native-change-sheet 1 |
 | 283 | `list-readers.ts` | entered lifts are marked as estimates | **2** | 3 | integration/native-change-sheet 1, unit/native-change-sheet 2 |
-| 284 | `list-readers.ts` | the copied bench and squat change places | **2** | 3 | unit/native-change-sheet 2, integration/native-change-sheet 1 |
+| 284 | `list-readers.ts` | the copied bench and squat change places | **2** | 3 | integration/native-change-sheet 1, unit/native-change-sheet 2 |
 | 285 | `list-readers.ts` | the copied deadlift has no unit | **2** | 3 | integration/native-change-sheet 1, unit/native-change-sheet 2 |
 | 286 | `list-readers.ts` | a lifter's cardio is copied as nothing | **1** | 1 | unit/native-change-sheet 1 |
 | 287 | `list-readers.ts` | a sport with no goal is copied as nothing | **1** | 1 | unit/native-change-sheet 1 |
@@ -364,7 +364,7 @@ Written by `node tests/measure/native-change-sheet_breaks.mjs` (read-only here; 
 | 355 | `ThisWeek.tsx` | Traveling? opens Hurt? | **1** | 1 | unit/native-change-sheet 1 |
 | 356 | `ThisWeek.tsx` | the race date is set as a start date | **1** | 1 | unit/native-change-sheet 1 |
 | 357 | `ThisWeek.tsx` | the start date opens on a blank | **1** | 1 | unit/native-change-sheet 1 |
-| 358 | `ThisWeek.tsx` | Random Workout takes a press | **1** | 1 | unit/native-change-sheet 1 |
+| 358 | `ThisWeek.tsx` | Random Workout takes no press | **1** | 1 | unit/native-change-sheet 1 |
 | 359 | `ThisWeek.tsx` | the chips stand above the two buttons | **1** | 1 | unit/native-change-sheet 1 |
 | 360 | `ThisWeek.tsx` | the app is not handed the program in hand | **1** | 1 | unit/native-change-sheet 1 |
 | 361 | `ThisWeek.tsx` | the screen's own week starts at week 1 | **1** | 1 | unit/native-change-sheet 1 |

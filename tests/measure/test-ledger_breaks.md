@@ -8,7 +8,7 @@ Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of
 |---|---|---|---|---|
 | 1 | `integration/core-engine.test.ts` | a both turned either | `core/src/engine/region-caps.ts` line 81 | red: 2 of 14 tests failed |
 | 2 | `integration/equipment-tiers.test.ts` | the injury plan's check turned round | `src/deck/deck-swaps.ts` line 60 | red: 1 of 38 tests failed |
-| 3 | `integration/native-bugs-tab.test.ts` | an equality turned round | `src/bugs/bugs-writes.ts` line 33 | red: 2 of 4 tests failed |
+| 3 | `integration/native-bugs-tab.test.ts` | an equality turned round | `src/bugs/bugs-writes.ts` line 33 | red: 2 of 2 tests failed |
 | 4 | `integration/native-cardio-sheet.test.ts` | a both turned either | `src/day-detail/sheet-readers.ts` line 58 | red: 3 of 3 tests failed |
 | 5 | `integration/native-deck-logging.test.ts` | an equality turned round | `src/this-week/week-screen.ts` line 55 | red: 1 of 6 tests failed |
 | 6 | `integration/native-deck-swap.test.ts` | an equality turned round | `src/deck/deck-readers.ts` line 172 | red: 1 of 4 tests failed |
@@ -16,7 +16,7 @@ Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of
 | 8 | `integration/native-pop-ups.test.ts` | an equality turned round | `src/pop-up/pop-ups.ts` line 126 | red: 2 of 3 tests failed |
 | 9 | `integration/native-program-list.test.ts` | an equality turned round | `src/program-list/list-readers.ts` line 51 | red: 11 of 13 tests failed |
 | 10 | `integration/native-progress.test.ts` | a both turned either | `src/progress/progress-screen.ts` line 106 | red: 7 of 8 tests failed |
-| 11 | `integration/native-random-workout.test.ts` | a both turned either | `src/random-workout/random-screen.ts` line 39 | red: 3 of 5 tests failed |
+| 11 | `integration/native-random-workout.test.ts` | a both turned either | `src/random-workout/random-screen.ts` line 39 | red: 4 of 5 tests failed |
 | 12 | `integration/native-recording-screen.test.ts` | a both turned either | `src/day-detail/sheet-screen.ts` line 64 | red: 6 of 13 tests failed |
 | 13 | `integration/native-rest-sheet.test.ts` | an equality turned round | `src/rest-sheet/rest-sheet-model.ts` line 102 | red: 1 of 6 tests failed |
 | 14 | `integration/native-session-sheet.test.ts` | an inequality turned round | `src/deck/deck-readers.ts` line 108 | red: 1 of 7 tests failed |
@@ -58,15 +58,15 @@ Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of
 | 50 | `unit/native-deck-logging.test.ts` | an inequality turned round | `src/deck/deck-readers.ts` line 108 | red: 1 of 26 tests failed |
 | 51 | `unit/native-deck-swap.test.ts` | a both turned either | `src/deck/deck-swaps.ts` line 36 | red: 1 of 17 tests failed |
 | 52 | `unit/native-deck.test.ts` | an inequality turned round | `src/deck/deck-readers.ts` line 108 | red: 2 of 43 tests failed |
-| 53 | `unit/native-look.test.ts` | a weight the face does not have | `src/wizard/Wizard.tsx` line 605 | red: 1 of 15 tests failed |
+| 53 | `unit/native-look.test.ts` | a weight the face does not have | `src/wizard/Wizard.tsx` line 605 | red: 1 of 17 tests failed |
 | 54 | `unit/native-pop-ups.test.ts` | an equality turned round | `src/pop-up/pop-ups.ts` line 126 | red: 1 of 23 tests failed |
-| 55 | `unit/native-program-list.test.ts` | an equality turned round | `src/program-list/list-readers.ts` line 51 | red: 2 of 56 tests failed |
-| 56 | `unit/native-progress.test.ts` | an equality turned round | `src/progress/charts/ledger-model.ts` line 74 | red: 1 of 50 tests failed |
-| 57 | `unit/native-random-workout.test.ts` | a both turned either | `src/random-workout/random-screen.ts` line 39 | red: 5 of 33 tests failed |
+| 55 | `unit/native-program-list.test.ts` | an equality turned round | `src/program-list/list-readers.ts` line 51 | red: 2 of 58 tests failed |
+| 56 | `unit/native-progress.test.ts` | an equality turned round | `src/progress/charts/ledger-model.ts` line 74 | red: 2 of 53 tests failed |
+| 57 | `unit/native-random-workout.test.ts` | a both turned either | `src/random-workout/random-screen.ts` line 39 | red: 5 of 35 tests failed |
 | 58 | `unit/native-recording-screen.test.ts` | an equality turned round | `src/run-recorder/record-writes.ts` line 41 | red: 14 of 66 tests failed |
-| 59 | `unit/native-rest-sheet.test.ts` | a both turned either | `src/rest-sheet/rest-sheet-model.ts` line 55 | red: 1 of 65 tests failed |
+| 59 | `unit/native-rest-sheet.test.ts` | a both turned either | `src/rest-sheet/rest-sheet-model.ts` line 55 | red: 1 of 66 tests failed |
 | 60 | `unit/native-run-recorder.test.ts` | a both turned either | `src/run-recorder/recorder-screen.ts` line 90 | red: 2 of 40 tests failed |
-| 61 | `unit/native-session-sheet.test.ts` | a both turned either | `src/day-detail/sheet-readers.ts` line 58 | red: 14 of 87 tests failed |
+| 61 | `unit/native-session-sheet.test.ts` | a both turned either | `src/day-detail/sheet-readers.ts` line 58 | red: 14 of 89 tests failed |
 | 62 | `unit/native-shell.test.ts` | an equality turned round | `src/spike-line.ts` line 9 | red: 1 of 30 tests failed |
 | 63 | `unit/native-tab-bar.test.ts` | a both turned either | `src/tab-bar/glide.ts` line 98 | red: 4 of 59 tests failed |
 | 64 | `unit/native-this-week.test.ts` | a both turned either | `src/this-week/week-readers.ts` line 66 | red: 1 of 47 tests failed |
@@ -88,7 +88,7 @@ Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of
 | 80 | `unit/week-strip-model.test.ts` | a both turned either | `src/this-week/week-strip.ts` line 48 | red: 3 of 11 tests failed |
 | 81 | `unit/week-view-model.test.ts` | an equality turned round | `src/this-week/week-view-model.ts` line 233 | red: 7 of 11 tests failed |
 | 82 | `unit/wizard-model.test.ts` | an equality turned round | `src/wizard/wizard-model.ts` line 30 | red: 1 of 7 tests failed |
-| 83 | `unit/native-change-sheet.test.ts` | a false turned true | `src/change-sheet/overlay-writes.ts` line 91 | red: 1 of 62 tests failed |
+| 83 | `unit/native-change-sheet.test.ts` | a false turned true | `src/change-sheet/overlay-writes.ts` line 91 | red: 1 of 63 tests failed |
 | 84 | `integration/native-change-sheet.test.ts` | an equality turned round | `src/change-sheet/overlay-readers.ts` line 139 | red: 5 of 9 tests failed |
 | 85 | `sweeps/native-change-sheet.test.ts` | an equality turned round | `src/change-sheet/change-sheet-model.ts` line 207 | red: 14 of 14 tests failed |
 | 86 | `integration/week-freeze.test.ts` | a store key a letter off | `core/src/engine/state-refresh.ts` line 201 | red: 1 of 9 tests failed |

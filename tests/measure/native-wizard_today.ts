@@ -23,7 +23,7 @@ import { join } from 'node:path';
 import { REPO } from '../support/app.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { Phone, life } from '../support/stored-state.ts';
-import { runsLife } from '../support/native-progress.ts';
+import { runsLife } from '../support/native-progress-page.ts';
 import * as WM from '../../frontends/app/src/app/screens/wizard/wizard-model.ts';
 import * as CM from '../../frontends/app/src/app/screens/wizard/cardio-goal-model.ts';
 
