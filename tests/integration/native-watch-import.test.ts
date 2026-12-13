@@ -33,8 +33,8 @@ import { WATCH_KEY, type WatchRecord, connectWatch, readWatch, watchShows } from
 import { type ImportProgram, dayOnDate, freshRuns, importRuns, phoneIdsFor } from '../../frontends/native/src/watch-import/watch-writes.ts';
 import { watchBlock } from '../../frontends/native/src/watch-import/your-watch-model.ts';
 import { fixtures } from '../support/app.ts';
-import { DAYS7 } from '../support/native-deck.ts';
-import { both } from '../support/native-deck-swap.ts';
+import { DAYS7 } from '../support/native-deck-page.ts';
+import { both } from '../support/native-deck-swap-page.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { Phone, at, firstWeek } from '../support/stored-state.ts';
 

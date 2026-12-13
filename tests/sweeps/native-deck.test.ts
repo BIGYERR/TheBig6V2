@@ -7,15 +7,23 @@
 // The grid each draw stands on is the Expo app's own, from its own launch (liveProgram, core's refreshStoredProgram).
 // Measured before the build (tests/measure/native-deck_days.md): 50 launches, 2,755 training days, 2,628 decks, 95 days
 // whose only card is the cool down, 9,582 cards.
+//
+// Frozen (the walkers' freeze, MIGRATION.md section 6, decision 28), as the integration file of this name is: the
+// record is tests/snapshots/walks/sweeps-native-deck.json.br, rolled (one digest for each run of comparisons between
+// two things the walk starts from), and the page's half is booted only under UPDATE_WALKS=page.
 process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Cfg } from '@ia/core';
-import { type DayDeck, everyDeck, seen } from '../support/native-deck.ts';
+import { DeckLaunch, everyDeck, seen } from '../support/native-deck.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { life } from '../support/stored-state.ts';
+import { type PagePhone, walkTape } from '../support/walk-tape.ts';
 
 const CREATED = '2026-08-29T09:00:00';
+
+const T = walkTape('sweeps/native-deck', { rolled: true });
+const PAGE = T.fromPage ? await import('../support/native-deck-page.ts') : null;
+const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
 
 test('the ten seeded programs through the standard history: every training day of every week, the Expo app\'s deck is today\'s', () => {
   assert.equal(Object.keys(PROGRAMS).length, 10);
@@ -24,14 +32,17 @@ test('the ten seeded programs through the standard history: every training day o
   for (const [name, seeded] of Object.entries(PROGRAMS)) {
     // The swim goal gets a timed 500, as tests/sweeps/stored-state.test.ts gives it: the wizard requires one.
     const cfg: Cfg = seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded;
-    life(cfg, CREATED, undefined, (stage, P) => {
+    let P: PagePhone | null = null;
+    T.each<string>('stage', (step) => {
+      PHONE!.life(cfg, CREATED, undefined, (stage, phone) => {
+        P = phone;
+        const before = phone.dump();
+        step(stage);
+        assert.deepStrictEqual(phone.dump(), before, name + ', ' + stage + ': drawing today\'s deck left the phone\'s keys as they were');
+      });
+    }, (stage) => {
       launches++;
-      const before = P.dump();
-      everyDeck(P, (native: DayDeck, page: DayDeck, what: string) => {
-        assert.deepStrictEqual(native.cards, page.cards, name + ', ' + stage + ', ' + what + ': the cards');
-        assert.deepStrictEqual(native.view, page.view, name + ', ' + stage + ', ' + what + ': the deck Start opens');
-      }, tally);
-      assert.deepStrictEqual(P.dump(), before, name + ', ' + stage + ': drawing today\'s deck left the phone\'s keys as they were');
+      everyDeck(new DeckLaunch(T, PAGE, P), name + ', ' + stage, tally);
     });
   }
   assert.equal(launches, 50);

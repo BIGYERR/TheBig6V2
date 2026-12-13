@@ -27,8 +27,8 @@ import { type RecordAfter, type RecordingDeps, recordingSave } from '../../front
 import type { GpsLine } from '../../frontends/native/src/run-recorder/run-recorder-model.ts';
 import { runLine } from '../../frontends/native/src/this-week/week-view-model.ts';
 import { fixtures } from '../support/app.ts';
-import { DAYS7 } from '../support/native-deck.ts';
-import { both } from '../support/native-deck-swap.ts';
+import { DAYS7 } from '../support/native-deck-page.ts';
+import { both } from '../support/native-deck-swap-page.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { Phone, at, firstWeek } from '../support/stored-state.ts';
 

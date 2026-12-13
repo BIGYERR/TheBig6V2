@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-deck-pager_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The files run on each break: `unit/native-deck.test.ts`, `unit/native-deck-logging.test.ts`, `unit/native-pop-ups.test.ts`, `unit/native-shell.test.ts`, `integration/native-deck.test.ts`. Unbroken, they hold 129 tests and all pass.
+- The files run on each break: `unit/native-deck.test.ts`, `unit/native-deck-logging.test.ts`, `unit/native-pop-ups.test.ts`, `unit/native-shell.test.ts`, `integration/native-deck.test.ts`. Unbroken, they hold 126 tests and all pass.
 
 | # | File | The rule broken | Files red | Tests red | Which |
 |---|---|---|---|---|---|

@@ -34,8 +34,8 @@ import { BACKUP_TOASTS, type BugForm, firstScreen, loadIt, newBugForm, saveBacku
 import type { DeckProgram } from '../../frontends/native/src/deck/deck-screen.ts';
 import { currentWeek } from '../../frontends/native/src/this-week/week-readers.ts';
 import { liveProgram, midnight } from '../../frontends/native/src/this-week/week-screen.ts';
-import { held } from './native-deck-logging.ts';
-import { iso } from './native-deck-swap.ts';
+import { held } from './native-deck-logging-page.ts';
+import { iso } from './native-deck-swap-page.ts';
 import { launchNow } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { Phone } from './stored-state.ts';

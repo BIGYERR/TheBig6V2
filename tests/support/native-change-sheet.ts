@@ -26,8 +26,8 @@ import { COPIED } from '../../frontends/native/src/program-list/list-readers.ts'
 import { copyText } from '../../frontends/native/src/program-list/list-screen.ts';
 import { type DatedProgram, setProgRace, setProgStart, titleAfterDate } from '../../frontends/native/src/week-dates/week-dates.ts';
 import { liveProgram, midnight } from '../../frontends/native/src/this-week/week-screen.ts';
-import { iso } from './native-deck-swap.ts';
-import { pops, sameView, seedBoth } from './native-pop-ups.ts';
+import { iso } from './native-deck-swap-page.ts';
+import { pops, sameView, seedBoth } from './native-pop-ups-page.ts';
 import { launchNow, nativeView, pageShown, pageView } from './native-this-week-page.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
 import { Phone } from './stored-state.ts';

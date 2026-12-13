@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-session-sheet.test.ts`, `integration/native-session-sheet.test.ts`, `unit/native-pop-ups.test.ts`, `unit/native-deck.test.ts`, `unit/native-deck-logging.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 225 tests and all pass.
+- The fast files, run on each break: `unit/native-session-sheet.test.ts`, `integration/native-session-sheet.test.ts`, `unit/native-pop-ups.test.ts`, `unit/native-deck.test.ts`, `unit/native-deck-logging.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 218 tests and all pass.
 - The sweep, run only on a break the fast files let through: `sweeps/native-session-sheet.test.ts` (2 tests, all passing unbroken).
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -40,16 +40,16 @@ Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here;
 | 31 | `sheet-screen.ts` | no logged counter is drawn | **2** | 9 | integration/native-session-sheet 6, unit/native-session-sheet 3 |
 | 32 | `sheet-screen.ts` | a travel day wears no travel tag | **1** | 2 | integration/native-session-sheet 2 |
 | 33 | `sheet-screen.ts` | lifting comes first whatever the program is for | **2** | 6 | integration/native-session-sheet 5, unit/native-session-sheet 1 |
-| 34 | `sheet-screen.ts` | only the main section is drawn | **2** | 14 | integration/native-session-sheet 6, unit/native-session-sheet 8 |
+| 34 | `sheet-screen.ts` | only the main section is drawn | **2** | 14 | unit/native-session-sheet 8, integration/native-session-sheet 6 |
 | 35 | `sheet-screen.ts` | the sections after the main one are numbered from the start | **1** | 6 | integration/native-session-sheet 6 |
 | 36 | `sheet-screen.ts` | a test day has no 1RM card in its view | **2** | 3 | integration/native-session-sheet 1, unit/native-session-sheet 2 |
 | 37 | `sheet-screen.ts` | the 1RM card starts blank whatever was logged | **2** | 2 | integration/native-session-sheet 1, unit/native-session-sheet 1 |
 | 38 | `sheet-screen.ts` | the day's note is left out of the view | **2** | 3 | integration/native-session-sheet 1, unit/native-session-sheet 2 |
 | 39 | `sheet-screen.ts` | the range nudge is never drawn | **2** | 3 | integration/native-session-sheet 2, unit/native-session-sheet 1 |
 | 40 | `sheet-screen.ts` | the Wildcard tag is left out of the view | **2** | 3 | integration/native-session-sheet 2, unit/native-session-sheet 1 |
-| 41 | `sheet-screen.ts` | the never marked nudge shows on a day already closed | **2** | 4 | unit/native-session-sheet 1, integration/native-session-sheet 3 |
+| 41 | `sheet-screen.ts` | the never marked nudge shows on a day already closed | **2** | 4 | integration/native-session-sheet 3, unit/native-session-sheet 1 |
 | 42 | `sheet-screen.ts` | a double day's jog is left out of the view | **2** | 3 | integration/native-session-sheet 1, unit/native-session-sheet 2 |
-| 43 | `sheet-screen.ts` | the foot is drawn as pending whatever the day's status | **2** | 6 | unit/native-session-sheet 2, integration/native-session-sheet 4 |
+| 43 | `sheet-screen.ts` | the foot is drawn as pending whatever the day's status | **2** | 6 | integration/native-session-sheet 4, unit/native-session-sheet 2 |
 | 44 | `sheet-screen.ts` | the foot closes a day with no title as Training | **1** | 1 | unit/native-session-sheet 1 |
 | 45 | `sheet-screen.ts` | a swapped sport keeps the planned dose | **1** | 1 | unit/native-session-sheet 1 |
 | 46 | `sheet-screen.ts` | the run is never read as logged | **2** | 4 | integration/native-session-sheet 2, unit/native-session-sheet 2 |
@@ -62,9 +62,9 @@ Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here;
 | 53 | `sheet-writes.ts` | a draw leaves the slider marked as moved | **2** | 8 | integration/native-session-sheet 6, unit/native-session-sheet 2 |
 | 54 | `sheet-writes.ts` | a draw leaves the notes blank | **2** | 3 | integration/native-session-sheet 2, unit/native-session-sheet 1 |
 | 55 | `sheet-writes.ts` | a draw leaves the slider at 5 whatever was stored | **1** | 1 | integration/native-session-sheet 1 |
-| 56 | `sheet-writes.ts` | a timed run's second wheel is not on the form | **2** | 3 | integration/native-session-sheet 2, unit/native-session-sheet 1 |
+| 56 | `sheet-writes.ts` | a timed run's second wheel is not on the form | **2** | 5 | integration/native-session-sheet 4, unit/native-session-sheet 1 |
 | 57 | `sheet-writes.ts` | the reps on the form are the reps shown, not the reps stored | **1** | 1 | unit/native-session-sheet 1 |
-| 58 | `sheet-writes.ts` | the plain run form holds no pace | **2** | 2 | integration/native-session-sheet 1, unit/native-session-sheet 1 |
+| 58 | `sheet-writes.ts` | the plain run form holds no pace | **2** | 5 | integration/native-session-sheet 4, unit/native-session-sheet 1 |
 | 59 | `sheet-writes.ts` | a ride's time is not on the form | **1** | 1 | unit/native-session-sheet 1 |
 | 60 | `sheet-writes.ts` | a swim's yards are not on the form | **1** | 1 | unit/native-session-sheet 1 |
 | 61 | `sheet-writes.ts` | the card is always on its planned sport | **1** | 2 | unit/native-session-sheet 2 |
@@ -104,15 +104,15 @@ Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here;
 | 95 | `sheet-writes.ts` | the status is stamped with nothing | **2** | 7 | integration/native-session-sheet 4, unit/native-session-sheet 3 |
 | 96 | `sheet-writes.ts` | Skip marks the day done | **2** | 3 | integration/native-session-sheet 1, unit/native-session-sheet 2 |
 | 97 | `sheet-writes.ts` | Done raises no pop-up | **2** | 6 | integration/native-session-sheet 4, unit/native-session-sheet 2 |
-| 98 | `sheet-writes.ts` | Done raises its toast under the pop-up | **2** | 6 | unit/native-session-sheet 2, integration/native-session-sheet 4 |
-| 99 | `sheet-writes.ts` | Done leaves the sheet open | **2** | 5 | integration/native-session-sheet 3, unit/native-session-sheet 2 |
+| 98 | `sheet-writes.ts` | Done raises its toast under the pop-up | **2** | 6 | integration/native-session-sheet 4, unit/native-session-sheet 2 |
+| 99 | `sheet-writes.ts` | Done leaves the sheet open | **2** | 6 | unit/native-session-sheet 2, integration/native-session-sheet 4 |
 | 100 | `sheet-writes.ts` | Skip's toast reads Skipped | **2** | 2 | integration/native-session-sheet 1, unit/native-session-sheet 1 |
 | 101 | `sheet-writes.ts` | Skip raises the pop-up | **2** | 2 | integration/native-session-sheet 1, unit/native-session-sheet 1 |
 | 102 | `pop-ups.ts` | the season's release removes the reminder's day instead | **3** | 3 | integration/native-session-sheet 1, unit/native-pop-ups 1, unit/native-session-sheet 1 |
-| 103 | `day-detail-model.ts` | the copy of the sheet's model words a done day otherwise | **2** | 7 | integration/native-session-sheet 4, unit/native-session-sheet 3 |
-| 104 | `session-log-model.ts` | the copy of the log's model words the still slider otherwise | **2** | 9 | integration/native-session-sheet 7, unit/native-session-sheet 2 |
+| 103 | `day-detail-model.ts` | the copy of the sheet's model words a done day otherwise | **2** | 6 | integration/native-session-sheet 4, unit/native-session-sheet 2 |
+| 104 | `session-log-model.ts` | the copy of the log's model words the still slider otherwise | **2** | 8 | integration/native-session-sheet 7, unit/native-session-sheet 1 |
 | 105 | `cardio-fields-model.ts` | the copy of the fields' model seeds the stamped distance | **1** | 1 | unit/native-session-sheet 1 |
-| 106 | `cardio-card-model.ts` | the copy of the cardio card's model joins its name otherwise | **2** | 8 | integration/native-session-sheet 6, unit/native-session-sheet 2 |
+| 106 | `cardio-card-model.ts` | the copy of the cardio card's model joins its name otherwise | **2** | 7 | integration/native-session-sheet 6, unit/native-session-sheet 1 |
 | 107 | `sheet-marks-model.ts` | the copy of the marks' model colours an unknown tag otherwise | **1** | 1 | unit/native-session-sheet 1 |
 | 108 | `SessionSheet.tsx` | the slider moved saves nothing | **1** | 1 | unit/native-session-sheet 1 |
 | 109 | `SessionSheet.tsx` | the notes typed save nothing | **1** | 1 | unit/native-session-sheet 1 |
@@ -150,7 +150,7 @@ Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here;
 | 141 | `sheet-adds.ts` | a move with no pattern is offered | **2** | 8 | integration/native-session-sheet 5, unit/native-session-sheet 3 |
 | 142 | `sheet-adds.ts` | the injury plan does not filter the add sheet | **1** | 2 | integration/native-session-sheet 2 |
 | 143 | `sheet-adds.ts` | another region's work is listed with the day's own | **2** | 8 | integration/native-session-sheet 5, unit/native-session-sheet 3 |
-| 144 | `sheet-adds.ts` | a pattern the day already trains is listed as work it has none of | **2** | 7 | unit/native-session-sheet 2, integration/native-session-sheet 5 |
+| 144 | `sheet-adds.ts` | a pattern the day already trains is listed as work it has none of | **2** | 7 | integration/native-session-sheet 5, unit/native-session-sheet 2 |
 | 145 | `sheet-adds.ts` | the day's region is its last move's, not its first | **1** | 5 | integration/native-session-sheet 5 |
 | 146 | `sheet-adds.ts` | the lighter move is listed first | **2** | 8 | integration/native-session-sheet 5, unit/native-session-sheet 3 |
 | 147 | `sheet-adds.ts` | moves of one tier are not put in order by name | **2** | 7 | integration/native-session-sheet 5, unit/native-session-sheet 2 |
@@ -170,7 +170,7 @@ Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here;
 | 161 | `sheet-adds.ts` | a hip block donates its dose | **1** | 1 | unit/native-session-sheet 1 |
 | 162 | `sheet-adds.ts` | the athlete's own added work donates its dose | **1** | 1 | unit/native-session-sheet 1 |
 | 163 | `sheet-adds.ts` | the first match on today's card donates, not the last | **1** | 1 | unit/native-session-sheet 1 |
-| 164 | `sheet-adds.ts` | the week is read from its last day back | **2** | 4 | integration/native-session-sheet 3, unit/native-session-sheet 1 |
+| 164 | `sheet-adds.ts` | the week is read from its last day back | **2** | 4 | unit/native-session-sheet 1, integration/native-session-sheet 3 |
 | 165 | `sheet-adds.ts` | the same pattern elsewhere in the week is never tried | **2** | 5 | integration/native-session-sheet 3, unit/native-session-sheet 2 |
 | 166 | `sheet-adds.ts` | the same region is never tried | **2** | 6 | integration/native-session-sheet 4, unit/native-session-sheet 2 |
 | 167 | `sheet-adds.ts` | the conservative dose is three sets of twelve | **2** | 2 | integration/native-session-sheet 1, unit/native-session-sheet 1 |
@@ -181,7 +181,7 @@ Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here;
 | 172 | `sheet-writes.ts` | an added move takes its donor's dose unshaped | **1** | 1 | unit/native-session-sheet 1 |
 | 173 | `sheet-writes.ts` | every add makes a block of its own | **2** | 2 | integration/native-session-sheet 1, unit/native-session-sheet 1 |
 | 174 | `sheet-writes.ts` | a move is put in the added block twice | **1** | 1 | unit/native-session-sheet 1 |
-| 175 | `sheet-writes.ts` | the added block is not marked as added | **2** | 7 | integration/native-session-sheet 3, unit/native-session-sheet 4 |
+| 175 | `sheet-writes.ts` | the added block is not marked as added | **2** | 7 | unit/native-session-sheet 4, integration/native-session-sheet 3 |
 | 176 | `sheet-writes.ts` | the added block reads Added | **2** | 4 | integration/native-session-sheet 3, unit/native-session-sheet 1 |
 | 177 | `sheet-writes.ts` | an added move is not marked as the athlete's | **2** | 4 | integration/native-session-sheet 3, unit/native-session-sheet 1 |
 | 178 | `sheet-writes.ts` | an add stores no record | **2** | 7 | integration/native-session-sheet 3, unit/native-session-sheet 4 |
@@ -220,7 +220,7 @@ Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here;
 | 211 | `SessionSheet.tsx` | a remove does not draw the sheet again | **1** | 1 | unit/native-session-sheet 1 |
 | 212 | `SessionSheet.tsx` | an added move's remove reads delete | **1** | 1 | unit/native-session-sheet 1 |
 | 213 | `SessionSheet.tsx` | an added move no longer says the athlete added it | **1** | 1 | unit/native-session-sheet 1 |
-| 214 | `SessionSheet.tsx` | the jog's Edit cardio asks for no sheet (until the rest sheet's session, Post-v0.263.0: "takes a press"; run again alone on the new rule) | **1** | 1 | unit/native-session-sheet 1 |
+| 214 | `SessionSheet.tsx` | the jog's Edit cardio asks for no sheet | **1** | 1 | unit/native-session-sheet 1 |
 | 215 | `SessionSheet.tsx` | the jog's lines are not drawn | **1** | 1 | unit/native-session-sheet 1 |
 | 216 | `SessionSheet.tsx` | the jog's label is not drawn | **1** | 1 | unit/native-session-sheet 1 |
 | 217 | `SessionSheet.tsx` | the Wildcard tag reads Wildcard | **1** | 1 | unit/native-session-sheet 1 |
@@ -261,7 +261,7 @@ Written by `node tests/measure/native-session-sheet_breaks.mjs` (read-only here;
 | 252 | `AddSheet.tsx` | the third list no longer says what to watch | **1** | 1 | unit/native-session-sheet 1 |
 | 253 | `AddSheet.tsx` | the empty words are shorter | **1** | 1 | unit/native-session-sheet 1 |
 | 254 | `AddSheet.tsx` | the foot no longer says next week is unchanged | **1** | 1 | unit/native-session-sheet 1 |
-| 255 | `add-sheet-model.ts` | the add sheet model's copy says Sets rise to | **2** | 7 | integration/native-session-sheet 5, unit/native-session-sheet 2 |
-| 256 | `add-sheet-model.ts` | the add sheet model's copy counts a skipped move's sets | **2** | 4 | integration/native-session-sheet 2, unit/native-session-sheet 2 |
+| 255 | `add-sheet-model.ts` | the add sheet model's copy says Sets rise to | **2** | 6 | integration/native-session-sheet 5, unit/native-session-sheet 1 |
+| 256 | `add-sheet-model.ts` | the add sheet model's copy counts a skipped move's sets | **2** | 3 | integration/native-session-sheet 2, unit/native-session-sheet 1 |
 
 - Breaks made: **256** of 256. Let through by the fast files, so swept: 1. Let through by every file: **0**.

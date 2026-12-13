@@ -15,8 +15,9 @@ import { describe, test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { REPO } from '../support/core-engine.ts';
-import type { CardioFields } from '../../frontends/native/src/day-detail/cardio-fields-model.ts';
+import { type CardioFields, cardioFields } from '../../frontends/native/src/day-detail/cardio-fields-model.ts';
 import { addCandidates, addSheetOf, addedDetailFor } from '../../frontends/native/src/day-detail/sheet-adds.ts';
+import { modTags } from '../../frontends/native/src/day-detail/sheet-marks-model.ts';
 import {
   IAW_SPEC, MOD_PAL, RPE_LABELS, TAG_META, benchmarkEntryFor, cardioLogLabel, cardioSwapNoteText, doseDerived, doseFromCardio, exLoggable, fmtPaceMi, parseClock, sessionLogProgress,
 } from '../../frontends/native/src/day-detail/sheet-readers.ts';
@@ -71,6 +72,14 @@ describe('native session sheet: the page\'s tables', () => {
     assert.deepStrictEqual(MOD_PAL['run'], ['var(--run)', 'rgba(var(--run-rgb),0.15)']);
     assert.deepStrictEqual([MOD_PAL['test']![0], MOD_PAL['peak']![0]], ['var(--signal)', 'var(--signal)']);
     assert.deepStrictEqual(Object.fromEntries(Object.entries(TAG_META).map(([k, v]) => [k, v.label])), { test: 'Test Week', peak: 'Peak Week', run: 'Run', bike: 'Bike', swim: 'Swim', lift: 'Lift', hip: 'Hip', core: 'Core' });
+  });
+  // Guards behaviour that must not change (the legacy modTagsHTML's fallback). Until the walkers' freeze it was held
+  // only by the model's equality with the old app's file, a test that goes with the old app; no walk draws such a tag.
+  test('a tag the palette holds no colours for takes the mark\'s two, and reads as its own name; a rest tag is left out', () => {
+    assert.deepStrictEqual(modTags(['run', 'rest', 'hill'], MOD_PAL, TAG_META), [
+      { label: 'Run', color: 'var(--run)', bg: 'rgba(var(--run-rgb),0.15)' },
+      { label: 'hill', color: 'var(--mark)', bg: 'rgba(var(--mark-rgb),0.12)' },
+    ]);
   });
   test('the effort slider\'s ten words', () => {
     assert.deepStrictEqual(RPE_LABELS, { 1: 'Very Easy', 2: 'Easy', 3: 'Moderate', 4: 'Somewhat Hard', 5: 'Hard', 6: 'Hard+', 7: 'Very Hard', 8: 'Very Hard+', 9: 'Max Effort', 10: 'All Out' });
@@ -154,6 +163,19 @@ describe('native session sheet: the run\'s dose and what a log derives from it',
     assert.deepStrictEqual(doseDerived(dose, { mins: '', dist: '', reps: '', rep: '' }), {});
     assert.deepStrictEqual(doseDerived(dose, { mins: '27', dist: '', reps: '', rep: '' }), { sec: 540, pace: '9:00/mi', tgt: 540, dist: 3, assumed: 'assuming planned 3 mi' });
     assert.deepStrictEqual(doseDerived(dose, { mins: '30', dist: '4', reps: '', rep: '' }), { sec: 450, pace: '7:30/mi', tgt: 540, dist: null, assumed: null });
+  });
+  // Guards behaviour that must not change (the legacy cardioFieldHTML). Until the walkers' freeze it was held only
+  // by the model's equality with the old app's file, a test that goes with the old app; no walk reopens such a log.
+  test('a run by distance opened again: the plan\'s miles a save stamped leave the miles wheel blank, and miles the athlete rolled show', () => {
+    const reads = { spec: IAW_SPEC, sessionCode: () => 'RUN', pace: () => null };
+    const dose = { k: 'dist', mi: 3, tgt: 540 };
+    const stamped = cardioFields('run', { run_dist: '3', run_mins: '27.00' }, dose, '', reads) as Extract<CardioFields, { first: unknown }>;
+    assert.deepStrictEqual([stamped.kind, stamped.first.hiddenId, stamped.first.value, stamped.second.hiddenId, stamped.second.value], ['dist', 'log_run_dist', '', 'log_run_mins', '27.00']);
+    const rolled = cardioFields('run', { run_dist: '2.50', run_mins: '27.00' }, dose, '', reads) as Extract<CardioFields, { first: unknown }>;
+    assert.equal(rolled.first.value, '2.50');
+    // A timed run stamps nothing: its miles show as stored, the plan's number or not.
+    const timed = cardioFields('run', { run_dist: '3', run_mins: '30.00' }, { k: 'time', mins: 30 }, '', reads) as Extract<CardioFields, { first: unknown }>;
+    assert.deepStrictEqual([timed.kind, timed.second.hiddenId, timed.second.value], ['time', 'log_run_dist', '3']);
   });
   test('reps of a distance: the reps give the miles, the typical rep gives the pace; reps of a time: the miles give the pace', () => {
     // 6 × 400 m is 2,400 m, 1.49 mi to the hundredth.

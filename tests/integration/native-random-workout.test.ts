@@ -22,7 +22,7 @@ import { test } from 'vitest';
 import { RAND_POOLS } from '../../frontends/native/src/random-workout/random-pools.ts';
 import type { RandProgram } from '../../frontends/native/src/random-workout/random-screen.ts';
 import { fixtures } from '../support/app.ts';
-import { both, iso } from '../support/native-deck-swap.ts';
+import { both, iso } from '../support/native-deck-swap-page.ts';
 import { TwoRandoms, randTally, walkRandom } from '../support/native-random-workout.ts';
 import { launchNow } from '../support/native-this-week-page.ts';
 import { life, Phone } from '../support/stored-state.ts';

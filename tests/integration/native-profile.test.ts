@@ -18,7 +18,7 @@ import { refreshReport } from '../../frontends/native/src/program-list/list-scre
 import { archiveProgram } from '../../frontends/native/src/program-list/list-writes.ts';
 import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
 import { fixtures } from '../support/app.ts';
-import { both } from '../support/native-deck-swap.ts';
+import { both } from '../support/native-deck-swap-page.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { sqliteTestStore } from '../support/sqlite-kv.ts';
 import { Phone } from '../support/stored-state.ts';

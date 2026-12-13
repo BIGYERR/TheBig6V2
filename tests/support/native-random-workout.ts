@@ -40,9 +40,9 @@ import { type RandProgram, type RandSheet, type RandState, type WildDraw, newRan
 import { completeWildcard, fireWildcardPopup, resetWildcards, wildcardDayFor } from '../../frontends/native/src/random-workout/random-writes.ts';
 import { currentWeek } from '../../frontends/native/src/this-week/week-readers.ts';
 import { midnight } from '../../frontends/native/src/this-week/week-screen.ts';
-import { type El, el, held } from './native-deck-logging.ts';
-import { pops, sameView, seedBoth } from './native-pop-ups.ts';
-import { pageSheet as pageDaySheet } from './native-session-sheet.ts';
+import { type El, el, held } from './native-deck-logging-page.ts';
+import { pops, sameView, seedBoth } from './native-pop-ups-page.ts';
+import { pageSheet as pageDaySheet } from './native-session-sheet-page.ts';
 import { nativeView, pageShown, pageView } from './native-this-week-page.ts';
 import type { Phone } from './stored-state.ts';
 

@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { REPO } from '../support/app.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { Phone, life } from '../support/stored-state.ts';
-import { pops } from '../support/native-pop-ups.ts';
+import { pops } from '../support/native-pop-ups-page.ts';
 import { changeSheetView } from '../../frontends/app/src/app/screens/change-sheet/change-sheet-model.ts';
 
 const out: string[] = [];

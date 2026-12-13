@@ -2,30 +2,30 @@
 
 Written by `node tests/measure/native-deck-popups_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The files run on each break: `unit/native-pop-ups.test.ts`, `integration/native-pop-ups.test.ts`, `sweeps/native-pop-ups.test.ts`, `unit/native-deck-logging.test.ts`, `integration/native-deck-logging.test.ts`, `integration/native-deck-swap.test.ts`, `unit/native-deck.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 123 tests and all pass.
+- The files run on each break: `unit/native-pop-ups.test.ts`, `integration/native-pop-ups.test.ts`, `sweeps/native-pop-ups.test.ts`, `unit/native-deck-logging.test.ts`, `integration/native-deck-logging.test.ts`, `integration/native-deck-swap.test.ts`, `unit/native-deck.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 136 tests and all pass.
 
 | # | File | The rule broken | Files red | Tests red | Which |
 |---|---|---|---|---|---|
-| 1 | `pop-ups.ts` | a line of the reminder's pool reads otherwise | **3** | 4 | sweeps/native-pop-ups 1, integration/native-pop-ups 2, unit/native-pop-ups 1 |
-| 2 | `pop-ups.ts` | the workout pop-up drops 70 pieces of confetti | **5** | 10 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 2 |
-| 3 | `pop-ups.ts` | the button's words are drawn afresh at every pop-up | **5** | 8 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 1 |
+| 1 | `pop-ups.ts` | a line of the reminder's pool reads otherwise | **3** | 5 | sweeps/native-pop-ups 1, integration/native-pop-ups 2, unit/native-pop-ups 2 |
+| 2 | `pop-ups.ts` | the workout pop-up drops 70 pieces of confetti | **5** | 11 | sweeps/native-pop-ups 1, integration/native-deck-logging 5, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 2 |
+| 3 | `pop-ups.ts` | the button's words are drawn afresh at every pop-up | **5** | 9 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 1 |
 | 4 | `pop-ups.ts` | the button's words may be yesterday's again | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 5 | `pop-ups.ts` | the button's words are not kept | **5** | 9 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 3 |
+| 5 | `pop-ups.ts` | the button's words are not kept | **5** | 10 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 3 |
 | 6 | `pop-ups.ts` | the day is stamped with leading zeros | **5** | 11 | sweeps/native-pop-ups 1, integration/native-deck-logging 5, integration/native-deck-swap 2, integration/native-pop-ups 2, unit/native-pop-ups 1 |
-| 7 | `pop-ups.ts` | a weekend is read off the clock, not the trained day | **3** | 4 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 1 |
-| 8 | `pop-ups.ts` | a morning is any day marked before nine | **5** | 5 | sweeps/native-pop-ups 1, integration/native-deck-logging 1, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
+| 7 | `pop-ups.ts` | a weekend is read off the clock, not the trained day | **3** | 5 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 1 |
+| 8 | `pop-ups.ts` | a morning is any day marked before nine | **5** | 6 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 9 | `pop-ups.ts` | a day with a run is not read as cardio | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 10 | `pop-ups.ts` | a mobility block counts as lifting | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 11 | `pop-ups.ts` | a tagged line is drawn on a day that cannot be read | **1** | 1 | unit/native-pop-ups 1 |
-| 12 | `pop-ups.ts` | a weekend's line is drawn on any day | **5** | 7 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 13 | `pop-ups.ts` | a morning's line is drawn at any hour | **4** | 5 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 1, integration/native-pop-ups 1 |
+| 12 | `pop-ups.ts` | a weekend's line is drawn on any day | **5** | 8 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
+| 13 | `pop-ups.ts` | a morning's line is drawn at any hour | **4** | 6 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 1, integration/native-pop-ups 1 |
 | 14 | `pop-ups.ts` | a cardio line is drawn on a day with no run | **2** | 2 | sweeps/native-pop-ups 1, unit/native-pop-ups 1 |
 | 15 | `pop-ups.ts` | a lift line is drawn on a day with no lift | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 16 | `pop-ups.ts` | the tier's last line may be drawn again | **5** | 5 | sweeps/native-pop-ups 1, integration/native-deck-logging 1, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 17 | `pop-ups.ts` | the pick is not kept | **5** | 12 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 4 |
-| 18 | `pop-ups.ts` | the workout pop-up's streak carries no flame | **5** | 8 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 19 | `pop-ups.ts` | the workout pop-up forgets the trained day | **5** | 7 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 20 | `pop-ups.ts` | the streak under the workout line counts tomorrow too | **2** | 3 | integration/native-deck-logging 2, integration/native-deck-swap 1 |
+| 16 | `pop-ups.ts` | the tier's last line may be drawn again | **5** | 6 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
+| 17 | `pop-ups.ts` | the pick is not kept | **5** | 13 | sweeps/native-pop-ups 1, integration/native-deck-logging 5, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 4 |
+| 18 | `pop-ups.ts` | the workout pop-up's streak carries no flame | **5** | 9 | sweeps/native-pop-ups 1, integration/native-deck-logging 5, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
+| 19 | `pop-ups.ts` | the workout pop-up forgets the trained day | **5** | 8 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
+| 20 | `pop-ups.ts` | the streak under the workout line counts tomorrow too | **2** | 4 | integration/native-deck-logging 3, integration/native-deck-swap 1 |
 | 21 | `pop-ups.ts` | a streak of five is a milestone | **4** | 4 | sweeps/native-pop-ups 1, integration/native-deck-logging 1, integration/native-deck-swap 1, integration/native-pop-ups 1 |
 | 22 | `pop-ups.ts` | a streak of sixty is not a milestone | **1** | 1 | unit/native-pop-ups 1 |
 | 23 | `pop-ups.ts` | the streak pop-up's kicker reads otherwise | **5** | 7 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 1 |
@@ -35,18 +35,18 @@ Written by `node tests/measure/native-deck-popups_breaks.mjs` (read-only here; e
 | 27 | `pop-ups.ts` | the season counts a skip as a workout | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 28 | `pop-ups.ts` | the season counts no skip | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 29 | `pop-ups.ts` | the reminder asks more than once a calendar day | **1** | 1 | unit/native-pop-ups 1 |
-| 30 | `pop-ups.ts` | the reminder asks about today | **5** | 10 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 3, integration/native-pop-ups 1, unit/native-pop-ups 1 |
+| 30 | `pop-ups.ts` | the reminder asks about today | **5** | 11 | sweeps/native-pop-ups 1, integration/native-deck-logging 5, integration/native-deck-swap 3, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 31 | `pop-ups.ts` | the reminder walks on past a marked day (D240) | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 32 | `pop-ups.ts` | the reminder asks again about a day already asked about | **1** | 1 | unit/native-pop-ups 1 |
-| 33 | `pop-ups.ts` | the reminder's day is not stored | **5** | 9 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 3 |
-| 34 | `pop-ups.ts` | the day asked about is not marked as asked | **5** | 8 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 2 |
+| 33 | `pop-ups.ts` | the reminder's day is not stored | **5** | 10 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 3 |
+| 34 | `pop-ups.ts` | the day asked about is not marked as asked | **5** | 9 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 2 |
 | 35 | `pop-ups.ts` | the long gap begins at six days | **1** | 1 | unit/native-pop-ups 1 |
-| 36 | `pop-ups.ts` | the long gap keeps the doctrine tail | **5** | 7 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 37 | `pop-ups.ts` | the reminder's sub line reads otherwise | **5** | 8 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 2 |
-| 38 | `pop-ups.ts` | the reminder's Done button reads otherwise | **5** | 7 | sweeps/native-pop-ups 1, unit/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 2, integration/native-pop-ups 1 |
-| 39 | `pop-ups.ts` | the reminder's Skip button carries Done's handler | **5** | 7 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 1 |
+| 36 | `pop-ups.ts` | the long gap keeps the doctrine tail | **5** | 8 | sweeps/native-pop-ups 1, integration/native-deck-logging 2, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 2 |
+| 37 | `pop-ups.ts` | the reminder's sub line reads otherwise | **5** | 10 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 3 |
+| 38 | `pop-ups.ts` | the reminder's Done button reads otherwise | **5** | 8 | sweeps/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 1 |
+| 39 | `pop-ups.ts` | the reminder's Skip button carries Done's handler | **5** | 8 | sweeps/native-pop-ups 1, unit/native-pop-ups 1, integration/native-deck-logging 3, integration/native-deck-swap 2, integration/native-pop-ups 1 |
 | 40 | `pop-ups.ts` | a title's apostrophe is not escaped in the handler code | **1** | 1 | unit/native-pop-ups 1 |
-| 41 | `pop-ups.ts` | the answer does not snapshot the day | **3** | 4 | sweeps/native-pop-ups 1, unit/native-pop-ups 2, integration/native-pop-ups 1 |
+| 41 | `pop-ups.ts` | the answer does not snapshot the day | **3** | 4 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 2 |
 | 42 | `pop-ups.ts` | the answer leaves the day's skipped parts (D284) | **1** | 2 | unit/native-pop-ups 2 |
 | 43 | `pop-ups.ts` | the answer stores no title | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 44 | `pop-ups.ts` | the answer does not mark the day as asked | **1** | 1 | unit/native-pop-ups 1 |
@@ -54,13 +54,13 @@ Written by `node tests/measure/native-deck-popups_breaks.mjs` (read-only here; e
 | 46 | `pop-ups.ts` | Skip's toast reads otherwise | **3** | 3 | sweeps/native-pop-ups 1, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 47 | `deck-writes.ts` | a swap never says the nudge is due | **2** | 3 | integration/native-deck-swap 2, integration/native-pop-ups 1 |
 | 48 | `deck-writes.ts` | the nudge's words name no job | **3** | 4 | integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 49 | `deck-writes.ts` | Leave the plan alone does not mark the pair offered | **2** | 2 | integration/native-deck-swap 1, unit/native-pop-ups 1 |
+| 49 | `deck-writes.ts` | Leave the plan alone does not mark the pair offered | **2** | 2 | unit/native-pop-ups 1, integration/native-deck-swap 1 |
 | 50 | `deck-writes.ts` | Make the change writes the preference the wrong way round | **2** | 3 | integration/native-deck-swap 2, integration/native-pop-ups 1 |
 | 51 | `deck-writes.ts` | Make the change does not mark the pair offered | **2** | 3 | integration/native-deck-swap 2, integration/native-pop-ups 1 |
-| 52 | `deck-writes.ts` | Make the change hands back the program as stored, not rebuilt | **3** | 4 | unit/native-deck-logging 1, integration/native-deck-swap 2, integration/native-pop-ups 1 |
+| 52 | `deck-writes.ts` | Make the change hands back the program as stored, not rebuilt | **3** | 4 | integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-deck-logging 1 |
 | 53 | `deck-writes.ts` | Make the change's toast names no job | **3** | 4 | integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 1 |
-| 54 | `pop-up-model.ts` | the copy of today's pop-up model drifts | **5** | 10 | sweeps/native-pop-ups 1, integration/native-deck-logging 4, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 2 |
-| 55 | `swap-nudge-model.ts` | the copy of today's nudge model drifts | **3** | 5 | integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 2 |
+| 54 | `pop-up-model.ts` | the copy of today's pop-up model drifts | **5** | 10 | sweeps/native-pop-ups 1, integration/native-deck-logging 5, integration/native-deck-swap 1, integration/native-pop-ups 2, unit/native-pop-ups 1 |
+| 55 | `swap-nudge-model.ts` | the copy of today's nudge model drifts | **3** | 4 | integration/native-deck-swap 2, integration/native-pop-ups 1, unit/native-pop-ups 1 |
 | 56 | `PopUp.tsx` | the card's brand reads otherwise | **1** | 1 | unit/native-pop-ups 1 |
 | 57 | `PopUp.tsx` | the card comes in over half a second | **1** | 1 | unit/native-pop-ups 1 |
 | 58 | `PopUp.tsx` | the card comes in under Reduce Motion | **1** | 1 | unit/native-pop-ups 1 |
@@ -85,7 +85,7 @@ Written by `node tests/measure/native-deck-popups_breaks.mjs` (read-only here; e
 | 77 | `Deck.tsx` | Leave the plan alone stores nothing | **1** | 1 | unit/native-pop-ups 1 |
 | 78 | `Deck.tsx` | Make the change keeps the old program in the deck | **1** | 1 | unit/native-pop-ups 1 |
 | 79 | `Deck.tsx` | Make the change does not hand the program to This Week | **1** | 1 | unit/native-pop-ups 1 |
-| 80 | `Deck.tsx` | Make the change does not draw the day again | **1** | 1 | unit/native-pop-ups 1 |
+| 80 | `Deck.tsx` | Make the change does not draw the day again | **1** | 2 | unit/native-pop-ups 2 |
 | 81 | `Deck.tsx` | Make the change raises no toast | **1** | 1 | unit/native-pop-ups 1 |
 | 82 | `Deck.tsx` | Mark the day done closes with the toast and no pop-up | **2** | 2 | unit/native-deck-logging 1, unit/native-pop-ups 1 |
 | 83 | `ThisWeek.tsx` | This Week does not tell the app of a launch | **1** | 1 | unit/native-pop-ups 1 |

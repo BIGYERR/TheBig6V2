@@ -12,7 +12,7 @@ import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import type { Cfg } from '@ia/core';
 import type { RandProgram } from '../../frontends/native/src/random-workout/random-screen.ts';
-import { both } from '../support/native-deck-swap.ts';
+import { both } from '../support/native-deck-swap-page.ts';
 import { TwoRandoms, randTally, walkRandom } from '../support/native-random-workout.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { life } from '../support/stored-state.ts';

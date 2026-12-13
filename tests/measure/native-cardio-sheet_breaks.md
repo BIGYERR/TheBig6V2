@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-cardio-sheet_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-cardio-sheet.test.ts`, `integration/native-cardio-sheet.test.ts`, `unit/native-session-sheet.test.ts`, `unit/native-deck.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 202 tests and all pass.
+- The fast files, run on each break: `unit/native-cardio-sheet.test.ts`, `integration/native-cardio-sheet.test.ts`, `unit/native-session-sheet.test.ts`, `unit/native-deck.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 195 tests and all pass.
 - The sweep, run only on a break the fast files let through: `sweeps/native-cardio-sheet.test.ts` (1 tests, all passing unbroken).
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -21,17 +21,17 @@ Written by `node tests/measure/native-cardio-sheet_breaks.mjs` (read-only here; 
 | 12 | `wheels.ts` | seconds are not held to 59 | **1** | 1 | unit/native-cardio-sheet 1 |
 | 13 | `wheels.ts` | the dash stores a clock with no minutes | **2** | 3 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 2 |
 | 14 | `wheels.ts` | the zero clock stores 0.00 | **2** | 4 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 2 |
-| 15 | `wheels.ts` | a time stores one decimal place | **2** | 5 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 3 |
+| 15 | `wheels.ts` | a time stores one decimal place | **2** | 5 | unit/native-cardio-sheet 3, integration/native-cardio-sheet 2 |
 | 16 | `wheels.ts` | zero miles store 0.00 | **2** | 3 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 2 |
 | 17 | `wheels.ts` | the zero rep clock stores 0:00 | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
 | 18 | `wheels.ts` | a clock does not pad its seconds | **2** | 3 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 1 |
 | 19 | `wheels.ts` | a wrapped column opens from its first copy | **2** | 5 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 2 |
 | 20 | `wheels.ts` | a blank wheel does not open on the plan | **2** | 3 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 1 |
 | 21 | `wheels.ts` | a wheel looks for its value from the first row | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
-| 22 | `wheels.ts` | the face a wheel opens on is its stored string, not what it shows | **2** | 3 | unit/native-cardio-sheet 1, integration/native-cardio-sheet 2 |
+| 22 | `wheels.ts` | the face a wheel opens on is its stored string, not what it shows | **2** | 3 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 1 |
 | 23 | `wheels.ts` | a rest reads the row above its offset | **1** | 1 | unit/native-cardio-sheet 1 |
 | 24 | `wheels.ts` | a rest past the last row reads no row | **1** | 1 | unit/native-cardio-sheet 1 |
-| 25 | `wheels.ts` | a wrapped column is never jumped back | **2** | 4 | unit/native-cardio-sheet 1, integration/native-cardio-sheet 3 |
+| 25 | `wheels.ts` | a wrapped column is never jumped back | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
 | 26 | `wheels.ts` | a column in its first copy is not jumped forward | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
 | 27 | `wheels.ts` | a column in its last copy is not jumped back | **1** | 1 | unit/native-cardio-sheet 1 |
 | 28 | `wheels.ts` | opening a day writes the face it opened on | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
@@ -47,18 +47,18 @@ Written by `node tests/measure/native-cardio-sheet_breaks.mjs` (read-only here; 
 | 38 | `cardio-log.ts` | the work done row is dropped | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
 | 39 | `cardio-log.ts` | a gap reads on target inside ten seconds | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
 | 40 | `cardio-log.ts` | a gap over a minute prints seconds | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
-| 41 | `cardio-log.ts` | faster and slower are swapped | **2** | 4 | unit/native-cardio-sheet 1, integration/native-cardio-sheet 3 |
+| 41 | `cardio-log.ts` | faster and slower are swapped | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
 | 42 | `cardio-log.ts` | the readout leaves out what it assumed | **1** | 2 | unit/native-cardio-sheet 2 |
 | 43 | `cardio-log.ts` | the readout leaves out the work minutes | **1** | 1 | unit/native-cardio-sheet 1 |
 | 44 | `cardio-log.ts` | the pace is never joined to the work done | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
 | 45 | `cardio-log.ts` | the empty row asks for distance on a distance run | **2** | 3 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 1 |
-| 46 | `cardio-log.ts` | a rep session's empty row reads Your pace | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
+| 46 | `cardio-log.ts` | a rep session's empty row reads Your pace | **2** | 2 | unit/native-cardio-sheet 1, integration/native-cardio-sheet 1 |
 | 47 | `cardio-log.ts` | the stepper starts from zero, not the plan | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
 | 48 | `cardio-log.ts` | the stepper goes past thirty | **1** | 1 | unit/native-cardio-sheet 1 |
 | 49 | `cardio-log.ts` | the stepper goes under zero | **1** | 1 | unit/native-cardio-sheet 1 |
 | 50 | `cardio-log.ts` | a step on a draft card is saved | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
 | 51 | `cardio-log.ts` | a step on a logged card is not saved | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
-| 52 | `cardio-log.ts` | the stepper does not show its new count | **2** | 2 | unit/native-cardio-sheet 1, integration/native-cardio-sheet 1 |
+| 52 | `cardio-log.ts` | the stepper does not show its new count | **2** | 2 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 1 |
 | 53 | `cardio-log.ts` | a ride's toast reads Run logged | **2** | 3 | integration/native-cardio-sheet 1, unit/native-cardio-sheet 2 |
 | 54 | `cardio-log.ts` | Log on an empty card writes and says logged | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
 | 55 | `cardio-log.ts` | the empty card's words are shorter | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
@@ -80,8 +80,8 @@ Written by `node tests/measure/native-cardio-sheet_breaks.mjs` (read-only here; 
 | 71 | `cardio-log.ts` | a chip does not save the new form | **2** | 6 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 3 |
 | 72 | `cardio-log.ts` | a chip keeps the old fields on show | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
 | 73 | `cardio-log.ts` | a chip keeps the old note | **2** | 5 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 2 |
-| 74 | `cardio-sheet-model.ts` | the model's copy: one cardio alone keeps the whole day's body | **2** | 4 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 2 |
-| 75 | `cardio-sheet-model.ts` | the model's copy: a day with a lift keeps Done and Skip on the cardio's sheet | **2** | 4 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 2 |
+| 74 | `cardio-sheet-model.ts` | the model's copy: one cardio alone keeps the whole day's body | **2** | 3 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 1 |
+| 75 | `cardio-sheet-model.ts` | the model's copy: a day with a lift keeps Done and Skip on the cardio's sheet | **2** | 3 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 1 |
 | 76 | `sheet-screen.ts` | the frame is always the whole day | **2** | 4 | integration/native-cardio-sheet 3, unit/native-cardio-sheet 1 |
 | 77 | `sheet-screen.ts` | the frame reads no lift on any day | **2** | 3 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 1 |
 | 78 | `sheet-screen.ts` | the frame drops the whole day's counter | **2** | 3 | integration/native-cardio-sheet 2, unit/native-cardio-sheet 1 |

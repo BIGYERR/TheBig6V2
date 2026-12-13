@@ -360,7 +360,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "The page's look on This Week. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's look on This Week. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/boot-page.test.ts": {
   "plan": "REPLACE",
@@ -369,7 +369,7 @@
    "tests/integration/native-store.test.ts",
    "tests/integration/native-this-week.test.ts"
   ],
-  "note": "1 test: the old page boots and hands out its names. The Expo app's launch is held by its own tests. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "1 test: the old page boots and hands out its names. The Expo app's launch is held by its own tests. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/boot.test.ts": {
   "plan": "SPLIT",
@@ -428,7 +428,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "The page's Save and Load a backup. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's Save and Load a backup. Of the walks named here, those not yet frozen still ask the old page at every tap: they are frozen before the delete step."
  },
  "tests/integration/deload.test.ts": {
   "plan": "RE-POINTED",
@@ -484,7 +484,7 @@
    "tests/integration/native-deck-swap.test.ts",
    "tests/sweeps/native-deck-swap.test.ts"
   ],
-  "note": "12 tests, every one through the page's overlay writer or its swap handler (by the recorder, 12 of 12): the injury plan as the page's swap and add lists read it. The Expo lists read the same lens from core (the day's plan by its overlay key, deck/deck-swaps.ts and day-detail/sheet-adds.ts), and the Expo change sheet writes the overlay; their tests are red on a break of each (test-ledger_breaks.json). The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "12 tests, every one through the page's overlay writer or its swap handler (by the recorder, 12 of 12): the injury plan as the page's swap and add lists read it. The Expo lists read the same lens from core (the day's plan by its overlay key, deck/deck-swaps.ts and day-detail/sheet-adds.ts), and the Expo change sheet writes the overlay; their tests are red on a break of each (test-ledger_breaks.json). Of the walks named here, those not yet frozen still ask the old page at every tap: they are frozen before the delete step."
  },
  "tests/integration/ledger.test.ts": {
   "plan": "REPLACE",
@@ -505,7 +505,7 @@
    "tests/integration/native-deck.test.ts",
    "tests/sweeps/native-deck.test.ts"
   ],
-  "note": "2 tests: the page's card builders draw every item of a Leg isolation section as its own named row. The Expo session sheet and deck draw the same rows, walked against the page's. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "2 tests: the page's card builders draw every item of a Leg isolation section as its own named row. The Expo session sheet and deck draw the same rows, walked against the page's. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/leg-accessory.test.ts": {
   "plan": "SPLIT",
@@ -532,7 +532,7 @@
    "tests/integration/native-session-sheet.test.ts",
    "tests/sweeps/native-session-sheet.test.ts"
   ],
-  "note": "The page's log sheet copy. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's log sheet copy. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/logging.test.ts": {
   "plan": "REPLACE",
@@ -547,7 +547,7 @@
    "tests/integration/native-cardio-sheet.test.ts",
    "tests/sweeps/native-cardio-sheet.test.ts"
   ],
-  "note": "The page's logging: sets, loads, runs, the wheels. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's logging: sets, loads, runs, the wheels. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/long-run-day.test.ts": {
   "plan": "RE-POINTED",
@@ -574,32 +574,32 @@
   "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
  },
  "tests/integration/native-cardio-sheet.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every tap the page made on a day's cardio card, with what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-cardio-sheet-page.ts."
  },
  "tests/integration/native-change-sheet.test.ts": {
   "plan": "EXPO ON PAGE",
   "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
  },
  "tests/integration/native-deck-logging.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every tap the page made on a day's deck, and what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-deck-logging-page.ts."
  },
  "tests/integration/native-deck-swap.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every swap sheet the page drew and every tap it made on a day's deck, with what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-deck-swap-page.ts."
  },
  "tests/integration/native-deck.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every training day the page drew at every launch is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-deck-page.ts."
  },
  "tests/integration/native-live-bar.test.ts": {
   "plan": "EXPO ON PAGE",
   "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
  },
  "tests/integration/native-pop-ups.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every launch, reminder, answer and day marked, with the pop-up the page raised and the keys it stored is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-pop-ups-page.ts."
  },
  "tests/integration/native-profile.test.ts": {
   "plan": "EXPO ON PAGE",
@@ -626,8 +626,8 @@
   "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
  },
  "tests/integration/native-session-sheet.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every sheet the page drew and every tap it made on a day's sheet, with what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-session-sheet-page.ts."
  },
  "tests/integration/native-store.test.ts": {
   "plan": "FROZEN",
@@ -656,7 +656,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "The page's night mode. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's night mode. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/pace-clock-page.test.ts": {
   "plan": "REPLACE",
@@ -690,7 +690,7 @@
    "tests/integration/native-pop-ups.test.ts",
    "tests/sweeps/native-pop-ups.test.ts"
   ],
-  "note": "The page's pop-ups. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's pop-ups. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/power-block.test.ts": {
   "plan": "RE-POINTED",
@@ -794,7 +794,7 @@
    "tests/integration/native-deck-logging.test.ts",
    "tests/sweeps/native-deck-logging.test.ts"
   ],
-  "note": "The page's session edits: skip, add, remove. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's session edits: skip, add, remove. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/session-sheet.test.ts": {
   "plan": "REPLACE",
@@ -803,7 +803,7 @@
    "tests/integration/native-session-sheet.test.ts",
    "tests/sweeps/native-session-sheet.test.ts"
   ],
-  "note": "The page's session sheet. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's session sheet. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/set-logging.test.ts": {
   "plan": "REPLACE",
@@ -812,7 +812,7 @@
    "tests/integration/native-deck-logging.test.ts",
    "tests/sweeps/native-deck-logging.test.ts"
   ],
-  "note": "The page's set logging. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's set logging. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/sheet-close.test.ts": {
   "plan": "RETIRE",
@@ -825,7 +825,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "The page's Skip pill. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's Skip pill. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/sport-swap.test.ts": {
   "plan": "REPLACE",
@@ -837,7 +837,7 @@
    "tests/integration/native-rest-sheet.test.ts",
    "tests/sweeps/native-rest-sheet.test.ts"
   ],
-  "note": "The page's sport swap. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's sport swap. Of the walks named here, those not yet frozen still ask the old page at every tap: they are frozen before the delete step."
  },
  "tests/integration/stored-state.test.ts": {
   "plan": "REPLACE",
@@ -861,7 +861,7 @@
    "tests/integration/native-deck-swap.test.ts",
    "tests/sweeps/native-deck-swap.test.ts"
   ],
-  "note": "The page's swaps surviving a refresh. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's swaps surviving a refresh. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/swaps.test.ts": {
   "plan": "SPLIT",
@@ -896,7 +896,7 @@
    "tests/integration/native-deck.test.ts",
    "tests/sweeps/native-deck.test.ts"
   ],
-  "note": "The page beside the Angular deck. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page beside the Angular deck. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/test-length.test.ts": {
   "plan": "SPLIT",
@@ -916,7 +916,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "The page beside the Angular This Week. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page beside the Angular This Week. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/version-label.test.ts": {
   "plan": "REPLACE",
@@ -938,7 +938,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "The page's week view. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's week view. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/wildcard.test.ts": {
   "plan": "REPLACE",
@@ -981,7 +981,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "The page's backup over whole histories. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's backup over whole histories. Of the walks named here, those not yet frozen still ask the old page at every tap: they are frozen before the delete step."
  },
  "tests/sweeps/deload.test.ts": {
   "plan": "RE-POINTED",
@@ -1040,7 +1040,7 @@
    "tests/integration/native-cardio-sheet.test.ts",
    "tests/sweeps/native-cardio-sheet.test.ts"
   ],
-  "note": "The page's logging over whole histories. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's logging over whole histories. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/sweeps/long-run-day.test.ts": {
   "plan": "RE-POINTED",
@@ -1055,28 +1055,28 @@
   "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
  },
  "tests/sweeps/native-cardio-sheet.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every tap the page made on a day's cardio card, with what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is rolled and compressed. Its page half is tests/support/native-cardio-sheet-page.ts."
  },
  "tests/sweeps/native-change-sheet.test.ts": {
   "plan": "EXPO ON PAGE",
   "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
  },
  "tests/sweeps/native-deck-logging.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every tap the page made on a day's deck, and what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is rolled and compressed. Its page half is tests/support/native-deck-logging-page.ts."
  },
  "tests/sweeps/native-deck-swap.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every swap sheet the page drew and every tap it made on a day's deck, with what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is rolled and compressed. Its page half is tests/support/native-deck-swap-page.ts."
  },
  "tests/sweeps/native-deck.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every training day the page drew at every launch is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is rolled and compressed. Its page half is tests/support/native-deck-page.ts."
  },
  "tests/sweeps/native-pop-ups.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every launch, reminder, answer and day marked, with the pop-up the page raised and the keys it stored is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is rolled and compressed. Its page half is tests/support/native-pop-ups-page.ts."
  },
  "tests/sweeps/native-program-list.test.ts": {
   "plan": "EXPO ON PAGE",
@@ -1095,8 +1095,8 @@
   "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
  },
  "tests/sweeps/native-session-sheet.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 2: every sheet the page drew and every tap it made on a day's sheet, with what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is rolled and compressed. Its page half is tests/support/native-session-sheet-page.ts."
  },
  "tests/sweeps/native-store.test.ts": {
   "plan": "REPLACE",
@@ -1140,7 +1140,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "As integration/race-date-page.test.ts, on the lattice (2 tests, both through the page's wizard and boot). The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "As integration/race-date-page.test.ts, on the lattice (2 tests, both through the page's wizard and boot). Of the walks named here, those not yet frozen still ask the old page at every tap: they are frozen before the delete step."
  },
  "tests/sweeps/run-session-class.test.ts": {
   "plan": "SPLIT",
@@ -1175,7 +1175,7 @@
    "tests/integration/native-deck-swap.test.ts",
    "tests/sweeps/native-deck-swap.test.ts"
   ],
-  "note": "As integration/swaps-page.test.ts, on the lattices (18 tests, all through the page's tap handlers): every Main and Power pair of 384 configs, the chain walk, the durability lattice, every preference build as the page's sheet offers it, the sport chip matrix. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "As integration/swaps-page.test.ts, on the lattices (18 tests, all through the page's tap handlers): every Main and Power pair of 384 configs, the chain walk, the durability lattice, every preference build as the page's sheet offers it, the sport chip matrix. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/sweeps/swim.test.ts": {
   "plan": "RE-POINTED",
@@ -1208,7 +1208,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "The page's week view over whole histories. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's week view over whole histories. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/sweeps/wildcard.test.ts": {
   "plan": "REPLACE",
@@ -1488,7 +1488,7 @@
    "tests/sweeps/native-cardio-sheet.test.ts",
    "tests/unit/cardio-fields-model.test.ts"
   ],
-  "note": "The page's log sheet working out a pace from a time (doseDerived). The Expo cardio sheet's fields do it. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "The page's log sheet working out a pace from a time (doseDerived). The Expo cardio sheet's fields do it. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/unit/page-comments.test.ts": {
   "plan": "RETIRE",
@@ -1618,7 +1618,7 @@
    "tests/sweeps/native-deck.test.ts",
    "tests/unit/deck-model.test.ts"
   ],
-  "note": "Reads the Angular deck's source. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "Reads the Angular deck's source. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/unit/tab-bar.test.ts": {
   "plan": "REPLACE",
@@ -1636,7 +1636,7 @@
    "tests/unit/week-view-model.test.ts",
    "tests/unit/week-strip-model.test.ts"
   ],
-  "note": "Reads the Angular This Week's source. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "Reads the Angular This Week's source. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/unit/tree-at.test.ts": {
   "plan": "OPEN",
@@ -1685,7 +1685,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "16 tests: the page's own callers of core's state files (its one use of the browser's storage, its names that hand core the store and the program in hand) and the lines of its script that call core. The callers go with the page; the Expo app calls the same core files through its own store, which the tests named here hold. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "16 tests: the page's own callers of core's state files (its one use of the browser's storage, its names that hand core the store and the program in hand) and the lines of its script that call core. The callers go with the page; the Expo app calls the same core files through its own store, which the tests named here hold. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/test-length-page.test.ts": {
   "plan": "REPLACE",
@@ -1712,7 +1712,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "11 tests: the block opening as the page's boot and week view show it, what a reboot keeps, the countdown on the Programs card, the copy text, the mile lock sheet and the wizard's review, and the wizard's name step. The Expo wizard, program list and store are walked against them. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "11 tests: the block opening as the page's boot and week view show it, what a reboot keeps, the countdown on the Programs card, the copy text, the mile lock sheet and the wizard's review, and the wizard's name step. The Expo wizard, program list and store are walked against them. Of the walks named here, those not yet frozen still ask the old page at every tap: they are frozen before the delete step."
  },
  "tests/integration/mile-anchor-page.test.ts": {
   "plan": "REPLACE",
@@ -1733,7 +1733,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "1 test: a set draft and a Done tap written by the page's own handlers, through @ia/core's LogEntry type. The records the Expo app's own writers store are held equal to the page's. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "1 test: a set draft and a Done tap written by the page's own handlers, through @ia/core's LogEntry type. The records the Expo app's own writers store are held equal to the page's. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/supersets-page.test.ts": {
   "plan": "REPLACE",
@@ -1743,7 +1743,7 @@
    "tests/sweeps/native-session-sheet.test.ts",
    "tests/unit/session-sections-model.test.ts"
   ],
-  "note": "19 tests: the page's round count resolver and session time estimate, its drawing of a round block and its member rows, parseRx, the Wildcard pools' authored nulls, and every generated round-block row as the page draws it. The Expo session sheet draws the same blocks, and its copy of the resolver is tested on its own. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "19 tests: the page's round count resolver and session time estimate, its drawing of a round block and its member rows, parseRx, the Wildcard pools' authored nulls, and every generated round-block row as the page draws it. The Expo session sheet draws the same blocks, and its copy of the resolver is tested on its own. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/compound-tier-page.test.ts": {
   "plan": "REPLACE",
@@ -1752,7 +1752,7 @@
    "tests/integration/native-deck-swap.test.ts",
    "tests/sweeps/native-deck-swap.test.ts"
   ],
-  "note": "5 tests: the swap sheet's load note and Heavy compound tag with and without the clause, and the page's swap and add candidates beside the engine's regional fatigue and dedupe on the engine without the clause. The Expo swap sheet's list and note are walked against the page's. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "5 tests: the swap sheet's load note and Heavy compound tag with and without the clause, and the page's swap and add candidates beside the engine's regional fatigue and dedupe on the engine without the clause. The Expo swap sheet's list and note are walked against the page's. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/run-session-class-page.test.ts": {
   "plan": "REPLACE",
@@ -1761,7 +1761,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "5 tests: the chip a run wears on the day and on the planned dose strip, read off the page's script. The Expo week model's codes are walked against them. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "5 tests: the chip a run wears on the day and on the planned dose strip, read off the page's script. The Expo week model's codes are walked against them. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/sweeps/run-session-class-page.test.ts": {
   "plan": "REPLACE",
@@ -1770,7 +1770,7 @@
    "tests/integration/native-this-week.test.ts",
    "tests/sweeps/native-this-week.test.ts"
   ],
-  "note": "As integration/run-session-class-page.test.ts, on the lattice (1 test). The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "As integration/run-session-class-page.test.ts, on the lattice (1 test). The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/integration/injury-overlays-page.test.ts": {
   "plan": "REPLACE",
@@ -1782,7 +1782,7 @@
    "tests/integration/native-deck-swap.test.ts",
    "tests/sweeps/native-deck-swap.test.ts"
   ],
-  "note": "6 tests: the elbow workaround's copy and the travel tab's holds copy as the page prints them, the cap cue beside the page's RPE card, and the live swap, the boot replay, the undo and the add path under a hold through the page's handlers. The Expo change sheet and swap sheet are walked against them. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "6 tests: the elbow workaround's copy and the travel tab's holds copy as the page prints them, the cap cue beside the page's RPE card, and the live swap, the boot replay, the undo and the add path under a hold through the page's handlers. The Expo change sheet and swap sheet are walked against them. Of the walks named here, those not yet frozen still ask the old page at every tap: they are frozen before the delete step."
  },
  "tests/sweeps/injury-overlays-page.test.ts": {
   "plan": "REPLACE",
@@ -1794,7 +1794,7 @@
    "tests/integration/native-deck-swap.test.ts",
    "tests/sweeps/native-deck-swap.test.ts"
   ],
-  "note": "As integration/injury-overlays-page.test.ts, on the lattice (6 tests): the overlay written by the page's own writer, its swap, aux and add sheets, capped hops live and at boot, chains through a held lift, a late plan after app-written swaps. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "As integration/injury-overlays-page.test.ts, on the lattice (6 tests): the overlay written by the page's own writer, its swap, aux and add sheets, capped hops live and at boot, chains through a held lift, a late plan after app-written swaps. Of the walks named here, those not yet frozen still ask the old page at every tap: they are frozen before the delete step."
  },
  "tests/integration/swaps-page.test.ts": {
   "plan": "REPLACE",
@@ -1803,7 +1803,7 @@
    "tests/integration/native-deck-swap.test.ts",
    "tests/sweeps/native-deck-swap.test.ts"
   ],
-  "note": "30 tests: every swap made through the page's tap handler and undone through its undo, the swap toast, the undo chip, the chains of hops and what a boot replays of them, a day restored from its snapshot and swapped again, and the add path's fallback in the page's script. The Expo deck's swap, undo and replay are walked against them. The walks named here still ask the old page at every tap: they are frozen before the delete step."
+  "note": "30 tests: every swap made through the page's tap handler and undone through its undo, the swap toast, the undo chip, the chains of hops and what a boot replays of them, a day restored from its snapshot and swapped again, and the add path's fallback in the page's script. The Expo deck's swap, undo and replay are walked against them. The walks named here are frozen: each runs on the Expo app alone against its record."
  },
  "tests/unit/walk-tape.test.ts": {
   "plan": "NEW",

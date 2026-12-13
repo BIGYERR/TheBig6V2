@@ -23,8 +23,8 @@ import type { ScreenProgram } from '../../frontends/native/src/this-week/week-sc
 import { COLS } from '../../frontends/native/src/this-week/week-view-model.ts';
 import { fixtures } from '../support/app.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { DAYS7 } from '../support/native-deck.ts';
-import { both } from '../support/native-deck-swap.ts';
+import { DAYS7 } from '../support/native-deck-page.ts';
+import { both } from '../support/native-deck-swap-page.ts';
 import { launchNow, nativeView } from '../support/native-this-week-page.ts';
 import { Phone, at, firstWeek } from '../support/stored-state.ts';
 
