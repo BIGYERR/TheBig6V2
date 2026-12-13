@@ -675,3 +675,13 @@ describe('native change sheet: the screens\' wiring', () => {
     assert.ok(app.indexOf('{change && (') < app.indexOf('{dateAsk && <DateBox') && app.indexOf('{dateAsk && <DateBox') < app.indexOf('{toast && <Toast'), 'the calendar over the sheet, the toast over the calendar');
   });
 });
+
+// Typed by hand at the walkers' freeze, slice 3. Until the unit split these rules were held only by a test that also
+// read the old app's files, which moved whole to unit/native-change-sheet-page.test.ts and goes with the old app: the
+// older break list (tests/measure/native-change-sheet_breaks.mjs) let each through once that file was no longer run with this
+// one. The values are typed from the rulings' words as the screens say them, never asked of the app.
+describe('native change sheet: the sheet\'s own words, typed by hand', () => {
+  test('the three labels and the foot\'s two buttons, word for word', () => {
+    assert.ok(read('change-sheet/ChangeSheet.tsx').includes("export const SHEET_WORDS = { gear: 'What you’ll have', where: 'Where’s the problem', howBad: 'How bad is it', apply: 'Apply change', gotIt: 'Got it' } as const;"));
+  });
+});

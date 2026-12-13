@@ -2,12 +2,12 @@
 
 Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-rest-sheet.test.ts`, `unit/native-look.test.ts`, `integration/native-rest-sheet.test.ts`. Unbroken, they hold 96 tests and all pass.
+- The fast files, run on each break: `unit/native-rest-sheet.test.ts`, `unit/native-look.test.ts`, `integration/native-rest-sheet.test.ts`. Unbroken, they hold 89 tests and all pass.
 - The sweep, run only on a break the fast files let through: `sweeps/native-rest-sheet.test.ts` (11 tests, all passing unbroken).
 
 | # | File | The rule broken | Files red | Tests red | Which |
 |---|---|---|---|---|---|
-| 1 | `rest-sheet-model.ts` | a record needs a time and a distance | **2** | 9 | unit/native-rest-sheet 8, integration/native-rest-sheet 1 |
+| 1 | `rest-sheet-model.ts` | a record needs a time and a distance | **2** | 9 | integration/native-rest-sheet 1, unit/native-rest-sheet 8 |
 | 2 | `rest-sheet-model.ts` | the face is seeded with no time | **2** | 4 | integration/native-rest-sheet 1, unit/native-rest-sheet 3 |
 | 3 | `rest-sheet-model.ts` | the face shows a walk's distance | **1** | 1 | unit/native-rest-sheet 1 |
 | 4 | `rest-sheet-model.ts` | the face is seeded with no effort | **2** | 4 | integration/native-rest-sheet 1, unit/native-rest-sheet 3 |
@@ -28,7 +28,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 19 | `rest-sheet-model.ts` | today's rest day takes no move | **1** | 1 | unit/native-rest-sheet 1 |
 | 20 | `rest-sheet-model.ts` | a move's day is counted a week late | **2** | 5 | integration/native-rest-sheet 3, unit/native-rest-sheet 2 |
 | 21 | `rest-sheet-model.ts` | a move lands on a training day | **2** | 3 | integration/native-rest-sheet 1, unit/native-rest-sheet 2 |
-| 22 | `rest-sheet-model.ts` | a move lands on a day a session left | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
+| 22 | `rest-sheet-model.ts` | a move lands on a day a session left | **2** | 2 | unit/native-rest-sheet 1, integration/native-rest-sheet 1 |
 | 23 | `rest-sheet-model.ts` | with no program the door says the day has not come | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 24 | `rest-sheet-model.ts` | a day that has not come opens | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
 | 25 | `rest-sheet-model.ts` | a day that takes no move opens on Move | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
@@ -37,8 +37,8 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 28 | `rest-sheet-model.ts` | an emptied record names the sport | **1** | 1 | unit/native-rest-sheet 1 |
 | 29 | `rest-sheet-model.ts` | with no sport the face is a walk | **1** | 1 | unit/native-rest-sheet 1 |
 | 30 | `rest-sheet-model.ts` | the sheet opens with a face not seeded | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
-| 31 | `rest-sheet-model.ts` | the sheet opens with Clear armed | **2** | 5 | unit/native-rest-sheet 2, integration/native-rest-sheet 3 |
-| 32 | `rest-sheet-model.ts` | a rest day is offered as a session | **2** | 11 | unit/native-rest-sheet 8, integration/native-rest-sheet 3 |
+| 31 | `rest-sheet-model.ts` | the sheet opens with Clear armed | **2** | 5 | integration/native-rest-sheet 3, unit/native-rest-sheet 2 |
+| 32 | `rest-sheet-model.ts` | a rest day is offered as a session | **2** | 11 | integration/native-rest-sheet 3, unit/native-rest-sheet 8 |
 | 33 | `rest-sheet-model.ts` | a day a session moved onto is offered again | **1** | 1 | unit/native-rest-sheet 1 |
 | 34 | `rest-sheet-model.ts` | a day marked done is offered | **2** | 3 | integration/native-rest-sheet 1, unit/native-rest-sheet 2 |
 | 35 | `rest-sheet-model.ts` | a day with an effort logged is offered | **1** | 1 | unit/native-rest-sheet 1 |
@@ -53,8 +53,8 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 44 | `rest-sheet-model.ts` | a rest day has a region | **1** | 1 | unit/native-rest-sheet 1 |
 | 45 | `rest-sheet-model.ts` | a tie goes to the last region met | **1** | 1 | unit/native-rest-sheet 1 |
 | 46 | `rest-sheet-model.ts` | the day before is not read | **2** | 4 | integration/native-rest-sheet 2, unit/native-rest-sheet 2 |
-| 47 | `rest-sheet-model.ts` | the day after is not read | **2** | 3 | integration/native-rest-sheet 1, unit/native-rest-sheet 2 |
-| 48 | `rest-sheet-model.ts` | a neighbour of another region collides | **2** | 5 | integration/native-rest-sheet 2, unit/native-rest-sheet 3 |
+| 47 | `rest-sheet-model.ts` | the day after is not read | **2** | 3 | unit/native-rest-sheet 2, integration/native-rest-sheet 1 |
+| 48 | `rest-sheet-model.ts` | a neighbour of another region collides | **2** | 6 | integration/native-rest-sheet 3, unit/native-rest-sheet 3 |
 | 49 | `rest-sheet-model.ts` | a neighbour with no title is not named | **1** | 1 | unit/native-rest-sheet 1 |
 | 50 | `rest-sheet-model.ts` | a picked row is not held | **2** | 4 | integration/native-rest-sheet 3, unit/native-rest-sheet 1 |
 | 51 | `rest-sheet-model.ts` | Log cardio instead stays on Move | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
@@ -62,10 +62,10 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 53 | `rest-sheet-model.ts` | a chip leaves Clear armed | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 54 | `rest-sheet-model.ts` | the selected effort stays on a second tap | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 55 | `rest-sheet-model.ts` | a wheel's time is dropped | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
-| 56 | `rest-sheet-model.ts` | a wheel's distance lands on the time | **2** | 2 | unit/native-rest-sheet 1, integration/native-rest-sheet 1 |
+| 56 | `rest-sheet-model.ts` | a wheel's distance lands on the time | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 57 | `rest-sheet-model.ts` | Move's line over its name | **2** | 4 | integration/native-rest-sheet 3, unit/native-rest-sheet 1 |
 | 58 | `rest-sheet-model.ts` | Move's name | **2** | 4 | integration/native-rest-sheet 3, unit/native-rest-sheet 1 |
-| 59 | `rest-sheet-model.ts` | Move's sentence | **2** | 4 | integration/native-rest-sheet 3, unit/native-rest-sheet 1 |
+| 59 | `rest-sheet-model.ts` | Move's sentence | **2** | 4 | unit/native-rest-sheet 1, integration/native-rest-sheet 3 |
 | 60 | `rest-sheet-model.ts` | Nothing left to move, its name | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 61 | `rest-sheet-model.ts` | Nothing left to move, its words | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 62 | `rest-sheet-model.ts` | Log cardio instead, its words | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
@@ -76,7 +76,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 67 | `rest-sheet-model.ts` | Already logged here, its sentence | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 68 | `rest-sheet-model.ts` | the rows' label | **2** | 4 | integration/native-rest-sheet 3, unit/native-rest-sheet 1 |
 | 69 | `rest-sheet-model.ts` | a row's second line | **2** | 4 | integration/native-rest-sheet 3, unit/native-rest-sheet 1 |
-| 70 | `rest-sheet-model.ts` | no row is marked picked | **2** | 4 | integration/native-rest-sheet 3, unit/native-rest-sheet 1 |
+| 70 | `rest-sheet-model.ts` | no row is marked picked | **2** | 4 | unit/native-rest-sheet 1, integration/native-rest-sheet 3 |
 | 71 | `rest-sheet-model.ts` | the warning is never drawn | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
 | 72 | `rest-sheet-model.ts` | the warning names one neighbour of two | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 73 | `rest-sheet-model.ts` | the warning's name | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
@@ -86,7 +86,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 77 | `rest-sheet-model.ts` | Move it here, its words | **2** | 4 | integration/native-rest-sheet 3, unit/native-rest-sheet 1 |
 | 78 | `rest-sheet-model.ts` | Walk is not offered | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
 | 79 | `rest-sheet-model.ts` | a record's sport has no chip | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
-| 80 | `rest-sheet-model.ts` | a record's chip stands after Walk | **2** | 2 | unit/native-rest-sheet 1, integration/native-rest-sheet 1 |
+| 80 | `rest-sheet-model.ts` | a record's chip stands after Walk | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 81 | `rest-sheet-model.ts` | no chip carries a check | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 82 | `rest-sheet-model.ts` | a check on a chip whose record is emptied | **1** | 1 | unit/native-rest-sheet 1 |
 | 83 | `rest-sheet-model.ts` | no chip is marked selected | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
@@ -98,7 +98,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 89 | `rest-sheet-model.ts` | a bike has no miles wheel | **1** | 1 | unit/native-rest-sheet 1 |
 | 90 | `rest-sheet-model.ts` | a swim has no box | **1** | 1 | unit/native-rest-sheet 1 |
 | 91 | `rest-sheet-model.ts` | the row's box is labelled yards | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
-| 92 | `rest-sheet-model.ts` | the row's box asks for yards | **2** | 2 | unit/native-rest-sheet 1, integration/native-rest-sheet 1 |
+| 92 | `rest-sheet-model.ts` | the row's box asks for yards | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 93 | `rest-sheet-model.ts` | the row's box steps by 25 | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 94 | `rest-sheet-model.ts` | the box does not show the face | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 95 | `rest-sheet-model.ts` | the miles wheel's label | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
@@ -110,7 +110,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 101 | `rest-sheet-model.ts` | Noted, its words | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 102 | `rest-sheet-model.ts` | Log cardio's line over its name | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
 | 103 | `rest-sheet-model.ts` | the name with no record | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
-| 104 | `rest-sheet-model.ts` | the name with a record | **2** | 2 | unit/native-rest-sheet 1, integration/native-rest-sheet 1 |
+| 104 | `rest-sheet-model.ts` | the name with a record | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 105 | `rest-sheet-model.ts` | the name is the record's whatever the day holds | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
 | 106 | `rest-sheet-model.ts` | the sentence with a record | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 107 | `rest-sheet-model.ts` | the sentence with no record | **2** | 3 | integration/native-rest-sheet 2, unit/native-rest-sheet 1 |
@@ -131,7 +131,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 122 | `rest-sheet-model.ts` | the toast on an empty face | **2** | 3 | integration/native-rest-sheet 1, unit/native-rest-sheet 2 |
 | 123 | `rest-writes.ts` | a move with no row picked is made | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 124 | `rest-writes.ts` | the move is stored under the day it came from | **2** | 4 | integration/native-rest-sheet 2, unit/native-rest-sheet 2 |
-| 125 | `rest-writes.ts` | the move carries no stamp | **2** | 4 | unit/native-rest-sheet 2, integration/native-rest-sheet 2 |
+| 125 | `rest-writes.ts` | the move carries no stamp | **2** | 4 | integration/native-rest-sheet 2, unit/native-rest-sheet 2 |
 | 126 | `rest-writes.ts` | the move is not stored | **2** | 6 | integration/native-rest-sheet 2, unit/native-rest-sheet 4 |
 | 127 | `rest-writes.ts` | earlier moves are forgotten | **1** | 1 | unit/native-rest-sheet 1 |
 | 128 | `rest-writes.ts` | a moves key that does not read stops the move | **1** | 1 | unit/native-rest-sheet 1 |
@@ -145,7 +145,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 136 | `rest-writes.ts` | Logged ✓ unchanged leaves the sheet open | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 137 | `rest-writes.ts` | a walk stores its distance | **1** | 2 | unit/native-rest-sheet 2 |
 | 138 | `rest-writes.ts` | an empty face is logged | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
-| 139 | `rest-writes.ts` | a distance alone is refused | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
+| 139 | `rest-writes.ts` | a distance alone is refused | **2** | 2 | unit/native-rest-sheet 1, integration/native-rest-sheet 1 |
 | 140 | `rest-writes.ts` | a record rolled to zero says to add a time | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 141 | `rest-writes.ts` | an empty walk is told a time or a distance | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 142 | `rest-writes.ts` | a refused log closes the sheet | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
@@ -155,7 +155,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 146 | `rest-writes.ts` | the effort is not stored | **2** | 3 | integration/native-rest-sheet 1, unit/native-rest-sheet 2 |
 | 147 | `rest-writes.ts` | another sport's record is dropped | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 148 | `rest-writes.ts` | the day's other fields are dropped | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
-| 149 | `rest-writes.ts` | the face is merged into the record | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
+| 149 | `rest-writes.ts` | the face is merged into the record | **2** | 2 | unit/native-rest-sheet 1, integration/native-rest-sheet 1 |
 | 150 | `rest-writes.ts` | the week is not stamped | **2** | 4 | integration/native-rest-sheet 1, unit/native-rest-sheet 3 |
 | 151 | `rest-writes.ts` | the instant is not stamped | **2** | 5 | integration/native-rest-sheet 1, unit/native-rest-sheet 4 |
 | 152 | `rest-writes.ts` | the jog is not written | **2** | 6 | integration/native-rest-sheet 1, unit/native-rest-sheet 5 |
@@ -169,7 +169,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 160 | `rest-writes.ts` | the day's entry is kept with only its week and stamp | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 161 | `rest-writes.ts` | the day's entry goes whatever else it holds | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 162 | `rest-writes.ts` | Clear writes with no record of that sport | **1** | 1 | unit/native-rest-sheet 1 |
-| 163 | `rest-writes.ts` | the clear is not written | **2** | 4 | integration/native-rest-sheet 1, unit/native-rest-sheet 3 |
+| 163 | `rest-writes.ts` | the clear is not written | **2** | 4 | unit/native-rest-sheet 3, integration/native-rest-sheet 1 |
 | 164 | `rest-writes.ts` | the cleared toast is lower case | **2** | 4 | integration/native-rest-sheet 1, unit/native-rest-sheet 3 |
 | 165 | `rest-writes.ts` | the cleared toast names the sport, not the jog | **1** | 1 | unit/native-rest-sheet 1 |
 | 166 | `rest-writes.ts` | a clear leaves the sheet open | **2** | 3 | integration/native-rest-sheet 1, unit/native-rest-sheet 2 |
@@ -190,7 +190,7 @@ Written by `node tests/measure/native-rest-sheet_breaks.mjs` (read-only here; ea
 | 181 | `nudge-screen.ts` | the pencil opens on the stored mile | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 182 | `nudge-screen.ts` | the pencil holds the mile judged against | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
 | 183 | `nudge-screen.ts` | the lock is given the offer's fields | **1** | 1 | unit/native-rest-sheet 1 |
-| 184 | `mile-nudge-model.ts` | the nudge's model is not today's file | **2** | 2 | integration/native-rest-sheet 1, unit/native-rest-sheet 1 |
+| 184 | `mile-nudge-model.ts` | the nudge's model is not today's file | **1** | 1 | integration/native-rest-sheet 1 |
 | 185 | `RestSheet.tsx` | a closing tap says its toast before what is under the sheet is drawn | **1** | 1 | unit/native-rest-sheet 1 |
 | 186 | `RestSheet.tsx` | what is under the sheet is not drawn again | **1** | 1 | unit/native-rest-sheet 1 |
 | 187 | `RestSheet.tsx` | a refusal says nothing | **1** | 1 | unit/native-rest-sheet 1 |

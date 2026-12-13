@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. In the copy: `frontends/app`, `dist-github-pages`, `index.html`, `tests/harness.js` removed, and no page built before the run.
 
-144 files. 144 green, 0 red. 2363 tests ran (2361 passed, 0 failed, 2 skipped).
+156 files. 156 green, 0 red. 2476 tests ran (2474 passed, 0 failed, 2 skipped).
 
 | File | Plan | Tests that ran | With the old app gone |
 |---|---|---|---|
@@ -24,11 +24,17 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `integration/leg-lift-placement.test.ts` | RE-POINTED | 12 | green |
 | `integration/long-run-day.test.ts` | RE-POINTED | 12 | green |
 | `integration/mile-anchor.test.ts` | SPLIT | 14 | green |
+| `integration/native-bugs-tab.test.ts` | FROZEN | 2 | green |
 | `integration/native-cardio-sheet.test.ts` | FROZEN | 3 | green |
+| `integration/native-change-sheet.test.ts` | FROZEN | 9 | green |
 | `integration/native-deck-logging.test.ts` | FROZEN | 6 | green |
 | `integration/native-deck-swap.test.ts` | FROZEN | 4 | green |
 | `integration/native-deck.test.ts` | FROZEN | 4 | green |
 | `integration/native-pop-ups.test.ts` | FROZEN | 3 | green |
+| `integration/native-program-list.test.ts` | FROZEN | 13 | green |
+| `integration/native-progress.test.ts` | FROZEN | 8 | green |
+| `integration/native-random-workout.test.ts` | FROZEN | 5 | green |
+| `integration/native-rest-sheet.test.ts` | FROZEN | 6 | green |
 | `integration/native-session-sheet.test.ts` | FROZEN | 7 | green |
 | `integration/native-store.test.ts` | FROZEN | 4 | green |
 | `integration/native-this-week.test.ts` | FROZEN | 30 | green |
@@ -61,11 +67,17 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `sweeps/leg-lift-placement.test.ts` | RE-POINTED | 5 | green |
 | `sweeps/long-run-day.test.ts` | RE-POINTED | 5 | green |
 | `sweeps/mile-anchor.test.ts` | RE-POINTED | 12 | green |
+| `sweeps/native-bugs-tab.test.ts` | FROZEN | 1 | green |
 | `sweeps/native-cardio-sheet.test.ts` | FROZEN | 1 | green |
+| `sweeps/native-change-sheet.test.ts` | FROZEN | 14 | green |
 | `sweeps/native-deck-logging.test.ts` | FROZEN | 1 | green |
 | `sweeps/native-deck-swap.test.ts` | FROZEN | 1 | green |
 | `sweeps/native-deck.test.ts` | FROZEN | 1 | green |
 | `sweeps/native-pop-ups.test.ts` | FROZEN | 1 | green |
+| `sweeps/native-program-list.test.ts` | FROZEN | 11 | green |
+| `sweeps/native-progress.test.ts` | FROZEN | 21 | green |
+| `sweeps/native-random-workout.test.ts` | FROZEN | 1 | green |
+| `sweeps/native-rest-sheet.test.ts` | FROZEN | 11 | green |
 | `sweeps/native-session-sheet.test.ts` | FROZEN | 2 | green |
 | `sweeps/native-this-week.test.ts` | FROZEN | 5 | green |
 | `sweeps/pace-clock.test.ts` | RE-POINTED | 10 | green |
@@ -108,19 +120,19 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `unit/native-backup-import.test.ts` | EXPO OWN | 9 | green |
 | `unit/native-bugs-tab.test.ts` | EXPO OWN | 37 | green |
 | `unit/native-cardio-sheet.test.ts` | EXPO OWN | 30 | green |
-| `unit/native-change-sheet.test.ts` | EXPO OWN | 62 | green |
+| `unit/native-change-sheet.test.ts` | EXPO OWN | 63 | green |
 | `unit/native-deck-logging.test.ts` | EXPO OWN | 26 | green |
 | `unit/native-deck-swap.test.ts` | EXPO OWN | 17 | green |
 | `unit/native-deck.test.ts` | EXPO OWN | 43 | green |
 | `unit/native-live-bar.test.ts` | EXPO OWN | 48 | green |
-| `unit/native-look.test.ts` | EXPO OWN | 15 | green |
+| `unit/native-look.test.ts` | EXPO OWN | 17 | green |
 | `unit/native-pop-ups.test.ts` | EXPO OWN | 23 | green |
 | `unit/native-profile.test.ts` | EXPO OWN | 26 | green |
-| `unit/native-program-list.test.ts` | EXPO OWN | 56 | green |
-| `unit/native-progress.test.ts` | EXPO OWN | 50 | green |
-| `unit/native-random-workout.test.ts` | EXPO OWN | 33 | green |
+| `unit/native-program-list.test.ts` | EXPO OWN | 58 | green |
+| `unit/native-progress.test.ts` | EXPO OWN | 53 | green |
+| `unit/native-random-workout.test.ts` | EXPO OWN | 35 | green |
 | `unit/native-recording-screen.test.ts` | EXPO OWN | 66 | green |
-| `unit/native-rest-sheet.test.ts` | EXPO OWN | 65 | green |
+| `unit/native-rest-sheet.test.ts` | EXPO OWN | 66 | green |
 | `unit/native-run-recorder.test.ts` | EXPO OWN | 40 | green |
 | `unit/native-session-sheet.test.ts` | EXPO OWN | 89 | green |
 | `unit/native-shell.test.ts` | EXPO OWN | 30 | green |

@@ -308,6 +308,16 @@ issued D265 before the ruling was written, and it shipped as D266.
   page. A record is never edited by hand (each test's entries carry a seal) and never regenerated to turn a red walk
   green without a ruling. `IA_WALK_TRACE=<file>`, with `IA_WALK_SHOW=<words of a label>`, writes each comparison's
   digest and the value asked for: run on two commits, the two files are the difference.
+  **A record holds nothing the next release changes** (Mario, Post-v1.1.0): a value that names the version, the date
+  or the machine is an input, taken from the tape and held equal to the app's own only while the record is made,
+  never read from the app at replay (the Bugs tab's backup file and bug report name the version; proved by setting
+  core's version on in a copy and replaying). **A walk keeps the start it had:** one that started from `both`
+  (`tests/support/native-deck-swap.ts`) starts from it; one that launched the Expo side itself keeps that start, on
+  the tape (the keys an `inputStore`, the instant an `input`), so a frozen walk compares what it compared before, no
+  more and no less. **A test of the old page itself** that sits in a walk file (the page held to values typed by
+  hand) moves whole to `tests/integration/<feature>-page.test.ts`, plan RETIRE, and runs live until the page goes.
+  **A tally is counted after its comparison**, as the live walk counted it. A record changed by hand is tried on a
+  copy with `tests/measure/walkers-freeze_hand-change.mjs`, which changes one line and puts the seal right.
 
 ## Proof for new work (Mario, Post-v0.239.1)
 - **CI is the gate.** The unit and integration tests and the type check run in the 60-second check and in CI on every

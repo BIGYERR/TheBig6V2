@@ -8,24 +8,38 @@
 // second injury beside the first, a trip of every span, and the changes no tap stores. Then a dated test goal, whose
 // start date pins its test week again. After every tap the draft, every byte of the sheet and of the chips, each
 // toast, each pop-up whole, the program in hand whole, This Week under it and every ia_ key is equal to today's
-// page, value for value (support/native-change-sheet.ts). Every expected value here is today's page, on purpose.
+// page, value for value (support/native-change-sheet.ts).
 //
 // Each kind of thing the screens can draw, say or write has a floor in the last test, read off the builders
 // (change-sheet-model.ts travelView and injuryView, overlay-readers.ts overlayChips, overlay-writes.ts,
 // week-dates.ts, list-readers.ts progSelLines), not off what a walk happened to draw.
 //
-// Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
+// Every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch-page.ts';
+//
+// Frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the page stored, drew and said at every tap
+// is in tests/snapshots/walks/sweeps-native-change-sheet.json.br, rolled,, and this file runs the Expo app alone against it
+// (support/walk-tape.ts). The page's half is support/native-change-sheet-page.ts with support/native-launch-page.ts,
+// booted only under UPDATE_WALKS=page, where every comparison is made live against the page as before and the record
+// is written; from the record each launch the page made is replayed where it fell.
+process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import { TwoChanges, betterBackWalk, changeTally, datesWalk, hurtWalk, injuryLife, noStartWalk, phoneAfter, secondInjuryWalk, spansWalk, storedWalk, strangeWalk, travelWalk } from '../support/native-change-sheet.ts';
+import { type Side, TwoChanges, after, betterBackWalk, changeTally, datesWalk, hurtWalk, injuryLife, noStartWalk, secondInjuryWalk, spansWalk, storedWalk, strangeWalk, travelWalk } from '../support/native-change-sheet.ts';
+import { sameLaunch } from '../support/native-launch.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { Phone, at, firstWeek, life } from '../support/stored-state.ts';
+import { type PagePhone, walkTape } from '../support/walk-tape.ts';
 
-process.env['TZ'] = 'America/New_York';
 const CREATED = '2026-08-29T09:00:00';
+
+const T = walkTape('sweeps/native-change-sheet', { rolled: true });
+T.on('launch', (what: string) => sameLaunch(T, null, null, what));
+// The page's half: its test phones, its histories and today's calls, only while the record is made.
+const PAGE = T.fromPage ? await import('../support/native-change-sheet-page.ts') : null;
+const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
+if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+const Z: Side = { T, PAGE };
 // A swim program's baseline as a walker can log it (support/native-deck.ts walkable).
 const walkable = (seeded: any): any => (seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded);
 const names = Object.keys(PROGRAMS);
@@ -38,19 +52,21 @@ const seen = { stages: 0, stored: 0, race: 0, start: 0, oneWeekBack: 0, twoWeeks
 names.forEach((name, i) => {
   const cfg = walkable(PROGRAMS[name]!);
   test(name + ': Hurt?, Traveling?, the chips, the dates and the copy button through the standard history, the screens and the stores equal', async () => {
-    const stages: [string, Phone][] = [];
-    life(cfg, CREATED, undefined, (stage, P) => { stages.push([stage, phoneAfter(P, 0)]); });
+    // Each stretch's keys on a phone of their own, taken as the history passes (the page's, null from the record).
+    const stages: [string, PagePhone | null][] = [];
+    const phones: PagePhone[] = [];
+    T.each<string>('stage', (step) => { PHONE!.life(cfg, CREATED, undefined, (stage, P) => { phones.push(PAGE!.phoneAfter(P, 0)); step(stage); }); }, (stage) => { stages.push([stage, phones[stages.length] ?? null]); });
     assert.equal(stages.length, 5);
     for (const [stage, P] of stages) {
       const what = name + ', ' + stage;
       seen.stages++;
-      await new TwoChanges(phoneAfter(P, 0), S, what + ', copy').copy();
-      seen.stored += storedWalk(P, S, what + ', the stored changes');
+      await new TwoChanges(Z, after(Z, P, 0), S, what + ', copy').copy();
+      seen.stored += storedWalk(Z, P, S, what + ', the stored changes');
       if (stage === '0 generated' || stage === '1 first week' || stage === '3 third week') {
         const k = i + stage.charCodeAt(0);
-        hurtWalk(P, H, what + ', hurt', REGIONS[k % 7]!, k % 2 ? 'protect' : 'workaround');
-        travelWalk(P, V, what + ', travel', GEARS[k % 2]!, 1 + (k % 3), 2 + (k % 4) * 6);
-        if (datesWalk(P, D, what + ', the row\'s date') === 'race') seen.race++; else seen.start++;
+        hurtWalk(Z, P, H, what + ', hurt', REGIONS[k % 7]!, k % 2 ? 'protect' : 'workaround');
+        travelWalk(Z, P, V, what + ', travel', GEARS[k % 2]!, 1 + (k % 3), 2 + (k % 4) * 6);
+        if (datesWalk(Z, P, D, what + ', the row\'s date') === 'race') seen.race++; else seen.start++;
       }
       if (stage === '0 generated') {
         // Two whole injuries a program, so the ten cover every region on both tiers: a long one with the check in
@@ -59,13 +75,13 @@ names.forEach((name, i) => {
         const pace = /1\.5 mile test goal/.test(name);
         const a = pace ? 'knee' : REGIONS[i % 7]!, b = pace ? 'ankle' : REGIONS[(i + 3) % 7]!;
         for (const [region, tier, days] of [[a, i % 2 ? 'protect' : 'workaround', 43], [b, i % 2 ? 'workaround' : 'protect', 3]] as [string, 'workaround' | 'protect', number][]) {
-          if (injuryLife(P, L, what + ', ' + region + ' ' + tier, region, tier, days) === 2) seen.twoWeeksBack++; else seen.oneWeekBack++;
+          if (injuryLife(Z, P, L, what + ', ' + region + ' ' + tier, region, tier, days) === 2) seen.twoWeeksBack++; else seen.oneWeekBack++;
         }
-        betterBackWalk(P, L, what + ', better and back', REGIONS[(i + 5) % 7]!);
-        secondInjuryWalk(P, L, what + ', a second injury');
-        spansWalk(P, V, what + ', spans');
-        seen.strange += strangeWalk(P, X, what + ', the changes no tap stores');
-        if (noStartWalk(P, D, what + ', no start date')) seen.noStart++;
+        betterBackWalk(Z, P, L, what + ', better and back', REGIONS[(i + 5) % 7]!);
+        secondInjuryWalk(Z, P, L, what + ', a second injury');
+        spansWalk(Z, P, V, what + ', spans');
+        seen.strange += strangeWalk(Z, P, X, what + ', the changes no tap stores');
+        if (noStartWalk(Z, P, D, what + ', no start date')) seen.noStart++;
       }
     }
   });
@@ -73,46 +89,41 @@ names.forEach((name, i) => {
 
 test('a dated test goal: its start date pins the test week again and rebuilds, a short week can hold the test, and race day does not move', () => {
   const dated = { ...(PROGRAMS['1.5 mile test goal, commercial, balanced'] as object), primaryPath: 'event', eventTargeted: true, raceDate: '2026-10-25' };
-  const P = new Phone().launch(CREATED);
-  P.generate(dated as never);
-  const { first, start } = firstWeek(P, CREATED);
-  const Q = P.launch(at(start, 7 * (first - 1) + 2, '07:30'));
-  assert.equal(datesWalk(Q, D, 'a dated test goal, the start date'), 'start');
+  const Q: PagePhone | null = PAGE ? PAGE.madePhone(dated, CREATED) : null;
+  assert.equal(datesWalk(Z, Q, D, 'a dated test goal, the start date'), 'start');
   // The test's own Sunday, and the Saturday before it with Sunday the one rest day: the week holds the test.
-  const two = new TwoChanges(phoneAfter(Q, 0), D, 'a dated test goal, the test\'s week');
+  const two = new TwoChanges(Z, after(Z, Q, 0), D, 'a dated test goal, the test\'s week');
   assert.equal(two.date('start', '2026-10-25'), 'That week holds your test. Nothing left to train before it ✓');
   two.week();
   two.date('start', '2026-10-19'); two.week();
   two.date('start', '2026-11-01');
-  assert.equal(injuryLife(Q, L, 'a dated test goal, a knee', 'knee', 'workaround', 3), 2);
-  assert.equal(injuryLife(Q, L, 'a dated test goal, a calf', 'calf', 'protect', 43), 2);
+  assert.equal(injuryLife(Z, Q, L, 'a dated test goal, a knee', 'knee', 'workaround', 3), 2);
+  assert.equal(injuryLife(Z, Q, L, 'a dated test goal, a calf', 'calf', 'protect', 43), 2);
 });
 
 test('a pace goal with an event and no date: the pace clock speaks of the weeks, since no race day holds', () => {
   const undated = { ...(PROGRAMS['1.5 mile test goal, commercial, balanced'] as object), primaryPath: 'event', eventTargeted: true };
-  const P = new Phone().launch(CREATED);
-  P.generate(undated as never);
+  const P: PagePhone | null = PAGE ? PAGE.madePhone(undated, CREATED, false) : null;
   const before = (L['pop-up: the pace clock, one more week'] || 0), fixed = (L['pop-up: the pace clock, race day does not move'] || 0);
-  assert.equal(injuryLife(P, L, 'an undated event, a knee', 'knee', 'workaround', 3), 2);
+  assert.equal(injuryLife(Z, P, L, 'an undated event, a knee', 'knee', 'workaround', 3), 2);
   assert.ok((L['pop-up: the pace clock, one more week'] || 0) > before && (L['pop-up: the pace clock, race day does not move'] || 0) === fixed, 'the weeks, never race day');
 });
 
 test('a lifter with no cardio and no lifts entered: the copied text names the lifts as estimates and the cardio as lift only', async () => {
   const lifter = { ...(PROGRAMS['bike ftp, home full, strength support, advanced'] as object), primaryPath: 'body', cardioTypes: [], cardioGoals: {}, bench: 0, squat: 0, deadlift: 0 };
-  const P = new Phone().launch(CREATED);
-  P.generate(lifter as never);
-  const text = await new TwoChanges(phoneAfter(P, 0), S, 'a lifter, copy').copy();
+  const P: PagePhone | null = PAGE ? PAGE.madePhone(lifter, CREATED, false) : null;
+  const text = await new TwoChanges(Z, after(Z, P, 0), S, 'a lifter, copy').copy();
   assert.match(text, /\nStarting 1RM \(est\. from experience\): squat 275 \/ bench 225 \/ deadlift 315 lbs\nCardio: lift only\nSeed: 76308$/, 'an advanced lifter\'s defaults');
-  hurtWalk(P, H, 'a lifter, hurt', 'lowback', 'protect');
-  travelWalk(P, V, 'a lifter, travel', 'bodyweight', 2, 3);
+  hurtWalk(Z, P, H, 'a lifter, hurt', 'lowback', 'protect');
+  travelWalk(Z, P, V, 'a lifter, travel', 'bodyweight', 2, 3);
 });
 
 test('what the ten programs showed: every kind the screens draw, every toast, every pop-up, every write', () => {
   if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'], JSON.stringify({ S, H, V, L, D, X, seen }, null, 1));
   // Every floor is read before any is asserted, so one run names every kind that fell short.
   const short: string[] = [];
-  const floor = (T: Record<string, number>, k: string, n: number): void => { if ((T[k] || 0) < n) short.push(k + ' drawn ' + (T[k] || 0) + ' times, floor ' + n); };
-  const all = (T: Record<string, number>, keys: string[], n: number): void => { for (const k of keys) floor(T, k, n); };
+  const floor = (C: Record<string, number>, k: string, n: number): void => { if ((C[k] || 0) < n) short.push(k + ' drawn ' + (C[k] || 0) + ' times, floor ' + n); };
+  const all = (C: Record<string, number>, keys: string[], n: number): void => { for (const k of keys) floor(C, k, n); };
   assert.equal(seen.stages, 50, 'ten programs at five stretches');
 
   // ── Hurt? (injuryView): 30 walks. The sheet with no region and no button; each of the eight cards picked; both

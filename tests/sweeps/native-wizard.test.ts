@@ -9,9 +9,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { PROGRAMS } from '../support/programs.ts';
-import { runsLife } from '../support/native-progress.ts';
+import { runsLife } from '../support/native-progress-page.ts';
 import { Phone, life } from '../support/stored-state.ts';
-import { twinAt } from '../support/native-program-list.ts';
+import { twinAt } from '../support/native-program-list-page.ts';
 import {
   TwoWizards, type WizardTally, addOnThenRaceWalk, day, draftOf, fillOf, goalToGenerate, goalsWalk, hybridWalk, raceWalk, reachWalk, refusedWalk, sameDayReaders, seedWalk, seededGoalsWalk, strengthWalk, testWeekWalk,
   wholeWalk, wizardTally,

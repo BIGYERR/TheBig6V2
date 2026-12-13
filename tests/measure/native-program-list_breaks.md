@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-program-list.test.ts`, `integration/native-program-list.test.ts`. Unbroken, they hold 73 tests and all pass.
+- The fast files, run on each break: `unit/native-program-list.test.ts`, `integration/native-program-list.test.ts`. Unbroken, they hold 71 tests and all pass.
 - The sweep, run only on a break the fast files let through: `sweeps/native-program-list.test.ts` (11 tests, all passing unbroken).
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -22,7 +22,7 @@ Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; 
 | 13 | `list-readers.ts` | an entry of no time is printed as a time | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 14 | `list-readers.ts` | no count of seeded runs reads as one run | **2** | 3 | integration/native-program-list 2, unit/native-program-list 1 |
 | 15 | `list-readers.ts` | the seeding program's name is dropped | **2** | 3 | integration/native-program-list 2, unit/native-program-list 1 |
-| 16 | `list-readers.ts` | an edit over the default names a time | **2** | 4 | integration/native-program-list 3, unit/native-program-list 1 |
+| 16 | `list-readers.ts` | an edit over the default names a time | **2** | 4 | unit/native-program-list 1, integration/native-program-list 3 |
 | 17 | `list-readers.ts` | an edit with nothing before it reads what is not there | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 18 | `list-readers.ts` | an entered mile reads as the default | **2** | 12 | integration/native-program-list 9, unit/native-program-list 3 |
 | 19 | `list-readers.ts` | a squat of zero is kept as entered | **1** | 1 | unit/native-program-list 1 |
@@ -33,9 +33,9 @@ Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; 
 | 24 | `list-readers.ts` | no length stored reads as eight weeks | **1** | 1 | unit/native-program-list 1 |
 | 25 | `list-readers.ts` | a sport's goal is its id, not its label | **2** | 13 | integration/native-program-list 11, unit/native-program-list 2 |
 | 26 | `list-readers.ts` | the hybrid path is the one with an event | **2** | 6 | integration/native-program-list 4, unit/native-program-list 2 |
-| 27 | `list-readers.ts` | the time out is counted from the machine's own day | **2** | 3 | integration/native-program-list 2, unit/native-program-list 1 |
+| 27 | `list-readers.ts` | the time out is counted from the machine's own day | **2** | 4 | integration/native-program-list 2, unit/native-program-list 2 |
 | 28 | `list-readers.ts` | an older program's seed is not printed | **2** | 4 | integration/native-program-list 3, unit/native-program-list 1 |
-| 29 | `list-readers.ts` | the race date loses its year | **2** | 4 | unit/native-program-list 2, integration/native-program-list 2 |
+| 29 | `list-readers.ts` | the race date loses its year | **2** | 4 | integration/native-program-list 2, unit/native-program-list 2 |
 | 30 | `list-readers.ts` | a goal's label is not today's | **2** | 6 | integration/native-program-list 4, unit/native-program-list 2 |
 | 31 | `list-readers.ts` | a goal's description is not today's | **1** | 1 | integration/native-program-list 1 |
 | 32 | `list-readers.ts` | the pace goal ranks under the base | **2** | 4 | integration/native-program-list 3, unit/native-program-list 1 |
@@ -79,21 +79,21 @@ Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; 
 | 70 | `list-screen.ts` | a program with no length stored locks as one of nine weeks | **1** | 1 | unit/native-program-list 1 |
 | 71 | `list-screen.ts` | a plan change that did not apply is not said | **1** | 1 | unit/native-program-list 1 |
 | 72 | `list-screen.ts` | the archive's note is reworded | **1** | 1 | unit/native-program-list 1 |
-| 73 | `list-screen.ts` | the archive's question loses its quotes | **1** | 2 | unit/native-program-list 2 |
-| 74 | `list-screen.ts` | the delete's warning is reworded | **1** | 2 | unit/native-program-list 2 |
+| 73 | `list-screen.ts` | the archive's question loses its quotes | **1** | 1 | unit/native-program-list 1 |
+| 74 | `list-screen.ts` | the delete's warning is reworded | **1** | 1 | unit/native-program-list 1 |
 | 75 | `list-screen.ts` | the goal sheet's intro is reworded | **1** | 1 | unit/native-program-list 1 |
 | 76 | `list-screen.ts` | This Week opens with no active program | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 77 | `list-screen.ts` | Programs is refused with no active program | **1** | 1 | unit/native-program-list 1 |
 | 78 | `list-screen.ts` | the refusal's words are not today's | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
-| 79 | `list-writes.ts` | today is marked as asked too | **2** | 5 | unit/native-program-list 1, integration/native-program-list 4 |
+| 79 | `list-writes.ts` | today is marked as asked too | **2** | 5 | integration/native-program-list 4, unit/native-program-list 1 |
 | 80 | `list-writes.ts` | a marked day is recorded as asked | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 81 | `list-writes.ts` | the record is stored when nothing was added | **1** | 1 | unit/native-program-list 1 |
-| 82 | `list-writes.ts` | the asked days go under the reminder's day | **2** | 5 | integration/native-program-list 4, unit/native-program-list 1 |
+| 82 | `list-writes.ts` | the asked days go under the reminder's day | **2** | 5 | unit/native-program-list 1, integration/native-program-list 4 |
 | 83 | `list-writes.ts` | an archived program is set active | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
-| 84 | `list-writes.ts` | a switch does not write the pointer | **2** | 5 | unit/native-program-list 1, integration/native-program-list 4 |
+| 84 | `list-writes.ts` | a switch does not write the pointer | **2** | 5 | integration/native-program-list 4, unit/native-program-list 1 |
 | 85 | `list-writes.ts` | Set Active does not mark the past days as asked | **1** | 2 | integration/native-program-list 2 |
 | 86 | `list-writes.ts` | Set Active's toast is reworded | **1** | 2 | integration/native-program-list 2 |
-| 87 | `list-writes.ts` | a name is cut before it is trimmed | **2** | 3 | unit/native-program-list 1, integration/native-program-list 2 |
+| 87 | `list-writes.ts` | a name is cut before it is trimmed | **2** | 3 | integration/native-program-list 2, unit/native-program-list 1 |
 | 88 | `list-writes.ts` | a name may run to forty one | **2** | 3 | integration/native-program-list 2, unit/native-program-list 1 |
 | 89 | `list-writes.ts` | the same name is stored again | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 90 | `list-writes.ts` | a blank name is stored | **2** | 3 | integration/native-program-list 2, unit/native-program-list 1 |
@@ -112,7 +112,7 @@ Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; 
 | 103 | `list-writes.ts` | any sport's switch carries a mile | **1** | 1 | unit/native-program-list 1 |
 | 104 | `list-writes.ts` | an empty mile is carried | **1** | 1 | unit/native-program-list 1 |
 | 105 | `list-writes.ts` | where the mile came from is not carried | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
-| 106 | `list-writes.ts` | the new goal keeps no blank baseline | **2** | 9 | integration/native-program-list 5, unit/native-program-list 4 |
+| 106 | `list-writes.ts` | the new goal keeps no blank baseline | **2** | 9 | unit/native-program-list 4, integration/native-program-list 5 |
 | 107 | `list-writes.ts` | the swim unit is not carried | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 108 | `list-writes.ts` | a 500 time lands on the 100 goal's own base | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 109 | `list-writes.ts` | the 100 goal hands its 100 time on as a 500 | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
@@ -123,8 +123,8 @@ Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; 
 | 114 | `list-writes.ts` | a swim time gets a distance | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 115 | `list-writes.ts` | the typed minutes are stored as a number | **2** | 3 | integration/native-program-list 1, unit/native-program-list 2 |
 | 116 | `list-writes.ts` | a switch with its target missing is made | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
-| 117 | `list-writes.ts` | a goal switch rebuilds the program that is not active | **2** | 3 | integration/native-program-list 1, unit/native-program-list 2 |
-| 118 | `list-writes.ts` | a goal switch on the active program rebuilds nothing | **1** | 1 | integration/native-program-list 1 |
+| 117 | `list-writes.ts` | a goal switch rebuilds the program that is not active | **2** | 7 | integration/native-program-list 5, unit/native-program-list 2 |
+| 118 | `list-writes.ts` | a goal switch on the active program rebuilds nothing | **1** | 5 | integration/native-program-list 5 |
 | 119 | `list-writes.ts` | the goal's toast is reworded | **2** | 6 | integration/native-program-list 5, unit/native-program-list 1 |
 | 120 | `list-writes.ts` | one blank field is let through | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 121 | `list-writes.ts` | the fields are not trimmed | **1** | 1 | unit/native-program-list 1 |
@@ -136,7 +136,7 @@ Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; 
 | 127 | `list-writes.ts` | no mile before reads as entered | **2** | 4 | integration/native-program-list 2, unit/native-program-list 2 |
 | 128 | `list-writes.ts` | the chart's advice is dropped from the toast | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 129 | `list-writes.ts` | a mile that is no time is saved | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
-| 130 | `list-writes.ts` | a new mile rebuilds the program that is not active | **2** | 4 | integration/native-program-list 1, unit/native-program-list 3 |
+| 130 | `list-writes.ts` | a new mile rebuilds the program that is not active | **2** | 5 | integration/native-program-list 2, unit/native-program-list 3 |
 | 131 | `list-writes.ts` | the other goals are dropped by a new mile | **1** | 1 | unit/native-program-list 1 |
 | 132 | `list-writes.ts` | the other goals are dropped by a goal switch | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
 | 133 | `Programs.tsx` | a card's tap is not drawn | **1** | 1 | unit/native-program-list 1 |
@@ -154,8 +154,8 @@ Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; 
 | 145 | `Programs.tsx` | a goal's pencil opens the mile | **1** | 1 | unit/native-program-list 1 |
 | 146 | `Programs.tsx` | the mile's pencil opens the rename | **1** | 1 | unit/native-program-list 1 |
 | 147 | `Programs.tsx` | a name may be typed past forty | **1** | 1 | unit/native-program-list 1 |
-| 148 | `Programs.tsx` | the copy button takes no press | **1** | 1 | unit/native-program-list 1 |
-| 149 | `Programs.tsx` | Build New Program takes a press | **1** | 1 | unit/native-program-list 1 |
+| 148 | `Programs.tsx` | the copy button takes no press | **1** | 2 | unit/native-program-list 2 |
+| 149 | `Programs.tsx` | Build New Program takes no press | **1** | 1 | unit/native-program-list 1 |
 | 150 | `Programs.tsx` | the list jumps to its top at every draw | **1** | 1 | unit/native-program-list 1 |
 | 151 | `Programs.tsx` | the empty list's break is drawn as markup | **1** | 1 | unit/native-program-list 1 |
 | 152 | `Programs.tsx` | a badge takes the wrong colour | **1** | 1 | unit/native-program-list 1 |
@@ -183,9 +183,9 @@ Written by `node tests/measure/native-program-list_breaks.mjs` (read-only here; 
 | 174 | `App.tsx` | a long toast is cut to one line | **1** | 1 | unit/native-program-list 1 |
 | 175 | `App.tsx` | a refused tab opens all the same | **1** | 1 | unit/native-program-list 1 |
 | 176 | `App.tsx` | a tap on the tab does not draw the list afresh | **1** | 1 | unit/native-program-list 1 |
-| 177 | `program-list-model.ts` | the list's model is changed | **2** | 14 | integration/native-program-list 12, unit/native-program-list 2 |
-| 178 | `program-detail-model.ts` | the detail's model is changed | **2** | 2 | integration/native-program-list 1, unit/native-program-list 1 |
-| 179 | `goal-sheet-model.ts` | the goal sheet's model is changed | **2** | 6 | integration/native-program-list 4, unit/native-program-list 2 |
-| 180 | `mile-sheet-model.ts` | the mile sheet's model is changed | **2** | 4 | integration/native-program-list 1, unit/native-program-list 3 |
+| 177 | `program-list-model.ts` | the list's model is changed | **2** | 13 | integration/native-program-list 12, unit/native-program-list 1 |
+| 178 | `program-detail-model.ts` | the detail's model is changed | **1** | 1 | integration/native-program-list 1 |
+| 179 | `goal-sheet-model.ts` | the goal sheet's model is changed | **2** | 5 | integration/native-program-list 4, unit/native-program-list 1 |
+| 180 | `mile-sheet-model.ts` | the mile sheet's model is changed | **2** | 3 | integration/native-program-list 1, unit/native-program-list 2 |
 
 - Breaks made: **180** of 180. Let through by the fast files, so swept: 0. Let through by every file: **0**.

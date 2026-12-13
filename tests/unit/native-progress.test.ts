@@ -10,7 +10,8 @@ import { describe, test } from 'vitest';
 import { type StateStore, memoryStore } from '@ia/core/engine/state-store.ts';
 import { REPO } from '../support/core-engine.ts';
 import { blockStyle, blockType, markupBlocks } from '../../frontends/native/src/progress/card-markup.ts';
-import { ledgerView } from '../../frontends/native/src/progress/charts/ledger-model.ts';
+import { displayLoad, ledgerView } from '../../frontends/native/src/progress/charts/ledger-model.ts';
+import { chipsView } from '../../frontends/native/src/progress/program-chips-model.ts';
 import type { SvgEl } from '../../frontends/native/src/progress/charts/chart-card-model.ts';
 import { paint, pictureBox, svgProps } from '../../frontends/native/src/progress/paint.ts';
 import {
@@ -566,5 +567,34 @@ describe('native progress: the screen\'s words and wiring', () => {
   });
   test('the copy carries no Nike', () => {
     assert.doesNotMatch(strip(screen) + strip(cards), /Nike/);
+  });
+});
+
+// Typed by hand at the walkers' freeze, slice 3. Until the unit split these rules were held only by a test that also
+// read the old app's files, which moved whole to unit/native-progress-page.test.ts and goes with the old app: the
+// older break list (tests/measure/native-progress_breaks.mjs) let each through once that file was no longer run with this
+// one. The values are typed from the rulings' words as the screens say them, never asked of the app.
+describe('native progress: the chips\' order, a load in kilograms and the screen\'s own words, typed by hand', () => {
+  test('the chips: the active program first, then the live ones, then the archived, newest first within each', () => {
+    const programs = [
+      { id: 'old-archived', name: 'A', archived: true, created: 1 }, { id: 'live-old', name: 'B', created: 2 }, { id: 'new-archived', name: 'C', archived: true, created: 5 },
+      { id: 'active', name: 'D', created: 3 }, { id: 'live-new', name: 'E', created: 4 },
+    ];
+    const v = chipsView(programs as never, 'active', { activeId: 'active', confirmId: null, confirmTier: 0, warnsCrossProg: () => false, icon: () => '<i>' } as never);
+    assert.deepStrictEqual(v.chips!.map((c) => c.id), ['active', 'live-new', 'live-old', 'new-archived', 'old-archived']);
+    // An archived program's chip leads with the history icon; the shown one is marked.
+    assert.deepStrictEqual(v.chips!.map((c) => [c.label, c.sel]), [['D', true], ['E', false], ['B', false], ['<i> C', false], ['<i> A', false]]);
+  });
+  test('a load in the athlete\'s unit: kilograms to the nearest half, pounds to the nearest whole', () => {
+    // 100 lbs is 45.3592 kg: the nearest half is 45.5, the nearest whole 45. 135 lbs is 61.23 kg: 61. 225.4 lbs stays pounds: 225.
+    assert.equal(displayLoad(100, 'kg'), 45.5);
+    assert.equal(displayLoad(135, 'kg'), 61);
+    assert.equal(displayLoad(225.4, 'lbs'), 225);
+  });
+  test('the words the screen writes itself: the empty state, the archived bar and its two buttons, the delete\'s confirmation, the journal\'s and the estimator\'s heads and the estimator\'s say', () => {
+    const screen = read('progress/Progress.tsx');
+    for (const words of ['>No data yet</Text>', '>This program is archived — history only.</Text>', '>Restore</Text>', '>Delete Forever</Text>',
+      "'This erases all logs, weights, and history for “' + b.name + '”. It cannot be undone.'", "' Session Journal'", "' 1RM Estimator'",
+      'Optional — estimate a one-rep max from any recent set, just for your own records. Your training still runs on RPE.']) assert.ok(screen.includes(words), 'the screen holds: ' + words);
   });
 });

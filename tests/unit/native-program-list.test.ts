@@ -642,3 +642,19 @@ describe('native program list: the screens\' words and wiring', () => {
     assert.equal((writes.match(/writeActiveProgramId\(/g) || []).length, 1, 'one place writes the pointer: the switch');
   });
 });
+
+// Typed by hand at the walkers' freeze, slice 3. Until the unit split these rules were held only by a test that also
+// read the old app's files, which moved whole to unit/native-program-list-page.test.ts and goes with the old app: the
+// older break list (tests/measure/native-program-list_breaks.mjs) let each through once that file was no longer run with this
+// one. The values are typed from the rulings' words as the screens say them, never asked of the app.
+describe('native program list: two sentences and two rows of the detail, typed by hand', () => {
+  const screen = strip(read('program-list/list-screen.ts')), list = strip(read('program-list/Programs.tsx'));
+  test('the archive\'s note and the goal sheet\'s intro, word for word', () => {
+    assert.ok(screen.includes("archiveNote: 'It leaves your program list but its history stays. View it anytime under Progress.'"), 'the archive\'s note');
+    assert.ok(screen.includes("GOAL_INTRO = 'Weeks you already trained stay on the books. The rest of the program rebuilds around the new goal.'"), 'the goal sheet\'s intro');
+  });
+  test('the detail marks estimated lifts (est.) beside Starting 1RM, and draws the event\'s rows under Event target', () => {
+    assert.ok(list.includes("{'Starting 1RM'}{d.estimated && <Text style={[s.est, { color: p.muted }]}>{' (est.)'}</Text>}"), 'the est. mark');
+    assert.ok(list.includes("{d.event && rows('Event target', d.event)}"), 'the event\'s rows');
+  });
+});

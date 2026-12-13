@@ -193,3 +193,29 @@ describe('native look: Progress and the two sheets', () => {
     has('program-list/SheetFrame.tsx', 'back', 'borderRadius: 999');
   });
 });
+
+// Typed by hand at the walkers' freeze, slice 3. Until the unit split these rules were held only by a test that also
+// read the old app's files, which moved whole to unit/native-look-page.test.ts and goes with the old app: the
+// older break list (tests/measure/native-rest-sheet_breaks.mjs) let each through once that file was no longer run with this
+// one. The values are typed from the rulings' words as the screens say them, never asked of the app.
+describe('native look: the rest day sheet\'s pills, a wheel\'s caption and a sheet\'s Back, typed by hand', () => {
+  const F = 'rest-sheet/RestSheet.tsx';
+  test('the rest sheet: its buttons and chips are pills, its box the field\'s, its wheels no wider than 178.2', () => {
+    for (const name of ['apply', 'clear', 'chip', 'wide']) has(F, name, 'borderRadius: 999');
+    has(F, 'apply', 'padding: 15'); has(F, 'applyText', 'fontSize: 14'); has(F, 'applyText', 'paddingBottom: 2.3');
+    has(F, 'clear', 'padding: 13'); has(F, 'clear', 'marginTop: 10'); has(F, 'clear', 'borderWidth: 1');
+    for (const part of ['flex: 1', 'paddingVertical: 11', 'paddingHorizontal: 4', 'borderWidth: 1']) has(F, 'chip', part);
+    for (const part of ['fontSize: 12', "fontWeight: '700'", 'paddingBottom: 1.7']) has(F, 'chipText', part);
+    for (const part of ['paddingVertical: 11', 'paddingHorizontal: 12', 'marginBottom: 6']) has(F, 'wide', part);
+    for (const part of ['fontSize: 13', "fontWeight: '400'"]) has(F, 'wideText', part);
+    has(F, 'wideHead', "fontWeight: '700'");
+    for (const part of ['fontSize: 11', 'opacity: 0.7', 'marginTop: 2']) has(F, 'wideDesc', part);
+    for (const part of ['fontSize: 16', "fontWeight: '700'", 'paddingVertical: 11', 'paddingHorizontal: 12', 'borderRadius: 12']) has(F, 'input', part);
+    has(F, 'row', 'gap: 5');
+    has(F, 'wheelWrap', 'maxWidth: 178.2'); has(F, 'wheelWrap', 'gap: 12');
+  });
+  test('a wheel\'s caption is the look\'s 12, on the rest sheet and on the cardio card alike, and a sheet\'s Back keeps WebKit\'s line', () => {
+    for (const part of ['fontSize: 12', "fontWeight: '700'", 'paddingBottom: 1.7', 'marginBottom: 5']) has('day-detail/Wheel.tsx', 'cap', part);
+    for (const part of ['fontSize: 14', 'paddingBottom: 2.3']) has('program-list/SheetFrame.tsx', 'backText', part);
+  });
+});

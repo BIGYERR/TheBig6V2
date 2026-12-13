@@ -1,17 +1,17 @@
-// Progress, the Expo app's against today's page (MIGRATION.md phase 3, row 4). Two apps over one stored state: the
-// page in the VM harness (a Phone), drawn through the Angular screen's own models handed the page's readers, as
-// frontends/app/src/app/screens/progress/progress-screen.ts render() hands them; and the Expo app's progressView
-// (frontends/native/src/progress/progress-screen.ts) over its own SQLite store. After every tap the two are held
+// Progress, the Expo app's, held to the old page's (tests/integration/native-progress.test.ts and the sweep of that
+// name; MIGRATION.md phase 3, row 4). The walkers' freeze (MIGRATION.md section 6, decision 28): the Expo app's
+// progressView (frontends/native/src/progress/progress-screen.ts) over its own SQLite store, and what the page
+// stored, drew and said after every tap on the walk's tape (support/walk-tape.ts). After every tap the two are held
 // equal: every word and number of the screen (the chips and the bar, each chart and card, the Lift Ledger, the
 // journal), the four values the page keeps between draws, each toast, and every ia_ key, value for value.
 //
-// The reference is today's page on purpose, as in every native-* walker: Progress stays the page's until the cutover.
-// What the program list does (archiving, a second program) is not built in the beta: the walker makes it on the page
-// and carries the keys over, and says so where it does (carry).
+// The page's half is support/native-progress-page.ts (the Angular screen's own models handed the page's readers),
+// driven only under UPDATE_WALKS=page, where every comparison below is made live and recorded. A walk starts from a
+// phone of the page's just launched: what the Expo side starts from (the phone's keys as that launch left them, and
+// its instant) is on the tape whole. What the program list does (archiving, a second program) is not Progress's: the
+// walker makes it on the page and carries the keys over, and says so where it does (carry).
 import assert from 'node:assert/strict';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
-import { chartChunks, journalWeeks, viewedProgram, weeklySums } from '../../frontends/app/src/app/screens/progress/progress-model.ts';
-import { chipsView } from '../../frontends/app/src/app/screens/progress/program-chips-model.ts';
 import { blockType, markupBlocks } from '../../frontends/native/src/progress/card-markup.ts';
 import type { CardSpec } from '../../frontends/native/src/progress/charts/chart-card-model.ts';
 import { paint, pictureBox, svgProps } from '../../frontends/native/src/progress/paint.ts';
@@ -21,14 +21,40 @@ import {
 } from '../../frontends/native/src/progress/progress-screen.ts';
 import { deleteProgram, restoreProgram } from '../../frontends/native/src/progress/progress-writes.ts';
 import { DAY, NIGHT } from '../../frontends/native/src/theme.ts';
-import { iso } from './native-deck-swap-page.ts';
-import { launchNow } from './native-this-week-page.ts';
+import { held } from './native-pop-ups.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import { Phone, at, firstWeek, training } from './stored-state.ts';
+import type { PagePhone, Tape } from './walk-tape.ts';
 
 const J = JSON.stringify;
 const plain = <T>(x: T): T => JSON.parse(J(x)) as T;
-const held = (s: StateStore): Record<string, string> => Object.fromEntries(s.keys().filter((k) => k.startsWith('ia_')).sort().map((k) => [k, s.get(k)!]));
+
+/** Progress on the page of a test phone (support/native-progress-page.ts PageProgresses): each tap hands back the toasts the page raised. */
+export interface PageProgress {
+  /** What stands after a tap: the screen, and the four values the page keeps between draws. */
+  shown(): unknown;
+  open(): string[];
+  chip(id: string): string[];
+  trash(id: string): string[];
+  cancel(): string[];
+  restore(id: string): string[];
+  deleteForever(id: string): string[];
+  calcLift(lift: string): string[];
+  /** The estimator's line for two typed numbers, as the page's own runCalc writes it. */
+  estimate(weight: string, reps: string): string;
+  /** The program list's Archive, made on the page. */
+  archive(id: string): void;
+}
+/** The page's half, as these walks call it (support/native-progress-page.ts; null when the walk runs from its record). */
+export interface ProgressPage {
+  pageProgresses(P: any): PageProgress;
+  /** A second phone on the first one's keys, launched at its instant. */
+  twin(P: any): any;
+  /** A second program beside the phone's own, its first day logged: the phone and the two ids. */
+  secondLogged(P: any, second: unknown, what: string): { phone: any; first: string; other: string };
+}
+/** A walk's two sides: its tape and the page's half (null from the record). */
+export interface Side { T: Tape; PAGE: ProgressPage | null }
+type Ph = PagePhone | null;
 
 /** What the walks compared so far. */
 export interface ProgressTally {
@@ -138,61 +164,10 @@ export function readCard(spec: CardSpec, T: ProgressTally, what: string): void {
   }
 }
 
-/**
- * Today's screen for the phone as it stands, as plain data: the Angular screen's render() without its write (the
- * page's own renderProgressScreen makes that, and the walker calls it first). The shape is the Expo app's ProgressView.
- */
-export function pageProgress(P: Phone): ProgressView | null {
-  const call = (name: string, ...a: unknown[]): any => (P.ev(name) as (...x: unknown[]) => unknown)(...a);
-  const g = (name: string): any => P.ev(name);
-  const all = call('getPrograms');
-  if (!all.length) return null;
-  const { prog } = viewedProgram(all as { id: string }[], g('progressViewId'), g('activeProgId'), !!g('activeProg'));
-  if (!prog) return null;
-  const vid = (prog as any).id as string;
-  const icon = (n: string, s: number): string => call('asyIcon', n, s);
-  const chips = chipsView(all, vid, { activeId: g('activeProgId'), confirmId: g('confirmProgId'), confirmTier: g('confirmTier'), warnsCrossProg: (id) => call('_purgeWarnsCrossProg', id), icon });
-  const logs = call('getLogsFor', vid);
-  const cfg = (prog as any).cfg || {};
-  const tw = (prog as any).totalWeeks || 6;
-  const sums = weeklySums(logs, call('getExWeightsFor', vid), tw);
-  if (!Object.keys(logs).length) return plain({ vid, chips, empty: 'none', charts: [], journal: null, estimator: false });
-  const hist = call('getDayHistFor', vid);
-  const goalId = (cfg.cardioGoals && cfg.cardioGoals.run && cfg.cardioGoals.run.id) || '';
-  const charts = chartChunks({
-    logs, hist, sums, totalWeeks: tw, cfg, cardioTypes: cfg.cardioTypes || [], cut: call('_cutWeek', prog), skip1: call('_partialWeek1', prog),
-    raceMi: (g('RACE_DIST_MI') as Record<string, number>)[goalId] || 0,
-  }, {
-    icon,
-    ladderWeekly: (...a) => call('ladderWeekly', ...a), easyVsPrescribed: (...a) => call('easyVsPrescribed', ...a), runsByClass: (...a) => call('runsByClass', ...a),
-    easyEffortWeekly: (...a) => call('easyEffortWeekly', ...a), recoveryPaceWeekly: (...a) => call('recoveryPaceWeekly', ...a), plannedVsLogged: (...a) => call('plannedVsLogged', ...a),
-    exWeights: () => call('getExWeightsFor', vid), ledgerModel: (...a) => call('ledgerModel', ...a),
-    run: {
-      pace: (sec) => call('_fmtPaceShort', sec), icon, mileFromRecovery: (sec) => call('_mileFromRecoverySec', sec), halfFromMile: (sec) => call('_halfFromMileSec', sec),
-      easyRpeLo: g('EASY_RPE_LO'), easyRpeHi: g('EASY_RPE_HI'), easyMinRuns: g('EASY_MIN_RUNS'), easyZoneMinRuns: g('EASY_ZONE_MIN_RUNS'),
-    },
-  });
-  const labels = g('RPE_LABELS');
-  const weeks = journalWeeks(call('getLogsFor', vid), { rpeLabel: (r) => labels[r], jogLines: (rl) => call('restLogLines', rl), icon });
-  const journal = weeks.length ? weeks : null;
-  const empty = !charts.some((c) => c.kind !== 'ledger' || c.view.mains || c.view.ladder || c.view.other) && !journal ? 'charts' : null;
-  return plain({ vid, chips, empty, charts, journal, estimator: true }) as ProgressView;
-}
-
-/** The estimator's line as the page's own runCalc writes it, its markup taken off, or '' when it writes none. */
-function pageEstimate(P: Phone, weight: string, reps: string): string {
-  P.type('calc_weight', weight);
-  P.type('calc_reps', reps);
-  P.type('calc_result', '');
-  const res = P.ev(`document.getElementById('calc_result')`) as { innerHTML?: string; textContent?: string | null };
-  res.innerHTML = ''; res.textContent = null;
-  P.ev('runCalc()');
-  return res.textContent === '' ? '' : String(res.innerHTML || '').replace(/<[^>]+>/g, '');
-}
-
 /** Both apps on Progress over one stored state. */
 export class TwoProgress {
-  readonly P: Phone;
+  /** The page's phone: null from the record. */
+  readonly P: Ph;
   readonly store: StateStore;
   readonly st: ProgressState = newProgressState();
   readonly T: ProgressTally;
@@ -201,40 +176,50 @@ export class TwoProgress {
   /** The keys the last tap changed in the beta's store (the page's own are held equal to them). */
   wrote: string[] = [];
   private readonly now: number;
+  private readonly tape: Tape;
+  /** Progress on the page: null from the record. */
+  private readonly PP: PageProgress | null;
 
-  /** `P` is a phone just launched; the beta's store takes its keys as that launch left them. */
-  constructor(P: Phone, T: ProgressTally, what: string) {
+  /** `P` is a phone of the page's just launched (null from the record); the beta's store takes its keys as that launch left them. */
+  constructor(S: Side, P: Ph, T: ProgressTally, what: string) {
     this.P = P; this.T = T; this.what = what;
+    this.tape = S.T;
+    this.PP = S.PAGE ? S.PAGE.pageProgresses(P) : null;
     this.store = sqliteTestStore();
     this.carry();
-    this.now = P.ev('Date.now()') as number;
+    this.now = this.tape.input('the instant', () => P!.ev('Date.now()') as number);
   }
 
-  /** The page's keys carried into the beta's store, whole: for what the beta cannot do yet (a program archived or made). */
+  /** The page's keys carried into the beta's store, whole: at the start, and for what Progress does not do (a program archived). */
   carry(): void {
+    const keys = this.tape.inputStore('the page\'s keys, carried whole', () => this.P!.dump());
     for (const k of this.store.keys()) this.store.remove(k);
-    for (const [k, v] of Object.entries(this.P.dump())) this.store.set(k, v);
+    for (const [k, v] of Object.entries(keys)) this.store.set(k, v);
+  }
+  /** The program list's Archive: not Progress's, so it is made on the page and its keys carried over. */
+  archiveOnPage(id: string): void {
+    if (this.PP) this.PP.archive(id);
+    this.carry();
   }
 
-  /** One tap on both, then everything equal. `page` is today's call; `native` makes the same tap and hands back its toast. */
-  private tap(name: string, page: string, native: () => string | null): ProgressView | null {
+  /**
+   * One tap on both, then everything equal. `page` is today's call; `native` makes the same tap and hands back its
+   * toast. After it, as one comparison: the toast, the screen, and what is kept between draws; then the stores.
+   */
+  private tap(name: string, page: (d: PageProgress) => string[], native: () => string | null): ProgressView | null {
     const what = this.what + ', ' + name;
-    const t0 = this.P.toasts.length;
     const pre = held(this.store);
-    this.P.ev(page);
+    const raised = this.PP ? page(this.PP) : null;
     const toast = native();
     const mine = progressView(this.store, this.st, this.now);
     const view = mine ? plain(mine) : null;
-    const theirs = pageProgress(this.P);
-    assert.deepStrictEqual(view, theirs, what + ': the screen is not today\'s');
-    assert.deepStrictEqual([this.st.viewId, this.st.confirmId, this.st.confirmTier, this.st.calcLift],
-      [this.P.ev('progressViewId'), this.P.ev('confirmProgId'), this.P.ev('confirmTier'), this.P.ev('calcLift')], what + ': what is kept between draws is not today\'s');
-    assert.deepStrictEqual(toast ? [toast] : [], this.P.toasts.slice(t0), what + ': the toast is not today\'s');
-    const mineKeys = held(this.store), theirKeys = this.P.dump();
-    assert.deepStrictEqual(mineKeys, theirKeys, what + ': the store is not today\'s, key for key');
+    this.tape.same(what + ': the toast, the screen and what is kept between draws', { toasts: toast ? [toast] : [], view, kept: [this.st.viewId, this.st.confirmId, this.st.confirmTier, this.st.calcLift] },
+      () => ({ toasts: raised, ...(this.PP!.shown() as object) }));
+    const mineKeys = held(this.store);
+    this.tape.sameStore(what + ': the store is not today\'s, key for key', mineKeys, () => this.P!.dump());
     this.wrote = [...new Set([...Object.keys(pre), ...Object.keys(mineKeys)])].filter((k) => pre[k] !== mineKeys[k]).sort();
     if (!toast && this.wrote.length) this.T.folds++;   // a draw that wrote: the lift log's cleanup
-    this.T.taps++; this.T.keys += Object.keys(theirKeys).length;
+    this.T.taps++; this.T.keys += Object.keys(mineKeys).length;
     this.view = view;
     this.count(view);
     return view;
@@ -265,41 +250,34 @@ export class TwoProgress {
   }
 
   /** The Progress tab. */
-  open(): ProgressView | null { return this.tap('the Progress tab', 'showProgressScreen()', () => { openProgress(this.st); return null; }); }
-  chip(id: string): ProgressView | null { return this.tap('a chip', `setProgressView(${J(id)})`, () => { showProgram(this.st, id); return null; }); }
-  trash(id: string): ProgressView | null { return this.tap('the trash', `askPurgeFromProgress(${J(id)})`, () => { askPurge(this.st, id); return null; }); }
-  cancel(): ProgressView | null { return this.tap('Cancel', 'cancelProgressConfirm()', () => { cancelConfirm(this.st); return null; }); }
+  open(): ProgressView | null { return this.tap('the Progress tab', (d) => d.open(), () => { openProgress(this.st); return null; }); }
+  chip(id: string): ProgressView | null { return this.tap('a chip', (d) => d.chip(id), () => { showProgram(this.st, id); return null; }); }
+  trash(id: string): ProgressView | null { return this.tap('the trash', (d) => d.trash(id), () => { askPurge(this.st, id); return null; }); }
+  cancel(): ProgressView | null { return this.tap('Cancel', (d) => d.cancel(), () => { cancelConfirm(this.st); return null; }); }
   restore(id: string): ProgressView | null {
     this.T.restores++;
-    return this.tap('Restore', `unarchiveProg(${J(id)});renderProgressScreen()`, () => restoreProgram(this.store, id));
+    return this.tap('Restore', (d) => d.restore(id), () => restoreProgram(this.store, id));
   }
   deleteForever(id: string): ProgressView | null {
     const before = Object.keys(held(this.store)).length;
-    const v = this.tap('Delete Forever', `deleteProg(${J(id)},true)`, () => { const toast = deleteProgram(this.store, id); afterDelete(this.st, id); return toast; });
+    const v = this.tap('Delete Forever', (d) => d.deleteForever(id), () => { const toast = deleteProgram(this.store, id); afterDelete(this.st, id); return toast; });
     this.T.deletes++; this.T.removed += before - Object.keys(held(this.store)).length;
     return v;
   }
   /** One lift of the estimator, then the line for two typed numbers, on both. */
   estimate(lift: string, weight: string, reps: string): string {
-    this.tap('the estimator\'s ' + lift, `setCalcLift(${J(lift)})`, () => { setCalcLift(this.st, lift); return null; });
+    this.tap('the estimator\'s ' + lift, (d) => d.calcLift(lift), () => { setCalcLift(this.st, lift); return null; });
     const line = estimateLine(this.st, weight, reps, estimatorUnit(this.store));
     const mine = line ? line.bold + line.rest : '';
-    assert.equal(mine, pageEstimate(this.P, weight, reps), this.what + ': the estimate for ' + weight + ' and ' + reps + ' on ' + lift + ' is not today\'s');
+    this.tape.same(this.what + ': the estimate for ' + weight + ' and ' + reps + ' on ' + lift + ' is not today\'s', mine, () => this.PP!.estimate(weight, reps));
     if (mine) this.T.estimates++; else this.T.estimatesEmpty++;
     return mine;
   }
 }
 
-/** A second phone on the first one's keys, launched at its instant: the walk's taps leave the history's own phone as it was. */
-export function twin(P: Phone): Phone {
-  const Q = new Phone();
-  for (const [k, v] of Object.entries(P.dump())) Q.damage(k, v);
-  return Q.launch(iso(launchNow(P)));
-}
-
 /** The screen opened on both, and the estimator worked: three lifts, a single, a set of five, and no numbers. */
-export function openBoth(P: Phone, T: ProgressTally, what: string): TwoProgress {
-  const two = new TwoProgress(twin(P), T, what);
+export function openBoth(S: Side, P: Ph, T: ProgressTally, what: string): TwoProgress {
+  const two = new TwoProgress(S, S.PAGE ? S.PAGE.twin(P) : null, T, what);
   two.open();
   two.estimate('Squat', '185', '5');
   two.estimate('Bench', '225', '1');
@@ -308,80 +286,16 @@ export function openBoth(P: Phone, T: ProgressTally, what: string): TwoProgress 
   return two;
 }
 
-const D7 = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-
-/**
- * Three weeks of runs logged with a distance, a pace and an effort, which the standard history never stores: easy
- * and recovery runs at RPE 3, the others at 7, one easy run credited to the bike, and a jog written on the first
- * rest day (the rest sheet's own writer is not this walk's subject; the journal reads the stored jog whoever wrote
- * it). `weeks` logs fewer weeks than three: one week of runs is too few for the zone chart and the trend, so the
- * easy bands and the easy effort's empty state draw instead. Returns the phone launched on the fourth week's
- * Wednesday, and how many runs it logged.
- */
-export function runsLife(cfg: unknown, createdAt: string, weeks = 3, short = false): { phone: Phone; runs: number; shortRuns: number } {
-  const P = new Phone().launch(createdAt);
-  P.generate(cfg as never);
-  const { first, start } = firstWeek(P, createdAt);
-  let n = 0, bikeDone = false, jogDone = false, shortRuns = 0;
-  const made = createdAt.slice(0, 10);
-  // With `short`, the week the program was made in comes first: its days from the day it was made (a short first week, D26).
-  for (const w of (short && first > 1 ? [first - 1] : []).concat([first, first + 1, first + 2].slice(0, weeks))) {
-    for (const d of training(P.launch(w < first ? createdAt : at(start, 7 * (w - 1), '06:30')), w)) {
-      const day = P.day(w, d);
-      if (!day.cardio || String(day.cardio.type).toLowerCase() !== 'run') continue;
-      const when = at(start, 7 * (w - 1) + D7.indexOf(d as never));
-      if (w < first) { if (when.slice(0, 10) < made) continue; shortRuns++; }
-      P.launch(when);
-      P.open(w, d);
-      const sub = String(day.cardio.subtype), easy = /recovery|easy/i.test(sub);
-      const bike = !bikeDone && w === first + 1 && easy;   // never in the short week
-      const pace = (easy ? 600 : 480) + 7 * n, dist = +(3 + 0.4 * n).toFixed(1);
-      P.type('cardioSwapWrap', '');
-      P.ev(`(function(){var x=document.getElementById('cardioSwapWrap').dataset;x.planned='run';x.active=${J(bike ? 'bike' : 'run')};})()`);
-      P.type('log_run_dist', dist.toFixed(1));
-      P.type('log_run_pace', Math.floor(pace / 60) + ':' + String(pace % 60).padStart(2, '0') + '/mi');
-      P.type('log_run_mins', String(Math.round(dist * pace / 60)));
-      if (bike) P.type('log_bike_mins', '45');
-      P.type('log_rpe', String(easy ? 3 : 7), true);
-      P.type('log_notes', n === 1 ? 'Legs heavy & slow <on the hill>' : '');
-      P.mark(d as never, 'complete');
-      if (bike) bikeDone = true;
-      n++;
-    }
-    if (!jogDone) {
-      const r = D7.find((d) => { const x = P.day(w, d as never); return x && x.rest; });
-      if (r) { P.ev(`(function(){var L=getLogs();var k='w${w}_${r}';L[k]=L[k]||{};L[k].restLog={run:{mins:'20',dist:'2.0',rpe:'3'}};L[k].ts=Date.now();saveLogs(L);})()`); jogDone = true; }
-    }
-  }
-  P.launch(at(start, 7 * (first + 2) + 2, '08:00'));
-  return { phone: P, runs: n, shortRuns };
-}
-
 /**
  * The chips and the archived bar, with a second program beside the phone's own: both chips, the first program
  * archived (the program list's tap, made on the page and carried over), its bar, the trash and Cancel, Restore,
- * archived again, then the trash and Delete Forever. `P` is a phone with one program and its history; `second` is the
- * config of the program made beside it, a week after the phone's last launch.
+ * archived again, then the trash and Delete Forever. `P` is a phone of the page's with one program and its history
+ * (null from the record); `second` is the config of the program made beside it, a week after the phone's last launch.
  */
-export function chipsWalk(P: Phone, second: unknown, T: ProgressTally, what: string): TwoProgress {
-  const Q = twin(P);
-  const first: string = Q.ev('activeProgId');
-  Q.launch(iso(new Date(launchNow(Q).getTime() + 7 * 86400000)));
-  Q.generate(second as never);
-  const other: string = Q.ev('activeProgId');
-  assert.notEqual(other, first, what + ': a second program was made');
-  // The second program's first training day logged with one lift, so its own lift log and history hold a row.
-  const w: number = Q.ev('calcCurrentWeek()');
-  const d = training(Q, w)[0];
-  if (d) {
-    Q.open(w, d);
-    const it = ((Q.day(w, d).sections || []) as { items?: { name?: string; detail?: string }[] }[]).flatMap((s) => s.items || []).find((x) => x && x.name && /\d\s*[×x]\s*\d/.test(String(x.detail || '')));
-    if (it) Q.logLift(it.name!, it.detail!, [8, 8], [95, 95]);
-    Q.type('log_rpe', '6', true);
-    Q.mark(d, 'complete');
-  }
-  Q.launch(iso(new Date(launchNow(Q).getTime() + 86400000)));
-  const two = new TwoProgress(Q, T, what);
+export function chipsWalk(S: Side, P: Ph, second: unknown, T: ProgressTally, what: string): TwoProgress {
+  const made = S.PAGE ? S.PAGE.secondLogged(P, second, what) : null;
+  const { first, other } = S.T.input('the two programs, the phone\'s own and the one made beside it', () => ({ first: made!.first, other: made!.other }));
+  const two = new TwoProgress(S, made ? made.phone : null, T, what);
   let v = two.open();
   assert.equal(v && v.vid, other, what + ': Progress opens on the active program');
   assert.equal(v && v.chips.chips && v.chips.chips.length, 2, what + ': two chips');
@@ -390,8 +304,7 @@ export function chipsWalk(P: Phone, second: unknown, T: ProgressTally, what: str
   assert.equal(v && v.chips.bar, null, what + ': a live program has no bar');
   two.chip(other);
   // The program list's Archive: not built in the beta, so it is made on the page and its keys carried over.
-  Q.ev(`archiveProg(${J(first)})`);
-  two.carry();
+  two.archiveOnPage(first);
   v = two.open();
   v = two.chip(first);
   assert.deepEqual(v && v.chips.bar, { kind: 'archived', id: first }, what + ': the archived program\'s bar');
@@ -401,8 +314,7 @@ export function chipsWalk(P: Phone, second: unknown, T: ProgressTally, what: str
   assert.deepEqual(v && v.chips.bar, { kind: 'archived', id: first });
   v = two.restore(first);
   assert.equal(v && v.chips.bar, null, what + ': restored, it has no bar');
-  Q.ev(`archiveProg(${J(first)})`);
-  two.carry();
+  two.archiveOnPage(first);
   two.open();
   two.chip(first);
   two.trash(first);

@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-random-workout_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-random-workout.test.ts`, `integration/native-random-workout.test.ts`. Unbroken, they hold 41 tests and all pass.
+- The fast files, run on each break: `unit/native-random-workout.test.ts`, `integration/native-random-workout.test.ts`. Unbroken, they hold 40 tests and all pass.
 - The sweep, run only on a break the fast files let through: `sweeps/native-random-workout.test.ts` (1 tests, all passing unbroken).
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -32,8 +32,8 @@ Written by `node tests/measure/native-random-workout_breaks.mjs` (read-only here
 | 23 | `random-screen.ts` | the cards are read under the first week | **2** | 2 | integration/native-random-workout 1, unit/native-random-workout 1 |
 | 24 | `random-screen.ts` | the cards are read in the program's unit | **2** | 2 | integration/native-random-workout 1, unit/native-random-workout 1 |
 | 25 | `random-screen.ts` | the swap chip reads the program's records | **2** | 3 | integration/native-random-workout 2, unit/native-random-workout 1 |
-| 26 | `random-screen.ts` | the cards are drawn from the pool's workout | **2** | 10 | unit/native-random-workout 8, integration/native-random-workout 2 |
-| 27 | `random-screen.ts` | the fields leave out a round's cards | **2** | 2 | integration/native-random-workout 1, unit/native-random-workout 1 |
+| 26 | `random-screen.ts` | the cards are drawn from the pool's workout | **2** | 10 | integration/native-random-workout 2, unit/native-random-workout 8 |
+| 27 | `random-screen.ts` | the fields leave out a round's cards | **2** | 5 | integration/native-random-workout 4, unit/native-random-workout 1 |
 | 28 | `random-screen.ts` | the counter reads the balanced pool | **1** | 1 | unit/native-random-workout 1 |
 | 29 | `random-screen.ts` | the counter reads no record | **2** | 4 | integration/native-random-workout 3, unit/native-random-workout 1 |
 | 30 | `random-screen.ts` | the reset reads Reset | **1** | 1 | unit/native-random-workout 1 |
@@ -59,8 +59,8 @@ Written by `node tests/measure/native-random-workout_breaks.mjs` (read-only here
 | 50 | `random-writes.ts` | a day before the start is stamped | **1** | 1 | unit/native-random-workout 1 |
 | 51 | `random-writes.ts` | the same title is stored twice | **1** | 1 | unit/native-random-workout 1 |
 | 52 | `random-writes.ts` | a title is never stored | **2** | 5 | integration/native-random-workout 3, unit/native-random-workout 2 |
-| 53 | `random-writes.ts` | the record carries no day | **2** | 5 | integration/native-random-workout 3, unit/native-random-workout 2 |
-| 54 | `random-writes.ts` | the record carries no week | **2** | 5 | unit/native-random-workout 2, integration/native-random-workout 3 |
+| 53 | `random-writes.ts` | the record carries no day | **2** | 5 | unit/native-random-workout 2, integration/native-random-workout 3 |
+| 54 | `random-writes.ts` | the record carries no week | **2** | 5 | integration/native-random-workout 3, unit/native-random-workout 2 |
 | 55 | `random-writes.ts` | the record carries no time | **2** | 4 | integration/native-random-workout 3, unit/native-random-workout 1 |
 | 56 | `random-writes.ts` | the record is stamped with the week's day swapped for its week | **2** | 4 | integration/native-random-workout 3, unit/native-random-workout 1 |
 | 57 | `random-writes.ts` | Complete stores nothing | **2** | 5 | integration/native-random-workout 3, unit/native-random-workout 2 |
@@ -69,7 +69,7 @@ Written by `node tests/measure/native-random-workout_breaks.mjs` (read-only here
 | 60 | `random-writes.ts` | no day is a training day | **2** | 4 | integration/native-random-workout 2, unit/native-random-workout 2 |
 | 61 | `random-writes.ts` | a day off the calendar is a training day | **2** | 3 | integration/native-random-workout 2, unit/native-random-workout 1 |
 | 62 | `random-writes.ts` | the pop-up follows at once | **1** | 1 | unit/native-random-workout 1 |
-| 63 | `random-writes.ts` | the pop-up is a streak's | **2** | 4 | unit/native-random-workout 1, integration/native-random-workout 3 |
+| 63 | `random-writes.ts` | the pop-up is a streak's | **2** | 4 | integration/native-random-workout 3, unit/native-random-workout 1 |
 | 64 | `random-writes.ts` | the pop-up's kicker | **2** | 4 | integration/native-random-workout 3, unit/native-random-workout 1 |
 | 65 | `random-writes.ts` | the pop-up's line | **2** | 4 | integration/native-random-workout 3, unit/native-random-workout 1 |
 | 66 | `random-writes.ts` | a rest day names the streak | **2** | 4 | integration/native-random-workout 3, unit/native-random-workout 1 |
@@ -86,7 +86,7 @@ Written by `node tests/measure/native-random-workout_breaks.mjs` (read-only here
 | 77 | `deck-writes.ts` | a Wildcard's swap lands on the program's day | **2** | 4 | integration/native-random-workout 2, unit/native-random-workout 2 |
 | 78 | `deck-writes.ts` | a Wildcard's swap is recorded in the store | **2** | 4 | integration/native-random-workout 2, unit/native-random-workout 2 |
 | 79 | `deck-writes.ts` | a Wildcard's swap keeps no record | **2** | 4 | integration/native-random-workout 2, unit/native-random-workout 2 |
-| 80 | `deck-writes.ts` | a Wildcard's swap keeps no places | **2** | 3 | unit/native-random-workout 1, integration/native-random-workout 2 |
+| 80 | `deck-writes.ts` | a Wildcard's swap keeps no places | **2** | 3 | integration/native-random-workout 2, unit/native-random-workout 1 |
 | 81 | `deck-writes.ts` | a Wildcard's swap keeps its names the wrong way round | **2** | 4 | integration/native-random-workout 2, unit/native-random-workout 2 |
 | 82 | `deck-writes.ts` | a Wildcard's swap is counted toward the nudge | **2** | 4 | integration/native-random-workout 2, unit/native-random-workout 2 |
 | 83 | `deck-writes.ts` | a Wildcard's swap renews the day's snapshot | **1** | 1 | unit/native-random-workout 1 |
@@ -106,9 +106,9 @@ Written by `node tests/measure/native-random-workout_breaks.mjs` (read-only here
 | 97 | `deck-screen.ts` | an open hands back a warning of its own | **2** | 2 | integration/native-random-workout 1, unit/native-random-workout 1 |
 | 98 | `sheet-screen.ts` | a sheet's draw leaves the app's day alone | **2** | 3 | integration/native-random-workout 2, unit/native-random-workout 1 |
 | 99 | `random-workout-model.ts` | a filter's label in the copied model | **1** | 1 | unit/native-random-workout 1 |
-| 100 | `random-workout-model.ts` | the copied model may repeat the last draw | **1** | 2 | unit/native-random-workout 2 |
-| 101 | `random-pools.ts` | a workout's title in the copied pools | **2** | 7 | integration/native-random-workout 2, unit/native-random-workout 5 |
-| 102 | `random-pools.ts` | a card's prescription in the copied pools | **2** | 3 | integration/native-random-workout 2, unit/native-random-workout 1 |
+| 100 | `random-workout-model.ts` | the copied model may repeat the last draw | **1** | 1 | unit/native-random-workout 1 |
+| 101 | `random-pools.ts` | a workout's title in the copied pools | **2** | 6 | integration/native-random-workout 2, unit/native-random-workout 4 |
+| 102 | `random-pools.ts` | a card's prescription in the copied pools | **1** | 2 | integration/native-random-workout 2 |
 | 103 | `RandomWorkout.tsx` | the screen's taps write under the program's own session | **1** | 1 | unit/native-random-workout 1 |
 | 104 | `RandomWorkout.tsx` | a minus forgets the working day | **1** | 1 | unit/native-random-workout 1 |
 | 105 | `RandomWorkout.tsx` | a pick forgets the working day | **1** | 1 | unit/native-random-workout 1 |

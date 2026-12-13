@@ -2,12 +2,12 @@
 
 Written by `node tests/measure/native-progress_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-progress.test.ts`, `integration/native-progress.test.ts`, `unit/native-cardio-sheet.test.ts`. Unbroken, they hold 97 tests and all pass.
+- The fast files, run on each break: `unit/native-progress.test.ts`, `integration/native-progress.test.ts`, `unit/native-cardio-sheet.test.ts`. Unbroken, they hold 91 tests and all pass.
 - The sweep, run only on a break the fast files let through: `sweeps/native-progress.test.ts` (21 tests, all passing unbroken).
 
 | # | File | The rule broken | Files red | Tests red | Which |
 |---|---|---|---|---|---|
-| 1 | `progress-readers.ts` | any lift of a Main section is the main lift | **2** | 5 | unit/native-progress 1, integration/native-progress 4 |
+| 1 | `progress-readers.ts` | any lift of a Main section is the main lift | **2** | 5 | integration/native-progress 4, unit/native-progress 1 |
 | 2 | `progress-readers.ts` | a section named Main is not read as one | **2** | 9 | integration/native-progress 4, unit/native-progress 5 |
 | 3 | `progress-readers.ts` | a later accessory set unmakes the main slot | **1** | 1 | unit/native-progress 1 |
 | 4 | `progress-readers.ts` | the slot is read off the other lifts of the card | **2** | 12 | integration/native-progress 4, unit/native-progress 8 |
@@ -112,18 +112,18 @@ Written by `node tests/measure/native-progress_breaks.mjs` (read-only here; each
 | 103 | `progress-screen.ts` | the estimate always names the deadlift | **2** | 7 | integration/native-progress 6, unit/native-progress 1 |
 | 104 | `progress-screen.ts` | the estimate's unit is always pounds | **2** | 2 | integration/native-progress 1, unit/native-progress 1 |
 | 105 | `progress-screen.ts` | an estimate with a number missing still draws | **2** | 7 | integration/native-progress 6, unit/native-progress 1 |
-| 106 | `progress-screen.ts` | the estimate's closing words are dropped | **2** | 8 | integration/native-progress 6, unit/native-progress 2 |
+| 106 | `progress-screen.ts` | the estimate's closing words are dropped | **2** | 7 | integration/native-progress 6, unit/native-progress 1 |
 | 107 | `progress-screen.ts` | an ampersand in a note is drawn as its entity | **1** | 1 | unit/native-progress 1 |
 | 108 | `progress-screen.ts` | an angle bracket in a note is drawn as its entity | **1** | 1 | unit/native-progress 1 |
 | 109 | `progress-screen.ts` | a title keeps the space after its icon | **2** | 10 | integration/native-progress 8, unit/native-progress 2 |
 | 110 | `progress-screen.ts` | a title's icon is dropped | **2** | 9 | integration/native-progress 8, unit/native-progress 1 |
 | 111 | `progress-screen.ts` | run card: the run cards are in the view and not drawn | **1** | 1 | unit/native-progress 1 |
-| 112 | `progress-model.ts` | the model's copy: the estimate rounds to the nearest ten | **2** | 8 | integration/native-progress 6, unit/native-progress 2 |
+| 112 | `progress-model.ts` | the model's copy: the estimate rounds to the nearest ten | **2** | 7 | integration/native-progress 6, unit/native-progress 1 |
 | 113 | `program-chips-model.ts` | the model's copy: archived programs come before live ones | **1** | 1 | unit/native-progress 1 |
-| 114 | `dot-chart-model.ts` | the model's copy: the dot chart is 130 tall | **2** | 9 | integration/native-progress 8, unit/native-progress 1 |
-| 115 | `chart-card-model.ts` | the model's copy: a card's title sits 10 above | **2** | 9 | integration/native-progress 8, unit/native-progress 1 |
+| 114 | `dot-chart-model.ts` | the model's copy: the dot chart is 130 tall | **1** | 8 | integration/native-progress 8 |
+| 115 | `chart-card-model.ts` | the model's copy: a card's title sits 10 above | **1** | 8 | integration/native-progress 8 |
 | 116 | `ledger-model.ts` | the model's copy: kilograms to the nearest whole | **1** | 1 | unit/native-progress 1 |
-| 117 | `run-charts-model.ts` | the model's copy: the bands' footer loses a word | **2** | 3 | integration/native-progress 2, unit/native-progress 1 |
+| 117 | `run-charts-model.ts` | the model's copy: the bands' footer loses a word | **1** | 2 | integration/native-progress 2 |
 | 118 | `progress-writes.ts` | Restore leaves the archive date | **2** | 2 | integration/native-progress 1, unit/native-progress 1 |
 | 119 | `progress-writes.ts` | Restore leaves the program archived | **2** | 2 | integration/native-progress 1, unit/native-progress 1 |
 | 120 | `progress-writes.ts` | Restore is not saved | **2** | 2 | integration/native-progress 1, unit/native-progress 1 |
@@ -133,7 +133,7 @@ Written by `node tests/measure/native-progress_breaks.mjs` (read-only here; each
 | 124 | `progress-writes.ts` | Delete Forever leaves the program in the list | **2** | 3 | integration/native-progress 1, unit/native-progress 2 |
 | 125 | `progress-writes.ts` | Delete Forever leaves the day logs | **2** | 2 | integration/native-progress 1, unit/native-progress 1 |
 | 126 | `progress-writes.ts` | Delete Forever leaves the lift log | **2** | 2 | integration/native-progress 1, unit/native-progress 1 |
-| 127 | `progress-writes.ts` | Delete Forever leaves the frozen days | **2** | 2 | integration/native-progress 1, unit/native-progress 1 |
+| 127 | `progress-writes.ts` | Delete Forever leaves the frozen days | **2** | 2 | unit/native-progress 1, integration/native-progress 1 |
 | 128 | `progress-writes.ts` | Delete Forever leaves the last reminder | **2** | 2 | integration/native-progress 1, unit/native-progress 1 |
 | 129 | `progress-writes.ts` | Delete Forever removes the done days before the logs | **1** | 1 | unit/native-progress 1 |
 | 130 | `progress-writes.ts` | Delete Forever removes every program's keys of a family | **2** | 3 | integration/native-progress 1, unit/native-progress 2 |
@@ -244,7 +244,7 @@ Written by `node tests/measure/native-progress_breaks.mjs` (read-only here; each
 | 235 | `card-markup.ts` | run card: a bold run loses its colour | **2** | 10 | integration/native-progress 8, unit/native-progress 2 |
 | 236 | `card-markup.ts` | run card: the words before a bold run are lost | **2** | 11 | integration/native-progress 8, unit/native-progress 3 |
 | 237 | `card-markup.ts` | run card: the words after the last bold run are lost | **2** | 12 | integration/native-progress 8, unit/native-progress 4 |
-| 238 | `card-markup.ts` | run card: a run with no words is kept | **2** | 7 | unit/native-progress 4, integration/native-progress 3 |
+| 238 | `card-markup.ts` | run card: a run with no words is kept | **2** | 7 | integration/native-progress 3, unit/native-progress 4 |
 | 239 | `card-markup.ts` | run card: another tag is drawn as the page wrote it | **1** | 1 | unit/native-progress 1 |
 | 240 | `card-markup.ts` | run card: a block with no words is kept | **2** | 7 | integration/native-progress 3, unit/native-progress 4 |
 | 241 | `card-markup.ts` | run card: a block loses its style | **2** | 6 | integration/native-progress 3, unit/native-progress 3 |

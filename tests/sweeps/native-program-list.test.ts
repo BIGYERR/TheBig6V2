@@ -5,21 +5,34 @@
 // second program beside it: Set Active, Archive and Delete Forever of the active one and of the other, down to both
 // empty lists. After every tap every word and number of the list, what is kept between draws, the open sheet, each
 // toast, the active program, the grid in hand after a switch or a rebuild and every ia_ key is equal to today's
-// page, value for value, no family left out (support/native-program-list.ts). Every expected value here is today's
-// page, on purpose.
+// page, value for value, no family left out (support/native-program-list.ts).
 //
-// Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
+// Every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch-page.ts';
+//
+// Frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the page stored, drew and said at every tap
+// is in tests/snapshots/walks/sweeps-native-program-list.json.br, rolled,, and this file runs the Expo app alone against it
+// (support/walk-tape.ts). The page's half is support/native-program-list-page.ts with support/native-launch-page.ts,
+// booted only under UPDATE_WALKS=page, where every comparison is made live against the page as before and the record
+// is written; from the record each launch the page made is replayed where it fell.
+process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import { goalWalk, listTally, listWalk, mileWalk, twoWalk } from '../support/native-program-list.ts';
+import { sameLaunch } from '../support/native-launch.ts';
+import { type Side, goalWalk, listTally, listWalk, mileWalk, twoWalk } from '../support/native-program-list.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { life } from '../support/stored-state.ts';
+import { type PagePhone, walkTape } from '../support/walk-tape.ts';
 
-process.env['TZ'] = 'America/New_York';
 const CREATED = '2026-08-29T09:00:00';
+
+const T = walkTape('sweeps/native-program-list', { rolled: true });
+T.on('launch', (what: string) => sameLaunch(T, null, null, what));
+// The page's half: its test phones, its histories and today's calls, only while the record is made.
+const PAGE = T.fromPage ? await import('../support/native-program-list-page.ts') : null;
+const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
+if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+const S: Side = { T, PAGE };
 // A swim program's baseline as a walker can log it (support/native-deck.ts walkable).
 const walkable = (seeded: any): any => (seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded);
 const names = Object.keys(PROGRAMS);
@@ -31,20 +44,23 @@ for (const [i, name] of names.entries()) {
   const cfg = walkable(PROGRAMS[name]!);
   test(name + ': the list, the goal sheet and the mile pencil through the standard history, then a second program, the screens and the stores equal', () => {
     let stages = 0;
-    const { phone } = life(cfg, CREATED, undefined, (stage, P) => {
-      listWalk(P, L, name + ', ' + stage);
-      if (stage === '0 generated' || stage === '3 third week') { switches += goalWalk(P, G, name + ', ' + stage); opened[mileWalk(P, M, name + ', ' + stage)]++; }
-      if (stage === '4 after two weeks away') opened[mileWalk(P, M, name + ', ' + stage)]++;
+    // The history's phone at each stretch, and at its end (the page's, null from the record).
+    let P: PagePhone | null = null;
+    const end: { phone: PagePhone | null } = { phone: null };
+    T.each<string>('stage', (step) => { end.phone = PHONE!.life(cfg, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }).phone; }, (stage) => {
+      listWalk(S, P, L, name + ', ' + stage);
+      if (stage === '0 generated' || stage === '3 third week') { switches += goalWalk(S, P, G, name + ', ' + stage); opened[mileWalk(S, P, M, name + ', ' + stage)]++; }
+      if (stage === '4 after two weeks away') opened[mileWalk(S, P, M, name + ', ' + stage)]++;
       stages++;
     });
     assert.equal(stages, 5);
-    twoWalk(phone, walkable(PROGRAMS[names[(i + 1) % names.length]!]!), W, name + ' and a second program');
+    twoWalk(S, end.phone, walkable(PROGRAMS[names[(i + 1) % names.length]!]!), W, name + ' and a second program');
   });
 }
 
 test('what the ten programs showed: every card, both sheets, every write', () => {
   if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'], JSON.stringify({ list: L, goal: G, mile: M, two: W, opened, switches }));
-  const at = (T: Record<string, number>, k: string): number => T[k] || 0;
+  const at = (K: Record<string, number>, k: string): number => K[k] || 0;
   // The list: 50 screens, 14 taps on each (listWalk), one card on every draw.
   assert.ok(at(L, 'taps') === 700 && at(L, 'card') === 700 && at(L, 'card: active') === 700, 'the list: ' + JSON.stringify(L));
   assert.ok(at(L, 'card: open') === 450 && at(L, 'card: being renamed') === 200 && at(L, 'card: confirm tier 1') === 50 && at(L, 'card: confirm tier 2') === 50, 'the open card, the rename, the two tiers: ' + JSON.stringify(L));
