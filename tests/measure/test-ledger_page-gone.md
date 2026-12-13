@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. In the copy: `frontends/app`, `dist-github-pages`, `index.html`, `tests/harness.js` removed, and no page built before the run.
 
-100 files. 100 green, 0 red. 1395 tests ran (1393 passed, 0 failed, 2 skipped).
+113 files. 113 green, 0 red. 1627 tests ran (1625 passed, 0 failed, 2 skipped).
 
 | File | Plan | Tests that ran | With the old app gone |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `integration/boot.test.ts` | SPLIT | 5 | green |
 | `integration/cardio-sessions.test.ts` | RE-POINTED | 38 | green |
 | `integration/clock-format.test.ts` | SPLIT | 14 | green |
+| `integration/compound-tier.test.ts` | SPLIT | 5 | green |
 | `integration/core-engine.test.ts` | NEW | 14 | green |
 | `integration/core-trunk.test.ts` | RE-POINTED | 23 | green |
 | `integration/deload.test.ts` | RE-POINTED | 17 | green |
@@ -17,26 +18,36 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `integration/easy-run-ceiling.test.ts` | RE-POINTED | 11 | green |
 | `integration/equipment-tiers.test.ts` | RE-POINTED | 38 | green |
 | `integration/exercise-bench.test.ts` | RE-POINTED | 18 | green |
+| `integration/injury-overlays.test.ts` | SPLIT | 29 | green |
 | `integration/leg-accessory.test.ts` | SPLIT | 12 | green |
 | `integration/leg-day-volume.test.ts` | RE-POINTED | 10 | green |
 | `integration/leg-lift-placement.test.ts` | RE-POINTED | 12 | green |
 | `integration/long-run-day.test.ts` | RE-POINTED | 12 | green |
+| `integration/mile-anchor.test.ts` | SPLIT | 14 | green |
 | `integration/pace-clock.test.ts` | SPLIT | 19 | green |
 | `integration/power-block.test.ts` | RE-POINTED | 8 | green |
 | `integration/program-output.test.ts` | RE-POINTED | 5 | green |
+| `integration/program-shape.test.ts` | SPLIT | 31 | green |
+| `integration/race-date.test.ts` | SPLIT | 5 | green |
 | `integration/run-names.test.ts` | RE-POINTED | 17 | green |
+| `integration/run-session-class.test.ts` | SPLIT | 13 | green |
 | `integration/run-week-layout.test.ts` | RE-POINTED | 55 | green |
 | `integration/run-wrapper.test.ts` | CARRIED | 8 | green |
 | `integration/runner-armor-circuit.test.ts` | RE-POINTED | 17 | green |
 | `integration/session-budget.test.ts` | RE-POINTED | 20 | green |
+| `integration/supersets.test.ts` | SPLIT | 5 | green |
+| `integration/swaps.test.ts` | SPLIT | 9 | green |
 | `integration/swim.test.ts` | SPLIT | 23 | green |
+| `integration/test-length.test.ts` | SPLIT | 8 | green |
 | `integration/test-week.test.ts` | RE-POINTED | 38 | green |
+| `integration/week-freeze.test.ts` | RE-POINTED | 9 | green |
 | `sweeps/adjacent-day-dedupe.test.ts` | RE-POINTED | 10 | green |
 | `sweeps/cardio-sessions.test.ts` | RE-POINTED | 5 | green |
 | `sweeps/core-trunk.test.ts` | RE-POINTED | 1 | green |
 | `sweeps/deload.test.ts` | RE-POINTED | 11 | green |
 | `sweeps/duplicate-movements.test.ts` | RE-POINTED | 15 | green |
 | `sweeps/equipment-tiers.test.ts` | RE-POINTED | 36 | green |
+| `sweeps/injury-overlays.test.ts` | SPLIT | 4 | green |
 | `sweeps/leg-accessory-trim-order.test.ts` | RE-POINTED | 8 | green |
 | `sweeps/leg-accessory.test.ts` | RE-POINTED | 8 | green |
 | `sweeps/leg-lift-placement.test.ts` | RE-POINTED | 5 | green |
@@ -45,6 +56,7 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `sweeps/pace-clock.test.ts` | RE-POINTED | 10 | green |
 | `sweeps/program-output.test.ts` | RE-POINTED | 1 | green |
 | `sweeps/program-shape.test.ts` | RE-POINTED | 3 | green |
+| `sweeps/run-session-class.test.ts` | SPLIT | 3 | green |
 | `sweeps/run-week-layout.test.ts` | RE-POINTED | 12 | green |
 | `sweeps/runner-armor-circuit.test.ts` | RE-POINTED | 9 | green |
 | `sweeps/session-budget.test.ts` | RE-POINTED | 16 | green |
@@ -99,6 +111,7 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `unit/session-sections-model.test.ts` | CARRIED | 9 | green |
 | `unit/sheet-marks-model.test.ts` | CARRIED | 3 | green |
 | `unit/skip-pill-model.test.ts` | CARRIED | 6 | green |
+| `unit/stored-state.test.ts` | SPLIT | 97 | green |
 | `unit/swap-nudge-model.test.ts` | CARRIED | 2 | green |
 | `unit/swap-sheet-model.test.ts` | CARRIED | 6 | green |
 | `unit/watch-import.test.ts` | KEEP | 24 | green |

@@ -887,9 +887,11 @@ to 2027-03-12, 0.263.0 in TestFlight's previous builds, the new app's backups lo
 delete step cannot come before decision 24's and decision 23's sessions anyway. **Phase 5 is done but for its
 delete step; the migration's building is finished.**
 
-**Before anything is deleted (the test ledger's session, 2026-12-12):** the OPEN rows of the ledger are split, the
-walks are frozen (section 6, decision 28) and the Maestro flows are built (decision 23). The ledger's head
-(`tests/measure/rn-migration_test-ledger.md`) lists what the step may and may not remove.
+**Before anything is deleted (the test ledger's session, 2026-12-12):** the walks are frozen (section 6, decision 28)
+and the Maestro flows are built (decision 23). The OPEN rows of the ledger were split on 2026-12-12 (the OPEN split,
+decision 24): the 4 that are left wait for the freeze (the stored state's golden walks) or for the step itself (two
+tools' tests). The ledger's head (`tests/measure/rn-migration_test-ledger.md`) lists what the step may and may not
+remove.
 
 **Deleted, only after the exit gate:** the Cordova project (`config.xml`, the plugin JavaScript and hook, `ios.mjs`),
 the Angular app, the legacy script, CSS and HTML, `build-index` and the VM harness, the RETIRE rows of the ledger, the
@@ -1265,6 +1267,15 @@ Each with the session's pick first.
     40 files re-pointed and 6 split, the same tests; 32 files carry the Angular app's model tests onto the Expo copies; every row of the
     ledger is decided (285 files: 111 stay, 101 go with a stand-in or a reason, 73 are held). It did not clear the way by
     itself: 21 files are OPEN (engine or stored state tests still inside a page file) and decision 28 follows.
+    **The OPEN split ran 2026-12-12 (`chat/open-split`, on Mario's "Go" after the measure).** Of the 411 tests those 21
+    files declare, 85 were the engine's, 113 the stored state's, 200 the page's own and 13 not placed
+    (`tests/measure/open-split_placement.md`). Thirteen files were split or re-pointed: the engine's tests run from
+    core, the stored state's on core's state files imported with a store in memory, and the page's own moved whole
+    into `<name>-page.test.ts`; four whole-page files were re-planned. The same tests and counts, file for file; 113
+    staying files green with the old app gone; 90 of 90 breaks red. The ledger is 297 files: 124 stay, 117 go with a
+    stand-in or a reason, 56 are held (52 walks, 4 OPEN). None of the 4 OPEN holds an engine or state test beside
+    page tests: two are the stored state's golden walks, which decision 28's freeze records, and two test tools the
+    delete step changes. So the freeze and decision 23 are what stand before the delete step.
 25. **The rest timer's tests at the delete step (decision 19 left them to phase 5).** **Answered 2026-12-01: retire
     them** ("Concur"), with the reason written in the ledger's row for each: no rest timer until after the
     migration, and that timer is a new build with its own rules (what starts a rest), so it gets its own tests. They

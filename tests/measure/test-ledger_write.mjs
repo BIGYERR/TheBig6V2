@@ -54,14 +54,14 @@ const reachesPage = (f) => (f.startsWith('frontends/app/test/') ? true : f.start
 const rows = JSON.parse(readFileSync(join(HERE, 'test-ledger_rows.json'), 'utf8'));
 const PLANS = {
   KEEP: { page: false, words: 'Reaches nothing of the old app. Untouched, and it stays.' },
-  'RE-POINTED': { page: false, words: 'Booted the old page to reach the engine. Now runs the engine from core alone (tests/support/core-engine.ts), the same tests. It stays.' },
-  SPLIT: { page: false, words: "Held the engine's tests and the page's together. The engine's now run from core alone and stay; the page's moved, whole, to the file `by` names, which has its own row." },
-  CARRIED: { page: false, words: "New this session: the assertions of a test under frontends/app/test, carried onto the Expo app's copy of the same code (or onto a repo tool). It stays." },
-  NEW: { page: false, words: 'New this session, and it stays.' },
+  'RE-POINTED': { page: false, words: "Booted the old page to reach the engine or core's state files. Now runs them from core alone (tests/support/core-engine.ts, or core's files imported), the same tests. It stays." },
+  SPLIT: { page: false, words: "Held the engine's or the stored state's tests and the page's together. Those now run from core alone and stay; the page's moved, whole, to the file `by` names, which has its own row." },
+  CARRIED: { page: false, words: "New in the test ledger's session: the assertions of a test under frontends/app/test, carried onto the Expo app's copy of the same code (or onto a repo tool). It stays." },
+  NEW: { page: false, words: "New in the test ledger's session, and it stays." },
   'EXPO OWN': { page: false, words: "The Expo app's own test, with nothing of the old app in reach. It stays." },
   REPLACE: { page: true, words: 'Goes with the old app. The Expo tests `by` names hold the behaviour.' },
   RETIRE: { page: true, words: 'Goes with the old app, and nothing takes its place: the note says what is gone.' },
-  OPEN: { page: true, words: 'May NOT be removed yet. It still holds tests whose only home it is; the note says what has to happen first.' },
+  OPEN: { page: true, words: 'May NOT be removed yet. The note says what has to happen first: the walkers\' freeze for the golden records, the delete step\'s own decision for a tool\'s test. None holds a test of the engine or of core\'s state beside page tests any more (the OPEN split).' },
   'EXPO ON PAGE': { page: true, words: "The Expo app's own test, still standing on the old app: a walk that asks the page at every tap, or a test that reads the old app's files. May NOT be removed, and the old page's boot may not go, until it is frozen (the walkers' freeze, its own session)." },
 };
 const problems = [];
@@ -121,13 +121,13 @@ P(`Stays, with nothing of the old app in reach: ${stays.files} files, ${stays.te
 P();
 P('## What the delete step may remove, and what it may not');
 P();
-P('**It may remove**, once the two conditions below are met: every file whose plan is REPLACE or RETIRE; the tests under `frontends/app/test` whose plan is REPLACE or RETIRE (all but one, which is OPEN); `tests/support/app.ts`, `app-copy.ts`, `engine-modules.ts`, `global-setup.ts`, `pace-clock-page.ts` and `tests/harness.js`; and every file of `tests/support` that only those files import.');
+P('**It may remove**, once the two conditions below are met: every file whose plan is REPLACE or RETIRE; the tests under `frontends/app/test` whose plan is REPLACE or RETIRE (all but one, which is OPEN); `tests/support/app.ts`, `app-copy.ts`, `engine-modules.ts`, `global-setup.ts`, `tests/harness.js` and the page halves of the support modules (`pace-clock-page.ts`, `test-length-page.ts`, `race-date-page.ts`, `injury-overlays-page.ts`, `swaps-page.ts`); and every file of `tests/support` that only those files import.');
 P();
 P('**It may not remove, yet:**');
 P();
-P(`1. Any file whose plan is OPEN (${sum(files.filter((f) => rows[f].plan === 'OPEN')).files} files). Each still holds tests of the engine or of the stored state beside its page tests. They are split first, as this session split the others: the engine's tests onto core, the page's into a file of their own.`);
+P(`1. Any file whose plan is OPEN (${sum(files.filter((f) => rows[f].plan === 'OPEN')).files} files): the stored state's golden walks (\`integration/stored-state.test.ts\` and its sweep), which the walkers' freeze records before they go, and two tests of tools the delete step itself changes (\`unit/tree-at.test.ts\`, the app's \`module-blocks.test.ts\`). The files that held the engine's or the stored state's tests beside page tests were split (the OPEN split, tests/measure/open-split_placement.md): none is left.`);
 P(`2. Any file whose plan is EXPO ON PAGE (${sum(files.filter((f) => rows[f].plan === 'EXPO ON PAGE')).files} files), and with them the old page's boot (\`tests/harness.js\`, \`tests/support/app.ts\`, the page's build). The walks ask the old page what it would show at every tap. They are frozen first: each walk's page side recorded once into a golden file, then the walk run on the Expo side alone. That is its own session, before the delete step.`);
-P('3. `tests/program-print.js`, `tests/support/core-engine.ts`, `tests/support/script-text.ts`, `tests/support/expo-swaps.ts`, `tests/lattice193.js`, `tests/semver.js`, `tests/snapshots/`: the tests that stay read them.');
+P('3. `tests/program-print.js`, `tests/support/core-engine.ts`, `tests/support/script-text.ts`, `tests/support/expo-swaps.ts`, `tests/lattice193.js`, `tests/semver.js`, `tests/snapshots/`: the tests that stay read them. So do the support modules whose page half was split off (`test-length.ts`, `race-date.ts`, `injury-overlays.ts`, `swaps.ts`, `supersets.ts`, `run-session-class.ts`): what is left in them boots nothing of the page.');
 P('4. The type `App` in `tests/support/app.ts`: the helpers that stay import it as a type. It moves into `tests/support/core-engine.ts` in the delete step, before `app.ts` goes.');
 P();
 P('**Not a test, and the delete step has to decide it:** `frontends/app/scripts/module-blocks.mjs` writes the import and export blocks of every file under `core/src/engine`. It goes with the app unless it is moved first; then the blocks are kept by hand, or the tool moves to `tools/`.');

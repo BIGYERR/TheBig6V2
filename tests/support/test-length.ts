@@ -1,5 +1,7 @@
 // Helpers for the test length tests (tests/integration/test-length.test.ts, tests/sweeps/test-length.test.ts): how long
-// a dated test goal's program is and where it starts. Built on tests/support/app.ts and tests/support/test-week.ts.
+// a dated test goal's program is and where it starts. Built on tests/support/test-week.ts; nothing here boots the
+// old page (the OPEN split, Post-v1.1.0): wizardVM, which does, is in support/test-length-page.ts, and the helpers
+// below are handed the wizard it boots.
 //
 //   wizardVM(todayIso)   the app booted with a document whose elements keep what is written to them (one stub per id,
 //                        with a working classList), the toast silenced, and the clock pinned to a local time;
@@ -15,7 +17,6 @@
 //                        date arithmetic only: the entered day is not a Monday, every weekday from it through its Sunday
 //                        is a rest day, and the test falls from the entered day through that Sunday. On those points the
 //                        start is kept (no snap) and week 1 is the test week (D184 (c')).
-import { loadApp, pinClock } from './app.ts';
 import type { App } from './app.ts';
 import * as T from './test-week.ts';
 import type { Prog, TestCfg } from './test-week.ts';
@@ -48,14 +49,6 @@ export interface WizardVM {
   IA: App;
   els: Map<string, Stub>;
   today(iso: string, hh?: number, mm?: number): number;
-}
-export function wizardVM(todayIso = '2026-09-22', h = 21, m = 16, opts: { absent?: string[]; file?: string } = {}): WizardVM {
-  const IA = loadApp(opts.file ? { file: opts.file } : {});
-  const els = registryDom(IA, opts);
-  IA.eval('showToast = function(){}');
-  const V: WizardVM = { IA, els, today: (iso, hh = h, mm = m) => pinClock(IA, T.localAt(iso, hh, mm)) };
-  V.today(todayIso);
-  return V;
 }
 export function setWD(V: WizardVM, o: TestCfg): void { V.IA.window['__O'] = o; V.IA.eval('WD = JSON.parse(JSON.stringify(__O))'); V.els.clear(); }
 /** What gen() returns: the program doGenerate made active, the generate screen's line, the stored cfg; or why not. */

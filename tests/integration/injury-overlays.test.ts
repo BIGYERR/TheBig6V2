@@ -16,11 +16,11 @@
 // clocks are pinned, and every stored record is shown to equal itself before records are compared.
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { loadApp, appScript, fixtures } from '../support/app.ts';
+import { loadCore, coreScript, fixtures } from '../support/core-engine.ts';
 import * as I from '../support/injury-overlays.ts';
 import type { DayKey, Equipment, Item, Section } from '@ia/core';
 
-const IA = loadApp();
+const IA = loadCore();
 const { clean, host, E } = I;
 
 // ── D43 follow-on: the heading follows the item the filter renamed ──────────────────────────────────────────────────
@@ -129,7 +129,7 @@ test('the rename leaves a healthy card alone, leaves a generic heading as writte
 });
 
 // ── D52 and D44: pool and post-filter read a movement through the same lens ─────────────────────────────────────────
-const SRC = appScript();
+const SRC = coreScript();
 const ASSIGNS = I.injuryPoolAssignments(SRC);
 const survives = (() => {
   const memo: Record<string, boolean> = {};
@@ -225,7 +225,6 @@ const SWAPS: Record<string, Record<string, string>> = { shoulder: { 'Dumbbell be
   elbow: { 'Dumbbell skullcrushers': 'Cable pushdown', 'Barbell curl': 'Dumbbell hammer curl', 'Preacher curl': 'Cable curl' } };
 const FALLBACK: Record<string, string> = { 'Cable pushdown': 'Close-grip pushups' };
 const EXPECT = (t: any, s: any, to: any) => (gearLegal(t, s) ? (gearLegal(t, to) ? to : FALLBACK[to] || to) : s);
-const ELBOW_COPY = 'Straight bar work moves to neutral grips. Skullcrushers become pushdowns, or close grip pushups where there is no cable. Dips and carries are out. Pressing holds RPE 7.';
 
 test('the renamer hand table: the fallback lands on the no-cable tiers, and the cells the ruling names agree with the rule', () => {
   for (const t of ['crossfit', 'home_full', 'home_basic', 'bodyweight']) assert.ok(!gearLegal(t, 'Cable pushdown'), t);
@@ -267,12 +266,6 @@ test('on every tier each swap source prints as the gear lens rule says, the head
   }
 });
 
-test('the elbow workaround copy is the ruled sentence, with no hyphen or dash', () => {
-  const s = IA.eval('_INJ_EFFECT').elbow.workaround;
-  assert.equal(s, ELBOW_COPY);
-  assert.doesNotMatch(s, /[-‐‑–—]/);
-});
-
 test('elbow and shoulder workaround programs print no item the tier does not own, and the elbow swap lands (sample)', () => {
   // a sample of the 2,160-build renamer lattice, one seed; the whole lattice runs in tests/sweeps/injury-overlays.test.js
   for (const eq of ['crossfit', 'home_full', 'home_basic', 'bodyweight', 'commercial']) {
@@ -292,27 +285,6 @@ test('elbow and shoulder workaround programs print no item the tier does not own
     assert.equal(skull, 0, `${eq}: no skullcrushers under the elbow plan`);
     if (eq === 'commercial') assert.ok(pushdown > 0, 'commercial keeps Cable pushdown');
     else if (eq !== 'bodyweight') assert.ok(pushups > 0 && pushdown === 0, `${eq}: Close-grip pushups ${pushups}, Cable pushdown ${pushdown}`);
-  }
-});
-
-// ── D54: the travel overlay's holds copy asserts no implement ───────────────────────────────────────────────────────
-const IMPLEMENT_WORDS = ['on the bar', 'the bar', 'barbell', 'dumbbell', 'kettlebell', 'plates', 'pair they have', 'machine', 'bands', 'sandbag'];
-function travelHolds(equipment: any) {
-  const { X } = I.progAt(I.L9.mario_noinj, 'CFG', '2026-09-24');
-  E(X, `Object.assign(_ovDraft,{tab:'travel',equipment:${JSON.stringify(equipment)},from:'2026-09-22',to:'2026-09-24'});`);
-  const html = String(E(X, '_renderTravelTab()'));
-  const subs = [...html.matchAll(/<div class="ov-effect-sub"[^>]*>([^<]*)<\/div>/g)].map((m) => m[1]);
-  return subs[subs.length - 1] || '';
-}
-
-test('the travel holds copy names no implement on any tier, keeps the single arm progression, and has no mid-sentence dash', () => {
-  const GEAR_HOLDS = 'Lifting holds steady while you’re away. Grab the heaviest load you can control and work in the 8 to 12 range. If that still feels easy, go single arm. Your running keeps building. That only needs shoes.';
-  const bw = travelHolds('bodyweight');
-  assert.match(bw, /^Lifting holds steady while you’re away\./);
-  for (const eq of ['minimal', 'home_basic', 'home_full', 'crossfit']) assert.equal(travelHolds(eq), GEAR_HOLDS, eq);
-  for (const s of [bw, GEAR_HOLDS]) {
-    assert.deepEqual(IMPLEMENT_WORDS.filter((w) => s.toLowerCase().includes(w)), [], s);
-    assert.ok(!/\w-\w/.test(s) && !s.includes('—'), s);
   }
 });
 
@@ -367,24 +339,6 @@ test('the post-sweep re-filter sits inside the bodyweight branch, once, guarded 
   assert.match(block, /\}\s*$/, 'the bodyweight block closes right before the loaded tiers\' else');
 });
 
-// ── D193: the cap cue says three in the tank, and the stripper knows both wordings (R1, R4, R5, R6) ─────────────────
-const NUMWORD: Record<number, string> = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
-const RIR = (rpe: any) => Math.round(10 - rpe);   // the hand rule: reps in reserve = 10 − RPE
-const TSAME = (to: any, from: any) => `${to} in, ${from.toLowerCase()} out. Same job, same numbers.`;
-
-test('the cap cue is "hold RPE 7, three in the tank": three is 10 − 7, the rule the RPE card states', () => {
-  const lit = E(IA, 'INJ_CAP_CUE');
-  const m = /^ — hold RPE (\d+), (\w+) in the tank$/.exec(String(lit));
-  assert.ok(m, String(lit));
-  assert.equal(m[1], '7');
-  assert.equal(m[2], NUMWORD[RIR(7)]);
-  assert.equal(lit, I.NEWC);
-  const html = IA.html.replace(/<!--[\s\S]*?-->/g, '');
-  const cards = [...html.matchAll(/<div class="rpe-info-note">[^<]*?RPE (\d+) ≈ (\d+) reps? left in the tank[^<]*<\/div>/g)];
-  assert.equal(cards.length, 1);
-  assert.equal(RIR(+cards[0][1]), +cards[0][2], 'RPE 8 ≈ 2 reps left: the same rule');
-});
-
 const STRIP_HAND = [
   ['3×10' + I.OLDC, '3×10'], ['3×10' + I.NEWC, '3×10'], ['2×10 each' + I.OLDC, '2×10 each'], ['2×10 each' + I.NEWC, '2×10 each'],
   [I.R7_T, I.TEST_T], [I.R7_T.replace('RPE 7', 'RPE 6'), I.TEST_T],
@@ -414,35 +368,6 @@ test('the held-test text and the strength test text are the ruled sentences, and
   assert.equal(E(IA, 'INJ_HELD_TEST'), I.R7_T);
   assert.equal(E(IA, 'TEST_RX_TEXT'), I.TEST_T);
   assert.deepEqual(strip(IA, [I.R7_T, I.TEST_T]), [I.TEST_T, I.TEST_T]);
-});
-
-test('a card stored with the old "two" cue keeps it on a past week, and a live swap re-cues the capped target and undoes to the stored words', () => {
-  // Mario at knee/workaround, stored with W5 thu Step-ups (KB) carrying the retired wording, booted in W6 (W5 is past)
-  const st0 = I.clone(I.appAt('2026-09-24').buildProgram(I.clone(I.L9.mario)));
-  let n = 0;
-  st0.weeks[5].thu.sections!.forEach((s) => s.items.forEach((it) => {
-    if (it.name === 'Step-ups (KB)' && it.detail === '2×10 each' + I.NEWC) { it.detail = '2×10 each' + I.OLDC; n++; }
-  }));
-  assert.equal(n, 1, 'W5 thu Leg superset A carries Step-ups (KB) under the cue');
-  Object.assign(st0, { id: 'PM', name: 'M', created: 1, startDate: I.START, cfg: I.clone(I.L9.mario) });
-  const pat = I.patternOf(IA);
-  assert.deepEqual(['Step-ups (KB)', 'Reverse lunge (KB)', 'Barbell good mornings'].map(pat), ['lunge', 'lunge', 'hinge']);
-  const WANT: Record<string, string> = { 'Reverse lunge (KB)': '2×10 each' + I.NEWC, 'Barbell good mornings': '2×10 each' };
-  for (const to of Object.keys(WANT)) {
-    const X = I.appAt('2026-10-01');
-    I.setup(X, JSON.stringify(st0));
-    assert.equal(E(X, 'calcCurrentWeek()'), 6);
-    const L = I.findSlot(X, 5, 'thu', 'Leg superset A', 'Step-ups (KB)')!;
-    assert.equal(I.slotOf(X, 5, 'thu', L.si, L.ii).d, '2×10 each' + I.OLDC, 'the stored words show on the past week');
-    const h = I.hop(X, L, to);
-    assert.ok(h.offered && h.landed, `${to} offered and landed`);
-    assert.equal(h.d, WANT[to], to);
-    assert.equal(h.t, TSAME(to, 'Step-ups (KB)'));
-    const rec = JSON.parse(E(X, "localStorage.getItem('ia_swaps_PM')")).w5_thu;
-    assert.equal(rec[rec.length - 1].rx[0].d, '2×10 each' + I.OLDC, 'the swap record keeps the stored string');
-    const u = I.undoLast(X, L);
-    assert.deepEqual([u.chip, u.slot.n, u.slot.d], ['Step-ups (KB)', 'Step-ups (KB)', '2×10 each' + I.OLDC]);
-  }
 });
 
 // ── D193 build half (R2 clamp, R7 held test, R6 coupling) ───────────────────────────────────────────────────────────
@@ -522,54 +447,6 @@ test('a held pattern does not test: capped strength test cards read R7\'s text, 
   assert.deepEqual(r.numOnly, []);
   const healthy = lensCensus(lite.filter((x) => !x.c.injury).map((x) => x.c));
   assert.equal(healthy.r7, 0, 'no R7 text on an uninjured build');
-});
-
-test('an uninjured program keeps no pre-hold dose: not after a build, two live swaps, a boot replay, or an undo', () => {
-  for (const c of [I.L9.mario_noinj, I.L9.manny]) assert.doesNotMatch(JSON.stringify(I.appAt('2026-09-24').buildProgram(I.clone(c))), /"_preHold"/);
-  const { X, st } = I.progAt(I.L9.mario_noinj, 'CFG', '2026-09-24');
-  const Y = I.appAt('2026-09-24');
-  const W5 = I.weekOf(X, 5)!;
-  let slots = 0;
-  for (const d of Object.keys(W5) as DayKey[]) ((W5[d] && W5[d].sections) || []).forEach((s, si) => (s.items || []).forEach((it, ii) => {
-    if (!it || !it.name) return;
-    I.setup(X, st);
-    const c = { w: 5, d, si, ii };
-    const tg = host(E(X, `__cands(activeProg.weeks[5].${d},5,${JSON.stringify(it.name)})`));
-    if (!tg.length) return;
-    slots++;
-    tg.slice(0, 2).forEach((to: string) => I.hop(X, c, to));
-    I.bootFrom(X, Y);
-    I.undoLast(X, c);
-    const blobs = [JSON.stringify(I.dayOf(X, 5, d)), JSON.stringify(I.dayOf(Y, 5, d))]
-      .concat(['ia_programs', 'ia_hist_PM', 'ia_swaps_PM'].map((k) => E(X, `localStorage.getItem('${k}')`) || ''));
-    assert.ok(!blobs.some((b) => /_preHold|"ph"/.test(b)), `W5 ${d} ${it.name}: a kept dose on an uninjured program`);
-  }));
-  assert.ok(slots > 20, `${slots} swappable W5 slots`);
-});
-
-test('the add path refuses a cued detail and R7\'s held-test prose, and a loaded-to-loaded swap carries the donor dose live and at boot', () => {
-  for (const d of ['3×10' + I.OLDC, '3×10' + I.NEWC, '2×10 each' + I.OLDC, '2×10 each' + I.NEWC]) assert.equal(E(IA, `_addRxKind(${JSON.stringify(d)},'Step-ups (KB)')`), null, d);
-  assert.notEqual(E(IA, "_addRxKind('3×10','Step-ups (KB)')"), null, 'the bare dose is a rep dose');
-  assert.equal(I.patternOf(IA)('Leg press'), 'squat');
-  assert.equal(E(IA, `_addRxKind(${JSON.stringify(I.R7_T)},'Leg press')`), null);
-  const SUMO_D = '4×3 — RPE 7 (leave ~3 reps in reserve), ramp up with 2–3 warmup sets, 3 min rest';
-  const L2L = [{ w: 5, d: 'thu', sec: 'Leg superset B', from: 'Kettlebell swing', d0: '2×8', to: 'Dumbbell split-stance deadlift' },
-    { w: 5, d: 'tue', sec: 'Main', from: 'Sumo deadlift', d0: SUMO_D, to: 'Barbell Romanian deadlift' }];
-  const { st } = I.progAt(I.L9.mario, 'CFG', '2026-09-24');
-  for (const p of L2L) {
-    const X = I.appAt('2026-09-24');
-    I.setup(X, st);
-    const L = I.findSlot(X, p.w, p.d, p.sec, p.from);
-    assert.ok(L, `${p.from} on W${p.w} ${p.d} ${p.sec}`);
-    assert.equal(I.slotOf(X, p.w, p.d, L.si, L.ii).d, p.d0);
-    const h = I.hop(X, L, p.to);
-    assert.ok(h.offered && h.landed);
-    assert.deepEqual([h.n, h.d, h.t], [p.to, p.d0, TSAME(p.to, p.from)]);
-    const Y = I.appAt('2026-09-24');
-    I.bootFrom(X, Y);
-    const b = I.slotOf(Y, p.w, p.d, L.si, L.ii);
-    assert.deepEqual([clean(b.n), b.d], [p.to, p.d0], 'after a boot');
-  }
 });
 
 // ── D245: the calf region ────────────────────────────────────────────────────────────────────────────────────────────

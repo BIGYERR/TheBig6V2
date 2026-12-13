@@ -1,0 +1,2898 @@
+{
+ "tests/unit/stored-state.test.ts": [
+  {
+   "line": 73,
+   "title": "'a memory store gives null for a key never set, the string that was set, and null again once removed'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 85,
+   "title": "'a memory store keeps strings: what is set is stored as String(value), as the browser does'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 93,
+   "title": "'a memory store lists its keys in the order each was first set'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 102,
+   "title": "'a memory store copies its seed: neither changes the other afterwards'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 113,
+   "title": "'a storage store reads, writes and removes on the storage it stands on, one call each'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 124,
+   "title": "'a storage store asks for its storage at every call, so a storage swapped after launch is followed'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 135,
+   "title": "'a storage store lists key(0) to key(length - 1), in storage order, skipping a null'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 143,
+   "title": "'a storage that refuses a write throws out of set, to the caller'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 149,
+   "title": "'the page names the browser\\'s storage once, where its one store is made'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 154,
+   "title": "'the page\\'s store is the harness\\'s storage: a write through one is read through the other'",
+   "place": "page",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 171,
+   "title": "'the lift log reads empty when nothing or something broken is stored, and reads back what was written'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 182,
+   "title": "'a first lift makes the row under the movement\\'s key, its entry\\'s fields in the stored order'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 189,
+   "title": "'the same week and day logged again replaces the entry; another day of the week adds one'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 201,
+   "title": "'a year of weeks is kept: an entry of week 60 drops week 8 and keeps week 9'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 209,
+   "title": "'an entry\\'s day is its own day, else the weekday of its instant, else nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 217,
+   "title": "'the week\\'s best is its heaviest entry, the later of two equal ones, weeks in order'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 224,
+   "title": "'duplicate entries of one week and day collapse to the latest, and the function says whether anything changed'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 235,
+   "title": "'the page logs a lift through core: one entryDay in the script, and logExerciseWeight writes what recordLift records'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 256,
+   "title": "'a day is stored under w<week>_<day>, in every store that holds a day'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 261,
+   "title": "'the day\\'s log reads empty when nothing or something broken is stored, and reads back what was written'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 272,
+   "title": "'an old rest day entry reads in today\\'s shape, an entry of today\\'s shape as it is, and the read writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 286,
+   "title": "'a first set draft makes the day\\'s entry: its week, its sets, the instant, in that order'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 296,
+   "title": "'a draft on a day already logged keeps the entry\\'s other fields and restamps its week and instant'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 306,
+   "title": "'dropping a draft leaves the other drafts; dropping the last removes the sets and keeps the entry; dropping none writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 319,
+   "title": "'the fields a sport owns on an entry, and the test for a logged run'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 338,
+   "title": "'completion and parts read empty when nothing or something broken is stored, and are stored as their JSON'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 349,
+   "title": "'a status set by hand is stored as title, instant, status, with the title as it was given'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 362,
+   "title": "'a day reads as its status: none with no record, complete for a record with no status or a partial one'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 369,
+   "title": "'the undo tap removes the day\\'s record, and writes the store even when none was there'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 380,
+   "title": "'a day\\'s parts are its run when the cardio has a sport and its lift when a section holds a movement'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 389,
+   "title": "'one part skipped of two is stored in the parts and leaves the day open; both skipped is a skipped day; one put back reopens it'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 407,
+   "title": "'the lift skipped and the run logged is a done day; the run cleared reopens it'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 420,
+   "title": "'a day with one part, skipped, is a skipped day; a day with no title stores a null one; a part the day does not have is ignored'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 432,
+   "title": "'a status set by hand is never settled over; a day skipped whole turns into its parts when one is put back'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 445,
+   "title": "'clearing a day\\'s parts removes its key and leaves the other days; with none to clear it writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 455,
+   "title": "'the page reaches the day\\'s log, completion and parts through core: each rule is in the script once'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 468,
+   "title": "'the page\\'s own names still answer as they did: the keys, the lens, a draft written and dropped, a status read'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 496,
+   "title": "'the day history reads empty when nothing or something broken is stored, and is stored as its JSON'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 506,
+   "title": "'a store that refuses the history stops nothing: the write is swallowed, the snapshot too'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 513,
+   "title": "'a day\\'s first touch stores the day whole under w<week>_<day>, and the copy does not follow the day'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 523,
+   "title": "'first touch wins: a second touch of a day writes nothing, changed or not; another day adds its key after the first'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 537,
+   "title": "'no day, no snapshot: nothing is written for a day the week does not hold'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 547,
+   "title": "'an edit after the first touch replaces that day\\'s snapshot and leaves the others; with no snapshot it writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 559,
+   "title": "'the page reaches the day history through core: each rule is in the script once'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 569,
+   "title": "'the page\\'s own names still answer as they did: a first touch, a second, an edit, the two reads, and the taps that write nothing'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 601,
+   "title": "'the swaps and the swap counts read empty when nothing or something broken is stored, and are stored as their JSON'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 615,
+   "title": "'a store that refuses a swap or a count stops nothing: the write is swallowed'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 623,
+   "title": "'a swap is stored under its day as from, to, the instant, and where the lift stood when the tap brings it'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 635,
+   "title": "'a lift swapped again on its day replaces its record at the end of the list, and the same pair keeps the places the earlier tap saw'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 651,
+   "title": "'undoing a swap removes that lift\\'s record, and the day\\'s key with its last one; a day with none writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 663,
+   "title": "'the nudge comes at the third swap running of one lift to one replacement; another choice starts again; once offered, that pair never again'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 684,
+   "title": "'answering the nudge marks the lift offered; a lift never counted writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 693,
+   "title": "'the day edits read empty when nothing or something broken is stored, are stored as their JSON, and a refused write stops nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 703,
+   "title": "'a movement taken off is stored once under its day, after an empty add list; a superset by its token'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 715,
+   "title": "'put back: the name leaves the day\\'s skips, and the day\\'s key goes with its last edit; a day with none writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 726,
+   "title": "'a movement added is stored once by name with its dose and the instant, the first add kept'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 736,
+   "title": "'an added movement removed leaves the day\\'s adds, and the day\\'s key goes with its last edit; a day with none writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 747,
+   "title": "'the prune drops every week below the cut, keeps the rest and any other key, and writes only when something went'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 757,
+   "title": "'the program list and the Wildcard\\'s record read empty when nothing or something broken is stored; the active id reads null for none or an empty one'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 767,
+   "title": "'a program list, an active id and a Wildcard record are stored as given; a store that refuses the list or the record throws to the caller'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 781,
+   "title": "'the page reaches the swaps, the counts, the edits and the program list through core: each rule is in the script once'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 798,
+   "title": "'the page\\'s own names still answer as they did: a swap, its undo, the count and the nudge, a skip and an add put back, the prune, the program list, the active id, the Wildcard'",
+   "place": "page",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 832,
+   "title": "'the constants: a 21-day window, three runs, RPE 3 to 4, and the five classes in order'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 837,
+   "title": "'a pace reads as seconds a mile, and the pace table walks both ways, clamped at its edges'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 843,
+   "title": "'a run\\'s class comes from its session name, long intervals as tempo and benchmarks as none'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 849,
+   "title": "'a recovery run counts with its week, pace and target; swapped, out of the program, unsnapshotted, on a bike or not recovery, it does not'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 868,
+   "title": "'the recovery pace by week is each week\\'s mean, the target the mean of the targets'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 876,
+   "title": "'the longest run of a week takes a rest-day jog as one more run, never a sum, and leaves out the cut week and, asked, week 1'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 886,
+   "title": "'runs by class: one dot per run with a pace and a class, swapped and unclassed runs left out; the easy effort keeps RPE 3 and 4 on recovery and easy runs'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 905,
+   "title": "'planned and logged miles pair each distance-dosed run with its log; a swapped day, a timed run and a ride are out'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 916,
+   "title": "'a program\\'s week at an instant, and the week Progress holds back: the week in progress, never the last one'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 930,
+   "title": "'the seed: the program whose qualifying runs are latest, three or more inside 21 days and none after the instant'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 956,
+   "title": "'the delete warning: only when another program exists and this one\\'s lift log holds a lift'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 965,
+   "title": "'the run card is logged for a sport when the entry holds a value in one of its fields; \"0.00\" is a value, the number 0 is not'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 973,
+   "title": "'the nudge taken: the pair joins the program\\'s preferences and the list is written; a missing program or one with no config writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 984,
+   "title": "'the page reaches what Progress reads, the run card\\'s regime and the nudge\\'s write through core: each rule is in the script once'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 999,
+   "title": "'the page\\'s own names still answer as they did: the seed, the warning, the five readers, the week held back, the class, the pace and the table, the run card'",
+   "place": "page",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 1025,
+   "title": "'the backup\\'s kind and format: asylum-backup, format 1'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1029,
+   "title": "'a backup holds every ia_ key in name order and no other key, as stored, with its release and its instant'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1038,
+   "title": "'a stored program list counts its programs; none, an object and broken text count -1'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1043,
+   "title": "'a file reads with its data, its count and its time; a newer format is told apart; anything else is refused as not a backup'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1055,
+   "title": "'a load replaces every ia_ key with the file\\'s and keeps the rest; a refused write puts back what the store held'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1066,
+   "title": "'the page reaches the backup\\'s snapshot, reader and loader through core: each rule is in the script once'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 1079,
+   "title": "'the page\\'s own names still answer as they did: the snapshot, the reader, the loader'",
+   "place": "page",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 1115,
+   "title": "'a program with no overlays comes back as it was built, and the page is asked nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1128,
+   "title": "'a trip takes the training days its dates hold, both ends in: each is the trip build\\'s day with the trip\\'s stamp, and every other day is the base\\'s'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1153,
+   "title": "'an injury builds clean, from the config with its patch and no travel mark'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1173,
+   "title": "'where two overlays hold the same day the one made later wins, whatever order the list keeps them in'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1182,
+   "title": "'an overlay with no end runs to the program\\'s last day, from its first day on'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1188,
+   "title": "'an overlay of another kind, one with no patch, one with no first day and one the page puts outside the program change nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1197,
+   "title": "'the page is asked for the span against the rebuilt program\\'s length, then the stored one\\'s, then none'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1210,
+   "title": "'only the weeks of the span the page gives are searched, its first and its last included; a week the rebuilt program lacks is made'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1222,
+   "title": "'a day with no date takes nothing; a day is asked for by the stored program, its week and its key'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1230,
+   "title": "'an overlay that fails is reported once with its error, and the one after it is still applied'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1238,
+   "title": "'the page reaches the overlay splice through core: each rule is in the script once, and the launch hands it the two date readers and its report'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 1290,
+   "title": "'the freeze goes by the day: a snapshot wins, a touched day with none keeps its stored form, an untouched day is rebuilt in the current week and kept behind it'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1307,
+   "title": "'the cut is the furthest touched week plus one when the calendar is behind it, and a program with no start freezes by what was touched alone'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1320,
+   "title": "'a touched day with no snapshot takes the rebuilt day in a week an injury covers, and keeps its stored form under a trip'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1329,
+   "title": "'a frozen week drops a day with nothing on either side, takes the rebuild\\'s days when current, and keeps its own set of days when behind'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1340,
+   "title": "'a program with no config, or with no seed anywhere, is handed back as it is and the store is never asked'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1350,
+   "title": "'an older program\\'s seed is put into its config and written to its own entry in the stored list, and to no other'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1359,
+   "title": "'a dated pace test with no pinned week is pinned at launch and written once; a past test, and a week already pinned, write nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1382,
+   "title": "'the pace shift is set on the config before the build when an injury stops quality running, and cleared when none derives'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1392,
+   "title": "'a part of the launch that fails is reported once and the launch goes on: an overlay, the freeze, the rebuild'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1410,
+   "title": "'at launch the moves are laid first, then the swaps, then the edits; a day given back from its snapshot takes no swap; the edits below the cut are dropped from the store'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1433,
+   "title": "'a rest day move puts the session on the day it was moved to and rests the day it left, once; an old plain day name is read; a rest day or a moved day is never moved'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1449,
+   "title": "'a day\\'s swaps are laid in the order made; under an injury\\'s stamp the day is filtered again and the lift traded in carries the dose it had before'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1468,
+   "title": "'a day\\'s edits: a skipped movement and a skipped round are flagged, never removed; an add goes in the athlete\\'s own block once, and that block is never flagged'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1492,
+   "title": "'the week a date falls in, the weeks an overlay reaches, a program day\\'s date, and the overlay a day came from'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1510,
+   "title": "'the pace clock: days hurt are counted once, from the first Monday to the instant given, a week at least; a shoulder, a half step and no injury derive nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1523,
+   "title": "'the dated test pin: a pace goal with a date and its event on pins the week holding the test, in weeks 1 to 26'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 1533,
+   "title": "'the page reaches the launch through core: each moved function is in the script once, its own refreshProgram only hands it on, and the two callers left with nothing to call are gone'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 1554,
+   "title": "'the page\\'s own refreshProgram still answers as it did: the trip\\'s days, and a failed overlay told to the athlete'",
+   "place": "page",
+   "tools": "state",
+   "by": "ran"
+  }
+ ],
+ "tests/unit/tree-at.test.ts": [
+  {
+   "line": 32,
+   "title": "'a copy holds the app, the Expo app, core, the tests, the tools, the page, its icon and the pipeline file, and borrows two packages'",
+   "place": "none",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 42,
+   "title": "'a path the commit does not have is left out, not an error'",
+   "place": "none",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 48,
+   "title": "'a folder with something in it, or a file outside the two test folders, is refused'",
+   "place": "none",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 54,
+   "title": "'writes the commit\\'s files, links the packages and copies the new test over them'",
+   "place": "none",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 95,
+   "title": "'a working copy holds the same paths, and borrows the tests\\' packages alone'",
+   "place": "none",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 105,
+   "title": "'a working copy leaves out a tracked file deleted here, links the doctrine text when there is one, and refuses a used folder'",
+   "place": "none",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 113,
+   "title": "'writes the files as they stand: a change not committed, a new file not added, nothing ignored, no app packages'",
+   "place": "none",
+   "tools": "page",
+   "by": "static"
+  }
+ ],
+ "tests/integration/compound-tier.test.ts": [
+  {
+   "line": 46,
+   "title": "'the 29 names declared core in _AUX_FAMILY are the hand table, and every one is tier 0 (23 until D241)'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 56,
+   "title": "\"D96's controls keep their tiers: the ruling selects a family, it deletes no tier\"",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 63,
+   "title": "'the clause lives in _compoundTier, not _isCompound: Pallof press is still a compound to _isCompound'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 71,
+   "title": "'the load note speaks from a two-tier drop, and never on a swap off Pallof press'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 81,
+   "title": "'without the clause Pallof press is tier 3 and the same swap reads the old load note'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 103,
+   "title": "'the swap sheet tags Heavy compound from tier 3 outside the main slot, never on Pallof press; Main lift wins the main slot'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 113,
+   "title": "'without the clause the sheet tags Pallof press HEAVY COMPOUND'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 118,
+   "title": "\"HALF_MANNY without the clause matches tests/snapshots/compound-tier.json\"",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 172,
+   "title": "'on the 49-config lattice no cell moves since D241 (HALF_MANNY W11 Monday did until then), and no day loses a core section'",
+   "place": "engine",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 185,
+   "title": "'regional fatigue, the adjacent-day dedupe, the swap candidates and the add candidates decide the same with or without the clause'",
+   "place": "none",
+   "tools": "engine",
+   "by": "static"
+  }
+ ],
+ "tests/integration/injury-overlays.test.ts": [
+  {
+   "line": 82,
+   "title": "'the heading lattice is thick enough: a healthy vocabulary, injured headings that name movements, race-week primers'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 88,
+   "title": "'no heading names a movement the overlay renamed away: the heading follows the item'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 92,
+   "title": "'every heading claim holds, or names a movement the shoulder workaround deletes outright (the parked class)'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 96,
+   "title": "'D43 fires on every tier that owns dumbbells: the floor press in, the bench press out, and only on the injured program'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 110,
+   "title": "'the shoulder workaround renames the bench press to the floor press, and its heading follows'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 115,
+   "title": "'the spine-safe swap renames ab wheel rollouts to dead bugs, and its heading follows'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 120,
+   "title": "'the rename leaves a healthy card alone, leaves a generic heading as written, and is idempotent'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 176,
+   "title": "'the injury pool-override chain is in the source and its pools resolve per tier'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 181,
+   "title": "'an injury pool never offers a movement the same plan\\'s filter removes (outside the named debt)'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 185,
+   "title": "'every injury pool of two or more members leaves two standing on every tier after its own filter'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 189,
+   "title": "'a pool authored with fewer than two members is one the named debt lists, and every listed debt still trips'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 194,
+   "title": "'the lowback/protect vertical pull holds four or more members, no L-sit chinups, and excludes only the drawn main'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 230,
+   "title": "'the renamer hand table: the fallback lands on the no-cable tiers, and the cells the ruling names agree with the rule'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 245,
+   "title": "'only the shoulder and elbow workaround plans rename, and they rename exactly the ruled pairs'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 259,
+   "title": "'on every tier each swap source prints as the gear lens rule says, the heading follows, and a legal source never renames illegally'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 270,
+   "title": "'the elbow workaround copy is the ruled sentence, with no hyphen or dash'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 276,
+   "title": "'elbow and shoulder workaround programs print no item the tier does not own, and the elbow swap lands (sample)'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 308,
+   "title": "'the travel holds copy names no implement on any tier, keeps the single arm progression, and has no mid-sentence dash'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 325,
+   "title": "'elbow workaround on bodyweight: the swept chest volume pushups hold at RPE 7 on the W3 and W4 Mondays of all ten programs'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 342,
+   "title": "'ankle workaround on bodyweight: the chest volume burpees are gone from every Monday, and no burpee prints anywhere'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 357,
+   "title": "'the post-sweep re-filter sits inside the bodyweight branch, once, guarded by the injury, so no loaded tier moves (source)'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 375,
+   "title": "'the cap cue is \"hold RPE 7, three in the tank\": three is 10 − 7, the rule the RPE card states'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 400,
+   "title": "'the stripper takes either cue wording and the held-test text back to the bare dose, and leaves everything else alone'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 413,
+   "title": "'the held-test text and the strength test text are the ruled sentences, and the stripper maps one to the other'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 419,
+   "title": "'a card stored with the old \"two\" cue keeps it on a past week, and a live swap re-cues the capped target and undoes to the stored words'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 449,
+   "title": "'the clamp writes each of the four hold shapes and R7\\'s held test on a capped lift, and leaves an uncapped lift alone'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 498,
+   "title": "'no card on a capped pattern prints above RPE 7 or keeps a pre-hold gloss; no power card carries the cue (L9 and a slice of L432)'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 508,
+   "title": "'on the travel overlay a capped load-limited card holds as \"3 sets of 8 to 12 — RPE 7 (leave ~3 in reserve)\"'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 516,
+   "title": "'a held pattern does not test: capped strength test cards read R7\\'s text, uncapped ones the test, never a number-only blend'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 527,
+   "title": "'an uninjured program keeps no pre-hold dose: not after a build, two live swaps, a boot replay, or an undo'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 550,
+   "title": "'the add path refuses a cued detail and R7\\'s held-test prose, and a loaded-to-loaded swap carries the donor dose live and at boot'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 592,
+   "title": "'Calf is on the HURT? sheet, after the ankle, and its plan is none of the others (D245)'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 601,
+   "title": "'working around a calf: no calf raise and no jump anywhere in the block, every run easy and shorter, and the tibialis raises and dorsiflexion stay (D245)'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 621,
+   "title": "'a protected calf builds the protected ankle program, day for day (D245)'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 627,
+   "title": "'every no-jumps plan (knee, ankle and calf, both tiers) filters out Pogo hops and keeps the row beside it; uninjured keeps both (D247)'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  }
+ ],
+ "tests/integration/injury-plan-lens.test.ts": [
+  {
+   "line": 32,
+   "title": "'a stored record, fixture or overlay, written twice equals itself'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 40,
+   "title": "'the app\\'s overlay writer stamps every carded day of the injured build, and each day equals the fixture\\'s'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 76,
+   "title": "'on the overlay path no capped card prints above RPE 7, and every overlay card equals the fixture\\'s card'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 90,
+   "title": "'on the overlay path a held lift does not test: the knee plan\\'s W6 box squat reads R7\\'s text, the uncapped deadlift tests'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 105,
+   "title": "'Mario\\'s knee overlay: W5 swap, aux and add sheets offer nothing the knee plan rejects, and equal the fixture\\'s sheets'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 124,
+   "title": "'a plan written from a Thursday governs Thursday on, and the days before it keep the uninjured sheets'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 139,
+   "title": "'a travel-only overlay stamps its days with the substitute patch and no injury'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 147,
+   "title": "'coming back from the injury: the bridge days offer nothing the knee plan rejects, then the half step'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 251,
+   "title": "'on Mario\\'s overlay program the hold reaches the tap and the boot: every typed route reads as ruled'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 257,
+   "title": "'on the fixture the same typed routes read the same, so the overlay and the fixture agree'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 264,
+   "title": "'Mario\\'s capped single hops hold at RPE 7 with the hold toast, live and at boot, the overlay equal to the fixture'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 314,
+   "title": "'a swap made before a late plan boots under the late plan, whole day re-filtered (three typed cards)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/integration/mile-anchor.test.ts": [
+  {
+   "line": 45,
+   "title": "'a pace goal\\'s card says the anchor sets week 1 only; HALF_MANNY\\'s chart card keeps the program-wide claim'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 56,
+   "title": "'every provenance form on every chart goal takes its own tail, never the other\\'s, with no dash; the clipboard mirrors the card'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 93,
+   "title": "'an edited anchor names the week and what it replaced: a prior time, padded, or the level default'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 99,
+   "title": "'an edited anchor with no record of what it replaced reads as entered, renders, and never says no mile was entered'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 108,
+   "title": "'the entered, seeded, default and clamped forms read as typed; a clamp beats every kind'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 146,
+   "title": "'switching the run goal keeps the mile and its provenance, still drops the baseline, and writes no target the goal does not need'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 161,
+   "title": "'a run goal with no mile gains no phantom anchor when switched'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 169,
+   "title": "'switching the bike goal leaves the run goal byte-identical and gives the bike no mile'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 180,
+   "title": "'half, then a 1.5 mi pace goal, then half again rebuilds the original program'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 207,
+   "title": "'a beginner\\'s 1.5 mi pace goal in 13:30 runs 9 weeks from a 9:00 mile and 11 weeks with none'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 214,
+   "title": "'a beginner\\'s 9:00 mile reaches the pace ceiling: 1.5 mi in 10:30 runs 11 weeks and the sentence reads his mile'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 231,
+   "title": "'the mile validator judges a beginner\\'s mile like anyone\\'s, on every run goal, and the pace goal still requires one past beginner'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 251,
+   "title": "'no engine read sets a beginner\\'s mile aside: the beginner gates are gone from the source'",
+   "place": "none",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 281,
+   "title": "'the hand defaults format to 11:30, 9:30 and 7:30, and a no-mile build equals itself'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 288,
+   "title": "'an intermediate or advanced pace goal with no mile is refused with the required-mile string'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 338,
+   "title": "'a no-mile card names the level default and points at the pencil, on 5K, half, base and a beginner pace goal'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 346,
+   "title": "'a no-mile clipboard line names the level default and the chart row it reads'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 354,
+   "title": "'run_base\\'s card shows a Run paces group of Mile and Recovery with one pencil, at every level'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 362,
+   "title": "'HALF_MANNY\\'s card and clipboard read the entered form verbatim'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 370,
+   "title": "'seeded, clamped and edited forms keep their wording, and a beginner\\'s entered or seeded mile is read as his'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 388,
+   "title": "'a mile edited over the default names \"the <level> default\" as what it replaced'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 396,
+   "title": "'every athlete-facing string this file asserts carries no mid-sentence dash and no Nike'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  }
+ ],
+ "tests/integration/program-shape.test.ts": [
+  {
+   "line": 31,
+   "title": "name",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 57,
+   "title": "\"Mario's half marathon walks 14 weeks and 98 days\"",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 65,
+   "title": "'an item without its prescription'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 71,
+   "title": "'a field the type does not name'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 77,
+   "title": "'a value outside the word list'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 83,
+   "title": "'a rest day that carries sections'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 89,
+   "title": "'a missing week, and a week count written as text'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 98,
+   "title": "'a config with an unknown equipment tier and no name'",
+   "place": "engine",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 109,
+   "title": "'a set draft and a Done tap on a training day'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 127,
+   "title": "'a broken entry is caught'",
+   "place": "engine",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 135,
+   "title": "'a saved run keeps its recording\\'s id as text (D272 item 4), on the entry and parked with a swapped sport'",
+   "place": "engine",
+   "tools": "none",
+   "by": "static"
+  },
+  {
+   "line": 146,
+   "title": "'HALF_MANNY: Suitcase carry stands in the core block of three days, as three objects with one name and dose'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 163,
+   "title": "name + ': no object stands in two places, and none is in the next build'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  }
+ ],
+ "tests/integration/race-date.test.ts": [
+  {
+   "line": 29,
+   "title": "'the fixture arithmetic: HALF_MANNY starts Mon 2026-08-31, so W1 and W4 Mon to Wed are before Thu 2026-09-24, and one training day is due'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 46,
+   "title": "'the pinned clock reaches the app: Date.now() is the pin and today is Thursday 2026-09-24'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 54,
+   "title": "'a race program keeps blockOpen through refreshProgram, and the days it holds outside are the days before today from its counted-back start'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 65,
+   "title": "'after a reboot, setting the same race date or the same start leaves the stored blockOpen and the start alone, and memory agrees with storage'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 82,
+   "title": "'the wizard lands on week 1 as it renders after a reboot and as its own program renders; a race program lands with its days before today greyed'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 99,
+   "title": "\"HALF_MANNY's boot after signing up on Thu 2026-09-24 shows no reminder, and its weeks read as the ruling's After column\"",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 150,
+   "title": "'the zone is the one asked for, the clock pin reaches the app, and the hand date oracle agrees with itself and the ruling'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 168,
+   "title": "'a program with no race date: the card says \"No date set\" with no Time out row, and the copy says \"Event: no date\"'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 176,
+   "title": "'the Programs card, the copy text, the mile lock sheet and the wizard review print the race date as the calendar has it, for 10 dates'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 188,
+   "title": "'the countdown is live on all four surfaces: weeks, 1 week, days, 1 day, race day, behind you, across both DST changes'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 204,
+   "title": "'raceAlignment counts whole weeks out from rounded days, across the spring-forward, given today or reading the clock'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 212,
+   "title": "'nothing stored is read: a wrong stored week count, a moved race with a stale top-level date, and a stale wizard count all print the live countdown'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 249,
+   "title": "'with a race date the summary row prints the Monday the race sets, the date the field shows, not today'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 255,
+   "title": "'with no race date the row reads the entered start, a short first week from a Saturday, joined with a comma (D242 resolver arm, D246)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/integration/run-session-class.test.ts": [
+  {
+   "line": 26,
+   "title": "'both label eras of the LI and the SI, plain, Taper and re-entry, wear one chip and class as one in the run history'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 36,
+   "title": "'a bike or swim CHI or INT, plain or Taper, keeps its CHI or INT chip'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 42,
+   "title": "'NRC keeps its codes: Speed Run — Intervals wears INT, and both Speed Runs class as Interval'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 49,
+   "title": "'the test and the benchmark stay out of the run history'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 68,
+   "title": "'every keyed NSW run wears its ruled chip on the day and on the planned dose strip'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 76,
+   "title": "'a keyed LI or SI renamed to the other\\'s name, either era, or to a name no scan knows keeps its key\\'s chip'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 95,
+   "title": "'the sample reaches every key, the budgeted long easy run, and both LI and SI heads plain and Taper'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 102,
+   "title": "'every NSW run card carries the key its label goes with'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 110,
+   "title": "'NRC run, bike and swim cards carry no key'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 129,
+   "title": "'halfstep cuts a keyed NSW run exactly when its key is int, chi, long or steady; never an easy run, the test or the benchmark'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 136,
+   "title": "'easy mode parks a keyed NSW run exactly when its key is int, chi, long, steady, bench or trial, so no test survives'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 145,
+   "title": "'in easy mode an easy run is left as dealt but for its strides finisher, which goes whole, minutes and dose kept'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 155,
+   "title": "'in easy mode a training-day test eve is a rest day: no shakeout, no card, no lift'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 161,
+   "title": "'every protected easy run that carries a key carries easy, in easy and reduce mode'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 166,
+   "title": "'without an injury every \" + Strides\" run carries the whole finisher'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 172,
+   "title": "'a keyed SI costs 1.4 and a keyed LI 1.05 plus the distance bump, by hand, whatever its label says'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 179,
+   "title": "'the week shape reads the speed days by key: the test is in no role, and a week whose only leg-load card is the test has no long run'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 195,
+   "title": "'swapping either quality label, to the other era\\'s name or to a name no scan knows, moves no pace program'",
+   "place": "engine",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/integration/stored-state.test.ts": [
+  {
+   "line": 40,
+   "title": "'HALF_MANNY through the standard history: the same history twice leaves the same bytes'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 57,
+   "title": "'a backup of that phone, loaded on an empty phone, gives the same keys to the byte'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 73,
+   "title": "'eight weeks unopened: the launch lands on week nine and the logged day is still there'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 82,
+   "title": "'after race day the program holds on its last week'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 90,
+   "title": "'the week the clocks go back (2026-11-01): Monday 2 November is week ten'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 102,
+   "title": "'a year end: a program made on Saturday 19 December is in its fourth week on Monday 4 January'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 121,
+   "title": "'the week the clocks go forward (2027-03-14): the Monday after reads as week two, the Tuesday as week three'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 136,
+   "title": "'a log for a day the grid does not hold is kept as it is'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 146,
+   "title": "'an old lift key is folded onto its new name at launch (EX_KEY_ALIAS)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 158,
+   "title": "'an older program with no seed in its config, no overlays and no blockOpen gets its seed written back'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 169,
+   "title": "'a key holding broken JSON reads as empty, and the next log replaces it'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 181,
+   "title": "'storage that refuses the history key: the day still logs, and no history is kept'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 194,
+   "title": "'a second program, a switch back, an archive and a delete: the deleted program leaves no key behind'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 212,
+   "title": "'a logged day with no history kept, in a week an injury then covers, takes the injured form at the next launch'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 226,
+   "title": "'a day\\'s parts settle its status: a skipped lift with a logged run is done, both parts skipped is skipped, and neither latches'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 261,
+   "title": "'a touched day edited, then its session moved: the edit is in the day\\'s snapshot, and the move leaves the snapshot as it was'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 312,
+   "title": "'a day\\'s swaps and edits made and undone before the next launch, and the nudge: what each tap stores is in the records'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 389,
+   "title": "'what Progress reads from three weeks of runs, the nudge taken, and a second program: the readers, the seed and the purge warning are in the records'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 489,
+   "title": "'backups the reader refuses, a load the phone refuses, and a backup loaded over another program and a key not the app\\'s: what each reads and stores is in the records'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 570,
+   "title": "'a trip to a mini gym, a swap on a trip day, an overlay the engine cannot build and a program stored with no length: the grid in hand and what each stores are in the records'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 675,
+   "title": "'swaps, edits and a moved session on days not yet trained are laid back at each launch, and a trained day comes back from its snapshot with nothing laid on it'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 768,
+   "title": "'days proved by one store each, a trip booked over them, a Monday launch and a launch after the last week: which form each day takes'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 826,
+   "title": "'an older program with a dated pace test and no pinned week: the launch pins it once, a past test, a test past week 26 and an event switched off pin nothing, and a pinned week stands'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 887,
+   "title": "'older and damaged programs, by hand: no config, no seed anywhere, a seed missing from the second program, no start date, old moves, a stored week missing days, a config the engine cannot build, and a renamed program'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 996,
+   "title": "'the pace clock at launch: days hurt before the first Monday do not count, two injuries count a day once, a shoulder counts nothing, and a shift left in the stored config is cleared'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/integration/supersets.test.ts": [
+  {
+   "line": 19,
+   "title": "'the round count resolver: an authored count, then a count in the label, then the members, else none'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 53,
+   "title": "'the resolver seam exists and carries no fallback round count'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 63,
+   "title": "'the superset header reads the one resolver and falls back to the label only when there is no count'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 68,
+   "title": "'the session time estimate shares the resolver instead of carrying its own copy (D39-iii)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 76,
+   "title": "'a section count is the smallest member count, never the first member'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 86,
+   "title": "'both authored grammars are read: N×reps and N sets'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 96,
+   "title": "'rounds: null means not a round block; an omitted count is recovered from the members'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 103,
+   "title": "'a label that states its own count beats the not-a-round-block heuristic (D39-ii)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 117,
+   "title": "'the nine genuine not-a-round-blocks carry an authored null'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 138,
+   "title": "'the session time estimate reads the item count first, then the section count, then 3 (D39-iii)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 160,
+   "title": "'rendering a superset leaves item.detail untouched in the data'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 165,
+   "title": "'a rounds: null block prints its member rows whole'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 169,
+   "title": "'the rendered payload still carries the count, and parseRx reads it'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 175,
+   "title": "'the round sentence is written only when there is a real count'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 181,
+   "title": "'a bare count or range in a round block reads \"N reps\"; every other remainder is untouched (D176)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 194,
+   "title": "\"the reporter's Pull superset A, Barbell row skipped: Chinups keep their own line and log reps (D253)\"",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 209,
+   "title": "'a line that opens \"N sets\" is kept as it stands; a bare rep count still takes the round count (D253)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 222,
+   "title": "'the logger reads a unit only as a whole word: \"sets\" and \"slow\" are not seconds (D253)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 241,
+   "title": "'the lattice builds whole and leaves every config unchanged'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 248,
+   "title": "'every generated superset carries an authored, positive round count'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 254,
+   "title": "'no generated superset count contradicts its own members, and members agree with each other'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 259,
+   "title": "'every generated round-block row reads the reference strip plus \" reps\" exactly when bare (D176)'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 265,
+   "title": "'prevention halves 3-round supersets to 2 and keeps members in step (D39-iv)'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 272,
+   "title": "'prevention rewrites non-superset accessories per item; other foci keep 3 sets'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  }
+ ],
+ "tests/integration/swaps.test.ts": [
+  {
+   "line": 43,
+   "title": "\"Mario's W5 Thursday box squat swapped to a goblet squat moves the reps to 8 to 12 and says why\"",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 55,
+   "title": "'the rep floor table, by movement'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 64,
+   "title": "'a core rotation and a renegade row carry their detail verbatim'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 71,
+   "title": "'the add path fallback is 3×10 — RPE 7, in the Main grammar and at or above every window, so no window moves it'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 99,
+   "title": "'the sample lattice ran: every config built, Main and Power pairs of every kind present'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 105,
+   "title": "'a swapped Main card is the donor beneath its hold, with the window applied, and the hold on a capped target'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 114,
+   "title": "'no swapped Main lands under its window'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 120,
+   "title": "'a power swap never changes the dose beyond the cue'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 125,
+   "title": "'swap then undo puts the day back byte for byte, on every Main and Power pair'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 131,
+   "title": "'Close-grip bench press swapped to Dips and undone gives the donor back'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 138,
+   "title": "'the swap toast names the window when it fires, the V119 line on a converted unloadable swap, the hold sentence on a clamp'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 156,
+   "title": "'on a day carrying the same lift twice, undo puts both cards back: one tap, both taps, a boot replay'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 168,
+   "title": "'undo of a legacy record with no rx puts the name back, throws nothing and clears the record'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 187,
+   "title": "'home_basic Dumbbell decline press to Dips keeps the V119 line and drops the rep target'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 195,
+   "title": "'home_basic Dumbbell Romanian deadlift 4×6 to a kettlebell single-leg deadlift carries verbatim: \"Same job, same numbers.\"'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 204,
+   "title": "'a swap preference in the config prints the window on every week it lands, on a build and on a reboot with W1 frozen'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 231,
+   "title": "'the injury filter still runs after a preference: Box jumps lands when healthy and never on a knee workaround (\"Jumps are out.\")'",
+   "place": "engine",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 242,
+   "title": "'a day restored from an ia_hist_ snapshot at 4×3 and swapped again shows the window live'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 261,
+   "title": "'a boot equals itself and a fresh-page boot (Mario, the ankle plan, HALF_MANNY)'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 284,
+   "title": "'box squat to goblet squat to leg press boots as the last live card, and two undos walk back one step each'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 304,
+   "title": "'a two-step cycle back to the box squat boots as the last live card, twice'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 325,
+   "title": "'the chain sample reaches every class'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 331,
+   "title": "'an untouched one-slot chain boots as the last live card, name and detail'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 337,
+   "title": "'an untouched chain across two slots boots as the whole live day'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 344,
+   "title": "\"the day's store keeps one record per hop exactly when the hops' from names are distinct\"",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 350,
+   "title": "'on a complete store, every touched slot boots as the live card'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 357,
+   "title": "'the undo chip names the lift that just left: the last hop\\'s from'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 363,
+   "title": "'one undo puts the day back as it was before the last hop, and on a complete store leaves the first hops recorded'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 369,
+   "title": "'after an undo on a complete store, a fresh boot shows the day the athlete sees'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 402,
+   "title": "'after every live swap the card carries the plan\\'s cue exactly when the plan caps the movement now on it'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 420,
+   "title": "\"a touched day boots byte for byte as its ia_hist_ record, with no name twice, whether touched before or after the chain\"",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 439,
+   "title": "'the four natively cued items sit on their days once each, carry the cue, and their lunge pattern is capped'",
+   "place": "none",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 450,
+   "title": "'every chain off a natively cued item boots as the live day'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 456,
+   "title": "\"HALF_MANNY W3 Monday trap bar deadlift to RDL to deadlift to RDL: the chip says Deadlift and one undo walks back one step\"",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 475,
+   "title": "'no build and no boot reads the undo chip'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 498,
+   "title": "h.name + ', and each hop boots as the live card'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 524,
+   "title": "\"a preference for Reverse lunge (KB) on a knee plan prints the deadlift's own dose; Dumbbell incline press to Cable pushdown on a shoulder plan likewise\"",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 549,
+   "title": "'every card of a preference build carries the cue exactly when the plan caps it and its dose names no RPE'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 559,
+   "title": "'an uncapped preference target prints what the uninjured build with the same preference prints in that slot'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  }
+ ],
+ "tests/integration/test-length.test.ts": [
+  {
+   "line": 39,
+   "title": "'the wizard pins a dated test goal to its test week, 1 to 26, and the generate screen names that length; undated, before the start or past 26 keeps the 11-week goal'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 86,
+   "title": "'the hand dates of the backfill are what the calendar says'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 112,
+   "title": "'a stored dated test goal with no pin backfills it on refresh: test week 5, 5 weeks, both pins persisted, the trained day frozen, the trial on the test day'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 124,
+   "title": "'the backfill runs once: with the pin stored, moving the start a week later and refreshing keeps test week 5'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 134,
+   "title": "'the backfill leaves an NRC program and an undated pace goal alone: no test week key, the length unchanged'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 144,
+   "title": "'a test already past writes nothing: no key in memory or in storage, the stored cfg bytes unchanged, 11 weeks'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 153,
+   "title": "'a test past the 11-week goal pins its own week: week 15 builds 15 weeks with the trial on the test weekday, both pins persisted'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 160,
+   "title": "'a stored null pin with the test in week 14 of 11 re-pins to 14 and keeps the trained day frozen; in week 28, past Table 6, it stays null and writes nothing'",
+   "place": "state",
+   "tools": "state",
+   "by": "ran"
+  },
+  {
+   "line": 178,
+   "title": "'moving the start a week later re-pins test week 4, builds 4 weeks, persists the pin and keeps the trained day frozen; an NRC program gets no pin'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 205,
+   "title": "'the race date card names the test week: week 5, the start week, and a test before the start'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 216,
+   "title": "'a test goal three days out is the start week, never red; an NRC 5K three days out keeps its own sentence; no dash in any of them'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 229,
+   "title": "\"Table 6's last row is read in one place, progTestPin, and no week gate of the old shape is left\"",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 243,
+   "title": "'the snap lattice holds 120,050 points, 1,206 of them a short week that holds the test, split as the ruling counts them'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 266,
+   "title": "'the zone is the one asked for, the clock pin reaches the app, and the hand week oracle agrees with the ruling'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 281,
+   "title": "\"a 1 mi 6:00 beginner tested Thu 2027-02-04 from Mon 2026-09-21 builds 20 weeks, pins 20, and the trial is W20 Thursday\"",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 294,
+   "title": "'weeks 1 to 26: the goal step header, the name step, the generate screen and the built program all print the test week'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 306,
+   "title": "'weeks 27 to 30: the card prints the interim sentence, every surface prints the goal length, and no trial is built'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 319,
+   "title": "'a start whose short week holds the test keeps the entered day with holdsTest, and no other start moves for a test date'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 328,
+   "title": "'a program built from such a start is one week, starts on the entered day and carries only the trial, on the test weekday'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 337,
+   "title": "'the name step says the week holds the test, with the entered day, and never \"today\" or \"this week\"'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 344,
+   "title": "'a short week that does not hold the test still snaps to Monday and says so'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 352,
+   "title": "'the race date card on such a week says the test is in week 1 with nothing left to train, in the signal colour, with no Primer or shakeout'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 362,
+   "title": "'the race date card keeps its sentences on other weeks: a test this week with a start today, and week 3'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 374,
+   "title": "'moving the start into a week that holds the test keeps the entered day, pins week 1 and says so: on, after and before today'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 387,
+   "title": "'moving the start into a short week without the test snaps to the next Monday, with the plain snap toast'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 396,
+   "title": "\"a race goal moved into its race week still snaps: HALF_MANNY with Thursday to Sunday rest, re-dated to Thu 2026-12-03\"",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/integration/week-freeze.test.ts": [
+  {
+   "line": 82,
+   "title": "'the pinned config builds the same program twice'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 87,
+   "title": "'the fixture week carries the probe day and the control day'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "static"
+  },
+  {
+   "line": 92,
+   "title": "'each scenario writes exactly one store'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 98,
+   "title": "'the live build of both days differs from the stored sentinels, so a frozen day is a real claim'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 105,
+   "title": "'a logged weight alone (ia_exw_) freezes the day: the reboot keeps the stored card byte for byte'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 111,
+   "title": "'beside a logged weight, a day with no record is rebuilt to the live build'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 117,
+   "title": "'a snapshot alone (ia_hist_) freezes the day to the snapshot, byte for byte'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 123,
+   "title": "'beside a snapshot, a day with no record is rebuilt to the live build'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  },
+  {
+   "line": 129,
+   "title": "'the week beyond the freeze cut is the live build in both scenarios'",
+   "place": "state",
+   "tools": "state",
+   "by": "static"
+  }
+ ],
+ "tests/sweeps/injury-overlays.test.ts": [
+  {
+   "line": 42,
+   "title": "'the renamer lattice: elbow and shoulder workaround programs print only what the tier owns, and the elbow swap lands'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 122,
+   "title": "'L432 and home_basic: no card on a capped pattern prints above RPE 7 or keeps a pre-hold gloss, and no power card is cued'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 135,
+   "title": "'the travel overlay lattice: capped cards hold, and the load-limited hold prints'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 145,
+   "title": "'the lite lattice: 30 held test cards read R7\\'s text, 102 unheld ones the test, none number-only; uninjured builds keep no pre-hold dose'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 166,
+   "title": "'the lite lattice on the overlay path: W5 sheets offer nothing the plan rejects, and equal the fixture\\'s sheets'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 205,
+   "title": "'every capped single hop of the seven D190 configs holds, live and at boot, the overlay equal to the fixture'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 262,
+   "title": "'every Main and Power swap pair of the lite lattice reads the hand hold and its toast, the overlay shape equal to the fixture'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 293,
+   "title": "'L432: no built card is one the plan\\'s own filter, re-applied, would drop, rename or re-detail (overlay and fixture)'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 318,
+   "title": "'a late plan after app-written swaps: no name twice in a section, no jump on a knee or ankle day, reboot equals boot'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 391,
+   "title": "'swap chains through a held lift read the same on the overlay and the fixture, live, at boot, after undo and after a reboot'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/sweeps/race-date.test.ts": [
+  {
+   "line": 9,
+   "title": "'every row of the refreshProgram lattice: aligned rows carry blockOpen, others carry no key, and the days held outside are the date-arithmetic set'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 18,
+   "title": "'every wizard row lands on week 1 as it renders after a reboot and as its own program renders; every race row lands with its days before today greyed'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/sweeps/run-session-class.test.ts": [
+  {
+   "line": 18,
+   "title": "'the key lattice: every key reached, every NSW run card keyed by its label, NRC, bike and swim unkeyed'",
+   "place": "engine",
+   "tools": "engine",
+   "by": "ran"
+  },
+  {
+   "line": 32,
+   "title": "'the chip lattice: every keyed NSW run wears its ruled chip on the day and the strip, renamed or not'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 46,
+   "title": "'the readers\\' lattice: halfstep and easy mode act by key, strides park whole, the test eve rests, interference by key'",
+   "place": "engine",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 63,
+   "title": "'the rename surgery: no swap of either quality label moves any of the 180 pace programs'",
+   "place": "engine",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/sweeps/stored-state.test.ts": [
+  {
+   "line": 38,
+   "title": "'the ten seeded programs: each one through the standard history, twice the same, leaves its golden bytes'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 57,
+   "title": "'three time zones: the same history prescribes the same grid in each, and each zone leaves its golden bytes'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 73,
+   "title": "'a sample of the lattice (every 36th of 864 configs): each through the standard history, twice the same'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  }
+ ],
+ "tests/sweeps/swaps.test.ts": [
+  {
+   "line": 25,
+   "title": "'the floor lattice builds all 384 configs and reaches every kind of pair'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 31,
+   "title": "'every swapped Main card is D177\\'s card on the donor beneath its hold, held on a capped target'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 37,
+   "title": "'no Main lands under its window, no power dose moves beyond the cue, swap then undo is byte-identical'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 44,
+   "title": "'every swap toast is the hand toast for its kind, and every hold clamp says so'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 49,
+   "title": "'Landmine rotations and Dumbbell renegade rows carry their detail verbatim wherever they appear'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 61,
+   "title": "'the floor lattice and the injured lattice programs match tests/snapshots/swaps.json'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 83,
+   "title": "'the walk reaches every class on every config'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 87,
+   "title": "'untouched chains boot as the live card (one slot) and the live day (two slots)'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 93,
+   "title": "'store membership is hand membership, and on a complete store every touched slot boots as live'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 99,
+   "title": "'the chip is the last hop\\'s from, one undo restores the day before the last hop, and the boot after it agrees'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 121,
+   "title": "'every chain off a natively cued item boots as the live day'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 127,
+   "title": "'after every live hop the card carries the cue exactly when the plan caps the movement on it'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 138,
+   "title": "'a touched day boots byte for byte as its ia_hist_ record, every class, touched before or after the chain'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 156,
+   "title": "'the durability lattice, 504 cells: durable, no orphaned log, the log store intact'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 165,
+   "title": "'all 42 add and skip orderings on a frozen day boot as live, this week and next, nothing applied twice'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 175,
+   "title": "'all 36 untouched cells: a swap or an undo writes no snapshot and leaves the freeze cut'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 188,
+   "title": "'every preference build: cue exactly on capped, RPE-free cards; uncapped targets print the uninjured build\\'s dose'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 211,
+   "title": "'the sport chip matrix, 96 rows: every typed field parks on the swap and returns on the return'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  }
+ ],
+ "tests/sweeps/test-length.test.ts": [
+  {
+   "line": 13,
+   "title": "'the length lattice: weeks 1 to 26 print the test week on every surface, 27 to 30 the goal length and the interim sentence'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 27,
+   "title": "'every point of the snap lattice: (c) points keep the entered day with holdsTest, no other point moves'",
+   "place": "page",
+   "tools": "page",
+   "by": "static"
+  },
+  {
+   "line": 34,
+   "title": "'every (c) cell of the 1.5 mi goal at every experience level builds one week from the entered day with only the trial'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  },
+  {
+   "line": 42,
+   "title": "'every (c) cell: the name step sentence and the race date card'",
+   "place": "page",
+   "tools": "page",
+   "by": "ran"
+  }
+ ]
+}

@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { pinClock } from '../support/app.ts';
-import * as I from '../support/injury-overlays.ts';
+import * as I from '../support/injury-overlays-page.ts';
 import type { App } from '../support/app.ts';
 import type { Cfg, Day, DayKey, Injury, Item, Section } from '@ia/core';
 
