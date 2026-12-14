@@ -16,8 +16,8 @@ import { atInstant } from '../support/native-wizard.ts';
 import { resolveStartDate, rsRace } from '../../frontends/native/src/week-dates/week-dates.ts';
 import { FIGURE, along, ease, figureAt } from '../../frontends/native/src/wizard/generating-figure.ts';
 import {
-  type Draft, alignedStartCopy, getDayAdvisories, getMinTrainDays, getMinTrainDaysLabel, goalLabel, isoToday, nameView, nameWeeks, newDraft, startResolveCopy, startSummaryVal, swimEntryState,
-  PACE_IMPROVE, SWIM_GOAL_DIST, assessRunPaceCeiling, mileFieldHelp, paceCeilingSentence, progLenLine, wizardAlignment, wizardStartSummary, wizardTestPin,
+  type Draft, PACE_IMPROVE, SWIM_GOAL_DIST, alignedStartCopy, getDayAdvisories, getMinTrainDays, getMinTrainDaysLabel, goalLabel, isoToday, nameView, nameWeeks, newDraft, startResolveCopy, startSummaryVal, swimEntryState,
+  assessRunPaceCeiling, mileFieldHelp, paceCeilingSentence, progLenLine, wizardAlignment, wizardStartSummary, wizardTestPin,
 } from '../../frontends/native/src/wizard/wizard-readers.ts';
 import { fieldValue, keptText } from '../../frontends/native/src/wizard/number-field.ts';
 import {
@@ -28,7 +28,6 @@ import { GENERATING, LENGTH_WORDS, applyWizardStart, beginGenerate, finishGenera
 
 process.env['TZ'] = 'America/New_York';
 const NATIVE = join(REPO, 'frontends/native/src');
-const TODAY = join(REPO, 'frontends/app/src/app/screens/wizard');
 const read = (f: string): string => readFileSync(join(NATIVE, f), 'utf8');
 const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 
@@ -43,13 +42,6 @@ const cardioCards = (d: Draft, now: Date) => cardioDraw(memoryStore(), d, now).c
 const resolved = (d: Draft) => resolveStartDate(d.startDate, d.restDays, rsRace(d as never), NOW);
 
 describe('native wizard: today\'s own models, to the byte', () => {
-  for (const f of ['wizard-model.ts', 'cardio-goal-model.ts']) {
-    test(f + ' in frontends/native is frontends/app\'s, byte for byte', () => {
-      const today = readFileSync(join(TODAY, f));
-      assert.ok(today.length > 10000, 'today\'s file was read: ' + today.length + ' bytes');
-      assert.ok(today.equals(readFileSync(join(NATIVE, 'wizard', f))));
-    });
-  }
   test('the wizard\'s folder holds its models, its readers, its taps, its one writer, the figure and three screens', () => {
     assert.deepEqual(readdirSync(join(NATIVE, 'wizard')).sort(), ['Generating.tsx', 'Wizard.tsx', 'cardio-goal-model.ts', 'generating-figure.ts', 'number-field.ts', 'wizard-model.ts', 'wizard-readers.ts', 'wizard-screen.ts', 'wizard-writes.ts']);
   });
@@ -896,11 +888,11 @@ describe('native wizard: the cardio goals\' taps and repaints (the second sessio
     assert.equal(st.draft['_seedDismissed'], true);
   });
 
-  test('the readers\' two tables are the page\'s', () => {
+  test('the readers\' two tables, typed by hand: the swim goals\' distances and the seconds a level gains', () => {
+    // The test that held these beside the old page's own lines is tests/unit/native-wizard-page.test.ts, which goes
+    // with the old app (the walkers' freeze): the values stay here, and core's own table is still read.
     assert.deepEqual(SWIM_GOAL_DIST, { swim_500_time: 500, swim_100_time: 100 });
     assert.deepEqual(PACE_IMPROVE, { beginner: 3, intermediate: 3, advanced: 2 });
-    const page = readFileSync(join(REPO, 'frontends/app/src/legacy/src/js/wizard.ts'), 'utf8');
-    assert.ok(page.includes('const SWIM_GOAL_DIST: Record<string, any> = { swim_500_time: 500, swim_100_time: 100 };'));
     assert.ok(readFileSync(join(REPO, 'core/src/engine/nrc-race-bike-swim.ts'), 'utf8').includes('const PACE_IMPROVE: Record<string, number> = {beginner:3, intermediate:3, advanced:2};'));
   });
 

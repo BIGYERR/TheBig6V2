@@ -621,5 +621,33 @@
   "from": "    if (!p) return;",
   "to": "    if (p) return;",
   "what": "a not dropped"
+ },
+ {
+  "test": "tests/integration/native-live-bar.test.ts",
+  "file": "frontends/native/src/run-recorder/live-run.ts",
+  "from": "  return day && day.cardio ? runName(day) : '';",
+  "to": "  return day || day.cardio ? runName(day) : '';",
+  "what": "a both turned either"
+ },
+ {
+  "test": "tests/integration/native-profile.test.ts",
+  "file": "frontends/native/src/bugs/bugs-writes.ts",
+  "from": "  if (tab !== 'week') pickActive(store);",
+  "to": "  if (tab === 'week') pickActive(store);",
+  "what": "an equality turned round"
+ },
+ {
+  "test": "tests/integration/native-watch-import.test.ts",
+  "file": "frontends/native/src/watch-import/watch-writes.ts",
+  "from": "  if (!at || dayBeforeStart(prog as never, at.week, at.key)) return null;",
+  "to": "  if (!at || !dayBeforeStart(prog as never, at.week, at.key)) return null;",
+  "what": "a check turned round"
+ },
+ {
+  "test": "tests/integration/native-watch-setup.test.ts",
+  "file": "frontends/native/src/watch-import/watch-setup-model.ts",
+  "from": "  return health && !setUp(since, asked) && !hidden;",
+  "to": "  return health && !setUp(since, asked) || !hidden;",
+  "what": "a both turned either"
  }
 ]

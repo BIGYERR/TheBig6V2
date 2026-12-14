@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-run-recorder_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-run-recorder.test.ts`, `unit/native-shell.test.ts`, `unit/native-cardio-sheet.test.ts`, `unit/native-bugs-tab.test.ts`. Unbroken, they hold 149 tests and all pass.
+- The fast files, run on each break: `unit/native-run-recorder.test.ts`, `unit/native-shell.test.ts`, `unit/native-cardio-sheet.test.ts`, `unit/native-bugs-tab.test.ts`. Unbroken, they hold 137 tests and all pass.
 - The recorder has no sweep: it reads and writes no stored state.
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -136,7 +136,7 @@ Written by `node tests/measure/native-run-recorder_breaks.mjs` (read-only here; 
 | 127 | `gps.ts` | the app asks for a module of another name | **1** | 1 | unit/native-run-recorder 1 |
 | 128 | `gps.ts` | a build without the module still has a recorder | **1** | 1 | unit/native-run-recorder 1 |
 | 129 | `gps.ts` | a lookup that throws breaks the app | **1** | 1 | unit/native-run-recorder 1 |
-| 130 | `run-recorder-model.ts` | the model is no longer today's | **1** | 2 | unit/native-run-recorder 2 |
+| 130 | `run-recorder-model.ts` | the model is no longer today's | **1** | 1 | unit/native-run-recorder 1 |
 | 131 | `RunRecorder.tsx` | the first row draws This mile under Avg pace | **1** | 1 | unit/native-run-recorder 1 |
 | 132 | `RunRecorder.tsx` | the first row draws no Miles | **1** | 1 | unit/native-run-recorder 1 |
 | 133 | `RunRecorder.tsx` | the second row draws Steps under Climb | **1** | 1 | unit/native-run-recorder 1 |
@@ -243,30 +243,30 @@ Written by `node tests/measure/native-run-recorder_breaks.mjs` (read-only here; 
 | 234 | `Bugs.tsx` | the Bugs row is drawn with no recorder to open | **2** | 2 | unit/native-bugs-tab 1, unit/native-run-recorder 1 |
 | 235 | `Bugs.tsx` | the Bugs row stands above Engine | **2** | 2 | unit/native-bugs-tab 1, unit/native-run-recorder 1 |
 | 236 | `IAGps.swift` | a run stops when the phone locks | **1** | 1 | unit/native-run-recorder 1 |
-| 237 | `IAGps.swift` | iOS may pause the fixes by itself | **1** | 2 | unit/native-run-recorder 2 |
-| 238 | `IAGps.swift` | the fixes are coarse | **1** | 2 | unit/native-run-recorder 2 |
-| 239 | `IAGps.swift` | a fix every 10 m only | **1** | 2 | unit/native-run-recorder 2 |
-| 240 | `IAGps.swift` | location is asked for always | **1** | 2 | unit/native-run-recorder 2 |
+| 237 | `IAGps.swift` | iOS may pause the fixes by itself | **1** | 1 | unit/native-run-recorder 1 |
+| 238 | `IAGps.swift` | the fixes are coarse | **1** | 1 | unit/native-run-recorder 1 |
+| 239 | `IAGps.swift` | a fix every 10 m only | **1** | 1 | unit/native-run-recorder 1 |
+| 240 | `IAGps.swift` | location is asked for always | **1** | 1 | unit/native-run-recorder 1 |
 | 241 | `IAGps.swift` | a fix is not written to the run's file | **1** | 1 | unit/native-run-recorder 1 |
-| 242 | `IAGps.swift` | fixes are sent while the app is behind | **1** | 2 | unit/native-run-recorder 2 |
+| 242 | `IAGps.swift` | fixes are sent while the app is behind | **1** | 1 | unit/native-run-recorder 1 |
 | 243 | `IAGps.swift` | a step reading is written with no run | **1** | 1 | unit/native-run-recorder 1 |
-| 244 | `IAGps.swift` | the steps are counted from the phone's day | **1** | 2 | unit/native-run-recorder 2 |
-| 245 | `IAGps.swift` | the pause mark is written twice | **1** | 2 | unit/native-run-recorder 2 |
+| 244 | `IAGps.swift` | the steps are counted from the phone's day | **1** | 1 | unit/native-run-recorder 1 |
+| 245 | `IAGps.swift` | the pause mark is written twice | **1** | 1 | unit/native-run-recorder 1 |
 | 246 | `IAGps.swift` | the finish mark is not written | **1** | 1 | unit/native-run-recorder 1 |
 | 247 | `IAGps.swift` | the sensors run on after Finish | **1** | 1 | unit/native-run-recorder 1 |
 | 248 | `IAGps.swift` | the file stays open after Finish | **1** | 1 | unit/native-run-recorder 1 |
 | 249 | `IAGps.swift` | the blue pill stays after Finish | **1** | 1 | unit/native-run-recorder 1 |
-| 250 | `IAGps.swift` | a run is kept in another folder | **1** | 2 | unit/native-run-recorder 2 |
-| 251 | `IAGps.swift` | a run is kept in Documents | **1** | 2 | unit/native-run-recorder 2 |
-| 252 | `IAGps.swift` | a call can name any file | **1** | 2 | unit/native-run-recorder 2 |
-| 253 | `IAGps.swift` | a run id may hold a path | **1** | 2 | unit/native-run-recorder 2 |
+| 250 | `IAGps.swift` | a run is kept in another folder | **1** | 1 | unit/native-run-recorder 1 |
+| 251 | `IAGps.swift` | a run is kept in Documents | **1** | 1 | unit/native-run-recorder 1 |
+| 252 | `IAGps.swift` | a call can name any file | **1** | 1 | unit/native-run-recorder 1 |
+| 253 | `IAGps.swift` | a run id may hold a path | **1** | 1 | unit/native-run-recorder 1 |
 | 254 | `IAGps.swift` | the run recording can be deleted | **1** | 1 | unit/native-run-recorder 1 |
 | 255 | `IAGps.swift` | the lines run together in the file | **1** | 1 | unit/native-run-recorder 1 |
 | 256 | `IAGps.swift` | a refusal answers ok | **1** | 1 | unit/native-run-recorder 1 |
 | 257 | `IAGps.swift` | Finish answers with no id | **1** | 1 | unit/native-run-recorder 1 |
 | 258 | `IAGps.swift` | a read answers with no text | **1** | 1 | unit/native-run-recorder 1 |
-| 259 | `IAGps.swift` | a status names no run | **1** | 2 | unit/native-run-recorder 2 |
-| 260 | `IAGps.swift` | the run starts before permission is given | **1** | 2 | unit/native-run-recorder 2 |
+| 259 | `IAGps.swift` | a status names no run | **1** | 1 | unit/native-run-recorder 1 |
+| 260 | `IAGps.swift` | the run starts before permission is given | **1** | 1 | unit/native-run-recorder 1 |
 | 261 | `IAGps.swift` | a refused permission is not told | **1** | 1 | unit/native-run-recorder 1 |
 | 262 | `IAGps.swift` | the events go nowhere | **1** | 1 | unit/native-run-recorder 1 |
 | 263 | `IAGpsModule.swift` | a call runs off the main queue | **1** | 1 | unit/native-run-recorder 1 |

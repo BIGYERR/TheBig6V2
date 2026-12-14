@@ -6,9 +6,17 @@
 // Every expected value is typed by hand: the import's key as Allow leaves it on the day of the launch, the hide's
 // key as "1", and the counts the stand in for Health holds (six runs COROS saved, two another app did).
 //
-// Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
+// Every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch-page.ts';
+//
+// Frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the page stored and showed at every step is
+// in tests/snapshots/walks/integration-native-watch-setup.json, and this file runs the Expo app alone against it
+// (support/walk-tape.ts). It starts from both apps launched on one set of keys (support/native-deck-swap.ts both); the
+// page's half is support/native-run-day-page.ts with support/native-launch-page.ts, booted only under
+// UPDATE_WALKS=page, where every comparison is made live against the page as before and the record is written; from
+// the record each launch the page made is replayed where it fell. The day a walk picks from the page's own program is
+// the record's, and is read again on the beta's grid.
+process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import type { WatchRun } from '@ia/core';
@@ -20,11 +28,11 @@ import { allowWatch } from '../../frontends/native/src/watch-import/watch-read.t
 import { answerOf, checklist, inviteShows } from '../../frontends/native/src/watch-import/watch-setup-model.ts';
 import { WATCH_INVITE_KEY, WATCH_KEY, hideInvite, inviteHidden, readWatch } from '../../frontends/native/src/watch-import/watch-store.ts';
 import { watchBlock } from '../../frontends/native/src/watch-import/your-watch-model.ts';
-import { fixtures } from '../support/app.ts';
-import { both } from '../support/native-deck-swap-page.ts';
-import { Phone } from '../support/stored-state.ts';
+import { fixtures } from '../support/core-engine.ts';
+import { both } from '../support/native-deck-swap.ts';
+import { sameLaunch } from '../support/native-launch.ts';
+import { walkTape } from '../support/walk-tape.ts';
 
-process.env['TZ'] = 'America/New_York';
 const CREATED = '2026-08-29T09:00:00';
 /** The launch the phone is on, and the same instant as the beta's clock reads it. */
 const TODAY = '2026-09-09T09:00:00';
@@ -32,12 +40,15 @@ const NOW = new Date(2026, 8, 9, 9, 0, 0).getTime();
 /** The import's key as Allow leaves it on that day: connected, COROS read, nothing read yet. */
 const CONNECTED = '{"since":"2026-09-09","source":"COROS","last":null,"ids":[],"runs":[]}';
 
+const T = walkTape('integration/native-watch-setup');
+T.on('launch', (what: string) => sameLaunch(T, null, null, what));
+// The page's half: its test phones, only while the record is made.
+const PAGE = T.fromPage ? await import('../support/native-run-day-page.ts') : null;
+if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+
 /** A phone with The Half Manny on it, the beta's own store over its keys after the beta's own launch. */
 function phone(): StateStore {
-  const P = new Phone().launch(CREATED);
-  P.generate(fixtures.HALF_MANNY);
-  P.launch(TODAY);
-  return both(P).store;
+  return both(T, PAGE, PAGE ? PAGE.madeAt(fixtures.HALF_MANNY, CREATED, TODAY) : null).store;
 }
 
 const dump = (store: StateStore): Record<string, string> => Object.fromEntries(store.keys().sort().map((k) => [k, store.get(k)!]));

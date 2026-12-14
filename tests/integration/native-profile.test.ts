@@ -7,9 +7,17 @@
 // changed by the start but a pointer that leads to no program, removed as today's init removes it; and the toast's
 // words, the beta's ending "Flag it in Profile." where today's page keeps "Flag it in Bugs.".
 //
-// Imported first: every launch a phone makes here is a launch of the beta's seam too, held equal key for key
+// Every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
-import '../support/native-launch-page.ts';
+//
+// Frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the page stored and showed at every step is
+// in tests/snapshots/walks/integration-native-profile.json, and this file runs the Expo app alone against it
+// (support/walk-tape.ts). It starts from both apps launched on one set of keys (support/native-deck-swap.ts both); the
+// page's half is support/native-run-day-page.ts with support/native-launch-page.ts, booted only under
+// UPDATE_WALKS=page, where every comparison is made live against the page as before and the record is written; from
+// the record each launch the page made is replayed where it fell. The day a walk picks from the page's own program is
+// the record's, and is read again on the beta's grid.
+process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
@@ -17,13 +25,13 @@ import { firstScreen } from '../../frontends/native/src/bugs/bugs-writes.ts';
 import { refreshReport } from '../../frontends/native/src/program-list/list-screen.ts';
 import { archiveProgram } from '../../frontends/native/src/program-list/list-writes.ts';
 import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
-import { fixtures } from '../support/app.ts';
-import { both } from '../support/native-deck-swap-page.ts';
+import { fixtures } from '../support/core-engine.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { sqliteTestStore } from '../support/sqlite-kv.ts';
-import { Phone } from '../support/stored-state.ts';
+import { both } from '../support/native-deck-swap.ts';
+import { sameLaunch } from '../support/native-launch.ts';
+import { walkTape } from '../support/walk-tape.ts';
 
-process.env['TZ'] = 'America/New_York';
 const CREATED = '2026-08-29T09:00:00';
 const TODAY = '2026-09-09T09:00:00';
 const NOW = new Date(2026, 8, 9, 9, 0, 0).getTime();
@@ -34,12 +42,16 @@ function storeOf(keys: Record<string, string>): StateStore {
   for (const [k, v] of Object.entries(keys)) s.set(k, v);
   return s;
 }
+
+const T = walkTape('integration/native-profile');
+T.on('launch', (what: string) => sameLaunch(T, null, null, what));
+// The page's half: its test phones, only while the record is made.
+const PAGE = T.fromPage ? await import('../support/native-run-day-page.ts') : null;
+if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+
 /** A phone with one program on it, as the beta's own launch leaves its keys. */
 function keysOf(name: string): Record<string, string> {
-  const P = new Phone().launch(CREATED);
-  P.generate(PROGRAMS[name]!);
-  P.launch(TODAY);
-  return held(both(P).store);
+  return held(both(T, PAGE, PAGE ? PAGE.madeAt(PROGRAMS[name]!, CREATED, TODAY) : null).store);
 }
 const silent = { overlay: () => {}, freeze: () => {}, rebuild: () => {} };
 const STARTS: [string, boolean][] = [['a cold start', false], ['after a backup is loaded', true]];
@@ -84,16 +96,11 @@ describe('native Profile: the tab the app opens on (D298 item 4)', () => {
 
 describe('native Profile: a plan change that failed is flagged in Profile', () => {
   test('on the same keys today\'s launch says its own words once, and the beta\'s says Profile once', () => {
-    const P = new Phone().launch(CREATED);
-    P.generate(fixtures.HALF_MANNY);
-    P.launch(TODAY);
-    // An overlay the engine cannot build (tests/integration/stored-state.test.ts makes the same one).
-    const programs = JSON.parse(P.dump()['ia_programs']!);
-    programs[0].overlays = [{ id: 'ov_broken', type: 'injury', from: '2026-09-10', to: '2026-09-12', patch: { restDays: 7 }, note: '', created: 1 }];
-    P.damage('ia_programs', JSON.stringify(programs));
-    const pre = P.dump();
-    P.launch(TODAY);
-    assert.deepStrictEqual(P.toasts.filter((t) => /failed to apply/.test(t)), ['A plan change failed to apply. Flag it in Bugs.'], 'today\'s page keeps its words');
+    // An overlay the engine cannot build (tests/integration/stored-state.test.ts makes the same one), laid in the
+    // stored program of a phone of the page's, which then launches on it: the keys before that launch are the beta's.
+    const broken = PAGE ? PAGE.brokenOverlay(fixtures.HALF_MANNY, CREATED, TODAY) : null;
+    const pre = T.inputStore('the keys with an overlay the engine cannot build', () => broken!.pre);
+    T.same('today\'s page keeps its words', ['A plan change failed to apply. Flag it in Bugs.'], () => broken!.toasts.filter((t) => /failed to apply/.test(t)));
 
     const said: string[] = [], logged: unknown[] = [];
     const grid = liveProgram(storeOf(pre), NOW, refreshReport((t) => said.push(t), (...x) => logged.push(x[0])));

@@ -10,31 +10,17 @@
 //              popDismissText. What it would show is kept, whole.
 //
 // The frozen walks and the beta's side are in support/native-pop-ups.ts, which calls the functions at the foot of
-// this file through its PopUpsPage only under UPDATE_WALKS=page. A walk not yet frozen takes pops, seedBoth, sameView
-// and sameReminder from here and compares live, as before.
-import assert from 'node:assert/strict';
+// this file through its PopUpsPage only under UPDATE_WALKS=page. Every walk is frozen (slice 4), so the live
+// seedBoth, sameView, sameKeys and sameReminder that compared the two apps at once are gone. `pops` stays: the page
+// halves of the frozen walks (the change sheet's, the session sheet's, Random Workout's) read the pop-ups the page
+// raises with it while a record is made.
 import type { Cfg } from '@ia/core';
-import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { type PopOptions, type PopView, popView } from '../../frontends/app/src/app/screens/pop-up/pop-up-model.ts';
 import { callItLog } from '../../frontends/app/src/app/screens/deck/deck-model.ts';
-import { type PopCall, type PopSession, type Reminder, maybeShowReminder, popOf } from '../../frontends/native/src/pop-up/pop-ups.ts';
-import type { PopTally } from './native-pop-ups.ts';
 import { Phone, at, firstWeek } from './stored-state.ts';
 
 const J = JSON.stringify;
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-const held = (s: StateStore): Record<string, string> => Object.fromEntries(s.keys().filter((k) => k.startsWith('ia_')).sort().map((k) => [k, s.get(k)!]));
-
-/** The pinned sequence both apps draw from (the one support/stored-state.ts pins a launch to, from any seed). */
-export function lcg(seed: number): () => number {
-  let s = seed;
-  return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
-}
-/** Both apps set to the start of one sequence: the page's Math.random, and the draw handed to the beta. */
-export function seedBoth(P: Phone, seed: number): () => number {
-  P.ev(`Math.random=(function(){var s=${seed};return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296;};})();`);
-  return lcg(seed);
-}
 
 /** One pop-up the page raised, as the Angular PopUp would show it. */
 export interface Raised { tier: string; view: PopView }
@@ -56,42 +42,6 @@ export function pops(P: Phone): Raised[] {
   };
   P.ev('popFire=function(tier,opts){__fire(tier,opts);};');
   return list;
-}
-
-/** The beta's pop-up for a call, as plain data, beside the page's. */
-export function sameView(s: PopSession, call: PopCall, now: Date, random: () => number, page: Raised | undefined, what: string): PopView {
-  const view = plain(popOf(s, call, now, random));
-  assert.ok(page, what + ': the beta raises a ' + call.tier + ' pop-up and today\'s raises none');
-  assert.equal(call.tier, page.tier, what + ': the tier');
-  assert.deepStrictEqual(view, page.view, what + ': the pop-up, whole');
-  return view;
-}
-export function sameKeys(store: StateStore, P: Phone, what: string): void {
-  const beta = held(store), page = P.dump();
-  for (const k of new Set([...Object.keys(beta), ...Object.keys(page)])) assert.equal(beta[k], page[k], what + ': ' + k + ' differs');
-}
-
-const bump = (m: Record<string, number>, k: string): void => { m[k] = (m[k] || 0) + 1; };
-const LONG_GAP = 'More than a week off. Mark what happened, then ease back in. First sessions back at reduced effort. Never chase missed work.';
-
-/**
- * The reminder a launch raises, on both apps: the page's queued timers run (the launch's own, 600 ms), the beta asks
- * its own port, and the two raise the same pop-up or none. Returns the beta's reminder, with the page's.
- */
-export function sameReminder(P: Phone, s: PopSession, random: () => number, T: PopTally | null, what: string): { r: Reminder; page: Raised } | null {
-  const list = pops(P), n0 = list.length;
-  const now = new Date(P.ev('Date.now()') as number);
-  P.settle();
-  const r = maybeShowReminder(s, now, random);
-  const raised = list.slice(n0);
-  assert.equal(raised.length, r ? 1 : 0, what + ': today\'s raised ' + raised.length + ' pop-ups at the launch, the beta ' + (r ? 'a reminder' : 'none'));
-  if (r) {
-    const v = sameView(s, r.call, now, random, raised[0], what + ', the reminder');
-    if (T) { T.reminders++; if (v.msg === LONG_GAP) T.longGaps++; bump(T.tiers, 'reminder'); bump(T.lines, v.msg); }
-  }
-  sameKeys(s.store, P, what + ', after the reminder');
-  if (T) T.checks++;
-  return r ? { r, page: raised[0]! } : null;
 }
 
 // ── The page's half of the frozen walks (the walkers' freeze, MIGRATION.md section 6, decision 28) ───────────────────

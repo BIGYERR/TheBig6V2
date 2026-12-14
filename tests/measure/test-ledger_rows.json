@@ -594,16 +594,16 @@
   "note": "Frozen at the walkers' freeze, slice 2: every training day the page drew at every launch is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-deck-page.ts."
  },
  "tests/integration/native-live-bar.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 4: the launches the page made and the keys both apps started from are in tests/snapshots/walks/, and the file runs the Expo app alone against them; the run's day it picks from the page's program is the record's, read again on the beta's grid. Its page half is tests/support/native-run-day-page.ts (the test phones it is made on; it starts from both apps launched on one set of keys, support/native-deck-swap.ts both)."
  },
  "tests/integration/native-pop-ups.test.ts": {
   "plan": "FROZEN",
   "note": "Frozen at the walkers' freeze, slice 2: every launch, reminder, answer and day marked, with the pop-up the page raised and the keys it stored is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-pop-ups-page.ts."
  },
  "tests/integration/native-profile.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 4: the launches the page made, the keys both apps started from, and the keys a launch with an overlay the engine cannot build started from are in tests/snapshots/walks/, and the file runs the Expo app alone against them. That the old page keeps its own words for that overlay (\"Flag it in Bugs.\") is asserted against the page while the record is made. Its page half is tests/support/native-run-day-page.ts (the test phones it is made on; it starts from both apps launched on one set of keys, support/native-deck-swap.ts both)."
  },
  "tests/integration/native-program-list.test.ts": {
   "plan": "FROZEN",
@@ -618,8 +618,8 @@
   "note": "Frozen at the walkers' freeze, slice 3: every draw and every tap the page made on Random Workout, with what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its page half is tests/support/native-random-workout-page.ts."
  },
  "tests/integration/native-recording-screen.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 4: the launches the page made and the keys both apps started from are in tests/snapshots/walks/, and the file runs the Expo app alone against them; the run's day it picks from the page's program is the record's, read again on the beta's grid. Its page half is tests/support/native-run-day-page.ts (the test phones it is made on; it starts from both apps launched on one set of keys, support/native-deck-swap.ts both)."
  },
  "tests/integration/native-rest-sheet.test.ts": {
   "plan": "FROZEN",
@@ -638,16 +638,16 @@
   "note": "Frozen at the walkers' freeze: every step the page drove and showed is in tests/snapshots/walks/, and the file runs the Expo app alone against it. The 25 tests of the stored-state file keep their names here: each replays the launches the page made in it (the keys before each launch, held whole)."
  },
  "tests/integration/native-watch-import.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 4: the launches the page made and the keys both apps started from are in tests/snapshots/walks/, and the file runs the Expo app alone against them; the day and date it picks from the page's program are the record's, read again on the beta's grid. Its page half is tests/support/native-run-day-page.ts (the test phones it is made on; it starts from both apps launched on one set of keys, support/native-deck-swap.ts both)."
  },
  "tests/integration/native-watch-setup.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 4: the launches the page made and the keys both apps started from are in tests/snapshots/walks/, and the file runs the Expo app alone against them. Its page half is tests/support/native-run-day-page.ts (the test phones it is made on; it starts from both apps launched on one set of keys, support/native-deck-swap.ts both)."
  },
  "tests/integration/native-wizard.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 4: every tap the page made on the wizard and Generate, with the step, the draft, the bar, the markup, the lines repainted in place, the store, the program in hand and This Week after it, is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is keyed by its zone, which the file pins first. Its page half is tests/support/native-wizard-page.ts."
  },
  "tests/integration/night-mode.test.ts": {
   "plan": "REPLACE",
@@ -1112,8 +1112,8 @@
   "note": "Frozen at the walkers' freeze: every step the page drove and showed is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is rolled and compressed. The 3 tests of the stored-state sweep keep their names here: each replays its launches, in the zone each was made in."
  },
  "tests/sweeps/native-wizard.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "A walk: it boots the old page and holds the Expo app equal to it at every step."
+  "plan": "FROZEN",
+  "note": "Frozen at the walkers' freeze, slice 4: every tap the page made on the wizard and Generate, wide, with what it stored, drew and said after it is in tests/snapshots/walks/, and the file runs the Expo app alone against it. Its record is rolled and compressed, and keyed by its zone, which the file pins first. Its page half is tests/support/native-wizard-page.ts."
  },
  "tests/sweeps/pace-clock.test.ts": {
   "plan": "RE-POINTED",
@@ -1470,8 +1470,8 @@
   "plan": "EXPO OWN"
  },
  "tests/unit/native-wizard.test.ts": {
-  "plan": "EXPO ON PAGE",
-  "note": "Not split yet: it imports the wizard walk's helper (tests/support/native-wizard.ts), which still holds the page's half. It is split when the wizard's walk is frozen (the freeze's last slice); two of its tests name the old app's files."
+  "plan": "EXPO OWN",
+  "note": "Split at the walkers' freeze, slice 4: its tests that read the old app's files (2 as declared) moved, whole, to unit/native-wizard-page.test.ts; the readers' two tables they held beside the page's lines are typed by hand here in a test of their own. What is left reads the Expo app alone."
  },
  "tests/unit/night-mode.test.ts": {
   "plan": "REPLACE",
@@ -1880,5 +1880,9 @@
  "tests/integration/native-bugs-tab-page.test.ts": {
   "plan": "RETIRE",
   "note": "The two tests of integration/native-bugs-tab.test.ts that are of today's page itself (D348 and D297 on today's page: a file the Expo app saves, shown to the old page), moved here whole at the walkers' freeze, slice 3. They hold the page to values typed by hand from the rulings, so they have no record to run against. With the old app gone there is no page to show a file to."
+ },
+ "tests/unit/native-wizard-page.test.ts": {
+  "plan": "RETIRE",
+  "note": "The tests of unit/native-wizard.test.ts that hold an Expo file, or a table of the Expo app's readers, equal to the old app's own. With the old app gone there is nothing to hold them equal to: the Expo copy is the only one from then on."
  }
 }

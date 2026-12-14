@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-live-bar_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-live-bar.test.ts`, `integration/native-live-bar.test.ts`, `unit/native-recording-screen.test.ts`, `unit/native-run-recorder.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 206 tests and all pass.
+- The fast files, run on each break: `unit/native-live-bar.test.ts`, `integration/native-live-bar.test.ts`, `unit/native-recording-screen.test.ts`, `unit/native-run-recorder.test.ts`, `unit/native-shell.test.ts`. Unbroken, they hold 201 tests and all pass.
 - The bar has no sweep: it stores nothing, and the run's own writes are the recording screen's (tests/measure/native-recording-screen_breaks.md).
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -38,7 +38,7 @@ Written by `node tests/measure/native-live-bar_breaks.mjs` (read-only here; each
 | 29 | `live-run.ts` | a finished run is going | **1** | 2 | unit/native-live-bar 2 |
 | 30 | `live-run.ts` | a run before Start is going | **1** | 1 | unit/native-live-bar 1 |
 | 31 | `live-run.ts` | the bar shows for no paused run | **1** | 5 | unit/native-live-bar 5 |
-| 32 | `live-run.ts` | the bar shows for no recording run | **2** | 11 | unit/native-live-bar 10, integration/native-live-bar 1 |
+| 32 | `live-run.ts` | the bar shows for no recording run | **2** | 11 | integration/native-live-bar 1, unit/native-live-bar 10 |
 | 33 | `live-run.ts` | the bar shows for a finished run | **1** | 2 | unit/native-live-bar 2 |
 | 34 | `live-run.ts` | the bar shows before Start | **1** | 2 | unit/native-live-bar 2 |
 | 35 | `live-run.ts` | a recording run reads as paused | **2** | 8 | integration/native-live-bar 1, unit/native-live-bar 7 |

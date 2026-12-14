@@ -9,6 +9,7 @@
 // read and remove answer), never the screen's code.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { type NativeGps, gpsOver } from '../../frontends/native/src/run-recorder/gps-bridge.ts';
@@ -22,6 +23,7 @@ import { REPO } from '../support/core-engine.ts';
 process.env['TZ'] = 'America/New_York';
 const NATIVE = join(REPO, 'frontends', 'native');
 const read = (...p: string[]): string => readFileSync(join(NATIVE, ...p), 'utf8');
+const require = createRequire(import.meta.url);
 
 const DEG_LAT_M = 111195.0797;
 /** 2026-10-26 11:30 UTC, which is 7:30 in the morning in New York. */
@@ -675,5 +677,105 @@ describe('native run recorder: the Bugs tab\'s row', () => {
     assert.ok(app.includes('{bench && GPS && <RunRecorder palette={p} gps={GPS} onClose={() => setBench(false)} />}'));
     assert.ok(app.indexOf('testID="tab-bar"') < app.indexOf('{bench && GPS && <RunRecorder'), 'drawn after the tab bar, so over it');
     assert.ok(existsSync(join(NATIVE, 'src', 'run-recorder', 'gps.ts')));
+  });
+});
+
+// ── Typed by hand: the rules tests/unit/native-run-recorder-page.test.ts holds only beside today's files ──────────────
+// That file goes with the old app (the walkers' freeze, slice 4: its tests read today's app, so its rules would go with
+// it). The beta's own side of each is typed here from the rulings (D272 P-RECORDRUN, D293, D296), so the rules stay
+// held once the old app is gone: the Swift recorder's own lines, the module's calls, what the app asks of iOS, the
+// screen's parts, Record run's door and the Bugs tab's row.
+describe('native run recorder: its own rules, typed by hand', () => {
+  const swift = read('modules', 'ia-gps', 'ios', 'IAGps.swift'), mod = read('modules', 'ia-gps', 'ios', 'IAGpsModule.swift');
+
+  test('the Swift records in the background, every fix at its best, and asks only while the app is in use', () => {
+    for (const line of ['        m.allowsBackgroundLocationUpdates = true\n', '        m.pausesLocationUpdatesAutomatically = false\n', '        m.desiredAccuracy = kCLLocationAccuracyBest\n',
+      '        m.distanceFilter = kCLDistanceFilterNone\n', '        case .notDetermined:\n            m.requestWhenInUseAuthorization()\n']) assert.ok(swift.includes(line), 'the Swift holds: ' + line.trim());
+    assert.ok(!swift.includes('requestAlwaysAuthorization'), 'location is never asked for always');
+    // A refusal is told, and the start waits on it; a fix is written to the run's file while one records, and sent while the app is in front.
+    assert.ok(swift.includes('            wantsStart = false\n            send(["type": "auth", "status": "denied"])'));
+    assert.ok(swift.includes('            if runId != nil { write(fix) }\n'));
+    assert.ok(swift.includes('            if active { send(["type": "fix", "fix": fix, "recorded": runId != nil]) }'));
+    assert.ok(swift.includes('        guard runId != nil else { return }\n        write(line)'), 'a step reading is written only while a run records');
+    assert.ok(swift.includes('pedometer.startUpdates(from: start)'), 'the steps are counted from the run\'s start');
+    assert.ok(swift.includes('        if runId != nil && !paused {'), 'the pause mark is written once');
+    assert.ok(swift.includes('        emit(event)\n'), 'the events go to the module');
+  });
+
+  test('Finish writes its mark, stops the sensors, closes the file and lets the blue pill go, then answers with the run\'s id', () => {
+    assert.ok(swift.includes('        writeMark("finish")\n        stopMotion()\n        closeFile()\n'));
+    assert.ok(swift.includes('        manager?.allowsBackgroundLocationUpdates = false\n'));
+    assert.ok(swift.includes('        return ["ok": true, "id": id]'));
+  });
+
+  test('a run is kept in the app\'s own folder, one line a fix, and a call names only a run\'s file', () => {
+    assert.ok(swift.includes('FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]'));
+    assert.ok(swift.includes('let dir = base.appendingPathComponent("ia-gps", isDirectory: true)'));
+    assert.ok(swift.includes('        data.append(0x0a)\n'));
+    assert.ok(swift.includes('        guard id.hasPrefix("run-"),\n              id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" }) else { return nil }\n'));
+    assert.ok(swift.includes('guard let url = runFile(id), url.deletingPathExtension().lastPathComponent != runId else {'), 'the run recording cannot be deleted');
+  });
+
+  test('each answer says what it is: a refusal is not ok, a read hands back its text, a status names its run', () => {
+    assert.ok(swift.includes('["ok": false, "why": message]'));
+    assert.ok(swift.includes('        return ["ok": true, "text": text]'));
+    assert.ok(swift.includes('let state: [String: Any] = ["recording": runId != nil, "paused": paused, "id": runId ?? NSNull()]'));
+  });
+
+  test('the module names the eleven calls, each on the main queue, and the one event', () => {
+    assert.match(mod, /public class IAGpsModule: Module \{/);
+    assert.match(mod, /Name\("IAGps"\)/);
+    assert.match(mod, /Events\("onGps"\)/);
+    assert.match(mod, /self\?\.sendEvent\("onGps", event\)/);
+    const named = [...mod.matchAll(/AsyncFunction\("(\w+)"\) \{ \(([^)]*)\) -> (.+?) in\n\s+self\.gps\.(\w+)\((\w*)\)\n\s+\}\.runOnQueue\(\.main\)/g)]
+      .map((m) => [m[1], m[4], m[2] === 'id: String' && m[5] === 'id' ? 'id' : m[2] === '' && m[5] === '' ? '' : '?', m[3]]);
+    assert.deepStrictEqual(named, [
+      ['listen', 'listen', '', 'Void'], ['warm', 'warm', '', 'Void'], ['cool', 'cool', '', 'Void'], ['start', 'start', '', 'Void'], ['pause', 'pause', '', 'Void'],
+      ['resume', 'resume', '', 'Void'], ['finish', 'finish', '', '[String: Any]'], ['status', 'status', '', '[String: Any]'], ['list', 'list', '', '[[String: Any]]'],
+      ['read', 'read', 'id', '[String: Any]'], ['remove', 'remove', 'id', '[String: Any]'],
+    ]);
+    assert.equal(mod.match(/AsyncFunction\(/g)?.length, 11);
+    assert.equal(mod.match(/\.runOnQueue\(\.main\)/g)?.length, 11);
+    assert.equal(mod.replace(/AsyncFunction\(/g, '').includes('Function('), false, 'no call runs off the main queue');
+  });
+
+  test('the app asks iOS in its own words, with the location background mode and nothing that signing holds', () => {
+    const config = (require(join(NATIVE, 'app.config.js')) as () => { ios: { infoPlist: Record<string, unknown>; entitlements?: unknown } })();
+    assert.deepStrictEqual(config.ios.infoPlist, {
+      NSLocationWhenInUseUsageDescription: 'The Asylum records your route while you run. It stays on this phone.',
+      NSMotionUsageDescription: 'The Asylum counts your steps and your climb while you record a run. It stays on this phone.',
+      UIBackgroundModes: ['location'],
+    });
+    assert.equal(config.ios.entitlements, undefined, 'no entitlement of the recorder\'s: the config sets none itself');
+  });
+
+  test('the screen draws its parts in order, the second row of figures among them', () => {
+    const rec = read('src', 'run-recorder', 'RunRecorder.tsx');
+    const order = ['testID="rec-header"', 'testID="rec-back"', '‹ Back', 'testID="rec-over"', 'testID="rec-title"', 'testID="rec-scroll"', '<Note id="rec-gps"', 'testID="rec-time"',
+      'big.map(', '        <View style={s.figures}>\n          {small.map(([label, value]) => (', '<Seg id="rec-buttons">', '<Note id="rec-message"', '<Row id="rec-splits" label={W.splits}', '<Row id="rec-past" label={W.past}'];
+    const at = order.map((o) => rec.indexOf(o));
+    at.forEach((i, n) => assert.ok(i > 0, 'the screen draws ' + order[n]));
+    assert.deepStrictEqual([...at].sort((a, b) => a - b), at, 'in order');
+  });
+
+  test('Record run is offered only where the build holds the recorder, and its door is the one that asks and keeps the day', () => {
+    const week = read('src', 'this-week', 'ThisWeek.tsx'), app = read('src', 'App.tsx');
+    assert.ok(app.includes('onRecord={GPS ? (rec, from) => recordDoor(phoneStore, GPS!, { prog: rec.prog.id, week: rec.week, key: rec.key }, () => setRecord({ rec, from }), say) : null}'));
+    assert.ok(week.includes('const screen = prog ? drawWeek(store, prog, now, { shown: shownNow, picked: picks.current.get(shownNow) ?? null }, !!onRecord) : null;'));
+    assert.ok(week.includes('  onRecord: ((rec: RecordFrom, from: DeckFrom | null) => void) | null;'));
+  });
+
+  test('the run it records carries its day, its words, its workout, its own hand log, the program in hand and the day\'s cardio', () => {
+    const week = read('src', 'this-week', 'ThisWeek.tsx');
+    assert.ok(week.includes("  const record = (week: number, key: string, head: CardioOnly, from: DeckFrom | null): void => {\n    if (!prog || !onRecord) return;\n"));
+    assert.ok(week.includes('    const day = weeks && weeks[week] ? weeks[week]![key] : null;\n'
+      + '    onRecord({ week, key, over: head.over, title: head.title, workout: recordWorkout(day), handLog: () => openSheet(week, key, head), prog: prog as unknown as DeckProgram, cardio: (day && day.cardio) || null }, from);'));
+  });
+
+  test('the Bugs tab\'s row: its name, its note and Open, after Engine and before the build\'s label', () => {
+    const bugs = read('src', 'bugs', 'Bugs.tsx'), rec = read('src', 'run-recorder', 'RunRecorder.tsx');
+    assert.ok(rec.includes('    <Row id="recorder-row" label={RECORDER_COPY.row} palette={p}>\n      <Note palette={p}>{RECORDER_COPY.rowNote}</Note>\n      <Seg>\n        <Opt id="recorder-open" label="Open" palette={p} onPress={onOpen} />'));
+    const at = ['<EngineCheck palette={p} state={engine} />', '{onRecorder && <RecorderRow palette={p} onOpen={onRecorder} />}', '<Text testID="bug-version"'].map((o) => bugs.indexOf(o));
+    assert.ok(at[0]! > 0 && at[0]! < at[1]! && at[1]! < at[2]!);
   });
 });
