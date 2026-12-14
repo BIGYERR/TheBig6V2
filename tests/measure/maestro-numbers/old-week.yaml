@@ -1,0 +1,8 @@
+# The old app (its web build in Safari) on This Week as it opens, for the numbers check.
+appId: com.apple.mobilesafari
+---
+- openLink: http://localhost:4410/__seed
+- extendedWaitUntil:
+    visible: "Pick a day"
+    timeout: 20000
+- waitForAnimationToEnd

@@ -1,0 +1,8 @@
+# One swipe down the screen in front, between two reads of the numbers check.
+appId: com.apple.mobilesafari
+---
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
+    duration: 700
+- waitForAnimationToEnd

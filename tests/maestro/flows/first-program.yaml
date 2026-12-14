@@ -1,0 +1,78 @@
+# start: empty
+# First program (MIGRATION.md section 3.3, journey 1): the wizard to a built program on This Week. An empty phone
+# opens on Programs, builds a strength program with a run add-on, two rest days and its own name, and lands on This
+# Week with the program's first week, then finds it on Programs. Nothing here names a date: the program starts on
+# the day the wizard resolves, whatever day the flow runs.
+appId: com.bigyerr.ironasylum
+---
+- launchApp
+- assertVisible: "No programs yet.*"
+- tapOn:
+    id: build-new
+# 1/6, the goal: Strength / Physique.
+- assertVisible: "What are you training for?"
+- tapOn: "Strength / Physique.*"
+- tapOn:
+    id: wizard-next
+# 2/6, about you: intermediate, 18-35, lbs, as the wizard picks them.
+- assertVisible: "About you"
+- scrollUntilVisible:
+    element:
+      id: wizard-next
+- tapOn:
+    id: wizard-next
+# 3/6, equipment.
+- assertVisible: "Your equipment"
+- tapOn:
+    id: wizard-equipment-commercial
+- scrollUntilVisible:
+    element:
+      id: wizard-next
+- tapOn:
+    id: wizard-next
+# 4/6, lifting focus, with running added.
+- assertVisible: "Lifting focus"
+- tapOn:
+    id: wizard-focus-strength
+- tapOn:
+    id: wizard-add-run
+- scrollUntilVisible:
+    element:
+      id: wizard-next
+- tapOn:
+    id: wizard-next
+# 5/6, rest days: Sunday and Wednesday.
+- assertVisible: "Rest days"
+- tapOn:
+    id: wizard-day-sun
+- tapOn:
+    id: wizard-day-wed
+- assertVisible: ".*5 training days selected"
+- tapOn:
+    id: wizard-next
+# 6/6, the name, and the summary of what was picked.
+- assertVisible: "Name your program"
+- runFlow:
+    file: ../subflows/type.yaml
+    env:
+      FIELD: wizard-name
+      TEXT: "Maestro Block"
+- hideKeyboard
+- assertVisible: "Commercial Gym"
+- assertVisible: "Su · We"
+- scrollUntilVisible:
+    element:
+      id: wizard-next
+- tapOn:
+    id: wizard-next
+# The build, then This Week.
+- extendedWaitUntil:
+    visible:
+      id: week-header
+    timeout: 20000
+- assertVisible: "Maestro Block.*"
+- assertVisible: "Week 1.*"
+# The program is on Programs, and active.
+- tapOn:
+    id: tab-home
+- assertVisible: "Maestro Block.*"

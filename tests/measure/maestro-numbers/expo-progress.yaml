@@ -1,0 +1,11 @@
+# The Expo app's Progress, for the numbers check.
+appId: com.bigyerr.ironasylum
+---
+- runFlow: ../../maestro/subflows/settle.yaml
+- tapOn:
+    id: tab-progress
+- extendedWaitUntil:
+    visible:
+      id: progress
+    timeout: 5000
+- waitForAnimationToEnd

@@ -2,13 +2,13 @@
 
 Written by `node tests/measure/test-ledger_write.mjs` from `tests/measure/test-ledger_rows.json` (the decisions) and the tree (the counts, and what each file reaches). MIGRATION.md section 6, decision 24. Counts are static: a test or an assertion inside a loop counts once.
 
-316 test files, 3860 tests, 14075 assertions.
+318 test files, 3871 tests, 14111 assertions.
 
 ## The plans
 
 | Plan | Files | Tests | Assertions | What it means |
 |---|---|---|---|---|
-| KEEP | 24 | 265 | 814 | Reaches nothing of the old app. Untouched, and it stays. |
+| KEEP | 26 | 276 | 850 | Reaches nothing of the old app. Untouched, and it stays. |
 | RE-POINTED | 41 | 515 | 1626 | Booted the old page to reach the engine or core's state files. Now runs them from core alone (tests/support/core-engine.ts, or core's files imported), the same tests. It stays. |
 | SPLIT | 18 | 272 | 1005 | Held the engine's or the stored state's tests and the page's together. Those now run from core alone and stay; the page's moved, whole, to the file `by` names, which has its own row. |
 | CARRIED | 32 | 211 | 696 | New in the test ledger's session: the assertions of a test under frontends/app/test, carried onto the Expo app's copy of the same code (or onto a repo tool). It stays. |
@@ -20,7 +20,7 @@ Written by `node tests/measure/test-ledger_write.mjs` from `tests/measure/test-l
 | OPEN | 2 | 10 | 47 | May NOT be removed yet. The note says what has to happen first: the delete step's own decision for a tool's test. The stored state's golden walks left this plan at the walkers' freeze, their every launch recorded. |
 | EXPO ON PAGE | 1 | 38 | 77 | The Expo app's own test, still standing on the old app: a walk that asks the page at every tap, or a test that reads the old app's files. May NOT be removed, and the old page's boot may not go, until it is frozen (the walkers' freeze, its own session). |
 
-Stays, with nothing of the old app in reach: 175 files, 2545 tests, 9530 assertions. Goes with the old app, each with a stand-in or a reason: 138 files, 1267 tests, 4421 assertions. Held, not to be removed yet: 3 files, 48 tests, 124 assertions.
+Stays, with nothing of the old app in reach: 177 files, 2556 tests, 9566 assertions. Goes with the old app, each with a stand-in or a reason: 138 files, 1267 tests, 4421 assertions. Held, not to be removed yet: 3 files, 48 tests, 124 assertions.
 
 ## What the delete step may remove, and what it may not
 
@@ -270,11 +270,11 @@ Stays, with nothing of the old app in reach: 175 files, 2545 tests, 9530 asserti
 | `unit/deck-model.test.ts` | 4 | 8 | CARRIED | `app:unit/deck.test.ts` | Carries 4 of the 10 tests. 6 tests of the Angular deck's template text were not carried: they go with that screen, and the Expo deck's drawing is held by unit/native-deck.test.ts. |
 | `unit/design-tokens.test.ts` | 4 | 10 | KEEP |  |  |
 | `unit/dot-chart-model.test.ts` | 4 | 13 | CARRIED | `app:unit/dot-chart.test.ts` | Carries all 4 tests. |
-| `unit/e2e-collage.test.ts` | 38 | 101 | KEEP |  | Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays. |
-| `unit/e2e-flow.test.ts` | 10 | 29 | KEEP |  | Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays. |
-| `unit/e2e-images.test.ts` | 7 | 9 | KEEP |  | Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays. |
-| `unit/e2e-parity.test.ts` | 6 | 12 | KEEP |  | Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays. |
-| `unit/e2e-report.test.ts` | 13 | 32 | KEEP |  | Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays. |
+| `unit/e2e-collage.test.ts` | 38 | 101 | KEEP |  | Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then. |
+| `unit/e2e-flow.test.ts` | 10 | 29 | KEEP |  | Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then. |
+| `unit/e2e-images.test.ts` | 7 | 9 | KEEP |  | Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then. |
+| `unit/e2e-parity.test.ts` | 6 | 12 | KEEP |  | Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then. |
+| `unit/e2e-report.test.ts` | 13 | 32 | KEEP |  | Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then. |
 | `unit/engine-check.test.ts` | 14 | 46 | KEEP |  | Tests core's engine check. Read REPO from support/app.ts; now from support/core-engine.ts. |
 | `unit/exercise-bench.test.ts` | 5 | 11 | RE-POINTED |  | Was two functions lifted out of the page (appFunction); now lifted out of the engine from core (coreFunction). Same tests, same count. |
 | `unit/fit-file.test.ts` | 4 | 4 | KEEP |  |  |
@@ -282,6 +282,8 @@ Stays, with nothing of the old app in reach: 175 files, 2545 tests, 9530 asserti
 | `unit/gps-recording.test.ts` | 38 | 89 | KEEP |  |  |
 | `unit/landing.test.ts` | 12 | 44 | KEEP |  |  |
 | `unit/ledger-model.test.ts` | 7 | 24 | CARRIED | `app:unit/ledger.test.ts` | Carries all 7 tests. |
+| `unit/maestro-flows.test.ts` | 5 | 26 | KEEP |  | The Maestro flows' own code: the seed every seeded flow starts from (built on the Expo app's wizard writer, no page) and the line each flow names its start on. |
+| `unit/maestro-numbers.test.ts` | 6 | 10 | KEEP |  | The numbers check's reader and comparer (tests/measure/maestro-numbers_texts.mjs), on trees typed by hand; no page. The check itself reads the old app's web build, so the delete step decides whether the reader stays. |
 | `unit/mile-nudge-model.test.ts` | 14 | 26 | CARRIED | `app:unit/mile-nudge.test.ts` | Carries 14 of the 16 tests. 2 tests of the Angular screens' wiring text were not carried: they go with those screens, and the Expo nudge's wiring is held by unit/native-rest-sheet.test.ts. |
 | `unit/mile-sheet-model.test.ts` | 5 | 9 | CARRIED | `app:unit/mile-sheet.test.ts` | Carries all 5 tests. |
 | `unit/native-backup-import.test.ts` | 8 | 22 | EXPO OWN |  |  |

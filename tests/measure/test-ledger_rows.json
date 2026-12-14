@@ -1318,23 +1318,23 @@
  },
  "tests/unit/e2e-collage.test.ts": {
   "plan": "KEEP",
-  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+  "note": "Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then."
  },
  "tests/unit/e2e-flow.test.ts": {
   "plan": "KEEP",
-  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+  "note": "Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then."
  },
  "tests/unit/e2e-images.test.ts": {
   "plan": "KEEP",
-  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+  "note": "Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then."
  },
  "tests/unit/e2e-parity.test.ts": {
   "plan": "KEEP",
-  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+  "note": "Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then."
  },
  "tests/unit/e2e-report.test.ts": {
   "plan": "KEEP",
-  "note": "Tests the Docker e2e's own code. The app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5); the Maestro session decides what of the e2e code, and so of this file, stays."
+  "note": "Tests the Docker e2e's own code. Decided in the Maestro session (2026-12-13): the e2e's code stays for the website's and the admin's journeys; the app's journeys and the parity collage go at the delete step (MIGRATION.md phase 5), the Maestro flows (tests/maestro) and the numbers check standing in for them, and what of this file goes with them is read then."
  },
  "tests/unit/engine-check.test.ts": {
   "plan": "KEEP",
@@ -1366,6 +1366,14 @@
    "frontends/app/test/unit/ledger.test.ts"
   ],
   "note": "Carries all 7 tests."
+ },
+ "tests/unit/maestro-flows.test.ts": {
+  "plan": "KEEP",
+  "note": "The Maestro flows' own code: the seed every seeded flow starts from (built on the Expo app's wizard writer, no page) and the line each flow names its start on."
+ },
+ "tests/unit/maestro-numbers.test.ts": {
+  "plan": "KEEP",
+  "note": "The numbers check's reader and comparer (tests/measure/maestro-numbers_texts.mjs), on trees typed by hand; no page. The check itself reads the old app's web build, so the delete step decides whether the reader stays."
  },
  "tests/unit/mile-nudge-model.test.ts": {
   "plan": "CARRIED",
