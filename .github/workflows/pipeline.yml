@@ -253,6 +253,9 @@ jobs:
           name: native-expo-run-log
           path: temp/
           retention-days: 30
+          # Maestro keeps each flow's screenshots and commands under a hidden .maestro folder, which the upload skips
+          # unless told (pipeline run 49206564295: lift-day failed a step and its pictures were not in the artifact).
+          include-hidden-files: true
 
   pages:
     name: Pages (dist-github-pages)
