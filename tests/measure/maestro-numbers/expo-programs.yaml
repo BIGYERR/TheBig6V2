@@ -1,0 +1,7 @@
+# The Expo app's Programs, for the numbers check.
+appId: com.bigyerr.ironasylum
+---
+- runFlow: ../../maestro/subflows/settle.yaml
+- tapOn:
+    id: tab-home
+- waitForAnimationToEnd

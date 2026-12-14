@@ -888,7 +888,7 @@ delete step cannot come before decision 24's and decision 23's sessions anyway. 
 delete step; the migration's building is finished.**
 
 **Before anything is deleted (the test ledger's session, 2026-12-12):** the walks are frozen (section 6, decision 28)
-and the Maestro flows are built (decision 23). The OPEN rows of the ledger were split on 2026-12-12 (the OPEN split,
+and the Maestro flows are built (decision 23; both done 2026-12-13). The OPEN rows of the ledger were split on 2026-12-12 (the OPEN split,
 decision 24): the 4 that are left wait for the freeze (the stored state's golden walks) or for the step itself (two
 tools' tests). The ledger's head (`tests/measure/rn-migration_test-ledger.md`) lists what the step may and may not
 remove.
@@ -1256,6 +1256,15 @@ Each with the session's pick first.
     journeys and the parity collage go only after them. The swipe back (decision 21) and the rest timer (decision
     19) are not in them. Pick was the walkers alone: they already hold every screen and key equal. Against: nothing
     would drive the real app end to end on the simulator.
+    **Built 2026-12-13 (`chat/maestro-flows`, no build).** The four flows are `tests/maestro/flows/*.yaml`, run by
+    `tests/maestro/run.mjs` on an empty store or on the seed (`tests/maestro/seed.ts`, HALF_MANNY's choices with no
+    race date, written through the Expo app's wizard writer), and in CI's Expo job on the simulator build it makes.
+    Each went red on its own break and a control stayed green (`tests/measure/maestro-flows_breaks.md`). Where they
+    depart from section 3.3: the run day reads its pace on This Week, since Progress draws no pace for one run; life
+    happens skips a deck card and puts it back, since This Week's Skip pill in the Expo app is drawn and inert. The
+    numbers check read the old app in the simulator's Safari, through the same Maestro reader, instead of the page in
+    the harness: one instrument on both sides. No number differs on any of five screens
+    (`tests/measure/maestro-numbers.md`); the board is https://claude.ai/artifact/EPHca27SWCg3UTPUoAze3M.
 24. **When the ledger's tests are re-pointed at core.** **Answered 2026-12-01: its own session, after the cutover's
     seven days on his phone and before the delete step** ("Concur with you"), on the cutover's gap list (finding 2:
     44 REPLACE and 41 RE-POINT rows of `tests/measure/rn-migration_test-ledger.md` name no replacement). That session

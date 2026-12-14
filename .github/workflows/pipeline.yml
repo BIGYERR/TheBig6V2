@@ -206,7 +206,7 @@ jobs:
     name: native (Expo)
     if: github.event_name != 'push' || github.ref == 'refs/heads/dev'
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -226,6 +226,26 @@ jobs:
       - name: The Expo app builds for the iOS simulator (scripts/ios.mjs build; prebuild, CocoaPods, Xcode, unsigned)
         working-directory: frontends/native
         run: npm run build-ios
+      - name: Java 17 for Maestro
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Maestro, pinned and checked against its published digest
+        env:
+          MAESTRO_VERSION: 2.13.0
+          MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Install (tests, for the flows' seed)
+        working-directory: tests
+        run: npm ci --no-audit --no-fund
+      - name: The Maestro flows (tests/maestro; the app driven end to end on a booted iPhone simulator)
+        working-directory: tests
+        run: node maestro/run.mjs --boot --app ../frontends/native/ios/build/Build/Products/Release-iphonesimulator/TheAsylum.app --out ../temp/maestro
       - name: Keep the Xcode log
         if: always()
         uses: actions/upload-artifact@v4

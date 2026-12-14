@@ -1,0 +1,81 @@
+# start: seeded
+# A run day (MIGRATION.md section 3.3, journey 3): open the run card, log a run by hand, see its pace on This Week
+# and its miles on Progress.
+# The seeded program's Tuesday holds a timed recovery run in every week (15 min or more). The hand log opens from
+# the recorder's "Ran without the phone?" (D294's door moved there when the recorder was built). The time wheel opens
+# on the plan; the flow turns the miles wheel to 1.5 by two slow drags, one row and five rows, on an iPhone of 402
+# points by 874 (the Pro the runner boots), and reads back the miles before it logs, so a drag that lands wrong
+# fails here and not later. The pace is the plan's minutes over 1.5 miles, worked out by the flow from the plan's
+# line and found on the sheet and on This Week's run card.
+appId: com.bigyerr.ironasylum
+---
+- runFlow: ../subflows/settle.yaml
+- tapOn:
+    id: week-day-2
+- scrollUntilVisible:
+    element:
+      id: week-button-run
+    centerElement: true
+- tapOn:
+    id: week-button-run
+- extendedWaitUntil:
+    visible:
+      id: rec-nophone
+    timeout: 5000
+- tapOn:
+    id: rec-nophone
+- extendedWaitUntil:
+    visible:
+      id: session-sheet
+    timeout: 5000
+- assertVisible: "Run · Planned"
+# The plan's minutes, and the pace 1.5 miles in them makes, worked out here (mm:ss a mile).
+- copyTextFrom:
+    text: "[0-9]+ min @ .*"
+- evalScript: ${output.mins = parseInt(maestro.copiedText, 10)}
+- evalScript: ${output.pace = (function (s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '/mi'; })(Math.round(output.mins * 60 / 1.5))}
+- scrollUntilVisible:
+    element:
+      id: wheel-log_run_dist
+    centerElement: true
+- waitForAnimationToEnd
+# Miles: the whole miles one row up, the tenths five rows up.
+- swipe:
+    start: 62, 514
+    end: 62, 470
+    duration: 1500
+- swipe:
+    start: 120, 514
+    end: 120, 294
+    duration: 2500
+- waitForAnimationToEnd
+- assertVisible: "${output.pace} +assuming planned.*"
+- tapOn:
+    id: cardio-logbtn
+- extendedWaitUntil:
+    visible: "Logged ✓"
+    timeout: 5000
+- tapOn:
+    id: sheet-back
+# Back on This Week.
+- runFlow:
+    when:
+      visible:
+        id: pop-overlay
+    commands:
+      - tapOn:
+          id: "pop-act-0"
+# Back on This Week, the run card holds the run as logged.
+- extendedWaitUntil:
+    visible: "1.5 mi · ${output.pace}"
+    timeout: 5000
+# Progress: the run's miles. One logged run draws the mileage chart and no pace: the pace bands and the trend wait
+# for more weeks of runs (support/native-progress-page.ts runsLife), so the pace is read on This Week's card above.
+- tapOn:
+    id: tab-progress
+- extendedWaitUntil:
+    visible:
+      id: dot-chart
+    timeout: 5000
+- assertVisible: "Weekly Running Mileage"
+- assertVisible: "Total logged: 1.5 mi · Peak week: 1.5 mi"

@@ -1,0 +1,23 @@
+# The seeded phone's launch, settled: the day after reminder closed when it rises, then This Week. A seeded program
+# holds this week's earlier days unmarked, so on any day but a Monday the app asks about yesterday; while the pop-up
+# is up, the screen behind it is hidden from the accessibility tree. It is closed with the scrim, which writes nothing.
+appId: com.bigyerr.ironasylum
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: pop-overlay
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: pop-overlay
+    commands:
+      # Above the card: the scrim's own middle is under it.
+      - tapOn:
+          point: "50%,15%"
+- extendedWaitUntil:
+    visible:
+      id: week-header
+    timeout: 10000

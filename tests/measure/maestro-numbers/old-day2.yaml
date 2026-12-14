@@ -1,0 +1,9 @@
+# The old app on This Week with Tuesday picked, for the numbers check.
+appId: com.apple.mobilesafari
+---
+- openLink: http://localhost:4410/__seed
+- extendedWaitUntil:
+    visible: "Pick a day"
+    timeout: 20000
+- tapOn: ".*Tuesday [0-9]+,.*"
+- waitForAnimationToEnd

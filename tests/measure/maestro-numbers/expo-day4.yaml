@@ -1,0 +1,7 @@
+# The Expo app's This Week with day 4 of the strip picked (Sunday is 0), for the numbers check.
+appId: com.bigyerr.ironasylum
+---
+- runFlow: ../../maestro/subflows/settle.yaml
+- tapOn:
+    id: week-day-4
+- waitForAnimationToEnd

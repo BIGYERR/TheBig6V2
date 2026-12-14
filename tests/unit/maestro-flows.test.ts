@@ -1,0 +1,86 @@
+// The Maestro flows' own code (MIGRATION.md section 3.3, decision 23): the seed every seeded flow starts from
+// (maestro/seed.ts) and the line each flow names its start on (maestro/flow-start.mjs). The flows themselves run on the
+// simulator, in CI's Expo job (maestro/run.mjs); this file holds what they lean on, in a few milliseconds.
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, test } from 'vitest';
+import { startOf } from '../maestro/flow-start.mjs';
+import { SEED_DRAFT, madeAt, seedStore } from '../maestro/seed.ts';
+import { sqliteTestStore } from '../support/sqlite-kv.ts';
+
+const FLOWS = join(import.meta.dirname, '..', 'maestro', 'flows');
+const pad = (n: number): string => String(n).padStart(2, '0');
+const local = (d: Date): string => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+
+describe('the seed', () => {
+  test('the program is made on the Monday on or before a week back, five minutes after midnight', () => {
+    // Typed from the calendar: 2026-12-13 is a Sunday, 2026-12-14 a Monday, 2026-12-19 a Saturday.
+    assert.equal(local(madeAt(new Date('2026-12-13T20:00:00'))), '2026-11-30T00:05');
+    assert.equal(local(madeAt(new Date('2026-12-14T08:00:00'))), '2026-12-07T00:05');
+    assert.equal(local(madeAt(new Date('2026-12-14T00:01:00'))), '2026-12-07T00:05');
+    assert.equal(local(madeAt(new Date('2026-12-19T23:59:00'))), '2026-12-07T00:05');
+    assert.equal(local(madeAt(new Date('2027-01-04T12:00:00'))), '2026-12-28T00:05');
+  });
+
+  test('on any day, the strip\'s Sunday is inside the program and not after today', () => {
+    // This Week's strip runs Sunday to Saturday and holds today; life-happens moves a session onto its Sunday, which
+    // the rest sheet allows only on a day already reached.
+    for (let i = 0; i < 70; i++) {
+      const now = new Date(2026, 11, 1 + i, 7, 30);
+      const made = madeAt(now);
+      const sunday = new Date(now);
+      sunday.setDate(now.getDate() - now.getDay());
+      sunday.setHours(0, 0, 0, 0);
+      assert.equal(made.getDay(), 1, local(now) + ': made on a Monday');
+      assert.ok(made.getTime() < sunday.getTime(), local(now) + ': the strip\'s Sunday falls after the program begins');
+      assert.ok(sunday.getTime() <= now.getTime(), local(now) + ': the strip\'s Sunday is not ahead');
+      const days = (now.getTime() - made.getTime()) / 86400000;
+      assert.ok(days >= 6 && days < 14, local(now) + ': ' + days + ' days in');
+    }
+  });
+
+  test('the store holds the one program the wizard\'s writer made, and nothing else', () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'ia-maestro-seed-')));
+    try {
+      const path = join(dir, 'SQLite', 'iron-asylum-state');
+      mkdirSync(join(dir, 'SQLite'));
+      const first = sqliteTestStore(path);
+      first.set('ia_stale', 'left from a run before');
+      const made = new Date('2026-12-07T00:05:00');
+      const r = seedStore(path, made);
+      const store = sqliteTestStore(path);
+      assert.deepEqual(store.keys().sort(), ['ia_active', 'ia_programs']);
+      assert.equal(r.keys, 2);
+      assert.equal(store.get('ia_active'), r.id);
+      const programs = JSON.parse(store.get('ia_programs')!) as { id: string; name: string; startDate: string; totalWeeks: number }[];
+      assert.equal(programs.length, 1);
+      assert.equal(programs[0]!.id, r.id);
+      assert.equal(programs[0]!.name, 'THE HALF MANNY');
+      assert.equal(programs[0]!.startDate, '2026-12-07');
+      assert.equal(programs[0]!.totalWeeks, r.weeks);
+      assert.equal(SEED_DRAFT.eventTargeted, false, 'no race date pins the seed');
+      assert.deepEqual(SEED_DRAFT.restDays, ['sun', 'wed']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('the flows', () => {
+  test('a flow names its start on its first line', () => {
+    assert.equal(startOf('# start: empty\n# First program\nappId: x'), 'empty');
+    assert.equal(startOf('# start: seeded\nappId: x'), 'seeded');
+    assert.throws(() => startOf('appId: x\n# start: seeded'), /first line/);
+    assert.throws(() => startOf('# start: cleared\n'), /first line/);
+    assert.throws(() => startOf(''), /first line/);
+  });
+
+  test('the four journeys of section 3.3 are there, each naming its start', () => {
+    const files = readdirSync(FLOWS).filter((f) => f.endsWith('.yaml')).sort();
+    assert.deepEqual(files, ['first-program.yaml', 'life-happens.yaml', 'lift-day.yaml', 'run-day.yaml']);
+    const starts = Object.fromEntries(files.map((f) => [f, startOf(readFileSync(join(FLOWS, f), 'utf8'))]));
+    assert.deepEqual(starts, { 'first-program.yaml': 'empty', 'life-happens.yaml': 'seeded', 'lift-day.yaml': 'seeded', 'run-day.yaml': 'seeded' });
+  });
+});

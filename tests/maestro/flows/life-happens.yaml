@@ -1,0 +1,88 @@
+# start: seeded
+# Life happens (MIGRATION.md section 3.3, journey 4): flag an injury, move a rest day, skip a part, undo it.
+# Hurt? flags a knee and This Week wears it. The strip's Sunday is a rest day already behind (seed.ts madeAt), so a
+# session moves onto it: the Saturday before, through Training anyway? and Move it here. A part is skipped and
+# brought back on Thursday's deck: its first card skipped, then put back.
+appId: com.bigyerr.ironasylum
+---
+- runFlow: ../subflows/settle.yaml
+# Hurt? A knee, worked around.
+- tapOn:
+    id: week-hurt
+- extendedWaitUntil:
+    visible:
+      id: change-injRegion-knee
+    timeout: 5000
+- tapOn:
+    id: change-injRegion-knee
+- scrollUntilVisible:
+    element:
+      id: change-apply
+- assertVisible:
+    id: change-injTier-workaround
+    selected: true
+- tapOn:
+    id: change-apply
+- extendedWaitUntil:
+    visible: "Injury Week · Knee"
+    timeout: 5000
+# Training anyway? on Sunday: Saturday's session moves onto it.
+- tapOn:
+    id: week-day-0
+- tapOn:
+    id: rest-anyway
+- extendedWaitUntil:
+    visible: "Move a session here"
+    timeout: 5000
+- tapOn:
+    id: rest-row-sat
+- tapOn: "Move it here"
+- extendedWaitUntil:
+    visible: ".*Sunday · moved from Saturday"
+    timeout: 5000
+- assertNotVisible:
+    id: week-card-rest
+# A part skipped and brought back: Thursday's first card in the deck.
+- tapOn:
+    id: week-day-4
+- scrollUntilVisible:
+    element:
+      id: week-button-lift
+    centerElement: true
+- tapOn:
+    id: week-button-lift
+- extendedWaitUntil:
+    visible:
+      id: deck-card-0
+    timeout: 5000
+- tapOn:
+    id: deck-skip
+- extendedWaitUntil:
+    visible:
+      id: deck-dot-0
+      text: "Card 1, Skipped"
+    timeout: 5000
+- tapOn:
+    id: deck-dot-0
+- extendedWaitUntil:
+    visible:
+      id: deck-undo
+    timeout: 5000
+- tapOn:
+    id: deck-undo
+- extendedWaitUntil:
+    visible:
+      id: deck-dot-0
+      text: "Card 1, You are here"
+    timeout: 5000
+- assertVisible:
+    id: deck-skip
+# Back to This Week: the knee and the move both stand.
+- tapOn:
+    id: deck-back
+- scrollUntilVisible:
+    element: "Injury Week · Knee"
+    direction: UP
+- tapOn:
+    id: week-day-0
+- assertVisible: ".*Sunday · moved from Saturday"

@@ -1,0 +1,86 @@
+# start: seeded
+# A lift day (MIGRATION.md section 3.3, journey 2): open the deck, log sets, swap one move, Call it, see it on This
+# Week and Progress. The seeded program's Thursday is a lift day in every week, its first card a single lift with a
+# same-job swap; the flow reads no exercise's name off the program, only what its own taps put there (the swap's
+# first same-job pick, the load it typed).
+appId: com.bigyerr.ironasylum
+---
+- runFlow: ../subflows/settle.yaml
+- tapOn:
+    id: week-day-4
+- scrollUntilVisible:
+    element:
+      id: week-button-lift
+    centerElement: true
+- tapOn:
+    id: week-button-lift
+- extendedWaitUntil:
+    visible:
+      id: deck-card-0
+    timeout: 5000
+# Swap the first card's lift for its first same-job pick, and keep that name.
+- tapOn:
+    id: deck-swap
+- extendedWaitUntil:
+    visible:
+      id: swap-cand-same-0
+    timeout: 5000
+- copyTextFrom:
+    id: swap-cand-same-0
+- evalScript: ${output.swapped = maestro.copiedText}
+- tapOn:
+    id: swap-cand-same-0
+- extendedWaitUntil:
+    visible: "Swapped in"
+    timeout: 5000
+- assertVisible:
+    id: deck-name-0
+    text: ${output.swapped}
+# Log its sets at 135 lbs. The number pad has no return key: a tap on the title puts it away.
+- tapOn:
+    id: "deck-load-.*"
+    index: 0
+- inputText: "135"
+- tapOn:
+    id: deck-title
+- tapOn:
+    id: "deck-log-.*"
+    index: 0
+- assertVisible:
+    id: deck-dot-0
+    text: "Card 1, Logged"
+# To the last card, the finish card: Call it, then Mark the day done.
+- tapOn:
+    id: deck-dot-7
+- extendedWaitUntil:
+    visible:
+      id: deck-callit
+    timeout: 5000
+- tapOn:
+    id: deck-cta
+- extendedWaitUntil:
+    visible: "Workout complete"
+    timeout: 5000
+- tapOn:
+    id: pop-act-0
+# This Week: Thursday is done.
+- extendedWaitUntil:
+    visible:
+      id: week-day-4
+    timeout: 5000
+- assertVisible:
+    id: week-day-4
+    text: "Thursday .*done.*"
+# Progress: the swapped lift at the load typed.
+- tapOn:
+    id: tab-progress
+- extendedWaitUntil:
+    visible:
+      id: progress
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "${output.swapped}.*"
+- assertVisible: "${output.swapped}.*"
+# The load typed, at the reps the week prescribes (they move week to week).
+- assertVisible: "135×[0-9]+"
