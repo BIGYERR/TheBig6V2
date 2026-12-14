@@ -774,7 +774,8 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - **Both apps:** core and both apps' current week. This decides `MIGRATION.md` section 6 decision 12.
 - **Expected:** New York, a program whose first Monday is 2027-01-04: on Monday 2027-03-15 the current week is 11, on
   Tuesday 2027-03-16 it is 11, on Sunday 2027-03-14 it is 10. The measure's six zones read 0 Mondays low.
-- **Release:** not built (queued for Fable).
+- **Release:** v1.1.1 (2026-12-13), built on Opus with the Skip pill (Mario, "Yes!"); see "D284 in the Expo app taps,
+  and D306 as built" at the end of this file.
 
 ## D317 P-TIPCOPY: the rest day tips speak without a dash (both apps)
 
@@ -824,3 +825,35 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - **Expected values:** the 23 After texts, word for word, in both pools of the page and of the beta, each at the
   index its Before held; 40 tips in each app; no em-dash in any tip.
 - **Released:** not yet (queued for a Fable build).
+
+## D284 in the Expo app taps, and D306 as built (v1.1.1, 2026-12-13)
+
+- **Found** by the Maestro flows chat (`chat/maestro-flows`, cf9acf3): This Week drew each card's Skip pill as stored
+  and gave it no tap, though the cutover's gap list called it done; nothing in the Expo app called core's
+  `skipDayPart`. Its "life happens" flow skipped a deck card instead. Parity with today's page under D284, so no new
+  ruling. Mario, 2026-12-13: "Yes!" to the pill with D307 and D306 in one PATCH, D308 and D303 held; PATCH 1.1.1.
+- **Measured first** (`tests/measure/skip-pill_tap-writes.md`, today's page on HALF_MANNY week 11): a tap writes the
+  day's snapshot on its first touch (`ia_hist_`), the part (`ia_parts_`), and `{status:'skipped', parts:1}` in
+  `ia_comp_` once every part is skipped; the same tap undoes it; a rest day writes nothing.
+- **Where:** `frontends/native/src/this-week/week-screen.ts` `skipPart` (the page's skipPart: the snapshot, whose fault
+  never stops the tap, then core's `skipDayPart`); `ThisWeek.tsx` (the pill presses: This Week's `skipTap` writes and
+  draws again, handed to the cards through the card context beside the run's marks; each card plays D284's motion);
+  `skip-motion.ts` (D284's numbers, as today's app carries them: the press at 70% over 150 ms and out through 112% over
+  320 ms, the write on the 150 ms timer, the card's work to 50% and its ground to the off colour over 1,050 ms, the
+  dumbbell's break over 520 ms through its five steps, a tap in the first 620 ms ignored, a later one turning the motion
+  round where it stands, reduce motion writing with no motion); `marks.tsx` (the dumbbell drawn part way). The button
+  sinks as the card redraws, not over the fade: the beta's motion is not held to today's frame for frame (MIGRATION.md
+  section 6, decision 14). Nothing stored changes shape.
+- **D306 where:** core's `state-refresh.ts` (the launch's current week), `state-progress.ts` (`programWeekAt`),
+  `state-overlays.ts` (`weekOfDate`); today's page `week-view-sections.ts` (`calcCurrentWeek`) and `programs.ts`
+  (`_goalCurWeek`); the beta's `week-readers.ts` (`currentWeek`): each count of days is the gap rounded. No other reader
+  of the kind was found: the rest already round, and the floors left (a tip's day, a draft's age) count from an instant,
+  not between two local dates. Measured first (`tests/measure/skip-pill-fixes_bugs.md`, part c): 90 programs started on
+  each day from 2026-12-14 to 2027-03-13, 18 weeks each, read a wrong week on 984 of 10,983 days, every one a Monday.
+- **Tests:** `tests/unit/native-skip-pill.test.ts` (the writes key for key, a one part day, a rest day, an old style
+  skip, a failed snapshot, This Week drawn after; the pill's wiring and motion read as text; the numbers held to
+  today's module); `tests/unit/calendar-days.test.ts` (the beta's and core's readers and the launch on Monday
+  2027-03-15) and `tests/unit/calendar-days-page.test.ts` (the page's two); the golden record "the week the clocks go
+  forward" regenerated under D306 (`mondayReads` 2 to 3, every stored key the same); the changed wiring of
+  `tests/unit/native-this-week.test.ts` (the folder, its writes, the dumbbell's transforms); the Maestro flow
+  `life-happens` taps the pill on Thursday's lift and brings it back.

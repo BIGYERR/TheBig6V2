@@ -208,7 +208,7 @@ function _goalCurWeek(p: any){
   const mon=getWeekMonday(p.startDate);
   const today=new Date(); today.setHours(0,0,0,0);
   // @ts-expect-error TS2362 The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type
-  const diff=Math.floor((today-mon)/86400000);
+  const diff=Math.round((today-mon)/86400000);
   return diff<0?1:Math.min(tw,Math.floor(diff/7)+1);
 }
 // @ts-expect-error TS7053 Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{}'.

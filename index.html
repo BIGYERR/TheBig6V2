@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F3F3F1">
-<meta name="ia-version" content="1.1.0">
+<meta name="ia-version" content="1.1.1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Asylum">
@@ -3043,7 +3043,7 @@ function programWeekAt(p, now){
   if(!p||!p.startDate) return 0;
   const mon=getWeekMonday(p.startDate);
   const today=new Date(now); today.setHours(0,0,0,0);
-  const diff=Math.floor((today-mon)/86400000);
+  const diff=Math.round((today-mon)/86400000);
   if(diff<0) return 0;
   return Math.min(p.totalWeeks||6, Math.floor(diff/7)+1);
 }
@@ -3296,7 +3296,7 @@ function weekOfDate(prog, dateStr){
   if(!prog || !prog.startDate) return null;
   const d=_parseLocalDate(dateStr); if(!d) return null;
   const mon=getWeekMonday(prog.startDate);
-  const diff=Math.floor((d-mon)/86400000);
+  const diff=Math.round((d-mon)/86400000);
   return diff<0 ? 1 : Math.floor(diff/7)+1;
 }
 
@@ -3605,7 +3605,7 @@ function refreshStoredProgram(store, prog, now, failed){
         if(_hasClock){
           const _mon = getWeekMonday(prog.startDate);
           const _today = new Date(now); _today.setHours(0,0,0,0);
-          const _diff = Math.floor((_today - _mon)/86400000);
+          const _diff = Math.round((_today - _mon)/86400000);
           _curWk = _diff < 0 ? 1 : Math.min(_tw, Math.floor(_diff/7)+1);
         }
         
@@ -13824,7 +13824,7 @@ function calcCurrentWeek(){
   
   const weekMon=getWeekMonday(activeProg.startDate);
   const today=new Date();today.setHours(0,0,0,0);
-  const diff=Math.floor((today-weekMon)/86400000);
+  const diff=Math.round((today-weekMon)/86400000);
   if(diff<0) return 1;
   const totalWeeks=activeProg.totalWeeks||6;
   return Math.min(totalWeeks,Math.floor(diff/7)+1);
@@ -17141,7 +17141,7 @@ function _goalCurWeek(p){
   const tw=p.totalWeeks||6;
   const mon=getWeekMonday(p.startDate);
   const today=new Date(); today.setHours(0,0,0,0);
-  const diff=Math.floor((today-mon)/86400000);
+  const diff=Math.round((today-mon)/86400000);
   return diff<0?1:Math.min(tw,Math.floor(diff/7)+1);
 }
 function _goalSetInput(k,v){_goalDraft.inputs[k]=v; _goalRefreshCommit();}

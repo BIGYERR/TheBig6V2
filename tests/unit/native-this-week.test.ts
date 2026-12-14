@@ -32,16 +32,18 @@ describe('native This Week: what writes, and drawn with Expo SDK 58\'s own packa
   const files = readdirSync(dir).filter((f) => /\.tsx?$/.test(f));
   const all = files.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
 
-  test('the folder holds the screen, its marks, its readers and the two copies', () => {
-    assert.deepStrictEqual(files.sort(), ['ThisWeek.tsx', 'marks.tsx', 'week-readers.ts', 'week-screen.ts', 'week-strip.ts', 'week-tips.ts', 'week-view-model.ts']);
+  test('the folder holds the screen, its marks, the Skip pill\'s motion, its readers and the two copies', () => {
+    assert.deepStrictEqual(files.sort(), ['ThisWeek.tsx', 'marks.tsx', 'skip-motion.ts', 'week-readers.ts', 'week-screen.ts', 'week-strip.ts', 'week-tips.ts', 'week-view-model.ts']);
   });
 
-  test('the launch\'s three writes are the only ones in the folder: the pointer set or removed, the folded lift log (D289)', () => {
+  test('the launch\'s three writes and the Skip pill\'s are the only ones in the folder: the pointer set or removed, the folded lift log (D289), the day snapshotted and its part skipped (D284)', () => {
     const code = (f: string): string => readFileSync(join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
-    const writes = (t: string): string[] => (t.match(/\b\w*[sS]tore\.(set|remove)\([^)]*\)|\b(write|record|clear|drop|add|set)[A-Z]\w*\(store\b/g) || []).sort();
-    assert.deepStrictEqual(writes(code('week-screen.ts')), ["store.remove('ia_active')", 'writeActiveProgramId(store', 'writeLiftLog(store']);
-    // Drawing writes nothing. The one `.set(` beside the launch is the screen's own map of picked days, never the store.
-    for (const f of files.filter((x) => x !== 'week-screen.ts')) assert.deepStrictEqual(writes(code(f)), [], f + ' writes nothing');
+    const writes = (t: string): string[] => (t.match(/\b\w*[sS]tore\.(set|remove)\([^)]*\)|\b(write|record|clear|drop|add|set|skip)[A-Z]\w*\(store\b/g) || []).sort();
+    assert.deepStrictEqual(writes(code('week-screen.ts')), ['recordDaySnapshot(store', 'skipDayPart(store', 'skipPart(store', "store.remove('ia_active')", 'writeActiveProgramId(store', 'writeLiftLog(store']);
+    // The screen writes only through the pill's tap (week-screen.ts skipPart). Drawing writes nothing. The one `.set(`
+    // beside the launch is the screen's own map of picked days, never the store.
+    assert.deepStrictEqual(writes(code('ThisWeek.tsx')), ['skipPart(store'], 'ThisWeek.tsx writes only the pill\'s tap');
+    for (const f of files.filter((x) => x !== 'week-screen.ts' && x !== 'ThisWeek.tsx')) assert.deepStrictEqual(writes(code(f)), [], f + ' writes nothing');
     assert.deepStrictEqual(all.match(/\b[\w.]+\.(set|remove)\(/g), ['picks.current.set(', 'store.remove(']);
   });
 
@@ -96,8 +98,9 @@ describe('native This Week: what writes, and drawn with Expo SDK 58\'s own packa
     assert.ok(given.length >= 2, 'the dumbbell\'s two halves each carry a transform: ' + given.length + ' found');
     for (const g of given) assert.doesNotMatch(g, /\bundefined\b|\bnull\b/, 'a transform that falls to none: ' + g);
     const marks = strip(readFileSync(join(dir, 'marks.tsx'), 'utf8'));
-    assert.match(marks, /<G transform=\{broken \? 'translate\(-2 1\.2\) rotate\(22 6 12\)' : WHOLE\}>/, 'the left half: D284\'s droop when broken, WHOLE when on');
-    assert.match(marks, /<G transform=\{broken \? 'translate\(2 1\.2\) rotate\(-22 18 12\)' : WHOLE\}>/, 'the right half');
+    // Part way through the snap a half takes the motion's pose (skip-motion.ts dumbbellPose); at rest D284's droop or WHOLE.
+    assert.match(marks, /<G transform=\{pose \? pose\.left : p >= 1 \? 'translate\(-2 1\.2\) rotate\(22 6 12\)' : WHOLE\}>/, 'the left half: D284\'s droop when broken, WHOLE when on');
+    assert.match(marks, /<G transform=\{pose \? pose\.right : p >= 1 \? 'translate\(2 1\.2\) rotate\(-22 18 12\)' : WHOLE\}>/, 'the right half');
     assert.match(marks, /const WHOLE = 'translate\(0 0\) rotate\(0 12 12\)';/, 'WHOLE moves a half nowhere and turns it by nothing');
   });
 });

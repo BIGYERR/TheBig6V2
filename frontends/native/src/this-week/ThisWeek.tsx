@@ -5,13 +5,14 @@
 // tag and the tiles. What it shows comes from week-screen.ts (today's own model over the stored state); the sizes,
 // weights, gaps and colours are today's computed styles, read off the Angular screen at 402 wide.
 //
-// Nothing here writes. A tap on a week title or on a day changes what is shown, not what is stored. The rest card's
+// A tap on a week title or on a day changes what is shown, not what is stored. The Skip pill writes (D284, the page's
+// skipPart, week-screen.ts): the part skipped or put back in this app's own store, with D284's motion. The rest card's
 // links open the rest day sheet (rest-sheet/RestSheet.tsx). Hurt?, Traveling?, the chips of the changes still live
 // (change-sheet/ChangeChips.tsx: I'm back, the ✕, the check in), the race date and Program Start are handed up to
 // the app as asks (WeekAsk), which draws their sheets over the screen and writes to this app's own store. Random
 // Workout's button carries its counter, read from the store at each draw, and asks the app for its sheet.
 import { type ComponentRef, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '../press-feel/Pressable';
 import { SINK } from '../press-feel/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,7 +37,8 @@ import { goingOn } from '../run-recorder/live-run';
 import type { GpsLine } from '../run-recorder/run-recorder-model';
 import type { RecordFrom } from '../run-recorder/recorder-screen';
 import { currentWeek } from './week-readers';
-import { BLANK, PLAN_CHANGE_FAILED, type ScreenProgram, drawWeek, launch, launchTitle, midnight, pillArrow, pillParts, tokenOf } from './week-screen';
+import { BLANK, PLAN_CHANGE_FAILED, type ScreenProgram, drawWeek, launch, launchTitle, midnight, pillArrow, pillParts, skipPart, tokenOf } from './week-screen';
+import { BREAK_MS, BUSY_MS, CARD_MS, DIM, EASE_OUT, POP, POP_OUT, POP_SETTLE, SHRINK, eased } from './skip-motion';
 import { type StripClock, type StripEl, StripPlacer } from './week-strip';
 import { type Column, type DayCard, type DaysView, TITLE_W, type WeekView } from './week-view-model';
 
@@ -222,6 +224,12 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
     picks.current.set(shown, col);
     redraw((n) => n + 1);
   };
+  // The Skip pill (D284): the part skipped or put back, as the page's skipPart, and the screen drawn again from the store.
+  const skipTap = (k: DayCard): void => {
+    if (!prog) return;
+    skipPart(store, prog, k.week, k.key, k.kind, Date.now());
+    redraw((n) => n + 1);
+  };
 
   // ── The draw ──
   const [headH, setHeadH] = useState(0);
@@ -270,6 +278,8 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
   const places = shell.places;
   useEffect(() => () => { places.ask = null; }, [places]);
   const cardShell: CardShell = { hold: runCard, going: (k) => (k.kind === 'run' ? goingOn(shell.live, progId, k.week, k.key) : null) };
+  // The Skip pill's tap and the phone's motion setting, handed to the cards beside the run's marks (D284).
+  cardShell.skip = skipTap; cardShell.calm = calm.current;
 
   const pillInk = view.pill.cls.includes('recovery');
   const pillWords = pillArrow(pill.text);
@@ -470,7 +480,11 @@ interface CardHold { k: DayCard; measure: (done: (from: DeckFrom | null) => void
  * What This Week tells the cards of a run going (D272 item 3, Amendment 4): where the run card leaves its place,
  * and the marks of the run going on a card's day, or null. A copy of a card, drawn outside This Week, is told nothing.
  */
-interface CardShell { hold: { current: CardHold | null } | null; going: (k: DayCard) => readonly GpsLine[] | null }
+interface CardShell {
+  hold: { current: CardHold | null } | null; going: (k: DayCard) => readonly GpsLine[] | null;
+  /** The Skip pill's tap (D284): the part skipped or put back; none outside This Week. `calm`: the phone's reduce motion. */
+  skip?: ((k: DayCard) => void) | null; calm?: boolean;
+}
 const CardContext = createContext<CardShell>({ hold: null, going: () => null });
 
 /**
@@ -518,6 +532,64 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
     };
   }
   const off = !!(k.skip && k.skip.on);
+  const onSkip = copy ? null : told.skip, calm = !!told.calm;
+  // ── The Skip pill's motion (D284; skip-motion.ts) ──
+  // The press at its own speed (Pop), then on a 150 ms timer the write and, from the same moment, the card's work
+  // dimming and its ground darkening over 1,050 ms and the lift's dumbbell snapping over 520 ms; an undo plays each
+  // backwards. `dim` and `snap` run on linear time (0 lit, 1 skipped), eased where they are drawn, so a motion turned
+  // round part way plays its own curve back. The card is one view kept across the days (its key is its kind): a
+  // card not playing its own skip stands as stored, so another day never shows this one's motion.
+  const id = k.week + ':' + k.key + ':' + k.kind;
+  const pop = useRef(new Animated.Value(1)).current;
+  const dim = useRef(new Animated.Value(off ? 1 : 0)).current;
+  const snap = useRef(new Animated.Value(off ? 1 : 0)).current;
+  const playing = useRef<string | null>(null);
+  const busy = useRef(false);
+  const [snapAt, setSnapAt] = useState(off ? 1 : 0);
+  useEffect(() => {
+    const h = snap.addListener(({ value }) => setSnapAt(value));
+    return () => snap.removeListener(h);
+  }, [snap]);
+  useEffect(() => {
+    if (playing.current === id) return;
+    playing.current = null;
+    dim.stopAnimation();
+    snap.stopAnimation();
+    dim.setValue(off ? 1 : 0);
+    snap.setValue(off ? 1 : 0);
+  }, [id, off, dim, snap]);
+  const play = (v: Animated.Value, to: number, ms: number, end?: () => void): void => {
+    v.stopAnimation((from) => {
+      Animated.timing(v, { toValue: to, duration: Math.abs(to - from) * ms, easing: Easing.linear, useNativeDriver: false })
+        .start(({ finished }) => { if (finished && end) end(); });
+    });
+  };
+  const skipTap = (): void => {
+    if (!onSkip || busy.current) return;
+    if (calm) { onSkip(k); return; }
+    const to = off ? 0 : 1;
+    busy.current = true;
+    setTimeout(() => { busy.current = false; }, BUSY_MS);
+    playing.current = id;
+    Animated.timing(pop, { toValue: POP.to, duration: POP.inMs, easing: Easing.bezier(...SHRINK), useNativeDriver: true }).start();
+    // The write runs on a timer, not on the shrink's end, so the part is written even when no frame is drawn.
+    setTimeout(() => {
+      onSkip(k);
+      Animated.sequence([
+        Animated.timing(pop, { toValue: POP.peak, duration: POP.outMs * POP.at, easing: Easing.bezier(...POP_OUT), useNativeDriver: true }),
+        Animated.timing(pop, { toValue: 1, duration: POP.outMs * (1 - POP.at), easing: Easing.bezier(...POP_SETTLE), useNativeDriver: true }),
+      ]).start();
+      if (k.kind === 'lift') play(snap, to, BREAK_MS);
+      play(dim, to, CARD_MS, () => { if (playing.current === id) playing.current = null; });
+    }, POP.inMs);
+  };
+  const live = playing.current === id;
+  const fade = Easing.bezier(...EASE_OUT);
+  // While the card plays its own skip, a ground under its work runs between the two colours; at rest none is drawn
+  // and the card's own ground stands as stored.
+  const ground = !copy && live ? dim.interpolate({ inputRange: [0, 1], outputRange: [p.surface, p.cardOff], easing: fade }) : null;
+  const workOpacity = live ? dim.interpolate({ inputRange: [0, 1], outputRange: [1, DIM], easing: fade }) : off ? DIM : 1;
+  const broke = live ? eased(EASE_OUT, snapAt) : off ? 1 : 0;
   const bt = k.button;
   const btColor = bt ? (bt.sunk ? p.muted : bt.glow ? p.onSignal : p.text) : p.text;
   const starts = !!bt && !bt.sunk;
@@ -536,21 +608,25 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
   };
   return (
     <View ref={box} collapsable={false} testID={copy ? undefined : 'week-card-' + k.kind} style={[s.card, k.first ? s.cardFirst : s.cardSecond, { backgroundColor: copy ? 'transparent' : off ? p.cardOff : p.surface }, copy && s.cardCopy]}>
+      {ground && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.card, { backgroundColor: ground }]} />}
       {k.skip && !copy && (
-        <View
+        <Pressable
           testID={'week-skip-' + k.kind}
           accessibilityRole="button"
           accessibilityLabel={k.skip.on ? 'Skipped. Tap to bring it back' : k.skip.label}
-          accessibilityState={{ selected: k.skip.on, disabled: true }}
-          style={[s.skip, { top: k.first ? 20 : 18, borderColor: k.skip.on ? p.text : p.border2, backgroundColor: k.skip.on ? p.text : p.surface }]}
+          accessibilityState={{ selected: k.skip.on }}
+          onPress={skipTap}
+          style={[s.skipAt, { top: k.first ? 20 : 18 }]}
         >
-          {k.skip.on && <Cross color={p.bg} />}
-          <Text style={[s.skipText, { color: k.skip.on ? p.bg : p.muted }]}>{k.skip.on ? 'Skipped' : k.skip.label}</Text>
-        </View>
+          <Animated.View style={[s.skip, { borderColor: k.skip.on ? p.text : p.border2, backgroundColor: k.skip.on ? p.text : p.surface, transform: [{ scale: pop }] }]}>
+            {k.skip.on && <Cross color={p.bg} />}
+            <Text style={[s.skipText, { color: k.skip.on ? p.bg : p.muted }]}>{k.skip.on ? 'Skipped' : k.skip.label}</Text>
+          </Animated.View>
+        </Pressable>
       )}
-      <View style={[{ gap: k.first ? 10 : 8 }, off && { opacity: 0.5 }]}>
+      <Animated.View style={[{ gap: k.first ? 10 : 8 }, { opacity: workOpacity }]}>
         <View style={[s.head, k.skip && s.headSkip]}>
-          {!k.first && (k.kind === 'lift' ? <Dumbbell color={p.signal} broken={off} /> : <Runner color={p.signal} />)}
+          {!k.first && (k.kind === 'lift' ? <Dumbbell color={p.signal} at={broke} /> : <Runner color={p.signal} />)}
           <Text numberOfLines={1} style={[s.label, { color: p.muted }]}>{k.label}</Text>
         </View>
         <Text style={[k.first ? s.name : s.nameSecond, { color: p.text }]}>{k.title}</Text>
@@ -588,7 +664,7 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
             <Text style={[bt.glow ? s.btnGlowText : s.btnText, { color: btColor }]}>{going && bt.act === 'record' && starts ? <BackToRun marks={going} or={bt.text} /> : bt.text}</Text>
           </Pressable>
         )}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -665,7 +741,8 @@ const styles = StyleSheet.create({
   link: { paddingVertical: 10, fontFamily: TEXT, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
 
   // The Skip pill (D284)
-  skip: { position: 'absolute', right: 20, zIndex: 1, height: 32, paddingHorizontal: 13, borderRadius: 16, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  skipAt: { position: 'absolute', right: 20, zIndex: 1 },
+  skip: { height: 32, paddingHorizontal: 13, borderRadius: 16, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', gap: 6 },
   skipText: { fontFamily: DISPLAY, fontSize: 14, fontWeight: '700' },
 
   // The tip, the Wildcard tag, the tiles

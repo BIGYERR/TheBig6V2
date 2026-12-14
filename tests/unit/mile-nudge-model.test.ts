@@ -18,11 +18,14 @@ import {
   clock,
   easyTarget,
   judgeNudge,
+  easyCard,
   loggedPace,
   nudgeText,
   offerFields,
   offerSec,
 } from '../../frontends/native/src/mile-nudge/mile-nudge-model.ts';
+import { afterLog } from '../../frontends/native/src/mile-nudge/nudge-screen.ts';
+import { memoryStore } from '@ia/core/engine/state-store.ts';
 
 const implied = (pace: number) => paceChartLookup('recovery', pace).mile;
 const rx = (subtype: string, tgt?: number): DayLike => ({ cardio: { type: 'run', subtype, dose: tgt ? { tgt } : null } });
@@ -38,7 +41,7 @@ function mario(over: Partial<NudgeInput> = {}): NudgeInput {
       w10_mon: rx('Speed Run — Tempo'), w10_tue: rx('Recovery Run', 630), w10_fri: rx('Recovery Run', 630), w10_sat: rx('Long Run — Dress Rehearsal', 630),
     },
     logs: { w9_tue: ran(3, 31.7), w9_fri: ran(3, 31.7), w9_sat: ran(5.46, 60.17), w10_sat: ran(5.52, 60.98) },
-    comp: { w10_tue: 'complete', w10_fri: 'complete' },
+    comp: { w10_tue: { status: 'complete' }, w10_fri: { status: 'complete' } },
     anchor: 480, curWeek: 10, totalWeeks: 14, record: null, implied,
     ...over,
   };
@@ -89,9 +92,26 @@ describe('the mile nudge judge (D274)', () => {
 
   it('passes over a skipped run and a run logged as another sport, and counts the easy run before them', () => {
     const logs = { w9_sat: ran(5.46, 60.17), w10_tue: ran(3, 33.6), w10_fri: { ...ran(10, 30), swapTo: 'bike' }, w10_sat: ran(5.52, 60.98) };
-    const o = judgeNudge(mario({ logs, comp: { w10_tue: 'skipped' } }));
+    const o = judgeNudge(mario({ logs, comp: { w10_tue: { status: 'skipped' } } }));
     assert.deepEqual(o && o.cards.map((c) => c.key), ['w9_sat', 'w10_sat']);
     assert.equal(loggedPace({ run_dist: '5', run_mins: '' }), null);
+  });
+
+  // D307 P-NUDGESKIP: the day's mark is a record (ia_comp_, {title, ts, status[, parts]}), and a run skipped on its own
+  // lives in ia_parts_ alone. A card does not count when its record reads skipped, however it was set, or its run is
+  // skipped on its own; a lift skipped alone leaves the run counting.
+  it('passes over a card whose day record reads skipped, or whose run is skipped on its own (D307)', () => {
+    const logs = { w9_sat: ran(5.46, 60.17), w10_tue: ran(3, 33), w10_sat: ran(5.52, 60.98) };
+    const tue = (o: Partial<NudgeInput>) => easyCard(mario({ logs, comp: {}, ...o }), 10, 'tue');
+    assert.equal(tue({})?.key, 'w10_tue', 'unmarked, the logged recovery run counts');
+    assert.equal(tue({ comp: { w10_tue: { status: 'skipped' } } }), null, 'skipped by hand: Skip, the reminder');
+    assert.equal(tue({ comp: { w10_tue: { status: 'skipped', parts: 1 } as never } }), null, 'skipped by its parts');
+    assert.equal(tue({ parts: { w10_tue: { run: 1 } } }), null, 'its run skipped on its own');
+    assert.equal(tue({ parts: { w10_tue: { lift: 1 } } })?.key, 'w10_tue', 'its lift skipped alone: the run still counts');
+    assert.equal(tue({ comp: { w10_tue: { status: 'complete' } } })?.key, 'w10_tue', 'done');
+    // The judge passes over the skipped Tuesday and pairs Saturday with last Saturday.
+    const o = judgeNudge(mario({ logs, comp: {}, parts: { w10_tue: { run: 1 } } }));
+    assert.deepEqual(o && o.cards.map((c) => c.key), ['w9_sat', 'w10_sat']);
   });
 
   it('is silent in the last three weeks, when the pencil is locked: week 12 of 14', () => {
@@ -135,5 +155,27 @@ describe('the mile nudge sheet (D274 item 3)', () => {
   it('fills the pencil with the offer: 9 and 00', () => {
     assert.deepEqual(offerFields(540), { mins: '9', secs: '00' });
     assert.deepEqual(offerFields(600), { mins: '10', secs: '00' });
+  });
+});
+
+// D307 from the store, as the Expo app judges after a log (nudge-screen.ts afterLog): the day's record and the run
+// skipped on its own are read from ia_comp_ and ia_parts_. A 10K program with an 8:00 mile from Monday 2026-08-31,
+// Thursday of week 1: two recovery runs, Tuesday and Thursday, both logged at 12:30 a mile, far off the mile the same way.
+describe('the mile nudge from the store (D307)', () => {
+  const RUN = { cardioTypes: ['run'], cardioGoals: { run: { id: 'run_10k', mileBestMins: '8', mileBestSecs: '0' } } };
+  const easy = { title: 'Easy', cardio: { type: 'run', subtype: 'Recovery Run', dose: { tgt: 600 } } };
+  const THU = new Date(2026, 8, 3, 8, 0, 0);
+  const phone = (more: Record<string, unknown> = {}) => memoryStore({
+    ia_programs: JSON.stringify([{ id: 'p1', totalWeeks: 6, startDate: '2026-08-31', cfg: RUN }]),
+    ia_hist_p1: JSON.stringify({ w1_tue: easy, w1_thu: easy }),
+    ia_logs_p1: JSON.stringify({ w1_tue: ran(3, 37.5), w1_thu: ran(3, 37.5) }),
+    ...Object.fromEntries(Object.entries(more).map(([k, v]) => [k, JSON.stringify(v)])),
+  });
+  it('offers on the two runs, and stays shut when Tuesday is skipped by hand or its run on its own', () => {
+    const o = afterLog(phone(), 'p1', 1, 'thu', THU);
+    assert.deepEqual(o && o.offer.cards.map((c) => c.key), ['w1_tue', 'w1_thu']);
+    assert.equal(afterLog(phone({ ia_comp_p1: { w1_tue: { title: 'Easy', ts: 1, status: 'skipped' } } }), 'p1', 1, 'thu', THU), null);
+    assert.equal(afterLog(phone({ ia_parts_p1: { w1_tue: { run: 1 } } }), 'p1', 1, 'thu', THU), null);
+    assert.deepEqual(afterLog(phone({ ia_parts_p1: { w1_tue: { lift: 1 } } }), 'p1', 1, 'thu', THU)?.offer.cards.map((c) => c.key), ['w1_tue', 'w1_thu']);
   });
 });

@@ -7,6 +7,7 @@ import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Polyline, RadialGradi
 import { asyIcon } from '@ia/core/engine/icons.ts';
 
 import { DISPLAY } from '../theme';
+import { dumbbellPose } from './skip-motion';
 
 interface Mark { color: string; size?: number }
 const STROKE = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
@@ -61,12 +62,15 @@ const WHOLE = 'translate(0 0) rotate(0 12 12)';
  * half is handed WHOLE, never no transform at all: the lift card is one view kept across the days (its key is its
  * kind), and react-native-svg leaves a group as it last stood when its transform is taken away, so the dumbbell of a
  * day whose lift is on stayed broken after a day whose lift was skipped (Mario's phone, IA Next build 105).
+ * `at`, while the Skip pill's snap plays, is the break's eased progress (skip-motion.ts): 0 whole, 1 broken.
  */
-export function Dumbbell({ color, size = 18, broken = false }: Mark & { broken?: boolean }) {
+export function Dumbbell({ color, size = 18, broken = false, at }: Mark & { broken?: boolean; at?: number }) {
+  const p = at === undefined ? (broken ? 1 : 0) : at;
+  const pose = p > 0 && p < 1 ? dumbbellPose(p) : null;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" {...STROKE} stroke={color} strokeWidth={2} style={{ overflow: 'visible' }}>
-      <G transform={broken ? 'translate(-2 1.2) rotate(22 6 12)' : WHOLE}><Path d="M3 10v4M6 8v8M9 10v4M9 12h3" /></G>
-      <G transform={broken ? 'translate(2 1.2) rotate(-22 18 12)' : WHOLE}><Path d="M15 10v4M18 8v8M21 10v4M15 12h-3" /></G>
+      <G transform={pose ? pose.left : p >= 1 ? 'translate(-2 1.2) rotate(22 6 12)' : WHOLE}><Path d="M3 10v4M6 8v8M9 10v4M9 12h3" /></G>
+      <G transform={pose ? pose.right : p >= 1 ? 'translate(2 1.2) rotate(-22 18 12)' : WHOLE}><Path d="M15 10v4M18 8v8M21 10v4M15 12h-3" /></G>
     </Svg>
   );
 }

@@ -142,4 +142,20 @@ what the app does when the logged runs disagree with it. Measure: `tests/measure
 - **Both apps:** today's Angular nudge and the beta's, held equal.
 - **Expected:** on HALF_MANNY w1_tue with `run_dist` 3 and `run_mins` 33: with the day's record `{status:'skipped'}`
   the card does not count; with `ia_parts_` `{w1_tue:{run:1}}` it does not count; with no mark it counts.
-- **Release:** not built (queued for Fable).
+- **Release:** v1.1.1 (2026-12-13), in both apps; built on Opus with the pill (Mario, "Yes!"), see "D307 as built" below.
+
+## D307 as built (v1.1.1, 2026-12-13)
+
+- **Where:** `mile-nudge-model.ts`, today's (`frontends/app/src/app/screens/mile-nudge/`) and the beta's
+  (`frontends/native/src/mile-nudge/`), still byte for byte: the judge's input takes the day's mark as a record
+  (`DayMark`, its `status`) and the part skips (`PartSkips`, `ia_parts_`); `easyCard` passes over a card whose record
+  reads `skipped` or whose `run` is skipped on its own. The screens hand it `ia_parts_`: today's Angular nudge
+  (`mile-nudge.ts`, the page's `getPartSkips`) and the beta's (`nudge-screen.ts` `afterLog`, core's `readPartSkips`).
+- **Measured first** (`tests/measure/skip-pill-fixes_bugs.md`, part a): on HALF_MANNY's first easy run (w1_tue) with
+  the day's record skipped, both logged slow, the old judge counted the card and offered the sheet; with the bare word
+  it expected, it passed over. 174 easy cards of 372 run days across the 11 seeded programs are the cards it reads.
+- **Tests** (`tests/unit/mile-nudge-model.test.ts`): the fixture's marks are records, as the store holds them; the
+  skipped run test reads `{status:'skipped'}`; a new test holds each mark (by hand, by its parts, the run on its own,
+  the lift alone, done); a new test runs `afterLog` on a store (the screen reads both keys). On 1.1.0's tree the three
+  are red and the other 13 green.
+- **What did not change:** D274's judge otherwise, the sheet, its words, every stored key.

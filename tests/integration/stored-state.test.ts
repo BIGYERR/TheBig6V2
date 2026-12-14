@@ -118,12 +118,11 @@ test('a year end: a program made on Saturday 19 December is in its fourth week o
   golden['a year end'] = r;
 });
 
-// DEFECT, found 2026-11-11 by this record, not ruled and not fixed: calcCurrentWeek and refreshProgram count days as
-// milliseconds over 86,400,000. After the clocks go forward a local midnight is an hour short of a whole day, so every
-// Monday from then on reads as the week before; Tuesday to Sunday read right. The other direction (2026-11-01, above)
-// is an hour over and reads right. The record holds what the app does today, so the move into core reproduces it; a
-// fix is its own ruling and regenerates this record.
-test('the week the clocks go forward (2027-03-14): the Monday after reads as week two, the Tuesday as week three', () => {
+// D306 P-CALENDARDAYS (docs/decisions/this-week.md): every week count goes by calendar date. Found 2026-11-11 by this
+// record: calcCurrentWeek and refreshProgram counted days as milliseconds over 86,400,000 with a floor, and after the
+// clocks go forward a local midnight is an hour short of a whole day, so every Monday from then on read as the week
+// before. The other direction (2026-11-01, above) is an hour over and read right. Regenerated under D306 (v1.1.1).
+test('the week the clocks go forward (2027-03-14): the Monday after and the Tuesday both read as week three', () => {
   const made = '2027-03-06T09:00:00';
   const P = new Phone().launch(made);
   P.generate(PACE);
@@ -134,7 +133,7 @@ test('the week the clocks go forward (2027-03-14): the Monday after reads as wee
   assert.equal(P.prog.startDate, '2027-03-06');
   assert.equal(first, 2, 'made on the Saturday of its first week (1 to 7 March)');
   assert.equal(weeks[1], 3, 'Tuesday 16 March is in the third week from Monday 1 March (typed from the calendar)');
-  assert.equal(weeks[0], 2, 'Monday 15 March is in the third week too, and the app reads two: the defect above, held');
+  assert.equal(weeks[0], 3, 'Monday 15 March is in the third week too (typed from the calendar; D306)');
   golden['the week the clocks go forward'] = { mondayReads: weeks[0], tuesdayReads: weeks[1], after: P.record() };
 });
 

@@ -516,8 +516,9 @@ Each phase starts only on Mario's GO, one phase step per session.
   session's copy of his backup was deleted from the worktree's `temp/`.
 - **Next:** features, in the Expo app alone, as he brings them up: first the liquid tab bar (decision 27), then
   the four ruled builds (decision 26). The delete step still waits for decision 24's session (the ledger) and
-  decision 23's (the Maestro flows and the numbers check). Still not ruled, and belonging with the freeze: the Monday after the clocks go forward (decision 12), a session moved off a
-  day that already has a logged lift (section 7), and a stored config whose sports or rest days are not a list, which
+  decision 23's (the Maestro flows and the numbers check). The Monday after the clocks go forward (decision 12) is
+  ruled D306 and built in v1.1.1; a session moved off a day that already has a logged lift (section 7) is ruled D303,
+  not built. Still not ruled: a stored config whose sports or rest days are not a list, which
   stops the page's launch where the Expo seam hands back the stored program. Ruled 2026-11-14 (D289 P-NATIVEWRITES,
   `docs/decisions/data-backup.md`) and built in phase 3's second session: the beta writes to its own copy, its
   launch included.

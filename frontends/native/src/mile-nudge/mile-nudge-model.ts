@@ -57,6 +57,16 @@ export interface EasyCard {
   pace: number;
 }
 
+/** A day's mark (`ia_comp_`): a record whose status says done or skipped, however it was set. */
+export interface DayMark {
+  status?: string | null;
+}
+/** A day's parts skipped on their own (`ia_parts_`). */
+export interface PartSkips {
+  run?: unknown;
+  lift?: unknown;
+}
+
 /** What a dismissal leaves on the program: the two cards judged, and the mile they were judged against. */
 export interface NudgeRecord {
   cards: string[];
@@ -68,10 +78,12 @@ export interface NudgeInput {
   /** The card just logged. */
   week: number;
   day: string;
-  /** The frozen days, the logs and the day marks of the program, keyed `w<week>_<day>`. */
+  /** The frozen days, the logs and the day marks of the program (`ia_comp_`, a record each), keyed `w<week>_<day>`. */
   hist: Record<string, DayLike | undefined>;
   logs: Record<string, LogLike | undefined>;
-  comp: Record<string, string | undefined>;
+  comp: Record<string, DayMark | undefined>;
+  /** The parts skipped on their own (`ia_parts_`, D284), keyed as the marks; none read as none skipped. */
+  parts?: Record<string, PartSkips | undefined>;
   /** The program's mile, in seconds, and the week the calendar is in. */
   anchor: number;
   curWeek: number;
@@ -95,10 +107,16 @@ export interface NudgeOffer {
 
 const keyOf = (week: number, day: string) => 'w' + week + '_' + day;
 
-/** The card at a key when it counts: an easy card with a logged distance and time, not skipped. */
-export function easyCard(input: Pick<NudgeInput, 'hist' | 'logs' | 'comp'>, week: number, day: string): EasyCard | null {
+/**
+ * The card at a key when it counts: an easy card with a logged distance and time, not skipped. A card is skipped when
+ * its day reads skipped (the record's status, however it was set) or its run is skipped on its own (D307 P-NUDGESKIP).
+ */
+export function easyCard(input: Pick<NudgeInput, 'hist' | 'logs' | 'comp' | 'parts'>, week: number, day: string): EasyCard | null {
   const key = keyOf(week, day);
-  if (input.comp[key] === 'skipped') return null;
+  const mark = input.comp[key];
+  if (mark && mark.status === 'skipped') return null;
+  const parts = input.parts && input.parts[key];
+  if (parts && parts.run) return null;
   const tgt = easyTarget(input.hist[key]);
   if (tgt == null) return null;
   const pace = loggedPace(input.logs[key]);
@@ -107,7 +125,7 @@ export function easyCard(input: Pick<NudgeInput, 'hist' | 'logs' | 'comp'>, week
 }
 
 /** The easy card before (week, day) that counts, passing over the cards that do not. */
-export function previousEasyCard(input: Pick<NudgeInput, 'hist' | 'logs' | 'comp'>, week: number, day: string): EasyCard | null {
+export function previousEasyCard(input: Pick<NudgeInput, 'hist' | 'logs' | 'comp' | 'parts'>, week: number, day: string): EasyCard | null {
   let w = week;
   let i = DAY_ORDER.indexOf(day as (typeof DAY_ORDER)[number]);
   if (i < 0) return null;

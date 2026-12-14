@@ -131,7 +131,7 @@ function programWeekAt(p: Program | null | undefined, now: number): number{
   const mon=getWeekMonday(p.startDate);
   const today=new Date(now); today.setHours(0,0,0,0);
   // @ts-expect-error TS2362 The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type
-  const diff=Math.floor((today-mon)/86400000);
+  const diff=Math.round((today-mon)/86400000);
   if(diff<0) return 0;
   return Math.min(p.totalWeeks||6, Math.floor(diff/7)+1);
 }

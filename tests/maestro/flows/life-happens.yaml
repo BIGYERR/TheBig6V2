@@ -2,7 +2,8 @@
 # Life happens (MIGRATION.md section 3.3, journey 4): flag an injury, move a rest day, skip a part, undo it.
 # Hurt? flags a knee and This Week wears it. The strip's Sunday is a rest day already behind (seed.ts madeAt), so a
 # session moves onto it: the Saturday before, through Training anyway? and Move it here. A part is skipped and
-# brought back on Thursday's deck: its first card skipped, then put back.
+# brought back on Thursday's deck: its first card skipped, then put back. Then Thursday's lift is skipped and brought
+# back by its Skip pill on This Week (D284; it did nothing in the Expo app before v1.1.1).
 appId: com.bigyerr.ironasylum
 ---
 - runFlow: ../subflows/settle.yaml
@@ -77,9 +78,35 @@ appId: com.bigyerr.ironasylum
     timeout: 15000
 - assertVisible:
     id: deck-skip
-# Back to This Week: the knee and the move both stand.
+# Back to This Week: Thursday's lift skipped by its pill, and brought back by the same pill. The pill writes 150 ms
+# after the press and ignores a second tap for 620 ms; Maestro's retry of a tap it sees change nothing would land
+# after that and undo the skip, so neither tap is retried. Back from the deck, the page stands with the card's pill
+# under the week's header, where a tap turns the week instead: a swipe down brings the card's top into the clear.
 - tapOn:
     id: deck-back
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 40%
+    end: 50%, 75%
+- waitForAnimationToEnd
+- tapOn:
+    id: week-skip-lift
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: week-skip-lift
+      text: "Skipped. Tap to bring it back"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn:
+    id: week-skip-lift
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: week-skip-lift
+      text: "Skip (lift|stretch)"
+    timeout: 15000
+# The knee and the move both stand.
 - scrollUntilVisible:
     element: "Injury Week · Knee"
     direction: UP
