@@ -36,7 +36,7 @@ function mario(over: Partial<NudgeInput> = {}): NudgeInput {
       w10_mon: rx('Speed Run — Tempo'), w10_tue: rx('Recovery Run', 630), w10_fri: rx('Recovery Run', 630), w10_sat: rx('Long Run — Dress Rehearsal', 630),
     },
     logs: { w9_tue: ran(3, 31.7), w9_fri: ran(3, 31.7), w9_sat: ran(5.46, 60.17), w10_sat: ran(5.52, 60.98) },
-    comp: { w10_tue: 'complete', w10_fri: 'complete' },
+    comp: { w10_tue: { status: 'complete' }, w10_fri: { status: 'complete' } },
     anchor: 480, curWeek: 10, totalWeeks: 14, record: null, implied,
     ...over,
   };
@@ -87,7 +87,7 @@ describe('the mile nudge judge (D274)', () => {
 
   it('passes over a skipped run and a run logged as another sport, and counts the easy run before them', () => {
     const logs = { w9_sat: ran(5.46, 60.17), w10_tue: ran(3, 33.6), w10_fri: { ...ran(10, 30), swapTo: 'bike' }, w10_sat: ran(5.52, 60.98) };
-    const o = judgeNudge(mario({ logs, comp: { w10_tue: 'skipped' } }));
+    const o = judgeNudge(mario({ logs, comp: { w10_tue: { status: 'skipped' } } }));
     assert.deepEqual(o && o.cards.map((c) => c.key), ['w9_sat', 'w10_sat']);
     assert.equal(loggedPace({ run_dist: '5', run_mins: '' }), null);
   });

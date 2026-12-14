@@ -52,7 +52,7 @@ function weekOfDate(prog: Started | null | undefined, dateStr: string | null | u
   const d=_parseLocalDate(dateStr); if(!d) return null;
   const mon=getWeekMonday(prog.startDate);
   // @ts-expect-error TS2362 The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type
-  const diff=Math.floor((d-mon)/86400000);
+  const diff=Math.round((d-mon)/86400000);
   return diff<0 ? 1 : Math.floor(diff/7)+1;
 }
 // Resolve an overlay's date range to a clamped [fromWeek,toWeek], or null if it

@@ -19,7 +19,9 @@ import { _parseLocalDate, getWeekMonday } from '@ia/core/engine/calendar.ts';
 import { asyIcon } from '@ia/core/engine/icons.ts';
 import { INJURY_REGIONS } from '@ia/core/engine/injury.ts';
 import { dayStoreKey, readDayLogs } from '@ia/core/engine/state-day-log.ts';
-import { dayStatus, readCompleted, readPartSkips } from '@ia/core/engine/state-day-status.ts';
+import { dayStatus, partsOfDay, readCompleted, readPartSkips, skipDayPart } from '@ia/core/engine/state-day-status.ts';
+import { recordDaySnapshot } from '@ia/core/engine/state-day-history.ts';
+import type { Day } from '@ia/core';
 import { overlayWeekRange } from '@ia/core/engine/state-overlays.ts';
 import { foldExAliasKeys } from '@ia/core/engine/exercise-library.ts';
 import { readLiftLog, writeLiftLog } from '@ia/core/engine/state-lift-log.ts';
@@ -226,4 +228,19 @@ export function pillArrow(text: string): { arrow: string; words: string } {
 export function tokenOf(cssVar: string): string {
   const m = /^var\(--([a-z0-9-]+)\)$/.exec(cssVar);
   return m ? m[1]! : 'dim';
+}
+
+/**
+ * The Skip pill's tap (D284 P-SKIPPILL): the page's skipPart. A part the day lacks is ignored; otherwise the day is
+ * snapshotted on its first touch (the page's snapshotDay, whose fault never stops the tap), then core's skipDayPart
+ * skips the part or puts it back and settles the day's status. The same pill undoes it.
+ */
+export function skipPart(store: StateStore, prog: ScreenProgram, week: number, dayKey: string, part: 'run' | 'lift', now: number, log: (...a: unknown[]) => void = console.error): void {
+  const wk = prog.weeks ? prog.weeks[week] : undefined;
+  const day = (wk && wk[dayKey]) as unknown as Day | null | undefined;
+  if (partsOfDay(day).indexOf(part) < 0) return;
+  try {
+    recordDaySnapshot(store, prog.id, week, dayKey, day);
+  } catch (e) { log('day snapshot failed', week, dayKey, e); }
+  skipDayPart(store, prog.id, week, dayKey, day, part, now);
 }

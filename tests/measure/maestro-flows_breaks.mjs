@@ -48,6 +48,11 @@ export const BREAKS = [
     from: '  moves[dayStoreKey(w, day)] = { from: pick, ts: now };\n', to: '  moves[dayStoreKey(w, day)] = { from: day, ts: now };\n',
     what: 'Move it here moves the rest day onto itself: the session picked stays where it was',
   },
+  {
+    flow: 'life-happens', file: 'src/this-week/ThisWeek.tsx',
+    from: '          onPress={skipTap}\n', to: '          onPress={() => {}}\n',
+    what: 'the Skip pill presses and does nothing, as before v1.1.1: no part skipped, the pill never dark',
+  },
 ];
 
 const args = process.argv.slice(2);

@@ -72,7 +72,7 @@ export function dayBeforeStart(prog: ReadProgram | null | undefined, week: numbe
 export function currentWeek(prog: ReadProgram | null | undefined, today: Date): number {
   if (!prog?.startDate) return 1;
   const weekMon = getWeekMonday(prog.startDate);
-  const diff = Math.floor((today.getTime() - weekMon.getTime()) / DAY_MS);
+  const diff = Math.round((today.getTime() - weekMon.getTime()) / DAY_MS);
   if (diff < 0) return 1;
   const totalWeeks = prog.totalWeeks || 6;
   return Math.min(totalWeeks, Math.floor(diff / 7) + 1);

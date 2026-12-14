@@ -79,6 +79,7 @@ export class MileNudge implements OnDestroy {
       hist: this.bridge.call('getDayHist'),
       logs: this.bridge.call('getLogs'),
       comp: this.bridge.call('getCompleted'),
+      parts: this.bridge.call('getPartSkips'),
       anchor: info.anchorSec,
       curWeek: Number(this.bridge.call('_goalCurWeek', p)),
       totalWeeks: p.totalWeeks || 6,

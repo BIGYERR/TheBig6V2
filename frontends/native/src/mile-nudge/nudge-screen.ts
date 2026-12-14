@@ -13,14 +13,14 @@
 import { paceChartLookup, runAnchorInfo } from '@ia/core/engine/cardio-progression.ts';
 import { readDayHistory } from '@ia/core/engine/state-day-history.ts';
 import { readDayLogs } from '@ia/core/engine/state-day-log.ts';
-import { readCompleted } from '@ia/core/engine/state-day-status.ts';
+import { readCompleted, readPartSkips } from '@ia/core/engine/state-day-status.ts';
 import { readPrograms, writePrograms } from '@ia/core/engine/state-programs.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { type ListProgram, goalCurWeek } from '../program-list/list-readers';
 import { type MileOpen, openMile } from '../program-list/list-screen';
 import { midnight } from '../this-week/week-screen';
-import { type DayLike, type LogLike, type NudgeOffer, type NudgeRecord, judgeNudge, offerFields } from './mile-nudge-model';
+import { type DayLike, type DayMark, type LogLike, type NudgeOffer, type NudgeRecord, type PartSkips, judgeNudge, offerFields } from './mile-nudge-model';
 
 /** How long the run card shows its done row on This Week before the sheet rises over it. */
 export const NUDGE_DELAY_MS = 700;
@@ -43,7 +43,8 @@ export function afterLog(store: StateStore, progId: string | null, week: number,
     week, day,
     hist: readDayHistory(store, p.id) as unknown as Record<string, DayLike | undefined>,
     logs: readDayLogs(store, p.id) as unknown as Record<string, LogLike | undefined>,
-    comp: readCompleted(store, p.id) as unknown as Record<string, string | undefined>,
+    comp: readCompleted(store, p.id) as unknown as Record<string, DayMark | undefined>,
+    parts: readPartSkips(store, p.id) as unknown as Record<string, PartSkips | undefined>,
     anchor: info.anchorSec,
     curWeek: Number(goalCurWeek(p, midnight(now))),
     totalWeeks: p.totalWeeks || 6,

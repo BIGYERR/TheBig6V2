@@ -170,7 +170,7 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
           const _mon = getWeekMonday(prog.startDate!);
           const _today = new Date(now); _today.setHours(0,0,0,0);
           // @ts-expect-error TS2362 The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type
-          const _diff = Math.floor((_today - _mon)/86400000);
+          const _diff = Math.round((_today - _mon)/86400000);
           _curWk = _diff < 0 ? 1 : Math.min(_tw, Math.floor(_diff/7)+1);
         }
         // "Touched" = a day the athlete has SEEN, proved by ANY of the four stores
