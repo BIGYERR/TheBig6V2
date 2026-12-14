@@ -4,7 +4,11 @@
 // table (every part skipped is `skipped`, a record the parts wrote carries parts:1, putting a part back opens the day)
 // and from what today's page writes on a tap and an untap (tests/measure/skip-pill_tap-writes.md): the keys and
 // their bytes. HALF_MANNY (seed pinned by the fixture): week 11 Tuesday holds a run and a lift, Thursday lift work only,
-// Wednesday is a rest day. The motion's numbers are D284's, held equal to today's app's own module.
+// Wednesday is a rest day. The motion's numbers are D284's, held equal to today's app's own module. From v1.1.2 the
+// motion is today's on the phone as well (Mario's phone on 1.1.1: "less polished"; the frames side by side on the
+// simulator, tests/measure/skip-pill_motion.md): the card's fade and the dumbbell's snap on the native driver, and the
+// buttons' change (the run's sinking, the orange passing to the lift) over the card's 1,050 ms, as today's
+// .tw-days.skipping transitions play it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -111,8 +115,63 @@ describe('the Skip pill on the screen', () => {
     assert.ok(/setTimeout\(\(\) => \{\n\s+onSkip\(k\);/.test(t) && t.includes('}, POP.inMs);'), 'the write 150 ms on, whether or not a frame is drawn');
     assert.ok(t.includes("if (k.kind === 'lift') play(snap, to, BREAK_MS);") && t.includes('play(dim, to, CARD_MS,'), 'the snap on the lift card, the fade on both');
     assert.ok(week.includes('duration: Math.abs(to - from) * ms'), 'a motion turned round takes the time left to the other end');
-    assert.ok(week.includes('outputRange: [1, DIM], easing: fade'), 'the work dims to D284\'s 50%');
-    assert.ok(week.includes('outputRange: [p.surface, p.cardOff], easing: fade'), 'the ground darkens to the card off colour');
+    assert.ok(week.includes('const workOpacity = live ? faded.interpolate({ inputRange: [0, 1], outputRange: [1, DIM] }) : off ? DIM : 1;'), 'the work dims to D284\'s 50%');
+    assert.ok(week.includes('const ground = !copy && live ? (off ? faded.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) : faded) : null;'), 'the ground it had goes as the work dims');
+    assert.ok(week.includes('style={[StyleSheet.absoluteFill, s.card, { backgroundColor: off ? p.surface : p.cardOff, opacity: ground }]}'), 'the ground it had: lit under a skip, the card off colour under an undo');
+  });
+
+  test('the fade and the snap run on the native driver on linear time, eased through the curve\'s points; no frame redraws the card', () => {
+    assert.ok(week.includes('duration: Math.abs(to - from) * ms, easing: Easing.linear, useNativeDriver: true })'), 'the card\'s fade and the dumbbell\'s snap, on the native driver');
+    assert.ok(week.includes('const FADE_POINTS = sampled(EASE_OUT);') && week.includes('const faded = dim.interpolate(FADE_POINTS);'), 'eased through ease-out\'s points');
+    assert.ok(week.includes("const broke = live && k.kind === 'lift' ? snap.interpolate(FADE_POINTS) : null;"), 'the snap eased the same way, on the lift card');
+    assert.ok(!/addListener/.test(week), 'nothing on the screen redraws on a frame of the motion');
+  });
+
+  test('the buttons\' change: the look each had and has, over the card\'s time, its height on MOVE and its colours on EASE', () => {
+    assert.ok(week.includes("const look: Look | null = bt ? (bt.sunk ? 'sunk' : bt.glow ? 'glow' : 'plain') : null;"), 'a button\'s look read from the card');
+    assert.ok(week.includes('const played = !copy && !calm && moved.id === id && !!told.skipAt && performance.now() - told.skipAt.current < BUTTON_WINDOW_MS;'), 'only a change a skip just wrote on this card\'s own day plays, never under reduce motion');
+    assert.ok(week.includes('Animated.timing(btnT, { toValue: go, duration: Math.abs(go - at) * CARD_MS,'), 'over the card\'s 1,050 ms, a turn round over what is left');
+    assert.ok(week.includes('const tint = btnT.interpolate(EASE_POINTS);') && week.includes('height: btnT.interpolate(MOVE_POINTS).interpolate({ inputRange: [0, 1], outputRange: [lookHeight(lookFrom!), lookHeight(lookTo!)] })'), 'colours on EASE, the height on MOVE');
+    assert.ok(week.includes('const MOVE_POINTS = sampled(MOVE);') && week.includes('const EASE_POINTS = sampled(EASE);'));
+    assert.ok(week.includes("lookStyle(lookFrom!), { opacity: lookTo === 'plain' ? tint.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) : 1 }") && week.includes('lookStyle(lookTo!), { opacity: tint }'), 'the look it had under the look it has, coming in');
+    assert.ok(week.includes('moving && s.btnMoving,'), 'the button itself draws no ground while it moves');
+    assert.ok(week.includes("const wordsInk = moving ? tint.interpolate({ inputRange: [0, 1], outputRange: [inkOf(lookFrom!), inkOf(lookTo!)] }) : restInk;"), 'its words turn from the ink they had to the ink they have, never faded out');
+    assert.ok(week.includes('<Animated.Text style={[bt.glow ? s.btnGlowText : s.btnText, { color: wordsInk }]}>'), 'drawn by the button itself, so no frame goes without them');
+    assert.ok(week.includes('const btColor = moving ? inkOf(lookFrom!) : restInk;'), 'the mark keeps its old ink under the new');
+    assert.ok(week.includes("<Animated.View style={{ opacity: tint }}>\n                {bt.act === 'record' ? <RecDot color={inkOf(lookTo!)} /> : <Play color={inkOf(lookTo!)} />}"), 'the mark\'s new ink laid over its old');
+    assert.ok(week.includes('skipAt.current = performance.now();\n    skipPart(store, prog,') && week.includes('cardShell.skipAt = skipAt;'), 'This Week marks the write\'s moment and hands it to the cards');
+  });
+});
+
+describe('the buttons\' change, decided (buttonTurn)', () => {
+  const rest = (look: motion.Look | null): motion.ButtonMove => ({ look, from: null, to: null });
+  test('a skip\'s write: the run\'s orange sinks, and the lift takes the orange, each from 0 toward the look it now has', () => {
+    assert.deepStrictEqual(motion.buttonTurn(rest('glow'), 'sunk', true), { m: { look: 'sunk', from: 'glow', to: 'sunk' }, go: 1, fresh: true });
+    assert.deepStrictEqual(motion.buttonTurn(rest('plain'), 'glow', true), { m: { look: 'glow', from: 'plain', to: 'glow' }, go: 1, fresh: true });
+    assert.deepStrictEqual(motion.buttonTurn(rest('sunk'), 'glow', true), { m: { look: 'glow', from: 'sunk', to: 'glow' }, go: 1, fresh: true });
+  });
+  test('turned round part way: back toward the look it left, then forward again, from where it stands', () => {
+    const going: motion.ButtonMove = { look: 'sunk', from: 'glow', to: 'sunk' };
+    const back = motion.buttonTurn(going, 'glow', true);
+    assert.deepStrictEqual(back, { m: { look: 'glow', from: 'glow', to: 'sunk' }, go: 0, fresh: false });
+    assert.deepStrictEqual(motion.buttonTurn(back.m, 'sunk', true), { m: { look: 'sunk', from: 'glow', to: 'sunk' }, go: 1, fresh: false });
+    assert.deepStrictEqual(motion.buttonTurn(going, 'plain', true), { m: { look: 'plain', from: 'sunk', to: 'plain' }, go: 1, fresh: true }, 'a third look starts its own change');
+  });
+  test('a look no skip changed stands at once; so does a card with no button; an unchanged look does nothing', () => {
+    assert.deepStrictEqual(motion.buttonTurn(rest('glow'), 'sunk', false), { m: rest('sunk'), go: null, fresh: false });
+    assert.deepStrictEqual(motion.buttonTurn({ look: 'sunk', from: 'glow', to: 'sunk' }, 'glow', false), { m: rest('glow'), go: null, fresh: false }, 'a move in hand is dropped');
+    assert.deepStrictEqual(motion.buttonTurn(rest(null), 'glow', true), { m: rest('glow'), go: null, fresh: false });
+    assert.deepStrictEqual(motion.buttonTurn(rest('glow'), null, true), { m: rest(null), go: null, fresh: false });
+    const same = rest('plain');
+    assert.equal(motion.buttonTurn(same, 'plain', true).m, same);
+    assert.equal(motion.buttonTurn(same, 'plain', true).go, null);
+  });
+  test('the heights and the curves are today\'s: the lead 56, the others 48; MOVE and EASE number for number', () => {
+    assert.deepStrictEqual([motion.lookHeight('glow'), motion.lookHeight('sunk'), motion.lookHeight('plain')], [56, 48, 48]);
+    assert.deepStrictEqual([...motion.MOVE], [0.2, 0.8, 0.2, 1]);
+    assert.deepStrictEqual([...motion.EASE], [0.25, 0.1, 0.25, 1]);
+    assert.deepStrictEqual([[...motion.MOVE], [...motion.EASE]], [[...today.MOVE], [...today.EASE]]);
+    assert.equal(motion.BUTTON_WINDOW_MS, 300);
   });
 });
 
@@ -136,7 +195,22 @@ describe('the Skip pill\'s motion: D284\'s numbers', () => {
     const marks = readFileSync(join(REPO, 'frontends/native/src/this-week/marks.tsx'), 'utf8');
     assert.ok(marks.includes('const p = at === undefined ? (broken ? 1 : 0) : at;'), 'the pose read from `at`, else from `broken`');
     assert.ok(marks.includes('const pose = p > 0 && p < 1 ? dumbbellPose(p) : null;'), 'part way, the motion\'s pose');
-    assert.ok(week.includes('<Dumbbell color={p.signal} at={broke} />'), 'This Week hands the card\'s dumbbell the snap\'s progress');
+    assert.ok(week.includes("(broke ? <DumbbellMoving color={p.signal} at={broke} /> : <Dumbbell color={p.signal} broken={off} />)"), 'This Week hands the moving dumbbell the snap\'s progress, and the still one its pose');
+    // The moving dumbbell: each half turned about its inner plate, out and down by the break's steps in the 24 box.
+    assert.ok(marks.includes("transformOrigin: side < 0 ? '25% 50%' : '75% 50%',"), 'the left half about (6, 12), the right about (18, 12)');
+    assert.ok(marks.includes('outputRange: BREAK.map((b) => side * b.x * u)') && marks.includes('outputRange: BREAK.map((b) => b.y * u)'), 'out to its side and down, in the box\'s units');
+    assert.ok(marks.includes("outputRange: BREAK.map((b) => -side * b.deg + 'deg')"), 'the left half clockwise, the right counter-clockwise');
+    assert.ok(marks.includes('const steps = BREAK.map((b) => b.at);') && marks.includes('const u = size / 24;'));
+  });
+
+  test('a curve\'s points: time in even steps from 0 to 1, the progress 0 and 1 at its ends and rising between', () => {
+    const pts = motion.sampled(motion.EASE_OUT, 4);
+    assert.deepStrictEqual(pts.inputRange, [0, 0.25, 0.5, 0.75, 1]);
+    assert.equal(pts.outputRange[0], 0);
+    assert.equal(pts.outputRange[4], 1);
+    assert.ok(pts.outputRange[2]! > 0.6 && pts.outputRange[2]! < 0.7, 'ease-out at half time is about 0.66');
+    for (let i = 1; i < 5; i++) assert.ok(pts.outputRange[i]! > pts.outputRange[i - 1]!);
+    assert.equal(motion.sampled(motion.MOVE).inputRange.length, 33, '32 steps by default');
   });
 
   test('the web\'s ease-out: 0 and 1 at its ends, ahead of the clock between', () => {
