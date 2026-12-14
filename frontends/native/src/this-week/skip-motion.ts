@@ -28,6 +28,14 @@ export const POP_OUT: Curve = [0.2, 0.8, 0.3, 1];
 export const POP_SETTLE: Curve = [0.3, 0, 0.5, 1];
 /** The card's and the dumbbell's curve, the web's `ease-out`; an undo plays it backwards. */
 export const EASE_OUT: Curve = [0, 0, 0.58, 1];
+/** The buttons' moves (the sink, the height) and their colours, today's MOVE and EASE (week-view.css .skipping). */
+export const MOVE: Curve = [0.2, 0.8, 0.2, 1];
+export const EASE: Curve = [0.25, 0.1, 0.25, 1];
+/**
+ * How long after a skip's write a button whose look changed still plays its change: the redraw the write asks for
+ * comes at once, and a look that changes later (another day picked) changes as it stands.
+ */
+export const BUTTON_WINDOW_MS = 300;
 
 /** One step of a dumbbell half: how far it moves out and down (in the icon's 24 unit box) and how far it turns. */
 export interface HalfStep { x: number; y: number; deg: number; at: number }
@@ -52,6 +60,41 @@ export function eased(b: Curve, t: number): number {
     if (at(x1, x2, s) < t) lo = s; else hi = s;
   }
   return at(y1, y2, s);
+}
+
+/** A card button's look: the day's lead (orange, glowing), sunk (its part skipped), or plain. */
+export type Look = 'glow' | 'sunk' | 'plain';
+/** A look's height: the lead is 56, the others 48 (week-view.css .tw-btn, .tw-btn.glow). */
+export const lookHeight = (l: Look): number => (l === 'glow' ? 56 : 48);
+/** A button's change in hand: the look it shows at rest, and while it moves, the look it left and the look it goes to. */
+export interface ButtonMove { look: Look | null; from: Look | null; to: Look | null }
+/**
+ * A button's look as drawn now, against the change in hand. `played`: a skip was just written on this card's own day
+ * (BUTTON_WINDOW_MS), the phone's reduce motion is off, and the card is the one it was. Returns the change now in hand,
+ * and where it plays: to 1 (toward `to`, from 0 when `fresh`), to 0 (back to `from`), or null (nothing moves).
+ * A look that changes back while it moves plays back from where it stands, and forward again likewise; a look a
+ * skip did not change (another day picked, a reload) stands at once.
+ */
+export function buttonTurn(m: ButtonMove, look: Look | null, played: boolean): { m: ButtonMove; go: 0 | 1 | null; fresh: boolean } {
+  if (m.look === look) return { m, go: null, fresh: false };
+  if (!played || !m.look || !look) return { m: { look, from: null, to: null }, go: null, fresh: false };
+  if (m.from && m.to && look === m.from) return { m: { look, from: m.from, to: m.to }, go: 0, fresh: false };
+  if (m.from && m.to && look === m.to) return { m: { look, from: m.from, to: m.to }, go: 1, fresh: false };
+  return { m: { look, from: m.look, to: look }, go: 1, fresh: true };
+}
+
+/**
+ * A curve as the points an interpolation draws it through: time 0 to 1 in `steps` even steps, and the eased progress
+ * at each. The native driver runs an interpolation and no easing of its own, so a motion that runs there on linear
+ * time is eased through these, and a motion turned round part way plays its own curve back.
+ */
+export function sampled(b: Curve, steps = 32): { inputRange: number[]; outputRange: number[] } {
+  const inputRange: number[] = [], outputRange: number[] = [];
+  for (let i = 0; i <= steps; i++) {
+    inputRange.push(i / steps);
+    outputRange.push(eased(b, i / steps));
+  }
+  return { inputRange, outputRange };
 }
 
 /** A half's place along the break at eased progress p (0 whole, 1 broken), between the steps either side of it. */

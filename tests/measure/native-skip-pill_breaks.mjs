@@ -2,7 +2,9 @@
 // (D284 P-SKIPPILL, docs/decisions/this-week.md): its write (frontends/native/src/this-week/week-screen.ts skipPart),
 // its tap and motion on This Week (ThisWeek.tsx), the motion's numbers (skip-motion.ts) and the dumbbell's pose
 // (marks.tsx); D307 P-NUDGESKIP (the mile nudge passes over skipped runs, mile-nudge-model.ts and nudge-screen.ts);
-// D306 P-CALENDARDAYS (the week readers count calendar days: week-readers.ts and core's three). Read-only on this
+// D306 P-CALENDARDAYS (the week readers count calendar days: week-readers.ts and core's three). From v1.1.2 the
+// motion as today plays it (breaks 37 on): the fade and the snap on the native driver, the buttons' change over the
+// card's time (buttonTurn in skip-motion.ts, its wiring on This Week), the moving dumbbell (marks.tsx). Read-only on this
 // checkout (measure). Each break changes one rule in a copy of the tree; the fast files are run on each, and the files
 // and tests that turn red are counted. A break no file turns red on is a rule no test holds. The page's own two week
 // readers are not broken here: the tests boot the built page, which a source edit in the copy does not rebuild; their
@@ -51,8 +53,8 @@ const BREAKS = [
   [TW, 'the write waits for no timer', '    }, POP.inMs);\n', '    }, 0);\n'],
   [TW, 'the run card\'s dumbbell snaps too', "if (k.kind === 'lift') play(snap, to, BREAK_MS);", 'play(snap, to, BREAK_MS);'],
   [TW, 'a motion turned round takes its whole time again', 'duration: Math.abs(to - from) * ms', 'duration: ms'],
-  [TW, 'the card\'s work dims to 30%', 'outputRange: [1, DIM], easing: fade', 'outputRange: [1, 0.3], easing: fade'],
-  [TW, 'the card\'s ground runs to its own colour', 'outputRange: [p.surface, p.cardOff], easing: fade', 'outputRange: [p.surface, p.surface], easing: fade'],
+  [TW, 'the card\'s work dims to 30%', 'outputRange: [1, DIM] }) : off ? DIM : 1;', 'outputRange: [1, 0.3] }) : off ? DIM : 1;'],
+  [TW, 'the card\'s ground runs to its own colour', 'backgroundColor: off ? p.surface : p.cardOff, opacity: ground', 'backgroundColor: off ? p.cardOff : p.surface, opacity: ground'],
   [TW, 'the cards are handed no tap', 'cardShell.skip = skipTap; ', ''],
   // ── The numbers (skip-motion.ts) ──
   [SM, 'the card fades at normal speed, not three times as slow', 'export const CARD_MS = FADE_MS * SLOW;', 'export const CARD_MS = FADE_MS;'],
@@ -76,6 +78,42 @@ const BREAKS = [
   [C + 'state-progress.ts', 'Progress floors the days again', 'Math.round((today-mon)/86400000)', 'Math.floor((today-mon)/86400000)'],
   [C + 'state-overlays.ts', 'weekOfDate floors the days again', 'Math.round((d-mon)/86400000)', 'Math.floor((d-mon)/86400000)'],
   [C + 'state-refresh.ts', 'the launch floors the days again', 'Math.round((_today - _mon)/86400000)', 'Math.floor((_today - _mon)/86400000)'],
+  // ── v1.1.2: the fade and the snap on the native driver (ThisWeek.tsx) ──
+  [TW, 'the fade runs on the JavaScript thread', 'duration: Math.abs(to - from) * ms, easing: Easing.linear, useNativeDriver: true })', 'duration: Math.abs(to - from) * ms, easing: Easing.linear, useNativeDriver: false })'],
+  [TW, 'the fade runs on the clock, not ease-out', 'const faded = dim.interpolate(FADE_POINTS);', 'const faded = dim.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });'],
+  [TW, 'the ground under an undo is the lit one', '(off ? faded.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) : faded)', 'faded'],
+  [TW, 'the dumbbell does not move', '(broke ? <DumbbellMoving color={p.signal} at={broke} /> : <Dumbbell color={p.signal} broken={off} />)', '<Dumbbell color={p.signal} broken={off} />'],
+  [TW, 'the still dumbbell is always whole', ': <Dumbbell color={p.signal} broken={off} />)', ': <Dumbbell color={p.signal} />)'],
+  [TW, 'the run card\'s dumbbell moves', "const broke = live && k.kind === 'lift' ? snap", 'const broke = live ? snap'],
+  // ── v1.1.2: the buttons' change (ThisWeek.tsx) ──
+  [TW, 'a button\'s change plays under reduce motion', 'const played = !copy && !calm && moved.id === id', 'const played = !copy && moved.id === id'],
+  [TW, 'a button\'s change plays on another day', 'moved.id === id && !!told.skipAt', '!!told.skipAt'],
+  [TW, 'every look change plays, a skip or not', 'performance.now() - told.skipAt.current < BUTTON_WINDOW_MS', 'performance.now() - told.skipAt.current < Infinity'],
+  [TW, 'the buttons change at the pop\'s speed', 'duration: Math.abs(go - at) * CARD_MS', 'duration: Math.abs(go - at) * POP.outMs'],
+  [TW, 'the button\'s height runs on the clock', 'height: btnT.interpolate(MOVE_POINTS).interpolate(', 'height: btnT.interpolate('],
+  [TW, 'the colours run on MOVE', 'const tint = btnT.interpolate(EASE_POINTS);', 'const tint = btnT.interpolate(MOVE_POINTS);'],
+  [TW, 'the height runs from the new look', 'outputRange: [lookHeight(lookFrom!), lookHeight(lookTo!)]', 'outputRange: [lookHeight(lookTo!), lookHeight(lookTo!)]'],
+  [TW, 'the look it had does not stay under the one coming in', "{ opacity: lookTo === 'plain' ? tint.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) : 1 }", "{ opacity: tint.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }"],
+  [TW, 'the button keeps its own ground while it moves', '              moving && s.btnMoving,\n', ''],
+  [TW, 'the mark takes its new ink at once', 'const btColor = moving ? inkOf(lookFrom!) : restInk;', 'const btColor = restInk;'],
+  [TW, 'the words keep the colour they had', "outputRange: [inkOf(lookFrom!), inkOf(lookTo!)] }) : restInk;", "outputRange: [inkOf(lookFrom!), inkOf(lookFrom!)] }) : restInk;"],
+  [TW, 'the words take their new colour at once', '{ color: wordsInk }]}>', '{ color: btColor }]}>'],
+  [TW, 'the mark keeps its old ink', '<Animated.View style={{ opacity: tint }}>', '<Animated.View style={{ opacity: 0 }}>'],
+  [TW, 'the screen marks no moment', '    skipAt.current = performance.now();\n', ''],
+  [TW, 'the cards are handed no moment', '  cardShell.skipAt = skipAt;\n', ''],
+  // ── v1.1.2: the change decided, and its numbers (skip-motion.ts) ──
+  [SM, 'a turn round starts over', '  if (m.from && m.to && look === m.from) return { m: { look, from: m.from, to: m.to }, go: 0, fresh: false };\n', ''],
+  [SM, 'forward again starts over', '  if (m.from && m.to && look === m.to) return { m: { look, from: m.from, to: m.to }, go: 1, fresh: false };\n', ''],
+  [SM, 'a look no skip changed still moves', 'if (!played || !m.look || !look)', 'if (!m.look || !look)'],
+  [SM, 'the lead is 48 tall', "(l === 'glow' ? 56 : 48)", "(l === 'glow' ? 48 : 48)"],
+  [SM, 'MOVE eases out late', 'export const MOVE: Curve = [0.2, 0.8, 0.2, 1];', 'export const MOVE: Curve = [0.2, 0.8, 0.3, 1];'],
+  [SM, 'EASE starts at 0.3', 'export const EASE: Curve = [0.25, 0.1, 0.25, 1];', 'export const EASE: Curve = [0.3, 0.1, 0.25, 1];'],
+  [SM, 'a curve\'s points are the clock', '    outputRange.push(eased(b, i / steps));\n', '    outputRange.push(i / steps);\n'],
+  [SM, 'the window is three seconds', 'export const BUTTON_WINDOW_MS = 300;', 'export const BUTTON_WINDOW_MS = 3000;'],
+  // ── v1.1.2: the moving dumbbell (marks.tsx) ──
+  [MK, 'the halves turn about their middles', "transformOrigin: side < 0 ? '25% 50%' : '75% 50%',", "transformOrigin: '50% 50%',"],
+  [MK, 'both halves turn the same way', "outputRange: BREAK.map((b) => -side * b.deg + 'deg')", "outputRange: BREAK.map((b) => b.deg + 'deg')"],
+  [MK, 'the halves move in the 24 box\'s units at full size', 'outputRange: BREAK.map((b) => side * b.x * u)', 'outputRange: BREAK.map((b) => side * b.x)'],
 ];
 
 

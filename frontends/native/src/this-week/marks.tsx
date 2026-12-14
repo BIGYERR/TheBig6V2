@@ -1,13 +1,13 @@
 // This Week's marks, as today's screen draws them (frontends/app/src/app/screens/week-view/week-view.ts and marks/
 // wildcard.ts): the same paths, sizes and stroke widths, on react-native-svg. Each takes its colour, as the web's
 // take currentColor.
-import { Text, View } from 'react-native';
+import { Animated, Text, View } from 'react-native';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Polyline, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
 import { asyIcon } from '@ia/core/engine/icons.ts';
 
 import { DISPLAY } from '../theme';
-import { dumbbellPose } from './skip-motion';
+import { BREAK, dumbbellPose } from './skip-motion';
 
 interface Mark { color: string; size?: number }
 const STROKE = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
@@ -72,6 +72,34 @@ export function Dumbbell({ color, size = 18, broken = false, at }: Mark & { brok
       <G transform={pose ? pose.left : p >= 1 ? 'translate(-2 1.2) rotate(22 6 12)' : WHOLE}><Path d="M3 10v4M6 8v8M9 10v4M9 12h3" /></G>
       <G transform={pose ? pose.right : p >= 1 ? 'translate(2 1.2) rotate(-22 18 12)' : WHOLE}><Path d="M15 10v4M18 8v8M21 10v4M15 12h-3" /></G>
     </Svg>
+  );
+}
+
+/**
+ * The lift card's dumbbell while it breaks or mends (D284 Snap): each half its own small drawing, turned and moved by
+ * `at` (the eased progress along the break, 0 whole, 1 broken) on the native driver, so the break runs on frames the
+ * screen's own work cannot hold up. The left half turns about its inner plate (6, 12 of the 24 box), the right the
+ * mirror about (18, 12), as the still pose draws them.
+ */
+export function DumbbellMoving({ color, size = 18, at }: Mark & { at: Animated.AnimatedInterpolation<number> }) {
+  const u = size / 24;
+  const steps = BREAK.map((b) => b.at);
+  const along = (side: -1 | 1) => ({
+    transformOrigin: side < 0 ? '25% 50%' : '75% 50%',
+    transform: [
+      { translateX: at.interpolate({ inputRange: steps, outputRange: BREAK.map((b) => side * b.x * u) }) },
+      { translateY: at.interpolate({ inputRange: steps, outputRange: BREAK.map((b) => b.y * u) }) },
+      { rotate: at.interpolate({ inputRange: steps, outputRange: BREAK.map((b) => -side * b.deg + 'deg') }) },
+    ],
+  });
+  const half = (d: string) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...STROKE} stroke={color} strokeWidth={2} style={{ overflow: 'visible' }}><Path d={d} /></Svg>
+  );
+  return (
+    <View style={{ width: size, height: size }}>
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, along(-1)]}>{half('M3 10v4M6 8v8M9 10v4M9 12h3')}</Animated.View>
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, along(1)]}>{half('M15 10v4M18 8v8M21 10v4M15 12h-3')}</Animated.View>
+    </View>
   );
 }
 

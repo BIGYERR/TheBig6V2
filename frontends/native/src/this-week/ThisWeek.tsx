@@ -11,7 +11,7 @@
 // (change-sheet/ChangeChips.tsx: I'm back, the ✕, the check in), the race date and Program Start are handed up to
 // the app as asks (WeekAsk), which draws their sheets over the screen and writes to this app's own store. Random
 // Workout's button carries its counter, read from the store at each draw, and asks the app for its sheet.
-import { type ComponentRef, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '../press-feel/Pressable';
 import { SINK } from '../press-feel/press';
@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';
-import { Bag, Calendar, Check, CoreIcon, Cross, Die, Dumbbell, Fade, Flag, Glow, Play, RecDot, Runner, WildcardMark } from './marks';
+import { Bag, Calendar, Check, CoreIcon, Cross, Die, Dumbbell, DumbbellMoving, Fade, Flag, Glow, Play, RecDot, Runner, WildcardMark } from './marks';
 import type { CardioRx } from '../day-detail/cardio-card-model';
 import { type CardioOnly, cardRoute, recordWorkout } from '../day-detail/cardio-sheet-model';
 import { type SheetOpen, type SheetProgram, sheetView } from '../day-detail/sheet-screen';
@@ -38,7 +38,7 @@ import type { GpsLine } from '../run-recorder/run-recorder-model';
 import type { RecordFrom } from '../run-recorder/recorder-screen';
 import { currentWeek } from './week-readers';
 import { BLANK, PLAN_CHANGE_FAILED, type ScreenProgram, drawWeek, launch, launchTitle, midnight, pillArrow, pillParts, skipPart, tokenOf } from './week-screen';
-import { BREAK_MS, BUSY_MS, CARD_MS, DIM, EASE_OUT, POP, POP_OUT, POP_SETTLE, SHRINK, eased } from './skip-motion';
+import { BREAK_MS, BUSY_MS, BUTTON_WINDOW_MS, type ButtonMove, CARD_MS, DIM, EASE, EASE_OUT, type Look, MOVE, POP, POP_OUT, POP_SETTLE, SHRINK, buttonTurn, lookHeight, sampled } from './skip-motion';
 import { type StripClock, type StripEl, StripPlacer } from './week-strip';
 import { type Column, type DayCard, type DaysView, TITLE_W, type WeekView } from './week-view-model';
 
@@ -225,8 +225,10 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
     redraw((n) => n + 1);
   };
   // The Skip pill (D284): the part skipped or put back, as the page's skipPart, and the screen drawn again from the store.
+  const skipAt = useRef(-Infinity);
   const skipTap = (k: DayCard): void => {
     if (!prog) return;
+    skipAt.current = performance.now();
     skipPart(store, prog, k.week, k.key, k.kind, Date.now());
     redraw((n) => n + 1);
   };
@@ -280,6 +282,8 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
   const cardShell: CardShell = { hold: runCard, going: (k) => (k.kind === 'run' ? goingOn(shell.live, progId, k.week, k.key) : null) };
   // The Skip pill's tap and the phone's motion setting, handed to the cards beside the run's marks (D284).
   cardShell.skip = skipTap; cardShell.calm = calm.current;
+  // When the last skip was written, so a button whose look that write changed plays its change (D284 Sunken).
+  cardShell.skipAt = skipAt;
 
   const pillInk = view.pill.cls.includes('recovery');
   const pillWords = pillArrow(pill.text);
@@ -484,8 +488,14 @@ interface CardShell {
   hold: { current: CardHold | null } | null; going: (k: DayCard) => readonly GpsLine[] | null;
   /** The Skip pill's tap (D284): the part skipped or put back; none outside This Week. `calm`: the phone's reduce motion. */
   skip?: ((k: DayCard) => void) | null; calm?: boolean;
+  /** When the last skip was written (performance.now()), or -Infinity: a button that write changed plays its change. */
+  skipAt?: { current: number };
 }
 const CardContext = createContext<CardShell>({ hold: null, going: () => null });
+/** The skip motion's curves as the points the native driver eases through (skip-motion.ts sampled). */
+const FADE_POINTS = sampled(EASE_OUT);
+const MOVE_POINTS = sampled(MOVE);
+const EASE_POINTS = sampled(EASE);
 
 /**
  * A card of the day. With `copy` it is the copy the deck opens out of (grow-motion.ts growCopy): its label, name and
@@ -545,11 +555,6 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
   const snap = useRef(new Animated.Value(off ? 1 : 0)).current;
   const playing = useRef<string | null>(null);
   const busy = useRef(false);
-  const [snapAt, setSnapAt] = useState(off ? 1 : 0);
-  useEffect(() => {
-    const h = snap.addListener(({ value }) => setSnapAt(value));
-    return () => snap.removeListener(h);
-  }, [snap]);
   useEffect(() => {
     if (playing.current === id) return;
     playing.current = null;
@@ -560,7 +565,7 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
   }, [id, off, dim, snap]);
   const play = (v: Animated.Value, to: number, ms: number, end?: () => void): void => {
     v.stopAnimation((from) => {
-      Animated.timing(v, { toValue: to, duration: Math.abs(to - from) * ms, easing: Easing.linear, useNativeDriver: false })
+      Animated.timing(v, { toValue: to, duration: Math.abs(to - from) * ms, easing: Easing.linear, useNativeDriver: true })
         .start(({ finished }) => { if (finished && end) end(); });
     });
   };
@@ -584,15 +589,62 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
     }, POP.inMs);
   };
   const live = playing.current === id;
-  const fade = Easing.bezier(...EASE_OUT);
-  // While the card plays its own skip, a ground under its work runs between the two colours; at rest none is drawn
-  // and the card's own ground stands as stored.
-  const ground = !copy && live ? dim.interpolate({ inputRange: [0, 1], outputRange: [p.surface, p.cardOff], easing: fade }) : null;
-  const workOpacity = live ? dim.interpolate({ inputRange: [0, 1], outputRange: [1, DIM], easing: fade }) : off ? DIM : 1;
-  const broke = live ? eased(EASE_OUT, snapAt) : off ? 1 : 0;
+  // Both run on the native driver, on linear time eased through the curve's points (skip-motion.ts sampled), so the
+  // screen's own work never holds a frame of them. While the card plays its own skip, the ground it had stands over
+  // the ground it now has (stored) and goes as the work dims; at rest none is drawn and the stored ground stands.
+  const faded = dim.interpolate(FADE_POINTS);
+  const ground = !copy && live ? (off ? faded.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) : faded) : null;
+  const workOpacity = live ? faded.interpolate({ inputRange: [0, 1], outputRange: [1, DIM] }) : off ? DIM : 1;
+  const broke = live && k.kind === 'lift' ? snap.interpolate(FADE_POINTS) : null;
   const bt = k.button;
-  const btColor = bt ? (bt.sunk ? p.muted : bt.glow ? p.onSignal : p.text) : p.text;
+  const restInk = bt ? (bt.sunk ? p.muted : bt.glow ? p.onSignal : p.text) : p.text;
   const starts = !!bt && !bt.sunk;
+  // ── The button's change while a skip plays (D284 Sunken; today's .tw-days.skipping .tw-btn transitions) ──
+  // A button whose look the skip's write changed (the card's own sinking or rising, the other card's taking or giving
+  // back the orange) moves from the look it had to the one it has over the card's 1,050 ms: its height on MOVE, its
+  // ground, its glow, its sink and its words' colour on EASE, the look it had standing under the one it has. A change
+  // turned round part way plays back to where it came from. Its words take their new size at once, as today's do.
+  const look: Look | null = bt ? (bt.sunk ? 'sunk' : bt.glow ? 'glow' : 'plain') : null;
+  const btnT = useRef(new Animated.Value(0)).current;
+  const moved = useRef<{ id: string; m: ButtonMove; go: 0 | 1 | null; fresh: boolean }>({ id, m: { look, from: null, to: null }, go: null, fresh: false }).current;
+  const [, settle] = useState(0);
+  if (moved.m.look !== look) {
+    const played = !copy && !calm && moved.id === id && !!told.skipAt && performance.now() - told.skipAt.current < BUTTON_WINDOW_MS;
+    const turn = buttonTurn(moved.m, look, played);
+    moved.m = turn.m; moved.go = turn.go; moved.fresh = turn.fresh;
+  }
+  moved.id = id;
+  useLayoutEffect(() => {
+    const go = moved.go;
+    if (go === null) return;
+    moved.go = null;
+    const fresh = moved.fresh;
+    moved.fresh = false;
+    btnT.stopAnimation((from) => {
+      const at = fresh ? 0 : from;
+      if (at !== from) btnT.setValue(at);
+      Animated.timing(btnT, { toValue: go, duration: Math.abs(go - at) * CARD_MS, easing: Easing.linear, useNativeDriver: false })
+        .start(({ finished }) => {
+          if (!finished) return;
+          moved.m = { look: moved.m.look, from: null, to: null };
+          settle((n) => n + 1);
+        });
+    });
+  });
+  const { from: lookFrom, to: lookTo } = moved.m;
+  const moving = !!(bt && lookFrom && lookTo);
+  const lookStyle = (l: Look) =>
+    l === 'glow' ? { borderRadius: 28, backgroundColor: p.signal, boxShadow: '0 10px 28px rgba(' + p.signalRgb + ',0.35)' }
+      : l === 'sunk' ? { borderRadius: 24, backgroundColor: p.surface2, boxShadow: 'inset 0 2px 6px rgba(0,0,0,' + p.sinkAlpha + ')', transform: [{ translateY: 1 }, { scale: 0.985 }] }
+        : { borderRadius: 24, borderWidth: 1.5, borderColor: p.border2 };
+  const inkOf = (l: Look): string => (l === 'sunk' ? p.muted : l === 'glow' ? p.onSignal : p.text);
+  const tint = btnT.interpolate(EASE_POINTS);
+  // The button's words and mark while it moves: the words' colour turns from the ink they had to the ink they have on
+  // EASE, as today's colour transition turns it; the mark keeps its old ink, its new laid over it. Drawn by the button
+  // itself throughout, so no frame of the change is drawn without them.
+  const btColor = moving ? inkOf(lookFrom!) : restInk;
+  const wordsInk = moving ? tint.interpolate({ inputRange: [0, 1], outputRange: [inkOf(lookFrom!), inkOf(lookTo!)] }) : restInk;
+  const btnBox = moving ? { marginTop: 8, height: btnT.interpolate(MOVE_POINTS).interpolate({ inputRange: [0, 1], outputRange: [lookHeight(lookFrom!), lookHeight(lookTo!)] }) } : null;
   /**
    * The card's button and its done row's Reopen (week-view.ts tap(), over cardRoute): Start opens the deck, the hand
    * log and a done run's Reopen open that cardio's own sheet, a done lift's Reopen the whole day, and Record run the
@@ -608,7 +660,7 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
   };
   return (
     <View ref={box} collapsable={false} testID={copy ? undefined : 'week-card-' + k.kind} style={[s.card, k.first ? s.cardFirst : s.cardSecond, { backgroundColor: copy ? 'transparent' : off ? p.cardOff : p.surface }, copy && s.cardCopy]}>
-      {ground && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.card, { backgroundColor: ground }]} />}
+      {ground && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.card, { backgroundColor: off ? p.surface : p.cardOff, opacity: ground }]} />}
       {k.skip && !copy && (
         <Pressable
           testID={'week-skip-' + k.kind}
@@ -626,7 +678,7 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
       )}
       <Animated.View style={[{ gap: k.first ? 10 : 8 }, { opacity: workOpacity }]}>
         <View style={[s.head, k.skip && s.headSkip]}>
-          {!k.first && (k.kind === 'lift' ? <Dumbbell color={p.signal} at={broke} /> : <Runner color={p.signal} />)}
+          {!k.first && (k.kind === 'lift' ? (broke ? <DumbbellMoving color={p.signal} at={broke} /> : <Dumbbell color={p.signal} broken={off} />) : <Runner color={p.signal} />)}
           <Text numberOfLines={1} style={[s.label, { color: p.muted }]}>{k.label}</Text>
         </View>
         <Text style={[k.first ? s.name : s.nameSecond, { color: p.text }]}>{k.title}</Text>
@@ -646,6 +698,9 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
         {/* A run a watch filled says so under its done row, while its numbers are still the watch's (D292 item 5). */}
         {k.done && k.kind === 'run' && <FromWatch week={k.week} dayKey={k.key} palette={p} />}
         {bt && !copy && (
+          <Animated.View style={btnBox}>
+          {moving && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, lookStyle(lookFrom!), { opacity: lookTo === 'plain' ? tint.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) : 1 }]} />}
+          {moving && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, lookStyle(lookTo!), { opacity: tint }]} />}
           <Pressable
             testID={'week-button-' + k.kind}
             accessibilityRole="button"
@@ -658,11 +713,22 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
               bt.glow && [s.btnGlow, { backgroundColor: p.signal, boxShadow: '0 10px 28px rgba(' + p.signalRgb + ',0.35)' }],
               bt.sunk && { backgroundColor: p.surface2, borderColor: 'transparent', transform: [{ translateY: 1 }, { scale: 0.985 }], boxShadow: 'inset 0 2px 6px rgba(0,0,0,' + p.sinkAlpha + ')' },
               pressed && !bt.sunk && { transform: [{ scale: SINK.card }] },
+              moving && s.btnMoving,
             ]}
           >
             {bt.act === 'record' ? <RecDot color={btColor} /> : bt.act === 'deck' ? <Play color={btColor} /> : null}
-            <Text style={[bt.glow ? s.btnGlowText : s.btnText, { color: btColor }]}>{going && bt.act === 'record' && starts ? <BackToRun marks={going} or={bt.text} /> : bt.text}</Text>
+            <Animated.Text style={[bt.glow ? s.btnGlowText : s.btnText, { color: wordsInk }]}>{going && bt.act === 'record' && starts ? <BackToRun marks={going} or={bt.text} /> : bt.text}</Animated.Text>
           </Pressable>
+          {/* The mark's new ink laid over its old as the button moves, in the mark's own place (the words held there unseen). */}
+          {moving && !going && (bt.act === 'record' || bt.act === 'deck') && (
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.btnInk]}>
+              <Animated.View style={{ opacity: tint }}>
+                {bt.act === 'record' ? <RecDot color={inkOf(lookTo!)} /> : <Play color={inkOf(lookTo!)} />}
+              </Animated.View>
+              <Text style={[bt.glow ? s.btnGlowText : s.btnText, s.btnInkPlace]}>{bt.text}</Text>
+            </View>
+          )}
+          </Animated.View>
         )}
       </Animated.View>
     </View>
@@ -731,6 +797,10 @@ const styles = StyleSheet.create({
   btnGlow: { height: 56, borderRadius: 28, borderWidth: 0 },
   btnText: { fontFamily: DISPLAY, fontSize: 16, fontWeight: '700' },
   btnGlowText: { fontFamily: DISPLAY, fontSize: 19, fontWeight: '700' },
+  // While a skip plays: the button fills its moving box, and its ground, border and glow are the layers under it.
+  btnMoving: { marginTop: 0, height: '100%', backgroundColor: 'transparent', borderColor: 'transparent', boxShadow: 'none' },
+  btnInk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  btnInkPlace: { opacity: 0 },
   done: { marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingRight: 8, paddingLeft: 14, borderRadius: 14 },
   doneTxt: { flex: 1, gap: 1 },
   doneTitle: { fontFamily: TEXT, fontSize: 14, fontWeight: '700' },

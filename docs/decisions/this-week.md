@@ -857,3 +857,30 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
   forward" regenerated under D306 (`mondayReads` 2 to 3, every stored key the same); the changed wiring of
   `tests/unit/native-this-week.test.ts` (the folder, its writes, the dumbbell's transforms); the Maestro flow
   `life-happens` taps the pill on Thursday's lift and brings it back.
+- **Released:** v1.1.1, merged to `main` 4d126dd and tagged; The Asylum 1.1.1 (145) processed in TestFlight.
+
+## D284 in the Expo app: the motion as today plays it (v1.1.2, 2026-12-14)
+
+- **Found** by Mario on The Asylum 1.1.1 (145): "The animation is deff off from what the old one was, less polished
+  deff not exactly the same but it works". Mario, 2026-12-14: "Let's fix it here", to matching it frame for frame as
+  the next PATCH, 1.1.2. Parity with today's app under D284, so no new ruling; it amends the 1.1.1 entry's "not held to
+  today's frame for frame".
+- **Measured first** (`tests/measure/skip-pill_motion.py`, simulator recordings of both apps doing the same skips, cut to
+  60 frames a second): today's app changes the cards on every frame for about 1.2 s, and its buttons move with them
+  (the run's orange sinking, the lift taking it, over the card's 1,050 ms). 1.1.1 snapped each button in one frame,
+  pushing the card below, and held still for 3 to 17 frames inside each skip's motion: the fade and the dumbbell ran on
+  the JavaScript thread, the dumbbell drawn again by a state change on every frame.
+- **What changes** (The Asylum only; the page and today's app are untouched): the card's fade and ground and the
+  dumbbell's snap run on the native driver, on linear time eased through the curve's points (`sampled`); the moving
+  dumbbell is two halves turned about their inner plates (`DumbbellMoving`, marks.tsx); a button whose look a skip just
+  changed (`buttonTurn`, skip-motion.ts: within 300 ms of the write, on the card's own day, reduce motion off) moves
+  over the card's 1,050 ms as today's `.tw-days.skipping` transitions move it: its height between 48 and 56 on MOVE,
+  its ground, border and glow on EASE (the look it had under the look it has, coming in), its words' colour turning on
+  EASE, its mark's new ink laid over the old; turned round part way, it plays back from where it stands. The words
+  dip mid turn where their ink crosses the ground's colour, as today's do (both recorded).
+- **What does not change:** what a tap writes, the press's pop, the timings and steps D284 set, reduce motion, a copy
+  of the card. Nothing stored changes shape.
+- **Proof:** `tests/unit/native-skip-pill.test.ts` (9 new or changed tests, each red on 1.1.1's tree; 18 in all);
+  the break list `tests/measure/native-skip-pill_breaks.mjs` (breaks 37 to 67 new, all 67 turned a test red, 0 let
+  through); the simulator's frames, before and after.
+- **Released:** v1.1.2 (this commit).
