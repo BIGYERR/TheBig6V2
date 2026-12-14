@@ -12,6 +12,11 @@
 // The flows never clear the app's state through Maestro (`clearState` reinstalls the app on iOS and moves its data
 // container), so the store this runner writes is the one the app opens.
 //
+// Maestro's iOS driver is started once before the first flow (`maestro hierarchy`, up to three tries) and given five
+// minutes to start (MAESTRO_DRIVER_STARTUP_TIMEOUT, unless set): its first start on CI's fresh Mac outlasts
+// Maestro's own wait. A flow that fails in the driver, not in the app (maestro/driver-fault.mjs), is run once more
+// from its start, and the log says so; a flow that fails a step is never run again.
+//
 // Each flow's result is a JUnit file and Maestro's own log in `--out` (default ../temp/maestro). Exit 0 when every
 // flow passes, 1 when any fails.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -19,6 +24,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:f
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startOf } from './flow-start.mjs';
+import { driverFault } from './driver-fault.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TESTS = resolve(HERE, '..');
@@ -62,7 +68,7 @@ function bootIphone() {
 
 /** Java 17 for Maestro: JAVA_HOME as set, else Homebrew's openjdk@17 when it is there. */
 function env() {
-  const e = { ...process.env, MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true' };
+  const e = { MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000', ...process.env, MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true' };
   const brew = '/opt/homebrew/opt/openjdk@17';
   if (!e.JAVA_HOME && existsSync(brew)) { e.JAVA_HOME = brew; e.PATH = brew + '/bin:' + e.PATH; }
   return e;
@@ -81,17 +87,47 @@ function setStore(start) {
 
 mkdirSync(out, { recursive: true });
 if (app) execFileSync('xcrun', ['simctl', 'install', device, app], { stdio: 'inherit' });
+warmDriver();
 let failed = 0;
 for (const name of names) {
   const file = name.endsWith('.yaml') ? resolve(name) : join(HERE, 'flows', name + '.yaml');
   const start = startOf(readFileSync(file, 'utf8'));
   const tag = basename(file, '.yaml');
+  let ok = runFlow(file, tag, start);
+  if (!ok && driverFault(junitOf(tag))) {
+    console.log('maestro: ' + tag + ' failed in the driver, not in the app; running it once more');
+    warmDriver();
+    ok = runFlow(file, tag, start);
+  }
+  if (!ok) failed++;
+}
+
+/** One run of a flow from its start: the store set, Maestro run, its result in `out`. */
+function runFlow(file, tag, start) {
   console.log('maestro: ' + tag + ' (' + start + '): ' + setStore(start));
+  rmSync(join(out, tag + '.xml'), { force: true });
   const t0 = performance.now();
   const r = spawnSync('maestro', ['--device', device, 'test', file, '--format', 'junit', '--output', join(out, tag + '.xml'), '--debug-output', join(out, tag)], { env: env(), stdio: 'inherit' });
   const s = Math.round((performance.now() - t0) / 1000);
   console.log('maestro: ' + tag + ' ' + (r.status === 0 ? 'passed' : 'FAILED') + ' in ' + s + ' s');
-  if (r.status !== 0) failed++;
+  return r.status === 0;
+}
+
+/** A flow's JUnit result, or null when Maestro wrote none. */
+function junitOf(tag) {
+  const f = join(out, tag + '.xml');
+  return existsSync(f) ? readFileSync(f, 'utf8') : null;
+}
+
+/** Start Maestro's iOS driver before a flow needs it: `maestro hierarchy` answers once the driver is up. */
+function warmDriver() {
+  for (let i = 1; i <= 3; i++) {
+    const t0 = performance.now();
+    const r = spawnSync('maestro', ['--device', device, 'hierarchy'], { env: env(), stdio: ['ignore', 'ignore', 'inherit'] });
+    const s = Math.round((performance.now() - t0) / 1000);
+    console.log('maestro: driver ' + (r.status === 0 ? 'ready' : 'not ready (try ' + i + ' of 3)') + ' in ' + s + ' s');
+    if (r.status === 0) return;
+  }
 }
 console.log('maestro: ' + (names.length - failed) + ' of ' + names.length + ' flows passed');
 process.exit(failed ? 1 : 0);

@@ -29,6 +29,12 @@ One flow: add its name. Each run writes a JUnit file and Maestro's own logs and 
 CI runs them in the Expo job, on the simulator build it has just made (`--boot --app <TheAsylum.app>`), and uploads
 them with the job's run log.
 
+The runner starts Maestro's iOS driver before the first flow and gives it five minutes to start
+(`MAESTRO_DRIVER_STARTUP_TIMEOUT`, unless set). A flow that fails in the driver, not in the app (no result written,
+or a result naming one of the driver's errors, `driver-fault.mjs`), is run once more from its start, and the log says
+so. A flow that fails a step is never run again. On CI's first run (pipeline run 49206424893) the driver's first
+start outlasted Maestro's own wait, and the next flow found it gone; neither flow had run a step.
+
 ## Red first
 
 `tests/measure/maestro-flows_breaks.mjs` breaks each flow's own code in a scratch copy, bundles it, puts the bundle in

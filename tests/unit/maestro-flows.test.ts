@@ -1,11 +1,13 @@
 // The Maestro flows' own code (MIGRATION.md section 3.3, decision 23): the seed every seeded flow starts from
-// (maestro/seed.ts) and the line each flow names its start on (maestro/flow-start.mjs). The flows themselves run on the
+// (maestro/seed.ts), the line each flow names its start on (maestro/flow-start.mjs) and which failures the runner tries
+// again (maestro/driver-fault.mjs). The flows themselves run on the
 // simulator, in CI's Expo job (maestro/run.mjs); this file holds what they lean on, in a few milliseconds.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
+import { driverFault } from '../maestro/driver-fault.mjs';
 import { startOf } from '../maestro/flow-start.mjs';
 import { SEED_DRAFT, madeAt, seedStore } from '../maestro/seed.ts';
 import { sqliteTestStore } from '../support/sqlite-kv.ts';
@@ -82,5 +84,23 @@ describe('the flows', () => {
     assert.deepEqual(files, ['first-program.yaml', 'life-happens.yaml', 'lift-day.yaml', 'run-day.yaml']);
     const starts = Object.fromEntries(files.map((f) => [f, startOf(readFileSync(join(FLOWS, f), 'utf8'))]));
     assert.deepEqual(starts, { 'first-program.yaml': 'empty', 'life-happens.yaml': 'seeded', 'lift-day.yaml': 'seeded', 'run-day.yaml': 'seeded' });
+  });
+});
+
+describe('a flow run again', () => {
+  // The failure lines are as Maestro 2.13.0 wrote them: a step that found nothing on a break run on this Mac, and the
+  // driver's two errors on CI's fresh Mac (pipeline run 49206424893), cut to the lines that name them.
+  const result = (failure: string): string => '<testsuites><testsuite tests="1" failures="1"><testcase id="f" status="ERROR"><failure>' + failure + '</failure></testcase></testsuite></testsuites>';
+
+  test('a flow that failed a step is never run again', () => {
+    assert.equal(driverFault(result('Assertion is false: "Card 1, Logged", id: deck-dot-0 is visible')), false);
+    assert.equal(driverFault(result('Element not found: Text matching regex: Logged ✓')), false);
+  });
+
+  test('a flow whose driver did not start, or went away under it, runs once more', () => {
+    assert.equal(driverFault(null), true);
+    assert.equal(driverFault(result('maestro.DeviceUnreachableException: Device became unreachable during deviceInfo')), true);
+    assert.equal(driverFault(result('xcuitest.installer.LocalXCTestInstaller$IOSDriverTimeoutException: iOS driver not ready in time')), true);
+    assert.equal(driverFault(result('Caused by: maestro.utils.network.XCUITestServerError$Unreachable: Transport unreachable while processing deviceInfo')), true);
   });
 });
