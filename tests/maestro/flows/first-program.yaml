@@ -52,11 +52,11 @@ appId: com.bigyerr.ironasylum
     id: wizard-next
 # 6/6, the name, and the summary of what was picked.
 - assertVisible: "Name your program"
-- tapOn:
-    id: wizard-name
-- eraseText:
-    charactersToErase: 40
-- inputText: "Maestro Block"
+- runFlow:
+    file: ../subflows/type.yaml
+    env:
+      FIELD: wizard-name
+      TEXT: "Maestro Block"
 - hideKeyboard
 - assertVisible: "Commercial Gym"
 - assertVisible: "Su · We"

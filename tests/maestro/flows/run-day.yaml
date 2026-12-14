@@ -21,13 +21,13 @@ appId: com.bigyerr.ironasylum
 - extendedWaitUntil:
     visible:
       id: rec-nophone
-    timeout: 5000
+    timeout: 15000
 - tapOn:
     id: rec-nophone
 - extendedWaitUntil:
     visible:
       id: session-sheet
-    timeout: 5000
+    timeout: 15000
 - assertVisible: "Run · Planned"
 # The plan's minutes, and the pace 1.5 miles in them makes, worked out here (mm:ss a mile).
 - copyTextFrom:
@@ -54,7 +54,7 @@ appId: com.bigyerr.ironasylum
     id: cardio-logbtn
 - extendedWaitUntil:
     visible: "Logged ✓"
-    timeout: 5000
+    timeout: 15000
 - tapOn:
     id: sheet-back
 # Back on This Week.
@@ -62,13 +62,11 @@ appId: com.bigyerr.ironasylum
     when:
       visible:
         id: pop-overlay
-    commands:
-      - tapOn:
-          id: "pop-act-0"
+    file: ../subflows/close-pop.yaml
 # Back on This Week, the run card holds the run as logged.
 - extendedWaitUntil:
     visible: "1.5 mi · ${output.pace}"
-    timeout: 5000
+    timeout: 15000
 # Progress: the run's miles. One logged run draws the mileage chart and no pace: the pace bands and the trend wait
 # for more weeks of runs (support/native-progress-page.ts runsLife), so the pace is read on This Week's card above.
 - tapOn:
@@ -76,6 +74,6 @@ appId: com.bigyerr.ironasylum
 - extendedWaitUntil:
     visible:
       id: dot-chart
-    timeout: 5000
+    timeout: 15000
 - assertVisible: "Weekly Running Mileage"
 - assertVisible: "Total logged: 1.5 mi · Peak week: 1.5 mi"

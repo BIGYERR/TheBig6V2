@@ -1,0 +1,29 @@
+# Close the pop-up a flow has just raised: its first button when iOS shows the card, else a tap on the scrim above it
+# (the point settle.yaml closes the reminder with). The workout pop-up's card is sometimes not in iOS's screen tree
+# at all, only the overlay and its confetti (pipeline run 49213734984's lift-day, then this Mac: iOS's own reading of
+# the screen held no element while the card stood drawn), so a flow cannot count on reading or tapping it. On a
+# pop-up with no question, the button and the scrim both only close it (App.tsx `answer`).
+appId: com.bigyerr.ironasylum
+---
+- extendedWaitUntil:
+    visible:
+      id: pop-overlay
+    timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: pop-act-0
+    commands:
+      - tapOn:
+          id: pop-act-0
+- runFlow:
+    when:
+      visible:
+        id: pop-overlay
+    commands:
+      - tapOn:
+          point: 50%,15%
+- extendedWaitUntil:
+    notVisible:
+      id: pop-overlay
+    timeout: 15000

@@ -1,0 +1,19 @@
+# Type TEXT into the field FIELD (an id, the first that matches) and read it back. On CI's slower Mac the keyboard can
+# still be rising when the first key is sent, and that key is lost: pipeline run 49213734984's lift-day typed 135 and
+# the deck logged 35. The field is cleared and typed again, at most twice more, until it holds TEXT; a field that
+# never does still fails the flow here, at the step that went wrong.
+appId: com.bigyerr.ironasylum
+---
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: ${FIELD}
+          index: 0
+      - eraseText:
+          charactersToErase: 40
+      - inputText: ${TEXT}
+      - assertVisible:
+          id: ${FIELD}
+          index: 0
+          text: ${TEXT}

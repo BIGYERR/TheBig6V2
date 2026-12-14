@@ -12,7 +12,7 @@ appId: com.bigyerr.ironasylum
 - extendedWaitUntil:
     visible:
       id: change-injRegion-knee
-    timeout: 5000
+    timeout: 15000
 - tapOn:
     id: change-injRegion-knee
 - scrollUntilVisible:
@@ -25,7 +25,7 @@ appId: com.bigyerr.ironasylum
     id: change-apply
 - extendedWaitUntil:
     visible: "Injury Week · Knee"
-    timeout: 5000
+    timeout: 15000
 # Training anyway? on Sunday: Saturday's session moves onto it.
 - tapOn:
     id: week-day-0
@@ -33,13 +33,13 @@ appId: com.bigyerr.ironasylum
     id: rest-anyway
 - extendedWaitUntil:
     visible: "Move a session here"
-    timeout: 5000
+    timeout: 15000
 - tapOn:
     id: rest-row-sat
 - tapOn: "Move it here"
 - extendedWaitUntil:
     visible: ".*Sunday · moved from Saturday"
-    timeout: 5000
+    timeout: 15000
 - assertNotVisible:
     id: week-card-rest
 # A part skipped and brought back: Thursday's first card in the deck.
@@ -54,27 +54,27 @@ appId: com.bigyerr.ironasylum
 - extendedWaitUntil:
     visible:
       id: deck-card-0
-    timeout: 5000
+    timeout: 15000
 - tapOn:
     id: deck-skip
 - extendedWaitUntil:
     visible:
       id: deck-dot-0
       text: "Card 1, Skipped"
-    timeout: 5000
+    timeout: 15000
 - tapOn:
     id: deck-dot-0
 - extendedWaitUntil:
     visible:
       id: deck-undo
-    timeout: 5000
+    timeout: 15000
 - tapOn:
     id: deck-undo
 - extendedWaitUntil:
     visible:
       id: deck-dot-0
       text: "Card 1, You are here"
-    timeout: 5000
+    timeout: 15000
 - assertVisible:
     id: deck-skip
 # Back to This Week: the knee and the move both stand.

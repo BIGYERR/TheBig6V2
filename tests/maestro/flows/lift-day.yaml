@@ -17,14 +17,14 @@ appId: com.bigyerr.ironasylum
 - extendedWaitUntil:
     visible:
       id: deck-card-0
-    timeout: 5000
+    timeout: 15000
 # Swap the first card's lift for its first same-job pick, and keep that name.
 - tapOn:
     id: deck-swap
 - extendedWaitUntil:
     visible:
       id: swap-cand-same-0
-    timeout: 5000
+    timeout: 15000
 - copyTextFrom:
     id: swap-cand-same-0
 - evalScript: ${output.swapped = maestro.copiedText}
@@ -32,15 +32,16 @@ appId: com.bigyerr.ironasylum
     id: swap-cand-same-0
 - extendedWaitUntil:
     visible: "Swapped in"
-    timeout: 5000
+    timeout: 15000
 - assertVisible:
     id: deck-name-0
     text: ${output.swapped}
 # Log its sets at 135 lbs. The number pad has no return key: a tap on the title puts it away.
-- tapOn:
-    id: "deck-load-.*"
-    index: 0
-- inputText: "135"
+- runFlow:
+    file: ../subflows/type.yaml
+    env:
+      FIELD: "deck-load-.*"
+      TEXT: "135"
 - tapOn:
     id: deck-title
 - tapOn:
@@ -55,19 +56,15 @@ appId: com.bigyerr.ironasylum
 - extendedWaitUntil:
     visible:
       id: deck-callit
-    timeout: 5000
+    timeout: 15000
 - tapOn:
     id: deck-cta
-- extendedWaitUntil:
-    visible: "Workout complete"
-    timeout: 5000
-- tapOn:
-    id: pop-act-0
+- runFlow: ../subflows/close-pop.yaml
 # This Week: Thursday is done.
 - extendedWaitUntil:
     visible:
       id: week-day-4
-    timeout: 5000
+    timeout: 15000
 - assertVisible:
     id: week-day-4
     text: "Thursday .*done.*"
@@ -77,7 +74,7 @@ appId: com.bigyerr.ironasylum
 - extendedWaitUntil:
     visible:
       id: progress
-    timeout: 5000
+    timeout: 15000
 - scrollUntilVisible:
     element:
       text: "${output.swapped}.*"

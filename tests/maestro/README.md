@@ -35,6 +35,15 @@ or a result naming one of the driver's errors, `driver-fault.mjs`), is run once 
 so. A flow that fails a step is never run again. On CI's first run (pipeline run 49206424893) the driver's first
 start outlasted Maestro's own wait, and the next flow found it gone; neither flow had run a step.
 
+A flow types through `subflows/type.yaml`, which clears the field, types, and reads the field back, typing again at
+most twice more until it holds the text: on CI's Mac the keyboard can still be rising when the first key is sent, and
+that key is lost (pipeline run 49213734984: lift-day typed 135 and the deck logged 35). A wait in a flow is 15 seconds,
+not 5: a broken app still fails, later (pipeline run 49206564295: the deck opened after its 5 second wait).
+
+A flow closes a pop-up it raised through `subflows/close-pop.yaml`: the card's first button when iOS shows it, else a
+tap on the scrim. The workout pop-up's card is sometimes missing from iOS's screen tree (the overlay and its confetti
+alone, while the card stands drawn), so no flow reads the card's words.
+
 ## Red first
 
 `tests/measure/maestro-flows_breaks.mjs` breaks each flow's own code in a scratch copy, bundles it, puts the bundle in
