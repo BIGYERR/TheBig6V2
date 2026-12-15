@@ -1892,5 +1892,17 @@
  "tests/unit/native-wizard-page.test.ts": {
   "plan": "RETIRE",
   "note": "The tests of unit/native-wizard.test.ts that hold an Expo file, or a table of the Expo app's readers, equal to the old app's own. With the old app gone there is nothing to hold them equal to: the Expo copy is the only one from then on."
+ },
+ "tests/unit/calendar-days.test.ts": {
+  "plan": "NEW",
+  "note": "New in v1.1.1 (D306): the Expo app's week reader and core's three count calendar days, read from core and the Expo app alone. It stays."
+ },
+ "tests/unit/calendar-days-page.test.ts": {
+  "plan": "RETIRE",
+  "note": "New in v1.1.1 (D306): the page's two week readers (calcCurrentWeek, _goalCurWeek), booted through support/app.ts, which is deleted with the page. The Expo app's and core's readers are held by unit/calendar-days.test.ts."
+ },
+ "tests/unit/native-skip-pill.test.ts": {
+  "plan": "EXPO ON PAGE",
+  "note": "New in v1.1.1, grown in v1.1.2 (D284 in the Expo app): the Skip pill's writes and its motion. Two tests hold the motion's numbers equal to today's app's module (frontends/app/src/app/screens/week-view/skip-motion.ts, imported as `today`), so the file cannot load with the old app gone. The delete step types those numbers by hand, D284's, beside the ones already typed, and drops the import; the rest reads core and the Expo app alone."
  }
 }

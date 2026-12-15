@@ -2,25 +2,25 @@
 
 Written by `node tests/measure/test-ledger_write.mjs` from `tests/measure/test-ledger_rows.json` (the decisions) and the tree (the counts, and what each file reaches). MIGRATION.md section 6, decision 24. Counts are static: a test or an assertion inside a loop counts once.
 
-318 test files, 3871 tests, 14111 assertions.
+321 test files, 3900 tests, 14232 assertions.
 
 ## The plans
 
 | Plan | Files | Tests | Assertions | What it means |
 |---|---|---|---|---|
-| KEEP | 26 | 276 | 850 | Reaches nothing of the old app. Untouched, and it stays. |
+| KEEP | 26 | 278 | 856 | Reaches nothing of the old app. Untouched, and it stays. |
 | RE-POINTED | 41 | 515 | 1626 | Booted the old page to reach the engine or core's state files. Now runs them from core alone (tests/support/core-engine.ts, or core's files imported), the same tests. It stays. |
 | SPLIT | 18 | 272 | 1005 | Held the engine's or the stored state's tests and the page's together. Those now run from core alone and stay; the page's moved, whole, to the file `by` names, which has its own row. |
-| CARRIED | 32 | 211 | 696 | New in the test ledger's session: the assertions of a test under frontends/app/test, carried onto the Expo app's copy of the same code (or onto a repo tool). It stays. |
-| NEW | 2 | 40 | 118 | New in the test ledger's session or since, and it stays. |
-| EXPO OWN | 24 | 1027 | 4369 | The Expo app's own test, with nothing of the old app in reach. It stays. |
+| CARRIED | 32 | 213 | 707 | New in the test ledger's session: the assertions of a test under frontends/app/test, carried onto the Expo app's copy of the same code (or onto a repo tool). It stays. |
+| NEW | 3 | 45 | 124 | New in the test ledger's session or since, and it stays. |
+| EXPO OWN | 24 | 1027 | 4370 | The Expo app's own test, with nothing of the old app in reach. It stays. |
 | FROZEN | 34 | 215 | 902 | A walk, frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the old page showed at every step is recorded in tests/snapshots/walks/, and the file runs the Expo app alone against that record (tests/support/walk-tape.ts). It stays. Its page half (a tests/support/*-page.ts file, imported only under UPDATE_WALKS=page) goes with the old app, and the lines that name it go then. |
 | REPLACE | 98 | 1032 | 3687 | Goes with the old app. The Expo tests `by` names hold the behaviour. |
-| RETIRE | 40 | 235 | 734 | Goes with the old app, and nothing takes its place: the note says what is gone. |
+| RETIRE | 41 | 237 | 736 | Goes with the old app, and nothing takes its place: the note says what is gone. |
 | OPEN | 2 | 10 | 47 | May NOT be removed yet. The note says what has to happen first: the delete step's own decision for a tool's test. The stored state's golden walks left this plan at the walkers' freeze, their every launch recorded. |
-| EXPO ON PAGE | 1 | 38 | 77 | The Expo app's own test, still standing on the old app: a walk that asks the page at every tap, or a test that reads the old app's files. May NOT be removed, and the old page's boot may not go, until it is frozen (the walkers' freeze, its own session). |
+| EXPO ON PAGE | 2 | 56 | 172 | The Expo app's own test, still standing on the old app: a walk that asks the page at every tap, or a test that reads the old app's files. May NOT be removed, and the old page's boot may not go, until it is frozen (the walkers' freeze, its own session). |
 
-Stays, with nothing of the old app in reach: 177 files, 2556 tests, 9566 assertions. Goes with the old app, each with a stand-in or a reason: 138 files, 1267 tests, 4421 assertions. Held, not to be removed yet: 3 files, 48 tests, 124 assertions.
+Stays, with nothing of the old app in reach: 178 files, 2565 tests, 9590 assertions. Goes with the old app, each with a stand-in or a reason: 139 files, 1269 tests, 4423 assertions. Held, not to be removed yet: 4 files, 66 tests, 219 assertions.
 
 ## What the delete step may remove, and what it may not
 
@@ -29,7 +29,7 @@ Stays, with nothing of the old app in reach: 177 files, 2556 tests, 9566 asserti
 **It may not remove, yet:**
 
 1. Any file whose plan is OPEN (2 files): two tests of tools the delete step itself changes (`unit/tree-at.test.ts`, the app's `module-blocks.test.ts`). The stored state's golden walks left this plan at the walkers' freeze: every launch of their histories is recorded, and the frozen walks replay it (`integration/native-this-week.test.ts` and its sweep). The files that held the engine's or the stored state's tests beside page tests were split (the OPEN split, tests/measure/open-split_placement.md): none is left.
-2. Any file whose plan is EXPO ON PAGE (1 files), and with them the old page's boot (`tests/harness.js`, `tests/support/app.ts`, the page's build). The walks ask the old page what it would show at every tap. They are frozen first: each walk's page side recorded once into a golden file, then the walk run on the Expo side alone (plan FROZEN, 34 files so far; tests/measure/walkers-freeze_measure.md has the count of what is left). A unit file among them reads the old app's files in a way a split could not part: its note says what has to move first.
+2. Any file whose plan is EXPO ON PAGE (2 files), and with them the old page's boot (`tests/harness.js`, `tests/support/app.ts`, the page's build). The walks ask the old page what it would show at every tap. They are frozen first: each walk's page side recorded once into a golden file, then the walk run on the Expo side alone (plan FROZEN, 34 files so far; tests/measure/walkers-freeze_measure.md has the count of what is left). A unit file among them reads the old app's files in a way a split could not part: its note says what has to move first.
 3. `tests/program-print.js`, `tests/support/core-engine.ts`, `tests/support/script-text.ts`, `tests/support/expo-swaps.ts`, `tests/lattice193.js`, `tests/semver.js`, `tests/snapshots/`: the tests that stay read them. So do the support modules whose page half was split off (`test-length.ts`, `race-date.ts`, `injury-overlays.ts`, `swaps.ts`, `supersets.ts`, `run-session-class.ts`): what is left in them boots nothing of the page.
 4. The type `App` in `tests/support/app.ts`: the helpers that stay import it as a type. It moves into `tests/support/core-engine.ts` in the delete step, before `app.ts` goes.
 5. `tests/snapshots/walks/` and `tests/support/walk-tape.ts`: the records the frozen walks run against, and the tape that reads them. A record is regenerated only on purpose (`UPDATE_WALKS=1`, from the Expo app, as `UPDATE_SNAPSHOTS=1` does for program output); `UPDATE_WALKS=page` records from the old page and ends with it.
@@ -258,6 +258,8 @@ Stays, with nothing of the old app in reach: 177 files, 2556 tests, 9566 asserti
 | `unit/add-sheet-model.test.ts` | 3 | 8 | CARRIED | `app:unit/add-sheet.test.ts` | Carries all 3 tests. |
 | `unit/app-look.test.ts` | 16 | 32 | REPLACE | `unit/native-look.test.ts` | Reads the Angular screens' styles (the Track look, D263). The Expo app's look is held by its own file. |
 | `unit/bug-report-model.test.ts` | 5 | 22 | CARRIED | `app:unit/bug-report.test.ts` | Carries all 5 tests. |
+| `unit/calendar-days-page.test.ts` | 2 | 2 | RETIRE |  | New in v1.1.1 (D306): the page's two week readers (calcCurrentWeek, _goalCurWeek), booted through support/app.ts, which is deleted with the page. The Expo app's and core's readers are held by unit/calendar-days.test.ts. |
+| `unit/calendar-days.test.ts` | 5 | 6 | NEW |  | New in v1.1.1 (D306): the Expo app's week reader and core's three count calendar days, read from core and the Expo app alone. It stays. |
 | `unit/cardio-card-model.test.ts` | 3 | 7 | CARRIED | `app:unit/cardio-card.test.ts` | Carries all 3 tests. |
 | `unit/cardio-fields-model.test.ts` | 5 | 24 | CARRIED | `app:unit/cardio-fields.test.ts` | Carries all 5 tests. |
 | `unit/cardio-goal-model.test.ts` | 10 | 44 | CARRIED | `app:unit/cardio-goal.test.ts` | Carries all 10 tests. |
@@ -282,9 +284,9 @@ Stays, with nothing of the old app in reach: 177 files, 2556 tests, 9566 asserti
 | `unit/gps-recording.test.ts` | 38 | 89 | KEEP |  |  |
 | `unit/landing.test.ts` | 12 | 44 | KEEP |  |  |
 | `unit/ledger-model.test.ts` | 7 | 24 | CARRIED | `app:unit/ledger.test.ts` | Carries all 7 tests. |
-| `unit/maestro-flows.test.ts` | 5 | 26 | KEEP |  | The Maestro flows' own code: the seed every seeded flow starts from (built on the Expo app's wizard writer, no page) and the line each flow names its start on. |
+| `unit/maestro-flows.test.ts` | 7 | 32 | KEEP |  | The Maestro flows' own code: the seed every seeded flow starts from (built on the Expo app's wizard writer, no page) and the line each flow names its start on. |
 | `unit/maestro-numbers.test.ts` | 6 | 10 | KEEP |  | The numbers check's reader and comparer (tests/measure/maestro-numbers_texts.mjs), on trees typed by hand; no page. The check itself reads the old app's web build, so the delete step decides whether the reader stays. |
-| `unit/mile-nudge-model.test.ts` | 14 | 26 | CARRIED | `app:unit/mile-nudge.test.ts` | Carries 14 of the 16 tests. 2 tests of the Angular screens' wiring text were not carried: they go with those screens, and the Expo nudge's wiring is held by unit/native-rest-sheet.test.ts. |
+| `unit/mile-nudge-model.test.ts` | 16 | 37 | CARRIED | `app:unit/mile-nudge.test.ts` | Carries 14 of the 16 tests. 2 tests of the Angular screens' wiring text were not carried: they go with those screens, and the Expo nudge's wiring is held by unit/native-rest-sheet.test.ts. |
 | `unit/mile-sheet-model.test.ts` | 5 | 9 | CARRIED | `app:unit/mile-sheet.test.ts` | Carries all 5 tests. |
 | `unit/native-backup-import.test.ts` | 8 | 22 | EXPO OWN |  |  |
 | `unit/native-bugs-tab-page.test.ts` | 3 | 14 | RETIRE |  | The tests of unit/native-bugs-tab.test.ts that hold an Expo file, or a screen's words, equal to the old app's own. With the old app gone there is nothing to hold them equal to: the Expo copy is the only one from then on. |
@@ -319,10 +321,11 @@ Stays, with nothing of the old app in reach: 177 files, 2556 tests, 9566 asserti
 | `unit/native-session-sheet.test.ts` | 89 | 326 | EXPO OWN |  | Split at the walkers' freeze: its tests that read the old app's files (2 as declared) moved, whole, to unit/native-session-sheet-page.test.ts. What is left reads the Expo app alone. |
 | `unit/native-shell-page.test.ts` | 1 | 3 | RETIRE |  | The tests of unit/native-shell.test.ts that hold an Expo file, or a screen's words, equal to the old app's own. With the old app gone there is nothing to hold them equal to: the Expo copy is the only one from then on. |
 | `unit/native-shell.test.ts` | 30 | 100 | EXPO OWN |  | Split at the walkers' freeze: its tests that read the old app's files (1 as declared) moved, whole, to unit/native-shell-page.test.ts. What is left reads the Expo app alone. |
+| `unit/native-skip-pill.test.ts` | 18 | 95 | EXPO ON PAGE |  | New in v1.1.1, grown in v1.1.2 (D284 in the Expo app): the Skip pill's writes and its motion. Two tests hold the motion's numbers equal to today's app's module (frontends/app/src/app/screens/week-view/skip-motion.ts, imported as `today`), so the file cannot load with the old app gone. The delete step types those numbers by hand, D284's, beside the ones already typed, and drops the import; the rest reads core and the Expo app alone. |
 | `unit/native-tab-bar.test.ts` | 38 | 124 | EXPO OWN |  |  |
 | `unit/native-testflight.test.ts` | 38 | 77 | EXPO ON PAGE |  | Not split at the walkers' freeze: the Expo lane's own script (frontends/native/scripts/testflight.mjs) imports the old app's (frontends/app/scripts/testflight.mjs), so the whole file fails to load with the old app gone, whatever its tests read. The delete step first moves what that script imports; then the two tests that name the old app's files by path are parted from the rest. |
 | `unit/native-this-week-page.test.ts` | 2 | 8 | RETIRE |  | The tests of unit/native-this-week.test.ts that hold an Expo file, or a screen's words, equal to the old app's own. With the old app gone there is nothing to hold them equal to: the Expo copy is the only one from then on. |
-| `unit/native-this-week.test.ts` | 47 | 229 | EXPO OWN |  | Split at the walkers' freeze: its tests that read the old app's files (2 as declared) moved, whole, to unit/native-this-week-page.test.ts. What is left reads the Expo app alone. |
+| `unit/native-this-week.test.ts` | 47 | 230 | EXPO OWN |  | Split at the walkers' freeze: its tests that read the old app's files (2 as declared) moved, whole, to unit/native-this-week-page.test.ts. What is left reads the Expo app alone. |
 | `unit/native-watch-import.test.ts` | 52 | 228 | EXPO OWN |  |  |
 | `unit/native-watch-setup.test.ts` | 41 | 158 | EXPO OWN |  |  |
 | `unit/native-wizard-page.test.ts` | 2 | 6 | RETIRE |  | The tests of unit/native-wizard.test.ts that hold an Expo file, or a table of the Expo app's readers, equal to the old app's own. With the old app gone there is nothing to hold them equal to: the Expo copy is the only one from then on. |
