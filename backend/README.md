@@ -268,7 +268,7 @@ beats, and latency.
   iOS 16 even a native app gets only "iPhone" unless Apple grants it a special entitlement. So:
 - **The label** is what a web page can tell: device kind and iOS version from the user agent, plus the screen size
   and pixel ratio, which narrow the model (393x852@3 is a 6.1-inch model). **Platform** is `home-screen` (the
-  installed PWA), `browser` (a Safari tab) or `ios-app` (the Cordova build in `frontends/app/`).
+  installed PWA), `browser` (a Safari tab) or `ios-app` (the Cordova build, deleted at v1.3.0).
 - **Names are given in the admin table.** Type into the Name cell; it saves on Enter or when you leave the field.
   The **Search by name** box searches these names. **Search anything** covers name, label, platform, version,
   screen, user agent and UID.
@@ -425,16 +425,5 @@ one line, such as `Connected to docker backend "docker on this Mac" v0.1.0 (2048
 Before the first beat the kind is guessed from the URL (localhost and LAN addresses read as local, `herokuapp.com`
 as heroku). The demo page at `/client/` shows both, as the app's debug section will.
 
-It is **not in `index.html` yet**, on purpose. `index.html` is the shipped app, so the snippet lands through a
-version build with the usual proof (`ia-version` bump, its feature tests, CI, deploy proof). That build:
-
-1. pastes `ia-link.js` into the inline script with `IA_BACKEND_URL` set to the Heroku URL from setup, and the dot's
-   two CSS rules plus `<span id="iaLinkDot">` into the top bar;
-2. adds the Heroku origin to `frontends/app/config.xml` (`<access origin>`) for the iOS app;
-3. proves the harness boots it with no network: the first beat is behind a 1.5 s timer, every failure is
-   swallowed, and an empty `IA_BACKEND_URL` turns it all off;
-4. shows `iaLinkSummary()` and the `iaLinkStatus()` fields in the app's debug section (the Bugs tab), and appends the
-   summary to every bug report, so a test phone always says which backend it reached. When the app is served by a
-   backend at `/app/`, `IA_BACKEND_URL` can default to that same origin, so each backend's app talks to that backend.
-
-`ia_device_uid` is a new stored key, so that build counts as cross-cutting under the repo's proof rules.
+It is **not in `index.html`**, and never will be: the page is frozen at 1.1.2 since the delete step (v1.3.0).
+The Asylum (`frontends/native`) is the app that would carry it, as a build of its own with its ruling.

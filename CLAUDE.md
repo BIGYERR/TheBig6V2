@@ -12,8 +12,8 @@ Mario has had to repeat this more than once; a session that makes him say it aga
   and keep their tags, digest lines and file names. `Post-V239` is the right label for a pass made after
   V239 and before the first dotted release. Every release from `0.239.1` on is `v<MAJOR.MINOR.PATCH>`. Example: the build
   once called "V240" is `v0.240.0`.
-- **Names: a version appears only where a version belongs** (Versioning, below, has the full list): the `ia-version`
-  meta; the tag `v0.240.0`; the commit subject `v0.240.0: <one line>`; the digest line `- **v0.240.0** — …`; the
+- **Names: a version appears only where a version belongs** (Versioning, below, has the full list): `core/src/version.ts`;
+  the tag `v0.240.0`; the commit subject `v0.240.0: <one line>`; the digest line `- **v0.240.0** — …`; the
   release line of a decision entry in `docs/decisions/<feature>.md`; and a scratch copy of a release's body,
   `base_v<previous>.html`, where `<previous>` is the version HEAD carries, never "N-1".
 - **Feature files carry no version** (Mario, Post-v0.239.1). Tests are `tests/unit/<feature>.test.ts` and
@@ -94,7 +94,7 @@ context at work at a time ... we do NOT spin up agents like that ever again (unl
 ## Session rhythm (do not skip steps)
 **Versions are not tied to chats (Mario, Post-V239).** Semantic versions and git track every release, so a chat may
 carry several versions and tooling passes, and a version may start in any chat. Never ask Mario to open a fresh chat for
-a build. A compaction mid-build is not a stop: re-read the tree state (`git status`, `ia-version`, the handoff's §12 and
+a build. A compaction mid-build is not a stop: re-read the tree state (`git status`, `core/src/version.ts`, the handoff's §12 and
 D-CODE REGISTRY lines) before the next step; a builder slice either landed whole or stays parked (its diff saved as a
 patch in the scratchpad, nothing committed), and nothing merges into `main` that the pipeline has not proved. Standing rules live in this file; per-build scope lives in
 handoff §12.
@@ -128,7 +128,7 @@ until it lands, so the tool reads the registry and the meta on `origin/dev`, loc
 working tree (Post-v0.259.4: the iOS 15 chat read D280 on `dev` and wrote D281 and 0.259.3, which `chat/swipe-deck`
 already held; both were renumbered before any push). v0.254.0's ruling was promised as D265 in chat; a concurrent session
 issued D265 before the ruling was written, and it shipped as D266.
-1. `session-start` skill: confirm `index.html`'s `ia-version`, confirm the handoff header and a digest line agree with it, and print the deploy picture (step 7).
+1. `session-start` skill: confirm `core/src/version.ts`'s version, confirm the handoff header and a digest line agree with it, and print the deploy picture (step 7).
 2. **Measure before designing.** `measure` runs the harness across the relevant configs and prints the before-picture (a purpose-built measure script in `tests/measure/` that builds from core, `loadCore` in `tests/support/core-engine.ts` and `weekGrid` in `tests/program-print.js`, kept as `<feature>_<question>.js`, or `.mjs` for an ES module). A read-only measure may run while a wait blocks the step before it (a CI run, Mario's phone, his GO): the session says it did, keeps the scripts and their output in the scratchpad, or uncommitted in the chat's own worktree, until that step is done (Post-v0.262.4: the session sheet's measure was written straight into `tests/measure/` of the worktree and committed with the phone's report), and reports the measure only in its own turn (Post-v0.262.2: the deck's measure ran while TestFlight uploaded build 105, ahead of the brief's order, and nothing said it could). That turn is the first one after the step before it is done, and a push Mario has just asked for may share it: the push and its summary first, then the measure, then the one ask (Post-v0.262.3: the pop-ups' measure waited through the phone report and the swipe's fix, and was reported with the push of that fix).
 3. **Design before coding.** Coach issues a ruling (D-code) with coaching rationale and the before/after week grid. Mario concurs or pushes back. Coaching correctness overrides technical convenience. The main session appends the ruling to its feature's decision file (Proof for new work).
 4. **Ask Mario for the bump** (Versioning, below): PATCH, MINOR or MAJOR, before the first builder dispatch. Builder ships: narrow edits to the source files under `core/` and `frontends/native/` (every text replaced occurs exactly once in the file it edits before it is replaced), the feature's tests (Test layout), `core/src/version.ts` set to the version Mario picked, exactly when he says so. **Right before every builder dispatch**, re-read HEAD against `origin/dev` and `origin/main`, `core/src/version.ts` and the handoff's D-CODE REGISTRY line, and run `node tools/claims.mjs`, which reads both on every chat branch too: Mario runs concurrent sessions, and V202 shipped from another one mid-design. If the version moved, the ruling goes back to coach before anything is written.
@@ -228,11 +228,11 @@ issued D265 before the ruling was written, and it shipped as D266.
   lockfile changed and the `npm ci` to run in the main checkout, which every other worktree borrows from
   (Post-v0.262.0: the native spike chat added the widget plugin, and nothing said the main checkout lacked it).
 - **The full suite runs in CI** (`.github/workflows/pipeline.yml`) on every push to `dev`, and again on the pull request
-  into `main`: the unit and integration job (the build check, the harness boot, the type check, then Vitest over
-  `tests/unit`, `tests/integration` and `tests/sweeps`), the app and backend tests and lint, the Docker e2e, and the native job (the app built for the iOS simulator on a
-  macOS runner, unsigned; Native, below). Every
-  job must pass to merge, and each uploads its run log (`temp/`) as an artifact. After a merge the `deploy proof
-  (Pages)` job runs.
+  into `main`: the unit and integration job (the type check, then Vitest over `tests/unit`, `tests/integration` and
+  `tests/sweeps`), the app and backend tests and lint, the Docker e2e (the website and the admin), and `native (Expo)`
+  (The Asylum built for the iOS simulator on a macOS runner, unsigned, and its Maestro flows; Native, below). The
+  checks GitHub's settings require must pass to merge, and each job uploads its run log (`temp/`) as an artifact. After a
+  merge The Asylum's `next TestFlight` jobs run.
 
 ## Test layout (Mario, Post-v0.239.1): a test is named for the feature it covers
 - **Folders.** `tests/unit/<feature>.test.ts`: pure logic, one function lifted out of core's engine and run alone
@@ -343,8 +343,8 @@ Each of these was paid for in a session. They are not open questions, and no age
 without new evidence that contradicts the ruling itself. Rulings 2, 4 and 6 governed the gate suite and agent briefs,
 and retired with them (Post-v0.239.1); the numbers stay so older references still point at the right ruling.
 
-1. **A tests-only pass is not a version.** `ia-version` does not move, so nothing shipped: commit as
-   `tests: Post-v<version> tooling pass` (`Post-V<N>` before semver), cut **no tag** (tags track `ia-version`; a tag
+1. **A tests-only pass is not a version.** `core/src/version.ts` does not move, so nothing shipped: commit as
+   `tests: Post-v<version> tooling pass` (`Post-V<N>` before semver), cut **no tag** (tags track the release version; a tag
    on an unmoved artifact points at a lie), and give it a digest line named for what it was,
    `- **Post-v<version> … — no build.**`, **never a version of its own**. Nothing reaches the phone, so the deploy
    picture (rhythm step 7) has nothing new to report.
@@ -375,7 +375,8 @@ decide and to record. This narrows WHAT reaches him; it does not soften the rule
 which does reach him arrives with a recommendation.
 
 ## Versioning (hard; semantic versioning from Post-V239, Mario)
-- `<meta name="ia-version" content="MAJOR.MINOR.PATCH">` is the ground truth: three integers. Code reads and compares
+- `VERSION` in `core/src/version.ts` (`MAJOR.MINOR.PATCH`) is the ground truth: three integers. The root
+  `index.html`'s `ia-version` meta stays at 1.1.2. Code reads and compares
   versions only through `tests/semver.js` (or `@ia/core`'s `semver`): `parse`, `cmp`, `lookup`, `fromHtml`. Never
   `+version`, a string compare, or arithmetic on a version; a version used with a numeric operator throws on purpose.
   Code that runs without the repo beside it (`backend/` deployed alone to Heroku, a Docker image holding one folder)
@@ -393,7 +394,7 @@ which does reach him arrives with a recommendation.
 - **Mario picks the bump, every release.** Before the first builder dispatch, the main session asks him PATCH, MINOR
   or MAJOR with `AskUserQuestion`: the recommended option first, every option naming the number it produces and one
   line on why. A bump is never inferred from the queue, the handoff or an earlier chat. A pass that leaves
-  `index.html` and `ia-version` unmoved asks no bump (Mario, Post-v0.262.1): it is a `Post-v<version>` pass, standing
+  `core/src/version.ts` unmoved asks no bump (Mario, Post-v0.262.1): it is a `Post-v<version>` pass, standing
   ruling 1, whatever it changes in the tests, the tools, the docs or the beta app. If the build grows past the
   class he picked, ask again before the meta is written. Never out of order, never two sessions on one number;
   builder writes the number Mario named and nothing else. When another chat takes that number first
@@ -404,7 +405,7 @@ which does reach him arrives with a recommendation.
   and one that does not skips (Native). Today's rule, a version goes up once and a fix is the next PATCH (Mario,
   Post-v0.251.1), ended with today's lane.
 - Names from 0.239.1 on carry the dotted version with a lowercase v, and only where a version belongs (PRIORITY 1): the
-  `ia-version` meta, tag `v0.239.1`, commit subject `v0.239.1: …`, digest line `- **v0.239.1** — …`, the release line
+  `VERSION` in `core/src/version.ts`, tag `v0.239.1`, commit subject `v0.239.1: …`, digest line `- **v0.239.1** — …`, the release line
   of a decision entry, and a scratch copy of a release's body. Files made from Post-v0.239.1 on are named by feature,
   never by version (Test layout). Files made before keep their names (`tests/measure/v0.239.1_rulings/`). A tests-only pass after a release is
   `Post-v0.239.1`.
@@ -443,20 +444,19 @@ which does reach him arrives with a recommendation.
 - A new test that reads another package's folder (the Expo app's, today's app's, a tool's) is run once where that package is not installed, before it is trusted: `node tools/tree-at.mjs --working <scratch>/ci` writes this checkout's files as they stand, committed or not, with the tests' packages alone, which is what CI's tests job has; then `npx vitest run <files>` and `npx tsc -p .` in its `tests/` (Post-v0.262.0: three files passed locally and failed in CI for want of the Expo app's packages; the next session's copy, overlaid by hand, lost a folder and read red).
 - A check that searches a binary is shown to find what is there, and to find nothing where it is not, before its build trusts it: Swift writes the class `IASpikeModule` of the module `IASpike` as `7IASpike0A6Module`, so a search for the class name failed a good build (Post-v0.262.0).
 - Run every new or changed test against the previous release first (`tools/tree-at.mjs`). A test that passes on both is not testing what it claims. A new file that cannot load there (its module is missing) fails by construction; `git cat-file -e` on the module is the proof (Post-v0.257.0), and it is the proof of a test added to an existing file for such a module (Post-v0.261.4).
-- Every hunk of the diff on `index.html` and `tests/snapshots/` is classified against the ruling before ship. A removal that was not ruled is a regression (a ruling that SELECTS is not a ruling that DELETES).
+- Every hunk of the diff on `core/`, `frontends/native/` and `tests/snapshots/` is classified against the ruling before ship. A removal that was not ruled is a regression (a ruling that SELECTS is not a ruling that DELETES).
 - Pin `cfg.seed`, strip clock fields, and prove a program equals itself built twice before comparing anything.
 - A control a change removes or renames is grepped for in `tests/e2e` too (its selector, its words), beside its code consumers: the Docker e2e taps it, and the 60-second check never runs the e2e. When a journey changes, `cd tests && npm run e2e` runs locally in the background before the release commit, its output in a file, and the report names the run (Post-v0.258.1: D278 removed the card chevron every app journey opened its sheet through). When the e2e image fails to build for want of disk (`not enough free space` in its run's `artifacts/docker/build.log`), clear Docker's unused build cache with `docker builder prune -f` (cache only: no image in use, no volume) and rerun; pruning images or volumes is Mario's call (Post-v0.261.8: the first e2e of the backup slice, 52 GB of build cache).
 - A test of an all or nothing write refuses after a write the undo must take back, and asserts in the test that the store did not hold that key before; a refusal that comes after only keys the store already held is covered by the putting back, and proves nothing about the undo (Post-v0.261.8: two phones' programs shared a seeded id).
 - Any harness stub that accepts a callback must be able to run it. `requestAnimationFrame` that never fires deletes a code path from the test.
-- Code that measures elapsed time or ends a slice of work on a budget reads `performance.now()`, never `Date.now()`: the e2e and `pinClock` freeze the date, and a slice timed on it never ends (Post-v0.262.0: the engine check ran its 865 builds as one block, the screen still for 10 s). A journey step reads what a tap changed by waiting for it, never at once: the Angular screens draw at their next change detection, after the tap returns. A journey scrolls a target into place only through `centre` (`tests/e2e/browser.ts`): the page steps back to where it stood a frame after its own one pixel scroll, 350 ms after any focus change, and a plain `scrollIntoView` made inside that frame is undone, so the tap lands on whatever stands there (Post-v0.262.2: CI's step 24, Run the check, tapped the tab bar).
+- Code that measures elapsed time or ends a slice of work on a budget reads `performance.now()`, never `Date.now()`: the e2e and `pinClock` freeze the date, and a slice timed on it never ends (Post-v0.262.0: the engine check ran its 865 builds as one block, the screen still for 10 s). A journey step reads what a tap changed by waiting for it, never at once: the Angular screens draw at their next change detection, after the tap returns.
 - Rename passes: a map whose KEYS are old names is rewritten LAST, or excluded from the sweep. No alias row may self-map or chain.
 - A conditional write with no else branch is a latch. Move claims onto the item they describe, never onto a section label that a later filter can falsify.
 - Pool and post-filter must reason about a movement through the same lens; when one part of the build asserts something about a movement, grep for the other part that has to agree.
 - Strip comments before any "is this token gone" scan.
-- Prove a reported bug at the reporter's seed before touching anything. A bug on the phone's screen is proved on WebKit,
-  which the VM harness and Chrome are not: the app's web bundle in the iOS simulator's Safari with the reporter's program
-  seeded, its loading slowed where timing is the suspect (Post-v0.259.1: WebKit drew This Week before its stylesheet
-  applied, D279).
+- Prove a reported bug at the reporter's seed before touching anything. A bug on the phone's screen is proved on the
+  iOS simulator, on a copy of the reporter's backup (Native, below); the web bundle the old page was proved on went at
+  the delete step (Post-v0.259.1: WebKit drew This Week before its stylesheet applied, D279).
 - `let`/`const` at top level do not land on the VM context; test-injectable globals are `var`. `navigator` needs `defineProperty`.
 - Python edit scripts use literal bytes (real em-dashes, real `×`), never escapes. Any `\uXXXX` text that must land in a file is built in code with `chr(92)`, never typed.
 - Temp files go under the session's own scratchpad, never bare `/tmp`.
