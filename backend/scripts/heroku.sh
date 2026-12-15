@@ -91,9 +91,9 @@ cmd_setup() {
   echo "Next: commit backend/, then run: bash backend/scripts/heroku.sh deploy"
 }
 
-# The page /app/ serves for a ref, as a blob: built from that ref's source files with that ref's own builder
-# (frontends/app/scripts/build-index.mjs; exactly what Pages deploys from that commit); a ref from before the sources
-# existed carries it as its root index.html.
+# The page /app/ serves for a ref, as a blob: a ref from v0.239.1 to v1.1.2 builds it from its source files with its own
+# builder (frontends/app/scripts/build-index.mjs; exactly what Pages deployed from that commit); a ref from before the
+# sources existed, or from the delete step on (the old page frozen at its last build), carries it as its root index.html.
 # Runs in a command substitution, which set -e does not reach, so every step that can fail dies by name.
 app_page_blob() {
   local ref="$1" tmp
@@ -336,9 +336,9 @@ cmd_local() {
   probe /app/ 'the app'
   got_app="$(sed -nE 's/.*name="ia-version" content="([^"]+)".*/\1/p' "$out/body" | head -1)"
   probe /app/apple-touch-icon.png "the app's icon"
-  want_app="$(sed -nE 's/.*name="ia-version" content="([^"]+)".*/\1/p' "$slug/frontends/app/src/legacy/src/html/head.html" 2>/dev/null | head -1)"
+  want_app="$(sed -nE 's/.*name="ia-version" content="([^"]+)".*/\1/p' "$slug/index.html" 2>/dev/null | head -1)"
   if [ -n "$want_app" ] && [ "$got_app" != "$want_app" ]; then
-    echo "       FAIL  /app/ serves ${got_app:-no version}; its sources say $want_app"; fails=$((fails + 1))
+    echo "       FAIL  /app/ serves ${got_app:-no version}; the root index.html says $want_app"; fails=$((fails + 1))
   else
     echo "       ok    /app/ serves ${got_app:-no version}"
   fi

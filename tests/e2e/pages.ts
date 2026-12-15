@@ -1,18 +1,31 @@
-// The website and the admin, as the backend serves them (the backend service in docker-compose.yml). Each is one
-// target with no original to compare against, so a step passes on its own checks: the page it shows answered 200,
-// its heading or landmark is on screen, its content has rendered, and nothing went wrong on the way (no console
-// error, no uncaught exception, no failed same-origin request). The runner then photographs the whole page, top to
-// bottom. Steps reuse flow.ts's shapes, so a journey reads the same here as there.
+// The website and the admin, as the backend serves them (the backend service in docker-compose.yml). A step passes on
+// its own checks: the page it shows answered 200, its heading or landmark is on screen, its content has rendered, and
+// nothing went wrong on the way (no console error, no uncaught exception, no failed same-origin request). The runner
+// then photographs the whole page, top to bottom. The app's own journeys and their parity against the single-file page
+// went with the old app at the delete step; the Expo app's are the Maestro flows (tests/maestro).
 import type { Page } from 'puppeteer';
-import type { FlowState, Journey, Step } from './flow.ts';
 import type { PageBand, Viewport } from './types.ts';
 
-export interface PageJourney extends Journey {
+/** Values one step leaves for a later one (the backend's address, a device's id). */
+export type FlowState = Record<string, string>;
+
+export interface Step {
+  id: string;
+  /** The page the screenshot shows, as the report and the collage label it. */
+  page: string;
+  run(page: Page, state: FlowState): Promise<void>;
+}
+
+export interface PageJourney {
+  /** Kebab-case handle, unique across journeys; the report and the collage print it beside each step id. */
+  id: string;
+  name: string;
+  steps: readonly Step[];
   band: PageBand;
   viewport: Viewport;
 }
 
-/** A desktop browser, and the app journeys' iPhone at one device pixel, so a full page stays within one capture. */
+/** A desktop browser, and an iPhone at one device pixel, so a full page stays within one capture. */
 export const DESKTOP: Viewport = { width: 1440, height: 900, deviceScaleFactor: 1, isMobile: false, hasTouch: false };
 export const PHONE: Viewport = { width: 393, height: 852, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
 
@@ -96,7 +109,7 @@ const WEBSITE: PageJourney[] = [
       {
         id: 'site-home-desktop',
         page: 'Website: home, desktop',
-        async run(_t, page, state) {
+        async run(page, state) {
           await siteHome(page, state);
           await visible(page, 'nav.nav-links', 'Method');
           await visible(page, 'a.nav-cta', 'Open the app');
@@ -113,7 +126,7 @@ const WEBSITE: PageJourney[] = [
       {
         id: 'site-home-phone',
         page: 'Website: home, phone',
-        async run(_t, page, state) {
+        async run(page, state) {
           await siteHome(page, state);
           await visible(page, 'button.nav-toggle');
         },
@@ -121,7 +134,7 @@ const WEBSITE: PageJourney[] = [
       {
         id: 'site-staff-login',
         page: 'Website: Staff Login link',
-        async run(_t, page) {
+        async run(page) {
           await follow(page, 'footer a.staff');
           await expectPath(page, '/admin/');
           await visible(page, '.login h1', 'Staff login');
@@ -131,7 +144,7 @@ const WEBSITE: PageJourney[] = [
       {
         id: 'site-open-app',
         page: 'Website: Build my program link',
-        async run(_t, page, state) {
+        async run(page, state) {
           await go(page, state, '/');
           await follow(page, '.hero-ctas a[href="/app/"]');
           await expectPath(page, '/app/');
@@ -176,7 +189,7 @@ function section(id: string, label: string, content: (page: Page) => Promise<voi
   return {
     id: `admin-${id}`,
     page: `Admin: ${label}`,
-    async run(_t, page) {
+    async run(page) {
       await before?.(page);
       await page.click(`nav.side a[href="#/${id}"]`);
       await visible(page, '.sec-head h1', label);
@@ -197,7 +210,7 @@ const ADMIN: PageJourney[] = [
       {
         id: 'admin-login',
         page: 'Admin: Staff login',
-        async run(_t, page, state) {
+        async run(page, state) {
           await seedDevices(state['base']!).catch((err: unknown) => {
             throw new Error(`could not check two devices in: ${message(err)}`);
           });
@@ -232,7 +245,7 @@ const ADMIN: PageJourney[] = [
       {
         id: 'admin-logged-out',
         page: 'Admin: signed out',
-        async run(_t, page) {
+        async run(page) {
           await page.click('button.logout');
           await visible(page, '.login h1', 'Staff login');
           await visible(page, '.login .login-note', 'You are signed out.');

@@ -128,3 +128,19 @@ and `Math.pow`).
   its life: a check still running when the screen comes back shows where it is, as today's (`engineCheckNow`,
   `engineCheckListen`). Before, the beta's check lost its line when another tab was opened.
 - **What deliberately does not change:** core's check, its cases and its lines; today's app.
+
+## D286 at the delete step: the Bugs tab's row goes with the old app, Profile's stays (v1.3.0, 2026-12-14)
+
+- **Ruled by:** Mario, 2026-12-14, "Keep it for now", on the session's finding. **Amends:** MIGRATION.md phase 5,
+  which listed the Engine row (both apps) for the delete step "from then on CI's Hermes job proves the engine on
+  every push".
+- **The finding:** no CI job runs the engine check under Hermes. The `native (Expo)` job compiles the engine to
+  Hermes bytecode and builds the app, and `tests/measure/engine-check_hermes.mjs` says hermesc does not run the code;
+  the tests run the 865 builds every push, under Node (`tests/sweeps/program-output.test.ts`,
+  `tests/unit/engine-check.test.ts`). Profile's Engine row is the one place the check runs where the phone runs the
+  engine.
+- **What changes:** the old app's Engine row (the Angular Bugs tab and the page's) went with the old app. The Asylum's
+  row on Profile stays, unchanged, until a CI step runs the check on the simulator under Hermes; then it goes (handoff
+  section 12).
+- **What does not change:** the check, its cases, its lines, its button.
+- **Released:** v1.3.0 (the delete step).

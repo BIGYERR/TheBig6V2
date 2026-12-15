@@ -2,7 +2,7 @@
   "name": "iron-asylum-heroku",
   "version": "0.0.0",
   "private": true,
-  "description": "Heroku's manifest. It sits at the repo root because Heroku deploys the branch main from GitHub as it is (and backend/scripts/heroku.sh deploy puts it at the root of the tree it pushes). npm run build builds the website and the admin (frontends/), then the backend, whose build also builds the app's page from frontends/app/src/legacy/src into backend/app-web/. npm start runs the one server: the website at /, the admin at /admin/, the app at /app/ and the API. GitHub Pages serves this folder too, so nothing here is secret.",
+  "description": "Heroku's manifest. It sits at the repo root because Heroku deploys the branch main from GitHub as it is (and backend/scripts/heroku.sh deploy puts it at the root of the tree it pushes). npm run build builds the website and the admin (frontends/), then the backend, whose build also copies the old page (the root index.html, frozen at the delete step) into backend/app-web/. npm start runs the one server: the website at /, the admin at /admin/, the app at /app/ and the API. GitHub Pages serves this folder too, so nothing here is secret.",
   "engines": {
     "node": "26.x"
   },

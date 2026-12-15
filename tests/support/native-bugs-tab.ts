@@ -4,8 +4,8 @@
 // over the same keys, then the same taps made on each, and what the page stored, drew and said after every tap is on
 // the walk's tape (support/walk-tape.ts). This file makes the Expo app's taps alone.
 //
-//   the page   today's own handlers, run on the page of a test phone (support/native-bugs-tab-page.ts PageBugs).
-//              Driven only under UPDATE_WALKS=page, where every comparison below is made live and recorded.
+//   the page   today's own handlers, run on the page of a test phone. Driven while the record was made (the page
+//              went at the delete step; its record stays).
 //   the beta   the Expo app's own reads and writes (frontends/native/src/bugs), the ones its screen calls, over its
 //              own SQLite store.
 //
@@ -26,7 +26,6 @@
 // later release. Nothing here writes a key itself but to seed a look. The hand-typed values are in
 // tests/unit/native-bugs-tab.test.ts.
 import assert from 'node:assert/strict';
-import { VERSION } from '@ia/core';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { BUG_STATUS } from '../../frontends/native/src/bugs/bug-report-model.ts';
 import { BUGS_WORDS, type DataBlock, NEXT_KIND, betaContext, cancelLoad, choose, newDataBlock, readBackup, readLook } from '../../frontends/native/src/bugs/bugs-screen.ts';
@@ -36,7 +35,7 @@ import { currentWeek } from '../../frontends/native/src/this-week/week-readers.t
 import { liveProgram, midnight } from '../../frontends/native/src/this-week/week-screen.ts';
 import { held } from './native-pop-ups.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import type { Tape } from './walk-tape.ts';
 
 const J = JSON.stringify;
 const bump = (m: Record<string, number>, k: string, n = 1): void => { m[k] = (m[k] || 0) + n; };
@@ -101,45 +100,15 @@ export function sentShape(status: [string, string], text: string, toasts: string
   };
 }
 
-/** The Bugs tab on the page of a test phone (support/native-bugs-tab-page.ts PageBugs). */
-export interface PageBug {
-  version(): string;
-  block(): [string, boolean];
-  look(): { mark: string; reads: unknown };
-  setLook(to: string): void;
-  launchLook(stored: string | null): void;
-  save(): { how: string; toasts: string[]; shared: [string, string][] };
-  saveFails(): string[];
-  reads(text: string): string;
-  pick(text: string | null): Promise<void>;
-  pickKept(text: string | null): Promise<{ block: [string, boolean]; kept: boolean }>;
-  cancel(): void;
-  loadIt(refuseAt: number): { toasts: string[]; reloaded: boolean; sets: number };
-  restart(): { phone: any; screen: string | undefined; progId: string | null };
-  send(typed: string, answer: string): Promise<SentShape>;
-}
-/** The page's half, as these walks call it (support/native-bugs-tab-page.ts; null when the walk runs from its record). */
-export interface BugsTabPage {
-  pageBugs(P: any): PageBug;
-  /** A phone on a set of keys, launched at an instant, its look read as a launch reads it. */
-  phoneOn(keys: Record<string, string>, at: Date): any;
-  /** Today's file of a phone's keys, as today's page saves it under a look. */
-  todaysBackup(from: Keys, look: string): string;
-  /** Each stretch of a program's standard history, as keys. */
-  stretches(cfg: unknown, createdAt: string): Record<string, Keys>;
-}
-/** A walk's two sides: its tape and the page's half (null from the record). */
-export interface Side { T: Tape; PAGE: BugsTabPage | null }
-type Ph = PagePhone | null;
+/** A walk's tape. */
+export interface Side { T: Tape }
 
-/** The Bugs tab, open on today's page (under UPDATE_WALKS=page) and in the Expo app, over the same keys. */
+/** The Bugs tab, open in the Expo app and, while the record was made, on today's page, over the same keys. */
 export class TwoBugs {
   /** The beta's side: the Your data block and the bug report as its screen holds them. */
   readonly block: DataBlock = newDataBlock();
   readonly form: BugForm = newBugForm();
 
-  /** The page's phone: null from the record. */
-  readonly P: Ph;
   readonly store: StateStore;
   /** The program the beta's launch handed back, or none. */
   readonly grid: DeckProgram | null;
@@ -147,19 +116,15 @@ export class TwoBugs {
   readonly what: string;
   private readonly S: Side;
   private readonly tape: Tape;
-  /** The tab on the page: null from the record. */
-  private readonly PB: PageBug | null;
   private readonly now: Date;
   /** The version the page carried when the record was made, which the backup and the report name. */
   private readonly version: string;
 
-  constructor(S: Side, P: Ph, store: StateStore, grid: DeckProgram | null, T: BugsTally, what: string) {
-    this.S = S; this.P = P; this.store = store; this.grid = grid; this.T = T; this.what = what;
+  constructor(S: Side, store: StateStore, grid: DeckProgram | null, T: BugsTally, what: string) {
+    this.S = S; this.store = store; this.grid = grid; this.T = T; this.what = what;
     this.tape = S.T;
-    this.PB = S.PAGE ? S.PAGE.pageBugs(P) : null;
-    this.now = new Date(this.tape.input('the instant', () => P!.ev('Date.now()') as number));
-    this.version = this.tape.input('the version today\'s page carries', () => this.PB!.version());
-    if (this.PB) assert.equal(this.version, VERSION, this.say('the page and core carry one version while the record is made'));
+    this.now = new Date(this.tape.input<number>('the instant'));
+    this.version = this.tape.input<string>('the version today\'s page carries');
     this.same('as the tab opens');
     this.shows('as the tab opens', true, true);
   }
@@ -168,7 +133,7 @@ export class TwoBugs {
 
   /** Every ia_ key of the two stores, equal. */
   same(what: string): void {
-    this.tape.sameStore(this.say(what) + ': the stores', held(this.store), () => this.P!.dump());
+    this.tape.sameStore(this.say(what) + ': the stores', held(this.store));
     this.T.checks++;
   }
   /**
@@ -181,8 +146,7 @@ export class TwoBugs {
     const msg = this.block.message, ask = this.block.pending !== null, mark = readLook(this.store);
     if (block) mine['block'] = [msg, ask];
     if (look) mine['look'] = { mark, reads: mark };
-    this.tape.same(this.say(what) + ': ' + [block ? 'the line under Your data and whether its question is up' : '', look ? 'the look drawn on and the look read' : ''].filter(Boolean).join(', '), mine,
-      () => ({ ...(block ? { block: this.PB!.block() } : {}), ...(look ? { look: this.PB!.look() } : {}) }));
+    this.tape.same(this.say(what) + ': ' + [block ? 'the line under Your data and whether its question is up' : '', look ? 'the look drawn on and the look read' : ''].filter(Boolean).join(', '), mine);
     // Counted once held equal.
     if (block) bump(this.T.kinds, 'block: ' + (msg === '' ? 'no line' : msg.replace(/^Backup from [A-Z][a-z]+ \d+\. /, 'Backup from a day. ').replace(/^\d+ programs?\./, 'N programs.').replace(/a day\. \d+ programs?\./, 'a day. N programs.')) + (ask ? ', asked' : ''));
     if (look) bump(this.T.kinds, 'look on: ' + mark);
@@ -199,7 +163,6 @@ export class TwoBugs {
   /** A tap on a look's button (or any other value the page's setTheme might be handed). */
   look(to: string): void {
     const pre = held(this.store);
-    if (this.PB) this.PB.setLook(to);
     setLook(this.store, to);
     this.same('look ' + to);
     this.shows('look ' + to, false, true);
@@ -208,7 +171,6 @@ export class TwoBugs {
   }
   /** What a launch reads: the key as it might be stored, put on both, then the page's applyTheme against the beta's read. */
   launchLook(stored: string | null): void {
-    if (this.PB) this.PB.launchLook(stored);
     if (stored === null) this.store.remove('ia_theme'); else this.store.set('ia_theme', stored);
     this.shows('a launch on a stored ' + J(stored), false, true);
     this.same('a launch on a stored ' + J(stored));
@@ -223,20 +185,19 @@ export class TwoBugs {
    */
   save(): { page: string; beta: string } | null {
     const pre = held(this.store);
-    const pg = this.PB ? this.PB.save() : null;
     const mine = saveBackup(this.store, this.version, this.now);
     this.same('Save a backup');
     assert.deepStrictEqual(held(this.store), pre, this.say('Save a backup stores nothing'));
     this.T.saves++;
     if (mine.how === 'empty') {
       // A save with no program: each says so, and no file is handed over.
-      this.tape.same(this.say('a save with no program: how it ends, its toast, and no file handed over'), { how: 'empty', toasts: [mine.toast], shared: [] }, () => pg);
+      this.tape.same(this.say('a save with no program: how it ends, its toast, and no file handed over'), { how: 'empty', toasts: [mine.toast], shared: [] });
       bump(this.T.kinds, 'save: nothing to back up');
       return null;
     }
     assert.equal(mine.how, 'file', this.say('the beta\'s save makes a file'));
     // Today's save goes to the share sheet and is silent; the one file handed over is the app's, its name and every byte.
-    this.tape.same(this.say('the save: to the share sheet, silent, and the file\'s name and text are today\'s, byte for byte'), { how: 'native', toasts: [], shared: [[mine.name, mine.text]] }, () => pg);
+    this.tape.same(this.say('the save: to the share sheet, silent, and the file\'s name and text are today\'s, byte for byte'), { how: 'native', toasts: [], shared: [[mine.name, mine.text]] });
     assert.ok(mine.name.startsWith(TODAYS_KIND + '-'), this.say('and carries today\'s kind'));
     assert.equal((JSON.parse(mine.text) as Record<string, unknown>)['kind'], TODAYS_KIND, this.say('the app\'s file carries today\'s kind'));
     // Each app shown the other's file (D348): today's page asks its question of the app's file, in the app's words for it.
@@ -246,9 +207,7 @@ export class TwoBugs {
     assert.notEqual(asked.message, TURNED_AWAY);
     // A file IA Next saved before the cutover (D297): today's page still turns it away. The kind the page was shown
     // is compared with it, so the record holds which kind the page turned away.
-    const next = underKind(mine.text, NEXT_KIND);
-    this.tape.same(this.say('today\'s page reads the app\'s file as the app does, and turns the same file away under IA Next\'s kind'), { asked: asked.message, next: { kind: NEXT_KIND, says: TURNED_AWAY } },
-      () => ({ asked: this.PB!.reads(mine.text), next: { kind: kindOf(next), says: this.PB!.reads(next) } }));
+    this.tape.same(this.say('today\'s page reads the app\'s file as the app does, and turns the same file away under IA Next\'s kind'), { asked: asked.message, next: { kind: NEXT_KIND, says: TURNED_AWAY } });
     assert.ok(readBackup(mine.text).ok, this.say('the app reads its own file, which is today\'s'));
     this.T.crossed++;
     bump(this.T.kinds, 'save: a file');
@@ -256,7 +215,7 @@ export class TwoBugs {
   }
   /** The share sheet fails: today's toast, which is the beta's word for it. */
   saveFails(): void {
-    this.tape.same(this.say('the toast of a share that failed'), [BACKUP_TOASTS.failed], () => this.PB!.saveFails());
+    this.tape.same(this.say('the toast of a share that failed'), [BACKUP_TOASTS.failed]);
     this.T.shareFails++;
   }
 
@@ -268,12 +227,10 @@ export class TwoBugs {
   async pick(text: string | null, what: string, own = false): Promise<void> {
     const pre = held(this.store);
     if (own) {
-      const away = this.PB ? await this.PB.pickKept(text) : null;
       // The kind of the file the page was shown is compared with what it then did: the record holds which kind it turned away.
-      this.tape.same(this.say(what) + ': today\'s page turns the beta\'s file away and keeps every key', { kind: kindOf(text!), block: [TURNED_AWAY, false], kept: true }, () => ({ kind: kindOf(text!), ...away! }));
-      if (this.PB) await this.PB.pick(underKind(text!, TODAYS_KIND));
+      this.tape.same(this.say(what) + ': today\'s page turns the beta\'s file away and keeps every key', { kind: kindOf(text!), block: [TURNED_AWAY, false], kept: true });
       bump(this.T.kinds, 'pick: the beta\'s own kind');
-    } else if (this.PB) await this.PB.pick(text);
+    }
     choose(this.block, text);
     this.shows('picked, ' + what, true, false);
     this.same('picked, ' + what);
@@ -281,7 +238,6 @@ export class TwoBugs {
     this.T.picks++;
   }
   cancel(): void {
-    if (this.PB) this.PB.cancel();
     cancelLoad(this.block);
     this.shows('Cancel', true, false);
     this.same('Cancel');
@@ -293,16 +249,13 @@ export class TwoBugs {
    */
   loadIt(what: string, refuseAt = 0): boolean {
     const pre = held(this.store);
-    const pg = this.PB ? this.PB.loadIt(refuseAt) : null;
     const r = loadIt(this.block, refuseAt ? refusing(this.store, refuseAt) : this.store);
     const msg = this.block.message, ask = this.block.pending !== null;
-    this.tape.same(this.say(what) + ': whether the app starts afresh, the toast, the line under Your data and whether its question is up', { afresh: r.afresh, toasts: r.toast ? [r.toast] : [], block: [msg, ask] },
-      () => ({ afresh: pg!.reloaded, toasts: pg!.toasts, block: this.PB!.block() }));
+    this.tape.same(this.say(what) + ': whether the app starts afresh, the toast, the line under Your data and whether its question is up', { afresh: r.afresh, toasts: r.toast ? [r.toast] : [], block: [msg, ask] });
     bump(this.T.kinds, 'block: ' + (msg === '' ? 'no line' : msg.replace(/^Backup from [A-Z][a-z]+ \d+\. /, 'Backup from a day. ').replace(/^\d+ programs?\./, 'N programs.').replace(/a day\. \d+ programs?\./, 'a day. N programs.')) + (ask ? ', asked' : ''));
     this.same(what);
     if (refuseAt) {
       assert.deepStrictEqual(held(this.store), pre, this.say(what) + ': a refused load keeps every key');
-      if (pg) assert.ok(pg.sets >= refuseAt, this.say(what) + ': the phone was asked for write ' + refuseAt);
       this.T.refused++;
     }
     this.wrote(r.afresh ? 'Load it' : refuseAt ? 'Load it, refused' : 'Load it, nothing waiting', pre);
@@ -316,15 +269,13 @@ export class TwoBugs {
    * there). The same first screen, the same look, the same keys after both launches. Hands back the two, open again.
    */
   restart(what: string): TwoBugs {
-    const pg = this.PB ? this.PB.restart() : null;
     const tab = firstScreen(this.store, true);
     const grid = tab === 'week' ? liveProgram(this.store, this.now.getTime(), { overlay: () => {}, freeze: () => {}, rebuild: () => {} }) as unknown as DeckProgram : null;
     if (tab === 'week') assert.ok(grid, this.say(what) + ': This Week opens on a program');
-    this.tape.same(this.say(what) + ': the first screen after the load, and the program This Week opens on', { tab, prog: grid ? grid.id : null },
-      () => ({ tab: ({ screenWeek: 'week', screenHome: 'home' } as Record<string, string>)[pg!.screen || ''], prog: pg!.progId }));
+    this.tape.same(this.say(what) + ': the first screen after the load, and the program This Week opens on', { tab, prog: grid ? grid.id : null });
     this.T.restarts++;
     bump(this.T.kinds, 'afresh: ' + tab);
-    return new TwoBugs(this.S, pg ? pg.phone : null, this.store, grid, this.T, this.what + ', after ' + what);
+    return new TwoBugs(this.S, this.store, grid, this.T, this.what + ', after ' + what);
   }
 
   // ── The bug report ────────────────────────────────────────────────────────────────────────────────────────
@@ -337,7 +288,6 @@ export class TwoBugs {
     const what = 'Send, ' + J(typed) + ', ' + answer;
     const reply = ANSWERS[answer]!;
     const pre = held(this.store);
-    const theirs = this.PB ? await this.PB.send(typed, answer) : null;
 
     const mine: Asked[] = [];
     this.form.text = typed;
@@ -350,7 +300,7 @@ export class TwoBugs {
       }, () => {});
 
     const shape = sentShape([form.status.text, form.status.color], form.text, toast ? [toast] : [], [form.sending ? BUGS_WORDS.sending : BUGS_WORDS.send, form.sending], mine);
-    this.tape.same(this.say(what) + ': the line and its colour, the text left in the field, the toast, the button, and the request', shape, () => theirs);
+    this.tape.same(this.say(what) + ': the line and its colour, the text left in the field, the toast, the button, and the request', shape);
     if (shape.first) bump(this.T.kinds, 'report: ' + (String(shape.first.program).startsWith('program: none') ? 'no program' : 'a program'));
     const s = Object.entries(BUG_STATUS).find(([, v]) => v.text === form.status.text && v.color === form.status.color);
     bump(this.T.kinds, 'status: ' + (s ? s[0] : 'unknown') + (mine.length ? '' : ', nothing sent'));
@@ -362,20 +312,19 @@ export class TwoBugs {
 
 /** A phone as a walk is handed one: its keys, and the instant it is launched at. */
 export interface Keys { keys: Record<string, string>; at: Date }
-/** A phone's keys and instant, as the walk starts from them: the page's (`from`, under the page), whole on the tape. */
-export function keysOn(T: Tape, label: string, from: () => Keys): Keys {
-  return { keys: T.inputStore('the keys of ' + label, () => from().keys), at: new Date(T.input('the instant of ' + label, () => from().at.getTime())) };
+/** A phone's keys and instant, as the walk starts from them: the page's, whole on the tape. */
+export function keysOn(T: Tape, label: string): Keys {
+  return { keys: T.inputStore('the keys of ' + label), at: new Date(T.input<number>('the instant of ' + label)) };
 }
 
 /** Both apps on one set of keys, the beta launched as its app launches when a program opens, or with none. */
 export function twoBugs(S: Side, from: Keys, T: BugsTally, what: string): TwoBugs {
   const pre = from.keys;
-  const Q: Ph = S.PAGE ? S.PAGE.phoneOn(pre, from.at) : null;
   const store = sqliteTestStore();
   for (const [k, v] of Object.entries(pre)) store.set(k, v);
-  const now = S.T.input('the instant both launch at', () => Q!.ev('Date.now()') as number);
+  const now = S.T.input<number>('the instant both launch at');
   const grid = liveProgram(store, now, { overlay: () => {}, freeze: () => {}, rebuild: () => {} }) as unknown as DeckProgram | null;
-  return new TwoBugs(S, Q, store, grid, T, what);
+  return new TwoBugs(S, store, grid, T, what);
 }
 
 /** A backup file's text with its data changed. */
@@ -468,8 +417,8 @@ export async function walkBugs(S: Side, from: Keys, other: string, T: BugsTally,
  * Today's file of a phone, as today's page saves it with the look set to `look`: the file the walks load, which
  * they start from, so the tape holds it whole.
  */
-export function todaysBackup(S: Side, from: Keys, look: string): string {
-  return S.T.input('another phone\'s backup, as today\'s page saves it under the look ' + look, () => S.PAGE!.todaysBackup(from, look));
+export function todaysBackup(S: Side, look: string): string {
+  return S.T.input<string>('another phone\'s backup, as today\'s page saves it under the look ' + look);
 }
 
 /**

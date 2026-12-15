@@ -2,8 +2,8 @@
 
 The Expo app the React Native migration built (`MIGRATION.md`). **From the cutover (1.0.0; D347,
 `docs/decisions/testflight.md`) it is The Asylum**: its bundle id is **com.bigyerr.ironasylum**, the Cordova app's
-(`frontends/app/config.xml`), so it installs over that app as an update and keeps its container; its name and icon
-are today's. The Cordova project in `frontends/app/` is not touched and stays until phase 5's delete step. Before
+(deleted at the delete step, v1.3.0), so it installs over that app as an update and keeps its container; its name and icon
+are today's. The Cordova project in `frontends/app/` went at phase 5's delete step (v1.3.0). Before
 the cutover this app was IA Next, `com.bigyerr.ironasylum.next`, beside today's. `tests/unit/native-shell.test.ts`
 holds the id, the name and the icon.
 
@@ -165,8 +165,8 @@ After each merge into `main`, the pipeline's three `next TestFlight` jobs archiv
 to App Store Connect and wait until it is processed (D288, `docs/decisions/testflight.md`). **From the cutover
 (D347) the lane uploads The Asylum:** it signs `com.bigyerr.ironasylum` and its widget with the seven secrets
 today's lane read (`IOS_PROFILE_APP` and `IOS_PROFILE_WIDGET` are the two profiles), and goes up to The Asylum's
-record. Today's lane (`frontends/app/README.md`) ended there: its gate skips on every run. The job names keep
-`next` until phase 5's delete step. Until the seven secrets are set, the gate skips and stays green.
+record. Today's lane ended there, and its jobs went at the delete step (v1.3.0). The job names keep
+`next`, as the deploy picture reads them. Until the seven secrets are set, the gate skips and stays green.
 
 **Mario's hands at the cutover, once** (never paste a secret or a profile's contents into a chat, an issue or a
 commit):
@@ -193,7 +193,7 @@ id is needed. Its ids, names and secrets are IA Next's, not The Asylum's.
 `frontends/native`, `core` or `tests/semver.js` (`node scripts/testflight.mjs build` prints it), so TestFlight shows
 `1.0.0 (143)`. A merge that changes none of them skips. A merge that changes any of them is the next build.
 
-The signing is today's lane's own code (`frontends/app/scripts/signing.mjs`), plain: the one Apple Distribution
+The signing is `scripts/signing.mjs` (today's lane's own code, moved here at the delete step), plain: the one Apple Distribution
 certificate today's lane already holds, and one App Store profile for each signed target. No EAS. Five of the seven
 secrets are today's and already set: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `IOS_DIST_CERT_P12`,
 `IOS_DIST_CERT_PASSWORD`. Mario makes the rest in the browser, once.
@@ -303,7 +303,7 @@ changes The Asylum (`com.bigyerr.ironasylum`) or its data.
 
 **Once a year** the certificate expires and all four profiles with it (today's two and these two); the upload warns
 within 30 days. Then parts 4 and 5 are done again with the new certificate, and today's lane's own two profiles
-beside them (`frontends/app/README.md`). `node scripts/testflight.mjs leg` reads the newest run on `main` for the deploy picture.
+beside them (their steps were in `frontends/app/README.md`, deleted at v1.3.0: `git show 3432ea1:frontends/app/README.md`). `node scripts/testflight.mjs leg` reads the newest run on `main` for the deploy picture.
 
 ## Core
 

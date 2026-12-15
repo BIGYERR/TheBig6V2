@@ -31,32 +31,25 @@
 // page they are that file's own tests with every launch compared; from the record each one replays its launches.
 process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
-import { TestRunner, test } from 'vitest';
+import { test } from 'vitest';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import { NUTRITION_TIPS, STRETCH_TIPS } from '../../frontends/native/src/this-week/week-tips.ts';
 import * as screen from '../../frontends/native/src/this-week/week-screen.ts';
 import { liveProgram, weekScreen } from '../../frontends/native/src/this-week/week-screen.ts';
-import { fixtures } from '../support/core-engine.ts';
 import { launches, sameLaunch } from '../support/native-launch.ts';
 import { Launch, everyDraw, gridOf, nativeView, seen } from '../support/native-this-week.ts';
 import { sqliteTestStore } from '../support/sqlite-kv.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 const QUIET = { overlay: () => {}, freeze: () => {}, rebuild: () => {} };
 
 const T = walkTape('integration/native-this-week');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and the Angular screen's model, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-this-week-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 // 0. Every launch of every history tests/integration/stored-state.test.ts walks: under the page, that file's own 25
 // tests run here with each launch compared and recorded; from the record, a test of each name replays its launches.
-if (T.fromPage) await import('./stored-state.test.ts');
-const histories = T.input('the tests of the stored-state file', () => TestRunner.getCurrentSuite().tasks.map((t) => t.name));
-if (!T.fromPage) for (const name of histories) test(name, () => { T.pump(); });
+
+const histories = T.input<string[]>('the tests of the stored-state file');
+for (const name of histories) test(name, () => { T.pump(); });
 
 // Placed first among this file's own tests, so it reads what the 25 tests above it launched.
 // Measured before the seam was changed (tests/measure/native-this-week_launch.md, section 2b): 192 launches, 149 with
@@ -77,10 +70,9 @@ test('HALF_MANNY through the standard history: every title and every picked day,
   const tally = seen();
   const stages: string[] = [];
   let sqliteDraws = 0, storeChecks = 0, stale = 0, alone = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
+  T.each<string>('stage', (stage) => {
     stages.push(stage);
-    const L = new Launch(T, PAGE, P);
+    const L = new Launch(T);
     // The Expo app's own grid, from its own launch over the phone's keys, is the grid the page holds.
     const told = { overlay: 0, freeze: 0, rebuild: 0 };
     const store = L.store(), grid = gridOf(store, L.now, told);
@@ -89,17 +81,17 @@ test('HALF_MANNY through the standard history: every title and every picked day,
     // And it is not the stored one: from the first week on, the grid ia_programs holds has gone stale.
     const stored = screen.storedProgram(store)!;
     assert.equal(stored.id, grid.id);
-    const differs = T.input('the stored grid is not the page\'s', () => JSON.stringify(stored.weeks) !== JSON.stringify(PAGE!.pageGrid(P as never).weeks));
+    const differs = T.input<boolean>('the stored grid is not the page\'s');
     if (differs) stale++;
 
     everyDraw(L, stage + ', ', tally);
 
     // The launch's own title and pick: null and null on the Expo side, the title holding today on today's.
-    L.sameView(stage + ': the title in view at launch', nativeView(store, grid, L.now, null, null, true), null, null, true);
+    L.sameView(stage + ': the title in view at launch', nativeView(store, grid, L.now, null, null, true));
 
     // 2. The same launch and draw from SQLite, with the kv-store's own statements.
     const sql = L.store(sqliteTestStore());
-    L.sameView(stage + ': from the SQLite store', nativeView(sql, gridOf(sql, L.now), L.now, null, null, true), null, null, true);
+    L.sameView(stage + ': from the SQLite store', nativeView(sql, gridOf(sql, L.now), L.now, null, null, true));
     sqliteDraws++;
 
     // 3. From the store alone, launch and draw in one call, where the stored grid is stale and the page still sits on
@@ -109,7 +101,7 @@ test('HALF_MANNY through the standard history: every title and every picked day,
         const s = weekScreen(sql, L.now, { shown: null, picked }, true);
         assert.ok(s, 'the store holds a program');
         L.sameShown(stage + ': from the store alone, the title of column ' + picked, s.shown);
-        L.sameView(stage + ': from the store alone, column ' + picked, JSON.parse(JSON.stringify(s.view)), null, picked, true);
+        L.sameView(stage + ': from the store alone, column ' + picked, JSON.parse(JSON.stringify(s.view)));
       }
       alone++;
     }
@@ -136,21 +128,20 @@ test('HALF_MANNY through the standard history: every title and every picked day,
 });
 
 test('the stored program is the active one as ia_programs holds it, and a phone just set up draws today\'s screen from the store alone', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const id = T.input('the program generated', () => P!.generate(fixtures.HALF_MANNY));
-  const L = new Launch(T, PAGE, P);
+  const id = T.input<string>('the program generated');
+  const L = new Launch(T);
   const store = L.store();
   const stored = (JSON.parse(L.keys['ia_programs']!) as { id: string }[]).find((p) => p.id === id);
   assert.deepStrictEqual(screen.storedProgram(store), stored, 'storedProgram is the stored program, whole');
   // Just generated: the stored grid is the grid in hand (tests/measure/native-this-week_reads.md, launch 0).
-  T.same('nothing has touched the grid yet', (stored as unknown as { weeks: unknown }).weeks, () => JSON.parse(JSON.stringify(P!.prog.weeks)));
+  T.same('nothing has touched the grid yet', (stored as unknown as { weeks: unknown }).weeks);
   assert.ok(L.bootWeek(), 'a launch leaves the legacy currentWeek on the week holding today, so the Angular screen shows liveTitle');
   for (const picked of [null, 0, 1, 2, 3, 4, 5, 6]) {
     const s = weekScreen(store, L.now, { shown: null, picked }, true);
     assert.ok(s, 'the store holds a program');
     assert.equal(s.programId, id);
     L.sameShown('the title of column ' + picked, s.shown);
-    L.sameView('column ' + picked, JSON.parse(JSON.stringify(s.view)), null, picked, true);
+    L.sameView('column ' + picked, JSON.parse(JSON.stringify(s.view)));
   }
 });
 
@@ -163,9 +154,8 @@ test('a store with no program, or an active id no program has, draws nothing', (
 });
 
 test('the rest day tips are the page\'s, word for word', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
   assert.equal(STRETCH_TIPS.length, 20);
   assert.equal(NUTRITION_TIPS.length, 20);
-  T.same('the stretch tips', STRETCH_TIPS, () => [...P!.ev('STRETCH_TIPS')]);
-  T.same('the fuel tips', NUTRITION_TIPS, () => [...P!.ev('NUTRITION_TIPS')]);
+  T.same('the stretch tips', STRETCH_TIPS);
+  T.same('the fuel tips', NUTRITION_TIPS);
 });

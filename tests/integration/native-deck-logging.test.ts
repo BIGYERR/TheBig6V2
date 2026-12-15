@@ -22,31 +22,21 @@ process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import type { Cfg } from '@ia/core';
 import { importBackup, misses } from '../../frontends/native/src/store/backup-import.ts';
-import { fixtures } from '../support/core-engine.ts';
-import { DAYS7, nativeDay } from '../support/native-deck.ts';
+import { nativeDay } from '../support/native-deck.ts';
 import { POPUP_KEYS, TwoDecks, held, tally, workDay } from '../support/native-deck-logging.ts';
 import { both, nextMorning, weekInView } from '../support/native-deck-swap.ts';
 import { launches, sameLaunch } from '../support/native-launch.ts';
-import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('integration/native-deck-logging');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-deck-swap-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 test('HALF_MANNY through the standard history: every training day of the week in view worked through its deck on both apps, the stores equal after every tap', () => {
   const C = tally();
   let n = 0, stages = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
-    const B = both(T, PAGE, P);
+  T.each<string>('stage', (stage) => {
+    const B = both(T);
     const { week, days } = weekInView(B);
     for (const d of days) workDay(B, week, d, n++, C);
     // The next morning, both launch on what the day's work left (support/native-launch.ts compares the two).
@@ -71,12 +61,11 @@ test('HALF_MANNY through the standard history: every training day of the week in
 
 test('a backup loaded after logged sets leaves the beta\'s store the file\'s, key for key and hash for hash', () => {
   let done = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
+  T.each<string>('stage', (stage) => {
     if (stage !== '3 third week') return;
-    const text = T.input('the backup the page saves', () => JSON.stringify(P!.ev('backupSnapshot()')));
+    const text = T.input<string>('the backup the page saves');
     const data = (JSON.parse(text) as { data: Record<string, string> }).data;
-    const B = both(T, PAGE, P);
+    const B = both(T);
     const { store } = B;
     const { week, days } = weekInView(B);
     const C = tally();
@@ -93,15 +82,8 @@ test('a backup loaded after logged sets leaves the beta\'s store the file\'s, ke
 });
 
 test('a kilogram program: a load typed in kilograms is stored in pounds, as today\'s stores it', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const { first, days } = T.input('the first whole week and its training days', () => {
-    P!.generate({ ...fixtures.HALF_MANNY, unit: 'kg' } as Cfg);
-    const w = PHONE!.firstWeek(P!, CREATED);
-    const all = PHONE!.training(P!.launch(PHONE!.at(w.start, 7 * (w.first - 1), '06:30')), w.first) as string[];
-    P!.launch(PHONE!.at(w.start, 7 * (w.first - 1) + DAYS7.indexOf(all[0]!)));
-    return { first: w.first, days: all };
-  });
-  const B = both(T, PAGE, P);
+  const { first, days } = T.input<{ first: number; days: string[]; }>('the first whole week and its training days');
+  const B = both(T);
   const { store, grid } = B;
   assert.equal(grid.cfg!.unit, 'kg');
   // By hand first: 100 kg is 220.462 lb, stored 220; the toast says what was typed.
@@ -116,9 +98,8 @@ test('a kilogram program: a load typed in kilograms is stored in pounds, as toda
   const entry = (JSON.parse(store.get('ia_exw_' + grid.id)!) as Record<string, { entries: { weight: number; setsW: number[] }[] }>)[x.exKey]!.entries[0]!;
   assert.equal(entry.weight, 220);
   assert.deepStrictEqual([...new Set(entry.setsW)], [220]);
-  // The toast the beta raised, which the tap held equal to the page's; and the page's own, while it is there.
+  // The toast the beta raised, which the tap held equal to the page's.
   assert.deepStrictEqual(D.said, ['100 kg logged ✓']);
-  if (B.P) assert.equal(B.P.toasts[B.P.toasts.length - 1], '100 kg logged ✓');
   // Then the whole week through both decks.
   days.slice(1).forEach((d, i) => workDay(B, first, d, i + 1, C));
   assert.ok(C.loaded >= 5 && C.pills >= 1, JSON.stringify(C));
@@ -127,24 +108,8 @@ test('a kilogram program: a load typed in kilograms is stored in pounds, as toda
 // D290: on today's page (v0.262.3) and in the beta, Log stores a move's own sets. The bodyweight run base program
 // puts Split squat (3 sets) on a day with Split-squat heel-raise hold (2×30 sec each), whose key starts with its key.
 test('two moves on one day whose keys start alike: each one\'s Log stores its own sets, on both apps (D290)', () => {
-  const cfg = PROGRAMS['run base, bodyweight, balanced']!;
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const found = T.input('the day holding the pair', () => {
-    P!.generate(cfg);
-    let hit: { w: number; d: string } | null = null;
-    const prog = P!.prog as { weeks: Record<string, Record<string, { rest?: unknown; sections?: { items?: { name?: string }[] }[] } | null>> };
-    for (const w of Object.keys(prog.weeks)) for (const d of DAYS7) {
-      const names = ((prog.weeks[w]![d] || {}).sections || []).flatMap((x) => (x.items || []).map((i) => i.name));
-      if (!hit && names.includes('Split squat') && names.includes('Split-squat heel-raise hold')) hit = { w: +w, d };
-    }
-    const at = hit as { w: number; d: string } | null;
-    assert.ok(at, 'the program holds the pair on a day');
-    const { first, start } = PHONE!.firstWeek(P!, CREATED);
-    P!.launch(PHONE!.at(start, 7 * (at.w - 1) + DAYS7.indexOf(at.d)));
-    assert.ok(at.w >= first);
-    return at;
-  });
-  const B = both(T, PAGE, P);
+  const found = T.input<{ w: number; d: string; }>('the day holding the pair');
+  const B = both(T);
   const { store, grid } = B;
   const C = tally();
   const D = new TwoDecks(B, found.w, found.d, C, 'the pair');
@@ -167,15 +132,8 @@ test('two moves on one day whose keys start alike: each one\'s Log stores its ow
 
 test('the first pop-up stores its pick and the button\'s words for the day, in the beta as on the page', () => {
   // A phone with nothing marked yet: no pop-up's key on either, then the first day marked done writes two on both.
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const { first, days } = T.input('the first whole week and its training days', () => {
-    P!.generate(fixtures.HALF_MANNY);
-    const w = PHONE!.firstWeek(P!, CREATED);
-    const all = PHONE!.training(P!.launch(PHONE!.at(w.start, 7 * (w.first - 1), '06:30')), w.first) as string[];
-    P!.launch(PHONE!.at(w.start, 7 * (w.first - 1) + DAYS7.indexOf(all[0]!)));
-    return { first: w.first, days: all };
-  });
-  const B = both(T, PAGE, P);
+  const { first, days } = T.input<{ first: number; days: string[]; }>('the first whole week and its training days');
+  const B = both(T);
   const { store, grid } = B;
   // The beta's keys, which the launch both apps made has just held equal to the page's.
   assert.deepStrictEqual(Object.keys(held(store)).filter((k) => POPUP_KEYS.test(k)), []);
@@ -188,7 +146,7 @@ test('the first pop-up stores its pick and the button\'s words for the day, in t
   const idx = JSON.parse(store.get('ia_pop_idx_' + id)!) as { workout: number }, dis = JSON.parse(store.get('ia_pop_dismiss_' + id)!) as { date: string; idx: number };
   assert.ok(Number.isInteger(idx.workout) && idx.workout >= 0 && Number.isInteger(dis.idx) && dis.idx >= 0 && dis.idx < 7 && /^\d{4}-\d{1,2}-\d{1,2}$/.test(dis.date), JSON.stringify([idx, dis]));
   // Every key the beta holds is the page's, and the page holds no other.
-  T.sameStore('every key the beta holds is the page\'s, and the page holds no other', held(store), () => B.P!.dump());
+  T.sameStore('every key the beta holds is the page\'s, and the page holds no other', held(store));
 });
 
 // Found by the cutover's rehearsal on Mario's backup (Post-v0.263.0; MIGRATION.md phase 5 step 1): a phone with
@@ -201,34 +159,7 @@ test('the first pop-up stores its pick and the button\'s words for the day, in t
 // every other lift, and a third, generated two months on, whose first week is walked.
 test('three programs: a stale load from another program than the warning named carries that program\'s name on its pill, and both apps keep it through a skip', () => {
   const J = JSON.stringify;
-  // Under the page: the three programs made on a test phone, and the phone launched in the third one's first week.
-  const setUp = (): PagePhone => {
-    const { phone } = PHONE!.life(fixtures.HALF_MANNY, CREATED);
-    const a: string = phone.ev('activeProgId');
-    const P = phone.launch('2026-10-20T09:00:00');
-    const b = P.generate(fixtures.HALF_MANNY);
-    assert.notEqual(b, a);
-    const logA = JSON.parse(P.dump()['ia_exw_' + a]!) as Record<string, { entries?: { weight?: number; ts?: number }[] }>;
-    const loaded = Object.keys(logA).sort().filter((k) => (logA[k]!.entries || []).some((e) => +(e.weight as number) > 0));
-    assert.ok(loaded.length >= 8, 'the first program logged loads for its lifts: ' + loaded.length);
-    const logB: typeof logA = {};
-    loaded.forEach((k, i) => {
-      if (i % 2) return;
-      const last = (logA[k]!.entries || []).filter((e) => +(e.weight as number) > 0).pop()!;
-      logB[k] = { ...logA[k], entries: [{ ...last, ts: Date.parse('2026-10-25T12:00:00') }] };
-    });
-    P.damage('ia_exw_' + b, J(logB));
-    const progs = JSON.parse(P.dump()['ia_programs']!) as { id: string; name: string }[];
-    progs.find((p) => p.id === b)!.name = 'SECOND BLOCK';
-    P.damage('ia_programs', J(progs));
-    const made = '2026-12-15T09:00:00';
-    const Q = P.launch(made);
-    const c = Q.generate({ ...fixtures.HALF_MANNY, raceDate: '2027-03-21' } as typeof fixtures.HALF_MANNY);
-    assert.ok(c !== a && c !== b);
-    const { first, start } = PHONE!.firstWeek(Q, made);
-    return Q.launch(PHONE!.at(start, 7 * (first - 1) + 1, '07:30'));
-  };
-  const B = both(T, PAGE, T.fromPage ? setUp() : null);
+  const B = both(T);
   const { store, grid } = B;
   const { week, days } = weekInView(B);
   // The kind is drawn: on some day of the week a pill names a program, in the beta's own draw.

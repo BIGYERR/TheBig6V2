@@ -1,51 +1,39 @@
-// The e2e runner. It runs inside the runner container (npm run e2e starts it; see launch.ts) and shares the web
-// container's network, so the app is at http://127.0.0.1, the same secure localhost origin a dev server has.
+// The e2e runner. It runs inside the runner container (npm run e2e starts it; see launch.ts) and shares the backend
+// container's network, so the backend is at http://127.0.0.1:3000, the same secure localhost origin a dev server has.
 //
-// Three surfaces, the collage's three bands:
+// Two surfaces, the collage's two bands:
 //   WEBSITE  the public site the backend serves at /, full height at a desktop and a phone viewport, and the pages it
-//            links to on the same host (pages.ts). One target, no parity.
+//            links to on the same host (pages.ts).
 //   ADMIN    the staff admin the backend serves at /admin/: the login, every section after signing in, and the
-//            signed out screen, full height at desktop width (pages.ts). One target, no parity.
-//   APP      the five app journeys (flow.ts). Two targets run the same steps in separate browser contexts (separate
-//            storage): the Angular build at / and the single-file page at /reference/. A step passes when both
-//            targets pass its assertions with no console error or uncaught exception, and their screenshots differ by
-//            no more than E2E_PARITY_MAX percent of pixels (default 0: clean runs match exactly, and a planted 0.3%
-//            title change must fail).
-// The backend shares the same network stack, at E2E_BACKEND_URL (default http://127.0.0.1:3000).
+//            signed out screen, full height at desktop width (pages.ts).
+// The app's five journeys and their parity against the single-file page went with the old app at the delete step; the
+// Expo app's journeys are the Maestro flows (tests/maestro), which CI's native (Expo) job runs.
 //
 // Writes to E2E_REPORT_DIR (default e2e/report):
 //   index.html    the report, self-contained: every screenshot is embedded, nothing else is referenced
-//   collage.png   every screen on one labelled image in three titled bands, numbered as in the report
+//   collage.png   every screen on one labelled image in two titled bands, numbered as in the report
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 import type { Browser } from 'puppeteer';
-import { FROZEN_NOW, TIMEZONE, VIEWPORT, openPage, settle } from './browser.ts';
-import { renderCollage, shutBrowser } from './collage.ts';
+import { TIMEZONE, openPage, settle } from './browser.ts';
+import { pngSize, renderCollage, shutBrowser } from './collage.ts';
 import type { CollageBand } from './collage.ts';
-import { JOURNEYS, helpers } from './flow.ts';
-import type { FlowState, Journey } from './flow.ts';
 import { DESKTOP, EXPECTED_STATUS, PAGE_JOURNEYS, PHONE, viewportLabel } from './pages.ts';
-import type { PageJourney } from './pages.ts';
-import { comparePngs, pngSize } from './parity.ts';
+import type { FlowState, PageJourney } from './pages.ts';
 import { externalRefs, renderReport } from './report.ts';
-import type { CollageInfo, PageBand, PageStepResult, RunReport, StepResult, TargetResult } from './types.ts';
-import { BAND_PREFIX, pageLabel, stepLabel } from './types.ts';
+import type { CollageInfo, PageBand, PageStepResult, RunReport, TargetResult } from './types.ts';
+import { BAND_PREFIX, pageLabel } from './types.ts';
 import { semver } from '@ia/core';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const REPORT = process.env['E2E_REPORT_DIR'] ?? join(E2E, 'report');
-const BASE = (process.env['E2E_BASE_URL'] ?? 'http://127.0.0.1').replace(/\/$/, '');
 const BACKEND = (process.env['E2E_BACKEND_URL'] ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
-const PARITY_MAX = Number(process.env['E2E_PARITY_MAX'] ?? '0');
-/** E2E_ONLY=race-10k,log-session runs just those journeys; step numbers stay those of the full suite. */
+/** E2E_ONLY=website-phone,admin runs just those journeys; step numbers stay those of the full suite. */
 const ONLY = (process.env['E2E_ONLY'] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
-/**
- * Chrome flags for repeatable pixels. Two renders of the same page can otherwise differ by a colour level or two at
- * the edges of composited layers (fixed chips, the rest timer tab), which a 0% parity limit reads as a failure.
- */
+/** Chrome flags for repeatable pixels: two renders of the same page can otherwise differ at the edges of layers. */
 const DETERMINISTIC_RENDERING = [
   '--force-color-profile=srgb',
   '--disable-lcd-text',
@@ -56,74 +44,8 @@ const DETERMINISTIC_RENDERING = [
   '--disable-checker-imaging',
 ];
 
-type TargetId = 'angular' | 'reference';
-const TARGETS: { id: TargetId; path: string }[] = [
-  { id: 'angular', path: '/' },
-  { id: 'reference', path: '/reference/' },
-];
-
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 const notRun = (): TargetResult => ({ status: 'skipped', problems: [], warnings: [] });
-
-/**
- * Runs one journey against one target in a fresh browser context (empty storage), filling in that target's half of
- * the journey's step results. A failed step stops the rest of its journey, never another journey.
- */
-async function runJourney(browser: Browser, target: (typeof TARGETS)[number], journey: Journey, results: StepResult[]): Promise<string[]> {
-  const { context, page, problems, warnings, blocked } = await openPage(browser);
-  const t = helpers(page, target.id === 'angular');
-  const state: FlowState = {};
-  let broken: string | null = null;
-  try {
-    await page.goto(BASE + target.path, { waitUntil: 'networkidle0' });
-    await t.screen('screenHome');
-  } catch (err) {
-    broken = `the app did not boot: ${message(err)}`;
-  }
-  for (const [i, step] of journey.steps.entries()) {
-    const r = notRun();
-    results[i]![target.id] = r;
-    if (broken) {
-      if (i === 0) {
-        // A boot failure fails the first step, with what the screen showed instead.
-        r.status = 'fail';
-        r.error = broken;
-        r.png = await page.screenshot({ type: 'png' }).catch(() => undefined);
-        r.problems = [...problems];
-      }
-      continue;
-    }
-    const seenProblems = problems.length;
-    const seenWarnings = warnings.length;
-    const started = performance.now();
-    try {
-      await step.run(t, page, state);
-      if (step.shot) await page.$eval(step.shot, (e) => e.scrollIntoView({ block: 'center' }));
-      await settle(page);
-    } catch (err) {
-      r.error = message(err);
-    }
-    try {
-      r.png = await page.screenshot({ type: 'png' });
-    } catch (err) {
-      r.error ??= `the screenshot failed: ${message(err)}`;
-    }
-    if (!r.error && step.after) {
-      try {
-        await step.after(t, page, state);
-      } catch (err) {
-        r.error = `after the screenshot: ${message(err)}`;
-      }
-    }
-    r.ms = Math.round(performance.now() - started);
-    r.problems = problems.slice(seenProblems);
-    r.warnings = warnings.slice(seenWarnings);
-    r.status = r.error || r.problems.length ? 'fail' : 'pass';
-    if (r.status === 'fail') broken = `stopped after #${stepLabel(results[i]!.n)} failed`;
-  }
-  await context.close();
-  return blocked;
-}
 
 /**
  * Runs one website or admin journey in a fresh browser context at its own viewport, on the real clock. After each
@@ -133,14 +55,12 @@ async function runJourney(browser: Browser, target: (typeof TARGETS)[number], jo
 async function runPageJourney(browser: Browser, journey: PageJourney, results: PageStepResult[]): Promise<string[]> {
   const { context, page, problems, warnings, blocked, documents } = await openPage(browser, {
     viewport: journey.viewport,
-    freezeClock: false,
     origin: BACKEND,
     expected: EXPECTED_STATUS,
   });
   // The site fades sections in as they scroll into view; asked for reduced motion it shows them at once, so the one
   // full-page screenshot has every section in it.
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  const t = helpers(page);
   const state: FlowState = { base: BACKEND };
   let broken = false;
   for (const [i, step] of journey.steps.entries()) {
@@ -151,7 +71,7 @@ async function runPageJourney(browser: Browser, journey: PageJourney, results: P
     const seenWarnings = warnings.length;
     const started = performance.now();
     try {
-      await step.run(t, page, state);
+      await step.run(page, state);
       const doc = documents.at(-1);
       if (!doc) throw new Error('no page was loaded');
       if (doc.status !== 200) throw new Error(`${doc.url} answered ${doc.status}, not 200`);
@@ -177,7 +97,7 @@ async function runPageJourney(browser: Browser, journey: PageJourney, results: P
   return blocked;
 }
 
-/** Prints one line per website or admin step: its verdict, viewport, the page's full size, and why it failed. */
+/** Prints one line per step: its verdict, viewport, the page's full size, and why it failed. */
 function judgePages(pages: PageStepResult[]): void {
   for (const s of pages) {
     const r = s.result;
@@ -190,50 +110,25 @@ function judgePages(pages: PageStepResult[]): void {
 /** "4/4", how many of `items` passed. */
 const tally = (items: { ok: boolean }[]): string => `${items.filter((s) => s.ok).length}/${items.length}`;
 
-/** Fills in each step's parity and verdict, prints one line per step, and returns the worst parity seen. */
-function judge(steps: StepResult[]): number | null {
-  let worst: number | null = null;
-  for (const s of steps) {
-    const { angular: a, reference: b } = s;
-    s.parity = a.status === 'pass' && b.status === 'pass' && a.png && b.png ? comparePngs(a.png, b.png) : null;
-    const pct = s.parity && 'pct' in s.parity ? s.parity.pct : null;
-    // A screen the app draws its own way by ruling: both builds must pass the step, and its parity is shown, never judged.
-    if (s.own) {
-      s.ok = a.status === 'pass' && b.status === 'pass';
-      const why = a.error || b.error || '';
-      console.log(`  ${s.ok ? 'PASS' : 'FAIL'} #${stepLabel(s.n)} ${s.journeyId}/${s.id}  the app's own (${s.own})${pct !== null ? `, parity ${pct.toFixed(3)}%` : ''}${why ? `  ${why}` : ''}`);
-      continue;
-    }
-    if (pct !== null) worst = Math.max(worst ?? 0, pct);
-    s.ok = a.status === 'pass' && b.status === 'pass' && pct !== null && pct <= PARITY_MAX;
-    const why = a.error || b.error || (s.parity && 'error' in s.parity ? s.parity.error : '') || '';
-    const px = s.parity && 'pixels' in s.parity ? ` (${s.parity.pixels} px)` : '';
-    console.log(`  ${s.ok ? 'PASS' : 'FAIL'} #${stepLabel(s.n)} ${s.journeyId}/${s.id}${pct !== null ? `  parity ${pct.toFixed(3)}%${px}` : ''}${why ? `  ${why}` : ''}`);
-  }
-  return worst;
-}
-
 async function main(): Promise<number> {
   const t0 = performance.now();
   mkdirSync(REPORT, { recursive: true });
   for (const f of ['index.html', 'collage.png']) rmSync(join(REPORT, f), { force: true });
 
-  const served = await (await fetch(BASE + '/')).text();
-  // As written ("239" or "0.239.1"), read by @ia/core's semver; 'unknown' only when the page has no meta. A meta that
-  // is not a version fails the run.
+  // The old page the backend serves at /app/, frozen at its last build: its version, read by @ia/core's semver.
+  const served = await (await fetch(BACKEND + '/app/')).text();
   const version = /<meta name="ia-version"/.test(served) ? String(semver.fromHtml(served)) : 'unknown';
-  const sourceSha256 = served.match(/sha256 ([0-9a-f]{64})/)?.[1];
 
   // Chrome's sandbox needs kernel namespaces that Docker's default profile withholds. The container is the boundary
-  // here, and the browser only ever loads this app and its web font.
+  // here, and the browser only ever loads the backend's pages and their web font.
   const launchChrome = (): Promise<Browser> => puppeteer.launch({ headless: true, args: ['--no-sandbox', ...DETERMINISTIC_RENDERING] });
   const browser = await launchChrome();
   try {
     const browserVersion = await browser.version();
-    const every = [...PAGE_JOURNEYS, ...JOURNEYS].map((j) => j.id);
+    const every = PAGE_JOURNEYS.map((j) => j.id);
     const unknown = ONLY.filter((id) => !every.includes(id));
     if (unknown.length) throw new Error(`E2E_ONLY names no journey: ${unknown.join(', ')} (journeys: ${every.join(', ')})`);
-    // Website and admin steps are numbered within their band (W01, A01), counting every journey so E2E_ONLY keeps them.
+    // Steps are numbered within their band (W01, A01), counting every journey so E2E_ONLY keeps them.
     const pageJourneys = new Map<PageJourney, PageStepResult[]>();
     const pages: PageStepResult[] = [];
     const counted: Record<PageBand, number> = { website: 0, admin: 0 };
@@ -255,46 +150,17 @@ async function main(): Promise<number> {
       pageJourneys.set(journey, own);
       pages.push(...own);
     }
-    const byJourney = new Map<Journey, StepResult[]>();
-    const steps: StepResult[] = [];
-    let numbered = 0;
-    for (const journey of JOURNEYS) {
-      const first = numbered;
-      numbered += journey.steps.length;
-      if (ONLY.length && !ONLY.includes(journey.id)) continue;
-      const own = journey.steps.map((s, i) => ({
-        n: first + i + 1,
-        journeyId: journey.id,
-        journey: journey.name,
-        id: s.id,
-        page: s.page,
-        ...(s.own ? { own: s.own } : {}),
-        angular: notRun(),
-        reference: notRun(),
-        parity: null,
-        ok: false,
-      }));
-      byJourney.set(journey, own);
-      steps.push(...own);
-    }
     const blocked: string[] = [];
     for (const [journey, results] of pageJourneys) {
       console.log(`e2e: ${journey.band} at ${BACKEND}: ${journey.name} (${viewportLabel(journey.viewport)})`);
       blocked.push(...(await runPageJourney(browser, journey, results)));
     }
-    for (const target of TARGETS) {
-      for (const [journey, results] of byJourney) {
-        console.log(`e2e: ${target.id} at ${BASE}${target.path}: ${journey.name}`);
-        blocked.push(...(await runJourney(browser, target, journey, results)));
-      }
-    }
     judgePages(pages);
-    const worst = judge(steps);
-    const passed = steps.filter((s) => s.ok).length + pages.filter((s) => s.ok).length;
-    const total = steps.length + pages.length;
+    const passed = pages.filter((s) => s.ok).length;
+    const total = pages.length;
     const website = pages.filter((s) => s.band === 'website');
     const admin = pages.filter((s) => s.band === 'admin');
-    const byBand = `website ${tally(website)}, admin ${tally(admin)}, app ${tally(steps)}`;
+    const byBand = `website ${tally(website)}, admin ${tally(admin)}`;
     const ranAt = new Date().toISOString();
 
     // Every journey is done, so their Chrome goes before the collage is drawn: the collage opens its own (collage.ts,
@@ -303,8 +169,6 @@ async function main(): Promise<number> {
     let collage: CollageInfo | null = null;
     let collageError: string | null = null;
     try {
-      const first = steps.find((s) => s.angular.png)?.angular.png;
-      const shot = first ? pngSize(first) : { width: VIEWPORT.width * VIEWPORT.deviceScaleFactor, height: VIEWPORT.height * VIEWPORT.deviceScaleFactor };
       const pageTiles = (band: PageStepResult[]) =>
         band.map((s) => ({
           n: s.n,
@@ -332,24 +196,9 @@ async function main(): Promise<number> {
           missing: { width: DESKTOP.width, height: DESKTOP.height },
           tiles: pageTiles(admin),
         },
-        {
-          title: 'APP',
-          subtitle: `the Angular build through every journey, 0% parity against the single-file page · ${VIEWPORT.width}×${VIEWPORT.height} @${VIEWPORT.deviceScaleFactor}x`,
-          box: shot,
-          missing: shot,
-          tiles: steps.map((s) => ({
-            n: s.n,
-            id: `${s.journeyId}/${s.id}`,
-            title: s.page,
-            status: s.ok ? ('pass' as const) : s.angular.status === 'skipped' ? ('skipped' as const) : ('fail' as const),
-            png: s.angular.png,
-          })),
-        },
       ];
       const bands = all.filter((b) => b.tiles.length);
-      const subtitle =
-        `${semver.tag(version)} · ${passed}/${total} steps passed: ${byBand} · ${ranAt.slice(0, 16).replace('T', ' ')} UTC · ` +
-        `source sha256 ${(sourceSha256 ?? 'unknown').slice(0, 12)}`;
+      const subtitle = `/app/ ${semver.tag(version)} · ${passed}/${total} steps passed: ${byBand} · ${ranAt.slice(0, 16).replace('T', ' ')} UTC`;
       const { png, layout } = await renderCollage(launchChrome, bands, { title: 'IRON ASYLUM e2e screens', subtitle });
       writeFileSync(join(REPORT, 'collage.png'), png);
       collage = {
@@ -365,19 +214,12 @@ async function main(): Promise<number> {
     }
 
     const report: RunReport = {
-      ok: steps.every((s) => s.ok) && pages.every((s) => s.ok) && !collageError,
-      steps,
+      ok: pages.every((s) => s.ok) && !collageError,
       pages,
       version,
-      sourceSha256,
-      baseUrl: BASE,
       backendUrl: BACKEND,
       browserVersion,
-      viewport: VIEWPORT,
-      frozenNow: FROZEN_NOW,
       timezone: TIMEZONE,
-      parityMaxPct: PARITY_MAX,
-      worstParityPct: worst,
       blocked,
       ranAt,
       durationMs: performance.now() - t0,

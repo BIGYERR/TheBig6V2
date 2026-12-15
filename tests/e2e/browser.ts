@@ -1,19 +1,10 @@
-// Page setup shared by every e2e target: an iPhone-sized viewport, a frozen clock, a seeded Math.random,
-// no animations, no outbound feedback form, and every console error and uncaught exception recorded.
-// The website and admin pages (pages.ts) pass their own viewport, keep the real clock (the admin compares times with
-// a live server), and also fail on any same-origin HTTP error they were not told to expect.
-import type { Browser, BrowserContext, ElementHandle, Page } from 'puppeteer';
+// Page setup for every e2e journey: the journey's own viewport, the real clock (the admin compares times with a live
+// server), a seeded Math.random, no animations, no outbound feedback form, and every console error, uncaught exception
+// and same-origin HTTP error the page was not told to expect recorded.
+import type { Browser, BrowserContext, Page } from 'puppeteer';
 import type { Viewport } from './types.ts';
 
-/** The moment every run happens at: a Wednesday, so a rest day can be "today" (future rest days are inert). */
-export const FROZEN_NOW = '2026-10-07T07:30:00-04:00';
 export const TIMEZONE = 'America/New_York';
-/**
- * The sessionStorage key a relaunch on a later day leaves its moment under (flow.ts, relaunchOn): a reload keeps it in the
- * tab, and the app never reads sessionStorage. installDeterminism spells it out, since it runs in the page.
- */
-export const LATER_NOW_KEY = 'e2e-now';
-export const VIEWPORT: Viewport = { width: 393, height: 852, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
 /** Requests the suite must never send. The bug form posts to Web3Forms; a test must not file a real report. */
 const BLOCKED_HOSTS = ['api.web3forms.com'];
@@ -23,32 +14,14 @@ const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const BENIGN_CONSOLE = [/apple-mobile-web-app-capable.*is deprecated/];
 
 /**
- * How long after a focus change the page may still move by itself. The app answers every focusout with a scroll of one
- * pixel 350 ms later and steps back a frame after (installKeyboardResync, D256: iOS leaves fixed elements adrift once
- * the keyboard closes), so a photograph taken inside that window shows the whole screen one pixel off, and a 0% parity
- * limit fails it (strength/rest-timer and log-session/log-progress, found v0.259.0). The window's own timer runs out
- * after the app's, which the browser fires first by its earlier deadline. Two resyncs that fire before the same frame
- * leave the page one pixel off for good, which no wait can undo: that one is the app's (handoff §12,
- * tests/measure/keyboard-resync_latch.ts).
+ * How long after a focus change the page may still move by itself. The old page at /app/ answers every focusout with a
+ * scroll of one pixel 350 ms later and steps back a frame after (installKeyboardResync, D256), so a photograph taken
+ * inside that window shows the whole screen one pixel off. The window's own timer runs out after the page's.
  */
 export const FOCUS_QUIET_MS = 400;
 
 /** Runs inside the page before any of its scripts, so it must not reference anything from this module. */
-function installDeterminism(frozenIso: string | null, focusQuietMs: number): void {
-  if (frozenIso !== null) {
-    const later = Number(sessionStorage.getItem('e2e-now'));
-    const fixed = later || new Date(frozenIso).getTime();
-    const RealDate = Date;
-    class FrozenDate extends RealDate {
-      constructor(...args: unknown[]) {
-        super(...((args.length ? args : [fixed]) as [number]));
-      }
-      static override now(): number {
-        return fixed;
-      }
-    }
-    window.Date = FrozenDate as unknown as DateConstructor;
-  }
+function installDeterminism(focusQuietMs: number): void {
   let seed = 0x1a5e;
   Math.random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -77,11 +50,10 @@ function installDeterminism(frozenIso: string | null, focusQuietMs: number): voi
 }
 
 /**
- * Waits until the page is safe to photograph: web fonts loaded (a late font swap moves every glyph), no toast up (the
- * app takes each one down 2.2 s after it shows, so a photograph near that moment shows it in one build and not the
- * other: log-session/log-effort, two steps after the toast its Log taps raise), no focus change still inside the window
- * in which the app scrolls by itself (FOCUS_QUIET_MS), and the layout still across two consecutive frames (a scroll or
- * reflow in flight would make two identical screens differ).
+ * Waits until the page is safe to photograph: web fonts loaded (a late font swap moves every glyph), no toast of the old
+ * page's up (it takes each one down 2.2 s after it shows), no focus change still inside the window in which the old
+ * page scrolls by itself (FOCUS_QUIET_MS), and the layout still across two consecutive frames (a scroll or reflow in
+ * flight would move the photograph).
  */
 export async function settle(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -99,36 +71,6 @@ export async function settle(page: Page): Promise<void> {
   );
 }
 
-/**
- * Scrolls an element to the centre of the screen, and keeps it there. The app answers every focus change with a scroll
- * of one pixel 350 ms later, and a frame after steps back to where the page stood before that pixel
- * (installKeyboardResync). A scroll of ours made inside that frame is undone by the step back, and the tap sent next
- * lands on whatever stands there instead (Post-v0.262.2: CI's step 24 tapped the tab bar where Run the check had been;
- * the step's own recorder showed the step back to 0 in the same millisecond as the scroll to 194). So when centring
- * moves the page: wait until no focus change is still inside its window (FOCUS_QUIET_MS, which outlasts the app's
- * 350 ms), then one frame more (a step back asked for before ours runs before ours), and centre again. A centring that
- * moves nothing has nothing to lose, and is not held up.
- */
-export async function centre(page: Page, el: ElementHandle<Element>): Promise<void> {
-  const moved = await el.evaluate((e) => {
-    const y = scrollY;
-    e.scrollIntoView({ block: 'center', inline: 'center' });
-    return scrollY !== y;
-  });
-  if (!moved) return;
-  await page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        const wait = (): void => {
-          if ((window as unknown as { __e2eFocusWindows?: number }).__e2eFocusWindows) setTimeout(wait, 20);
-          else requestAnimationFrame(() => done());
-        };
-        wait();
-      }),
-  );
-  await el.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'center' }));
-}
-
 export interface OpenedPage {
   context: BrowserContext;
   page: Page;
@@ -143,10 +85,7 @@ export interface OpenedPage {
 }
 
 export interface PageOptions {
-  /** Default: the iPhone viewport the app journeys use. */
-  viewport?: Viewport;
-  /** Default true: Date frozen at FROZEN_NOW. */
-  freezeClock?: boolean;
+  viewport: Viewport;
   /** When set, any response from this origin with a 4xx or 5xx status is a problem, unless `expected` allows it. */
   origin?: string;
   /** A same-origin error status the page is meant to get (the admin asking who is signed in, before anyone is). */
@@ -156,9 +95,9 @@ export interface PageOptions {
 /** Chrome's own console line for a response with an error status; the URL is in the message's location. */
 const FAILED_LOAD = /^Failed to load resource: the server responded with a status of (\d+)/;
 
-/** Opens a page in its own browser context, so each target starts with empty storage. */
-export async function openPage(browser: Browser, options: PageOptions = {}): Promise<OpenedPage> {
-  const { viewport = VIEWPORT, freezeClock = true, origin, expected } = options;
+/** Opens a page in its own browser context, so each journey starts with empty storage. */
+export async function openPage(browser: Browser, options: PageOptions): Promise<OpenedPage> {
+  const { viewport, origin, expected } = options;
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   const problems: string[] = [];
@@ -167,7 +106,7 @@ export async function openPage(browser: Browser, options: PageOptions = {}): Pro
   const documents: { url: string; status: number }[] = [];
   await page.emulateTimezone(TIMEZONE);
   await page.setViewport(viewport);
-  await page.evaluateOnNewDocument(installDeterminism, freezeClock ? FROZEN_NOW : null, FOCUS_QUIET_MS);
+  await page.evaluateOnNewDocument(installDeterminism, FOCUS_QUIET_MS);
   await page.setRequestInterception(true);
   page.on('request', (req) => {
     const host = new URL(req.url()).hostname;
@@ -197,7 +136,7 @@ export async function openPage(browser: Browser, options: PageOptions = {}): Pro
     const host = new URL(req.url()).hostname;
     if (BLOCKED_HOSTS.includes(host)) return;
     const line = `request failed: ${req.url()} (${req.failure()?.errorText ?? 'unknown'})`;
-    // The web font is the one third-party fetch the app makes; offline it falls back to the system font.
+    // The web font is the one third-party fetch the pages make; offline they fall back to the system font.
     if (FONT_HOSTS.some((h) => host.endsWith(h))) warnings.push(line);
     else problems.push(line);
   });

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // App Store Connect for the Expo app's TestFlight lane (D288 and, from the cutover, D347, docs/decisions/testflight.md):
 // the Expo app is The Asylum, com.bigyerr.ironasylum, and this lane uploads it to The Asylum's record. Today's lane
-// (frontends/app/scripts/testflight.mjs) ended at the cutover; this file only imports from it and never changes it. Plain Node with no packages, so the pipeline's Linux jobs run it with no install.
+// (the Cordova app's) ended at the cutover and went at the delete step, which moved here the two pieces this lane
+// took from it: the API token and the processing verdict. Plain Node with no packages, so the pipeline's Linux jobs run it
+// with no install.
 //
 //   node frontends/native/scripts/testflight.mjs gate   CI, before the macOS upload: upload=false (exit 0, a skip, never
 //                                                       a failure) while any secret is unset, or when App Store Connect
@@ -20,17 +22,41 @@
 // Nothing here can reach today's lane: the job names start with "next" and the notices are titled "TestFlight next",
 // so today's leg (jobs that start with "TestFlight", notices titled "TestFlight") never reads them.
 import { execFileSync } from 'node:child_process';
+import { sign } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ascToken, processingVerdict } from '../../app/scripts/testflight.mjs';
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = join(APP, '..', '..');
 const API = 'https://api.appstoreconnect.apple.com';
 const WAIT_MINUTES = 45;
 const POLL_SECONDS = 30;
+
+/**
+ * An App Store Connect API token: an ES256 JWT that lives 15 minutes (Apple's limit is 20).
+ * @param {{ keyId: string, issuerId: string, privateKey: string, now?: number }} key
+ */
+export function ascToken({ keyId, issuerId, privateKey, now = Date.now() }) {
+  const iat = Math.floor(now / 1000);
+  const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const body = `${part({ alg: 'ES256', kid: keyId, typ: 'JWT' })}.${part({ iss: issuerId, iat, exp: iat + 15 * 60, aud: 'appstoreconnect-v1' })}`;
+  const signature = sign('sha256', Buffer.from(body), { key: privateKey, dsaEncoding: 'ieee-p1363' });
+  return `${body}.${signature.toString('base64url')}`;
+}
+
+/**
+ * Where processing stands: done (and whether it ended well) or still waiting. Its words are stateWord's, below.
+ * @param {string} version
+ * @param {Array<{ state: string }>} builds
+ */
+export function processingVerdict(version, builds) {
+  const state = builds[0]?.state;
+  if (state === undefined) return { done: false, ok: false, notice: `testflight ${version} not listed by App Store Connect yet` };
+  if (state === 'PROCESSING') return { done: false, ok: false, notice: `testflight ${version} processing` };
+  return { done: true, ok: state === 'VALID', notice: `testflight ${version} ${stateWord(state)}` };
+}
 
 /** The title of every notice this lane writes, and the start of its three job names in the pipeline. */
 export const NOTICE_TITLE = 'TestFlight next';

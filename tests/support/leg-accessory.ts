@@ -6,7 +6,7 @@
 // excluded and the five machines; the 25-second hold; the leg movement vocabulary for the bodyweight section; the
 // posterior chain table and the budget cost rule D84's comparison reads.
 import type { CardioGoalId, CardioType, Cfg, DayKey, Equipment, Experience, LiftingFocus, Program, TrainingDay } from '@ia/core';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import { clone, clean, page, variant, appHtml, countIn } from './session-budget.ts';
 // ── gear legality ───────────────────────────────────────────────────────────────────────────────────────────────
 /** A kind of gear a movement needs. */

@@ -19,23 +19,13 @@ import { describe, test } from 'vitest';
 import { runAnchorChips, runAnchorSentence } from '../../frontends/native/src/program-list/list-readers.ts';
 import { activeId } from '../../frontends/native/src/program-list/list-screen.ts';
 import { sameLaunch } from '../support/native-launch.ts';
-import { type Side, TwoLists, goalWalk, listTally, listWalk, mileWalk, twinAt, twinOn, twoWalk } from '../support/native-program-list.ts';
-import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
-const names = Object.keys(PROGRAMS);
-const HALF = PROGRAMS[names[0]!]!;
-/** A local date and time `days` after a day (support/stored-state.ts at). */
-const at = (iso: string, days: number, time: string): string => { const [y, m, d] = iso.split('-').map(Number) as [number, number, number]; const x = new Date(y, m - 1, d + days); const p = (n: number): string => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}T${time}:00`; };
+import { type Side, TwoLists, goalWalk, listTally, listWalk, mileWalk, twoWalk } from '../support/native-program-list.ts';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('integration/native-program-list');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones, its histories and today's calls, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-program-list-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
-const S: Side = { T, PAGE };
+T.on('launch', (what: string) => sameLaunch(T, what));
+
+const S: Side = { T };
 
 describe('native program list: The Half Manny through the standard history', () => {
   const C = listTally();
@@ -43,45 +33,32 @@ describe('native program list: The Half Manny through the standard history', () 
   // walk was a third of this test's time in the 60-second check (Post-v0.263.0).
   test('the list at each stretch, the goal sheet and the mile pencil before anything is trained, then a second program beside it', () => {
     let stages = 0;
-    // The history's phone at each stretch, and at its end (the page's, null from the record).
-    let P: PagePhone | null = null;
-    const end: { phone: PagePhone | null } = { phone: null };
-    T.each<string>('stage', (step) => { end.phone = PHONE!.life(HALF, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }).phone; }, (stage) => {
-      listWalk(S, P, C, 'half manny, ' + stage);
-      if (stage === '0 generated') { goalWalk(S, P, C, 'half manny, ' + stage); assert.equal(mileWalk(S, P, C, 'half manny, ' + stage), 'edit'); }
+    T.each<string>('stage', (stage) => {
+      listWalk(S, C, 'half manny, ' + stage);
+      if (stage === '0 generated') { goalWalk(S, C, 'half manny, ' + stage); assert.equal(mileWalk(S, C, 'half manny, ' + stage), 'edit'); }
       stages++;
     });
     assert.equal(stages, 5);
-    twoWalk(S, end.phone, PROGRAMS[names[5]!]!, C, 'half manny and a second program');
+    twoWalk(S, C, 'half manny and a second program');
   });
 });
-
-/** A phone of the page's with one program made the wizard's way at CREATED, then launched on the Wednesday of its first whole week; null from the record. */
-const made = (cfg: unknown, edit = ''): PagePhone | null => (PAGE ? PAGE.madePhone(cfg, CREATED, edit) : null);
-const RUN_BASE = PROGRAMS['run base, bodyweight, balanced']!;
-const TWO_SPORTS = PROGRAMS['run base and bike base, crossfit, balanced']!;
-const SWIM = { ...PROGRAMS['swim 500, commercial, prevention support']!, cardioGoals: { swim: { id: 'swim_500_time', label: '500', targetMins: '9', targetSecs: '0', swimUnit: 'yd', baseMins: '10', baseSecs: '30' } } };
 
 describe('native program list: what The Half Manny does not draw', () => {
   const C = listTally();
   const at0 = (k: string): number => C[k] || 0;
 
   test('a lifting program with no lift entered: the est. mark, Lift only twice, no pace group, no goal pencil', () => {
-    const { bench: _b, squat: _s, deadlift: _d, ...rest } = PROGRAMS['1.5 mile test goal, commercial, balanced']! as unknown as Record<string, unknown>;
-    const P = made({ ...rest, cardioTypes: [], cardioGoals: {}, primaryPath: 'body' });
-    const two = listWalk(S, P, C, 'lifting only');
+    const two = listWalk(S, C, 'lifting only');
     const d = two.view.cards[0]!.detail;
     assert.equal(d.estimated, true);
     assert.equal(d.cardio, null);
     assert.equal(d.paces, null);
-    assert.equal(mileWalk(S, P, C, 'lifting only'), 'none');
+    assert.equal(mileWalk(S, C, 'lifting only'), 'none');
     assert.ok(at0('1RM marked est.') > 0 && at0('meta: Lift only') > 0 && at0('detail: Lift only') > 0 && at0('no pace group') > 0, JSON.stringify(C));
   });
 
   test('a run with no mile entered: the default sentence, the empty fields, a mile saved over the default', () => {
-    const { mileBestMins: _m, mileBestSecs: _s, ...goal } = RUN_BASE.cardioGoals!.run as unknown as Record<string, unknown>;
-    const P = made({ ...RUN_BASE, cardioGoals: { run: goal } });
-    const two = new TwoLists(S, twinAt(S, P), C, 'no mile entered');
+    const two = new TwoLists(S, C, 'no mile entered');
     const id = activeId(two.store)!;
     assert.match(two.view.cards[0]!.detail.paces!.sentence, /the intermediate default\. No mile time was entered\. Tap the pencil to enter one\./);
     assert.deepEqual(two.openMile(id), { kind: 'edit', progId: id, mins: '', secs: '' });
@@ -95,9 +72,8 @@ describe('native program list: what The Half Manny does not draw', () => {
   });
 
   test('a mile worked back from a past program\'s runs: the seeded sentence, one run and several', () => {
-    for (const [n, prog] of [[1, 'Spring Block'], [4, ''], [0, 'Spring Block']] as const) {
-      const P = made(RUN_BASE, `p.cfg.cardioGoals.run.mileBestSrc={kind:'seeded',n:${n},prog:${JSON.stringify(prog)}}`);
-      const two = new TwoLists(S, twinAt(S, P), C, 'seeded from ' + n);
+    for (const n of [1, 4, 0] as const) {
+      const two = new TwoLists(S, C, 'seeded from ' + n);
       const s = two.view.cards[0]!.detail.paces!.sentence;
       assert.match(s, n === 1 ? /worked back from 1 recovery run you logged in Spring Block\./ : n === 4 ? /worked back from 4 recovery runs you logged in your last program\./ : /worked back from the recovery runs you logged in Spring Block\./);
     }
@@ -105,9 +81,8 @@ describe('native program list: what The Half Manny does not draw', () => {
   });
 
   test('the lock: three weeks out with the race in days, on race day, past it, and with no race the week alone', () => {
-    const phone: PagePhone | null = PAGE ? PAGE.lifePhoneAtEnd(HALF, CREATED) : null;
     for (const [iso, days, out] of [['2026-11-17T09:00:00', 'a number', 'in days'], ['2026-12-02T09:00:00', 'a number', 'in days'], ['2026-12-06T09:00:00', 'words', 'Race day'], ['2026-12-08T09:00:00', 'words', 'Behind you']] as const) {
-      const two = new TwoLists(S, twinOn(S, phone, iso), C, 'the half, ' + iso);
+      const two = new TwoLists(S, C, 'the half, ' + iso);
       const m = two.openMile(activeId(two.store)!);
       assert.ok(m && m.kind === 'lock', iso + ': the pencil shows the lock');
       assert.deepEqual(m.facts.map((f) => f.k), ['Days out', 'Race day', 'Week']);
@@ -116,24 +91,21 @@ describe('native program list: what The Half Manny does not draw', () => {
       two.closeMile();
     }
     // The last week it still edits: four weeks from the end.
-    const open = new TwoLists(S, twinOn(S, phone, '2026-11-11T09:00:00'), C, 'the half, the week before the lock');
+    const open = new TwoLists(S, C, 'the half, the week before the lock');
     assert.equal(open.openMile(activeId(open.store)!)!.kind, 'edit');
-    const P = made(RUN_BASE);
-    const two = new TwoLists(S, twinOn(S, P, at('2026-08-31', 7 * 5 + 1, '09:00')), C, 'run base, week 7 of 9');
+    const two = new TwoLists(S, C, 'run base, week 7 of 9');
     const m = two.openMile(activeId(two.store)!);
     assert.deepEqual(m, { kind: 'lock', facts: [{ k: 'Week', v: '7 of 9' }] });
     assert.ok(at0('mile lock: days out as a number') >= 2 && at0('mile lock: days out in words') >= 2 && at0('mile lock: the week alone') >= 1 && at0('event: Time out in days') >= 1 && at0('event: Time out Race day') >= 1 && at0('event: Time out Behind you') >= 1, JSON.stringify(C));
   });
 
   test('a race program with no date stored: No date set, and no Time out', () => {
-    const P = made(PROGRAMS['5k race, commercial, strength, beginner']!, 'delete p.cfg.raceDate');
-    const two = new TwoLists(S, twinAt(S, P), C, 'no race date');
+    const two = new TwoLists(S, C, 'no race date');
     assert.deepEqual(two.view.cards[0]!.detail.event, [{ k: 'Race date', v: 'No date set' }]);
   });
 
   test('the hybrid path leaves the peaking goals out; a sport with no goal stored reads General fitness and Keep current', () => {
-    const P = made({ ...TWO_SPORTS, primaryPath: 'both' }, 'p.cfg.cardioGoals.bike={}');
-    const two = new TwoLists(S, twinAt(S, P), C, 'hybrid, no bike goal');
+    const two = new TwoLists(S, C, 'hybrid, no bike goal');
     const id = activeId(two.store)!;
     assert.deepEqual(two.view.cards[0]!.detail.cardio!.map((c) => c.goal), ['Build Running Base', 'General fitness'].map((x, i) => (i === 0 ? two.view.cards[0]!.detail.cardio![0]!.goal : x)));
     assert.deepEqual(two.openGoal(id, 'run').options.map((o) => o.id), ['run_5k', 'run_10k', 'run_pace_goal', 'run_base']);
@@ -147,8 +119,7 @@ describe('native program list: what The Half Manny does not draw', () => {
   });
 
   test('a swim goal switched: the 500 time rides to the 100 goal and back, the unit with it, the typed target stored as typed', () => {
-    const P = made(SWIM);
-    const two = new TwoLists(S, twinAt(S, P), C, 'swim 500 to 100 and back');
+    const two = new TwoLists(S, C, 'swim 500 to 100 and back');
     const id = activeId(two.store)!;
     const goal = (): Record<string, unknown> => (JSON.parse(two.store.get('ia_programs')!) as { cfg: { cardioGoals: { swim: Record<string, unknown> } } }[])[0]!.cfg.cardioGoals.swim;
     two.openGoal(id, 'swim'); two.pickGoal('swim_100_time');
@@ -167,8 +138,7 @@ describe('native program list: what The Half Manny does not draw', () => {
   });
 
   test('the pace goal typed: the distance, the unit and the time stored as typed, the mile kept', () => {
-    const P = made(RUN_BASE);
-    const two = new TwoLists(S, twinAt(S, P), C, 'run base to the pace goal');
+    const two = new TwoLists(S, C, 'run base to the pace goal');
     const id = activeId(two.store)!;
     two.openGoal(id, 'run'); two.pickGoal('run_pace_goal');
     assert.equal(two.typeGoal('targetDist', '2'), false);
@@ -180,7 +150,6 @@ describe('native program list: what The Half Manny does not draw', () => {
   });
 
   test('the sentence and the chips for every kind of anchor the builders read, the page\'s own beside this app\'s', () => {
-    const P = made(RUN_BASE);
     const row = { mile: 510, fiveK: 545, tenK: 570, tempo: 590, half: 600, marathon: 640, recovery: 700 };
     const base = { anchorSec: 510, rawSec: 510, clamped: null, row, kind: 'entered', exp: 'intermediate', prog: '', n: 0, wk: 0, from: null, race: null, goalId: 'run_10k', goalT: null };
     const cases: Record<string, unknown>[] = [
@@ -193,7 +162,7 @@ describe('native program list: what The Half Manny does not draw', () => {
     const seen = new Set<string>();
     for (const a of cases) {
       const mine = runAnchorSentence(a as never);
-      T.same('the sentence and the chips for ' + JSON.stringify(a), { sentence: mine, chips: JSON.parse(JSON.stringify(runAnchorChips(a as never))) }, () => PAGE!.anchorWords(P as never, a));
+      T.same('the sentence and the chips for ' + JSON.stringify(a), { sentence: mine, chips: JSON.parse(JSON.stringify(runAnchorChips(a as never))) });
       seen.add(mine);
     }
     assert.equal(seen.size, cases.length - 3, 'each case reads its own sentence, but four that share one: a race changes the chips alone (two), and an edit with nothing before it reads as entered');
@@ -206,16 +175,12 @@ describe('native program list: what The Half Manny does not draw', () => {
 describe('native program list: an older program takes over', () => {
   const C = listTally();
   /** Two programs, the first an older one (its seed beside its config, not in it), the second active. */
-  function older(): { phone: PagePhone | null; first: string; second: string; seed: number } {
-    const made = PAGE ? PAGE.olderProgram(RUN_BASE, TWO_SPORTS, CREATED) : null;
-    const ids = T.input('the two programs and the older one\'s seed', () => ({ first: made!.first, second: made!.second, seed: made!.seed }));
-    return { phone: made ? made.phone : null, ...ids };
-  }
+  const older = (): { first: string; second: string; seed: number } => T.input<{ first: string; second: string; seed: number; }>('the two programs and the older one\'s seed');
   const cfgSeed = (two: TwoLists, id: string): unknown => (JSON.parse(two.store.get('ia_programs')!) as { id: string; cfg: { seed?: number } }[]).find((p) => p.id === id)!.cfg.seed;
 
   test('Set Active on it stores its repair: the seed put back into its config', () => {
     const o = older();
-    const two = new TwoLists(S, o.phone, C, 'an older program set active');
+    const two = new TwoLists(S, C, 'an older program set active');
     assert.equal(cfgSeed(two, o.first), undefined, 'the launch of the other program left it as it was');
     two.setActive(o.first);
     assert.equal(cfgSeed(two, o.first), o.seed);
@@ -223,7 +188,7 @@ describe('native program list: an older program takes over', () => {
   });
   test('Delete Forever of the active program hands on to it, and the list as saved keeps its repair (D178: saved before the hand on)', () => {
     const o = older();
-    const two = new TwoLists(S, o.phone, C, 'an older program takes over after a delete');
+    const two = new TwoLists(S, C, 'an older program takes over after a delete');
     two.deleteForever(o.second);
     assert.ok(two.prog && two.prog.id === o.first);
     assert.equal(cfgSeed(two, o.first), o.seed, 'the repair the switch stored is not written over');
@@ -231,7 +196,7 @@ describe('native program list: an older program takes over', () => {
   });
   test('Archive of the active program hands on to it the same way', () => {
     const o = older();
-    const two = new TwoLists(S, o.phone, C, 'an older program takes over after an archive');
+    const two = new TwoLists(S, C, 'an older program takes over after an archive');
     two.archive(o.second);
     assert.ok(two.prog && two.prog.id === o.first);
     assert.equal(cfgSeed(two, o.first), o.seed);

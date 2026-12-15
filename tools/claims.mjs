@@ -2,7 +2,7 @@
 // rhythm: never name a D-code before it is in the registry; Versioning: never two sessions on one number).
 //
 // A chat issues its D-code and writes its version on its own branch (chat/<work>), and they reach dev only when
-// tools/land.mjs lands it, so the registry and the meta on dev are not the whole story. Post-v0.259.3: the iOS 15 chat
+// tools/land.mjs lands it, so the registry and core's version on dev are not the whole story. Post-v0.259.3: the iOS 15 chat
 // read D280 and 0.259.2 on dev and wrote D281 and 0.259.3, while chat/swipe-deck had held both since 18:51; it landed at
 // 21:20 and both were renumbered before any push. Every chat branch lives in the one repository, so this reads them all:
 // origin/dev, local dev, each refs/heads/chat/*, and this working tree.
@@ -20,7 +20,8 @@ import { gitFreeEnv } from './worktree-deps.mjs';
 const SV = createRequire(import.meta.url)('../tests/semver.js');
 
 export const REGISTRY_FILE = 'IRON_ASYLUM_HANDOFF_1_1.md';
-export const META_FILE = 'frontends/app/src/legacy/src/html/head.html';
+/** Where the release version lives (the page's ia-version meta did until the delete step took the page's sources). */
+export const VERSION_FILE = 'core/src/version.ts';
 export const WORKING_TREE = 'working tree';
 
 /** The highest D-code the handoff's registry line assigns, or null when the text has no registry line. */
@@ -29,10 +30,12 @@ export function highestDCode(handoff) {
   return m ? Number(m[1]) : null;
 }
 
-/** The ia-version a head.html carries, as written, or null. */
-export function metaVersion(head) {
+/** The version a core/src/version.ts carries, as written, or null. */
+export function fileVersion(text) {
+  const m = /export const VERSION = '([^']*)'/.exec(text);
+  if (!m) return null;
   try {
-    return SV.str(SV.fromHtml(head));
+    return SV.str(SV.parse(m[1]));
   } catch {
     return null;
   }
@@ -46,7 +49,7 @@ export function metaVersion(head) {
 export function judgeClaims(rows, base = 'origin/dev') {
   const withD = rows.filter((r) => r.dcode !== null);
   const withV = rows.filter((r) => r.version !== null);
-  if (!withD.length || !withV.length) throw new Error('claims: no registry line or no ia-version meta was read');
+  if (!withD.length || !withV.length) throw new Error('claims: no registry line or no version was read');
   const topD = Math.max(...withD.map((r) => r.dcode));
   let topV = withV[0].version;
   for (const r of withV) if (SV.cmp(r.version, topV) > 0) topV = r.version;
@@ -92,9 +95,9 @@ export function readClaims(repo) {
   };
   const refs = git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/dev', 'refs/heads/dev', 'refs/heads/chat/')
     .split('\n').filter(Boolean);
-  const rows = refs.map((ref) => ({ ref, dcode: highestDCode(show(ref, REGISTRY_FILE)), version: metaVersion(show(ref, META_FILE)) }));
+  const rows = refs.map((ref) => ({ ref, dcode: highestDCode(show(ref, REGISTRY_FILE)), version: fileVersion(show(ref, VERSION_FILE)) }));
   const read = (file) => (existsSync(join(repo, file)) ? readFileSync(join(repo, file), 'utf8') : '');
-  rows.push({ ref: WORKING_TREE, dcode: highestDCode(read(REGISTRY_FILE)), version: metaVersion(read(META_FILE)) });
+  rows.push({ ref: WORKING_TREE, dcode: highestDCode(read(REGISTRY_FILE)), version: fileVersion(read(VERSION_FILE)) });
   return rows;
 }
 

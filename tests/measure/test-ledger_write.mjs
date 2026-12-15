@@ -1,16 +1,19 @@
 #!/usr/bin/env node
-// The test ledger (MIGRATION.md section 6, decision 24): every test file of the repo, what becomes of it when the old
-// app is deleted (phase 5's delete step), and what the delete step may and may not remove. Read only on the tests.
+// The test ledger (MIGRATION.md section 6, decision 24): every test file of the repo, what became of it when the old
+// app was deleted (phase 5's delete step), and what went. Read only on the tests.
 //
 //   node tests/measure/test-ledger_write.mjs           writes tests/measure/rn-migration_test-ledger.md
-//   node tests/measure/test-ledger_write.mjs --check   writes nothing; exit 1 unless every file has a row, every row a
-//                                                      file, and every row's plan agrees with what the file reaches
+//   node tests/measure/test-ledger_write.mjs --check   writes nothing; exit 1 unless every file has a row, every row
+//                                                      that stays a file, every row that went no file, and every
+//                                                      row's plan agrees with what the file reaches
 //
 // The decisions are in tests/measure/test-ledger_rows.json, one entry a test file: its plan, what stands in for it
 // (`by`), and a note. The counts (tests, assertions) are static, read off each file as rn-migration_inventory.mjs reads
 // them: a test or an assertion inside a loop counts once. Whether a file reaches the old page is read from its imports
-// (test-ledger_page-reach.mjs). A plan that says a file needs no page (KEEP, RE-POINTED, CARRIED) is refused when the
-// file reaches it; a plan that sends a file away with the page is refused when the file does not.
+// (test-ledger_page-reach.mjs). A file that stays is refused when it reaches the old app; a file whose plan sent it
+// away with the old app (REPLACE, RETIRE) is refused when it is still there. A file that went has no counts. A file
+// that stays may name the old app's paths as data (a scratch repo's files) when its row says why, in `paths`, and
+// reaches nothing else of it.
 // A stand-in (a CARRIED file, or a file a REPLACE row names) with no break in test-ledger_breaks.json is refused too.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -41,14 +44,16 @@ function walk(dir, out = []) {
 // ── every test file, with its static counts ──
 const files = [
   ...['tests/unit', 'tests/integration', 'tests/sweeps'].flatMap((d) => walk(d).filter((f) => f.endsWith('.test.ts'))),
-  ...walk('frontends/app/test').filter((f) => f.endsWith('.test.ts')),
   ...walk('backend/test').filter((f) => /\.test\.(ts|js|mjs)$/.test(f)),
 ].sort();
 const stat = new Map(files.map((f) => { const s = stripComments(readFileSync(join(REPO, f), 'utf8')); return [f, { tests: count(s, TEST_RE), asserts: count(s, ASSERT_RE) }]; }));
 
 // ── what each file of tests/ reaches of the page ──
 const reach = new Map(JSON.parse(execFileSync(process.execPath, [join(HERE, 'test-ledger_page-reach.mjs'), '--json'], { encoding: 'utf8', maxBuffer: 64 << 20 })).map((r) => [r.file, r]));
-const reachesPage = (f) => (f.startsWith('frontends/app/test/') ? true : f.startsWith('backend/') ? false : !!reach.get(f)?.page);
+const reachesPage = (f) => (f.startsWith('backend/') ? false : !!reach.get(f)?.page);
+const BY_PATH = "names the old app's files by path";
+/** Whether a file reaches the old app only by naming its paths, which its row says are data. */
+const pathsAsData = (f, row) => !!row?.paths && (reach.get(f)?.doors ?? []).every((d) => d.door === BY_PATH);
 
 // ── the decisions ──
 const rows = JSON.parse(readFileSync(join(HERE, 'test-ledger_rows.json'), 'utf8'));
@@ -59,31 +64,39 @@ const PLANS = {
   CARRIED: { page: false, words: "New in the test ledger's session: the assertions of a test under frontends/app/test, carried onto the Expo app's copy of the same code (or onto a repo tool). It stays." },
   NEW: { page: false, words: "New in the test ledger's session or since, and it stays." },
   'EXPO OWN': { page: false, words: "The Expo app's own test, with nothing of the old app in reach. It stays." },
-  FROZEN: { page: false, words: "A walk, frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the old page showed at every step is recorded in tests/snapshots/walks/, and the file runs the Expo app alone against that record (tests/support/walk-tape.ts). It stays. Its page half (a tests/support/*-page.ts file, imported only under UPDATE_WALKS=page) goes with the old app, and the lines that name it go then." },
-  REPLACE: { page: true, words: 'Goes with the old app. The Expo tests `by` names hold the behaviour.' },
-  RETIRE: { page: true, words: 'Goes with the old app, and nothing takes its place: the note says what is gone.' },
-  OPEN: { page: true, words: "May NOT be removed yet. The note says what has to happen first: the delete step's own decision for a tool's test. The stored state's golden walks left this plan at the walkers' freeze, their every launch recorded." },
-  'EXPO ON PAGE': { page: true, words: "The Expo app's own test, still standing on the old app: a walk that asks the page at every tap, or a test that reads the old app's files. May NOT be removed, and the old page's boot may not go, until it is frozen (the walkers' freeze, its own session)." },
+  FROZEN: { page: false, words: "A walk, frozen (the walkers' freeze, MIGRATION.md section 6, decision 28): what the old page showed at every step is recorded in tests/snapshots/walks/, and the file runs the Expo app alone against that record (tests/support/walk-tape.ts). It stays. Its page half (a tests/support/*-page.ts file, imported only under UPDATE_WALKS=page) and the lines that named it went at the delete step." },
+  REPLACE: { page: true, words: 'Went with the old app at the delete step. The Expo tests `by` names hold the behaviour.' },
+  RETIRE: { page: true, words: 'Went with the old app at the delete step, and nothing takes its place: the note says what is gone.' },
 };
+/** The plans whose files went with the old app at the delete step. */
+const went = (plan) => PLANS[plan]?.page === true;
 const problems = [];
 for (const f of files) if (!rows[f]) problems.push(`no row: ${f}`);
-for (const f of Object.keys(rows)) if (!stat.has(f)) problems.push(`a row names a file that is not there: ${f}`);
+for (const f of Object.keys(rows)) if (!stat.has(f) && !went(rows[f].plan)) problems.push(`a row names a file that is not there: ${f}`);
+for (const [f, r] of Object.entries(rows)) {
+  if (!PLANS[r.plan]) problems.push(`${f}: no such plan as ${r.plan}`);
+  else if (went(r.plan)) {
+    if (stat.has(f) || existsSync(join(REPO, f))) problems.push(`${f}: the plan is ${r.plan}, and the file is still there`);
+    if (r.plan === 'REPLACE' && !(r.by || []).length) problems.push(`${f}: REPLACE names nothing`);
+    if (r.plan === 'RETIRE' && !r.note) problems.push(`${f}: RETIRE gives no reason`);
+    for (const b of r.by || []) if (!stat.has(b)) problems.push(`${f}: names ${b}, which is not a test file`);
+    for (const b of r.by || []) if (r.plan === 'REPLACE' && rows[b] && went(rows[b].plan)) problems.push(`${f}: its stand-in ${b} went too`);
+  }
+}
 for (const f of files) {
   const r = rows[f];
   if (!r) continue;
   const P = PLANS[r.plan];
   if (!P) { problems.push(`${f}: no such plan as ${r.plan}`); continue; }
-  if (P.page !== reachesPage(f)) problems.push(`${f}: the plan is ${r.plan}, and the file ${reachesPage(f) ? 'reaches' : 'does not reach'} the old app`);
-  for (const b of r.by || []) if (!stat.has(b)) problems.push(`${f}: names ${b}, which is not a test file`);
-  for (const b of r.by || []) if (r.plan === 'REPLACE' && rows[b] && !['EXPO OWN', 'EXPO ON PAGE', 'FROZEN', 'CARRIED', 'NEW', 'KEEP', 'RE-POINTED', 'SPLIT'].includes(rows[b].plan)) problems.push(`${f}: its stand-in ${b} is itself ${rows[b].plan}`);
-  if ((r.plan === 'REPLACE' || r.plan === 'SPLIT') && !(r.by || []).length) problems.push(`${f}: ${r.plan} names nothing`);
-  if ((r.plan === 'RETIRE' || r.plan === 'OPEN') && !r.note) problems.push(`${f}: ${r.plan} gives no reason`);
+  if (P.page) continue; // a file that went and is still there, named above
+  if (reachesPage(f) && !pathsAsData(f, r)) problems.push(`${f}: the plan is ${r.plan}, and the file reaches the old app`);
+  if (r.paths && !reachesPage(f)) problems.push(`${f}: its row says why it names the old app's paths, and it names none`);
+  for (const b of r.by || []) if (!stat.has(b) && !(rows[b] && went(rows[b].plan))) problems.push(`${f}: names ${b}, which is not a test file`);
+  if (r.plan === 'SPLIT' && !(r.by || []).length) problems.push(`${f}: SPLIT names nothing`);
 }
 // Every stand-in has its named break (tests/measure/test-ledger_breaks.json; test-ledger_breaks.mjs runs them).
 const broken = new Set(JSON.parse(readFileSync(join(HERE, 'test-ledger_breaks.json'), 'utf8')).map((b) => b.test));
-for (const f of files) {
-  const r = rows[f];
-  if (!r) continue;
+for (const [f, r] of Object.entries(rows)) {
   if (r.plan === 'CARRIED' && !broken.has(f)) problems.push(`${f}: CARRIED, and no break names it`);
   if (r.plan === 'REPLACE') for (const b of r.by || []) if (!broken.has(b)) problems.push(`${f}: its stand-in ${b} has no break`);
 }
@@ -92,7 +105,8 @@ if (problems.length) {
   console.error(`test-ledger: ${problems.length} problem(s)`);
   process.exit(1);
 }
-if (checking) { console.log(`test-ledger: ${files.length} files, every one with a row that agrees with what it reaches`); process.exit(0); }
+const gone = Object.keys(rows).filter((f) => went(rows[f].plan)).sort();
+if (checking) { console.log(`test-ledger: ${files.length} files, every one with a row that agrees with what it reaches; ${gone.length} rows of files that went with the old app, none of them still there`); process.exit(0); }
 
 // ── the ledger ──
 const L = [];
@@ -104,45 +118,31 @@ P();
 P('Written by `node tests/measure/test-ledger_write.mjs` from `tests/measure/test-ledger_rows.json` (the decisions) and the tree (the counts, and what each file reaches). MIGRATION.md section 6, decision 24. Counts are static: a test or an assertion inside a loop counts once.');
 P();
 const all = sum(files);
-P(`${all.files} test files, ${all.tests} tests, ${all.asserts} assertions.`);
+P(`${all.files} test files stand, ${all.tests} tests, ${all.asserts} assertions; ${gone.length} went with the old app at the delete step.`);
 P();
 P('## The plans');
 P();
 P('| Plan | Files | Tests | Assertions | What it means |');
 P('|---|---|---|---|---|');
 for (const [plan, v] of Object.entries(PLANS)) {
+  if (v.page) { P(`| ${plan} | ${gone.filter((f) => rows[f].plan === plan).length} went | | | ${v.words} |`); continue; }
   const s = sum(files.filter((f) => rows[f].plan === plan));
   P(`| ${plan} | ${s.files} | ${s.tests} | ${s.asserts} | ${v.words} |`);
 }
 P();
-const stays = sum(files.filter((f) => !PLANS[rows[f].plan].page));
-const goes = sum(files.filter((f) => ['REPLACE', 'RETIRE'].includes(rows[f].plan)));
-const held = sum(files.filter((f) => ['OPEN', 'EXPO ON PAGE'].includes(rows[f].plan)));
-P(`Stays, with nothing of the old app in reach: ${stays.files} files, ${stays.tests} tests, ${stays.asserts} assertions. Goes with the old app, each with a stand-in or a reason: ${goes.files} files, ${goes.tests} tests, ${goes.asserts} assertions. Held, not to be removed yet: ${held.files} files, ${held.tests} tests, ${held.asserts} assertions.`);
+P('## What the delete step removed');
 P();
-P('## What the delete step may remove, and what it may not');
+P('Every file whose plan is REPLACE or RETIRE (the rows below that went, each with its stand-in or its reason), `frontends/app` whole (the Angular app, the Cordova project, the legacy source and its build), `tests/harness.js`, and every file of `tests/support` that only those files reached: `app.ts`, `app-copy.ts`, `engine-modules.ts`, `global-setup.ts`, the page halves (`*-page.ts`) and the helpers only the page\'s tests read. The type `App` moved into `tests/support/core-engine.ts` first. The FROZEN walks lost the lines that named their page halves; their records under `tests/snapshots/walks/` are unchanged, and `UPDATE_WALKS=page` went with the page. The root `index.html` stays, the old page frozen at its last build (MIGRATION.md section 6, decision 2): Pages serves it and the backend serves it at `/app/`.');
 P();
-P('**It may remove**, once the two conditions below are met: every file whose plan is REPLACE or RETIRE; the tests under `frontends/app/test` whose plan is REPLACE or RETIRE (all but one, which is OPEN); `tests/support/app.ts`, `app-copy.ts`, `engine-modules.ts`, `global-setup.ts`, `tests/harness.js` and the page halves of the support modules (`pace-clock-page.ts`, `test-length-page.ts`, `race-date-page.ts`, `injury-overlays-page.ts`, `swaps-page.ts`); and every file of `tests/support` that only those files import.');
-P();
-P('**It may not remove, yet:**');
-P();
-P(`1. Any file whose plan is OPEN (${sum(files.filter((f) => rows[f].plan === 'OPEN')).files} files): two tests of tools the delete step itself changes (\`unit/tree-at.test.ts\`, the app's \`module-blocks.test.ts\`). The stored state's golden walks left this plan at the walkers' freeze: every launch of their histories is recorded, and the frozen walks replay it (\`integration/native-this-week.test.ts\` and its sweep). The files that held the engine's or the stored state's tests beside page tests were split (the OPEN split, tests/measure/open-split_placement.md): none is left.`);
-P(`2. Any file whose plan is EXPO ON PAGE (${sum(files.filter((f) => rows[f].plan === 'EXPO ON PAGE')).files} files), and with them the old page's boot (\`tests/harness.js\`, \`tests/support/app.ts\`, the page's build). The walks ask the old page what it would show at every tap. They are frozen first: each walk's page side recorded once into a golden file, then the walk run on the Expo side alone (plan FROZEN, ${sum(files.filter((f) => rows[f].plan === 'FROZEN')).files} files so far; tests/measure/walkers-freeze_measure.md has the count of what is left). A unit file among them reads the old app's files in a way a split could not part: its note says what has to move first.`);
-P('3. `tests/program-print.js`, `tests/support/core-engine.ts`, `tests/support/script-text.ts`, `tests/support/expo-swaps.ts`, `tests/lattice193.js`, `tests/semver.js`, `tests/snapshots/`: the tests that stay read them. So do the support modules whose page half was split off (`test-length.ts`, `race-date.ts`, `injury-overlays.ts`, `swaps.ts`, `supersets.ts`, `run-session-class.ts`): what is left in them boots nothing of the page.');
-P('4. The type `App` in `tests/support/app.ts`: the helpers that stay import it as a type. It moves into `tests/support/core-engine.ts` in the delete step, before `app.ts` goes.');
-P('5. `tests/snapshots/walks/` and `tests/support/walk-tape.ts`: the records the frozen walks run against, and the tape that reads them. A record is regenerated only on purpose (`UPDATE_WALKS=1`, from the Expo app, as `UPDATE_SNAPSHOTS=1` does for program output); `UPDATE_WALKS=page` records from the old page and ends with it.');
-P('6. In each FROZEN file and each frozen helper, the lines that name a page half (`T.fromPage ? await import(\'...-page.ts\') : null`, and the page\'s thunks handed to the tape) are the delete step\'s to take out, with the `-page.ts` files of `tests/support` they name.');
-
-P();
-P('**Not a test, and the delete step has to decide it:** `frontends/app/scripts/module-blocks.mjs` writes the import and export blocks of every file under `core/src/engine`. It goes with the app unless it is moved first; then the blocks are kept by hand, or the tool moves to `tools/`.');
+P('The decisions it made: `tools/tree-at.mjs` stays as it was, for the commits that hold the old app; `scripts/module-blocks.mjs` went, and the import and export blocks of `core/src/engine` are kept by hand; `signing.mjs` moved to `frontends/native/scripts`, with its tests (`unit/native-signing.test.ts`); the two tests that read the old app\'s files (`unit/native-testflight.test.ts`, `unit/native-skip-pill.test.ts`) were made the Expo app\'s own.');
 P();
 P('## Every file');
 P();
 P('| File | Tests | Assertions | Plan | Stands in for it, or stood behind it | Note |');
 P('|---|---|---|---|---|---|');
-for (const f of files) {
+for (const f of [...files, ...gone].sort()) {
   const r = rows[f], s = stat.get(f);
-  P(`| \`${short(f)}\` | ${s.tests} | ${s.asserts} | ${r.plan} | ${(r.by || []).map((b) => '`' + short(b) + '`').join(', ')} | ${r.note || ''} |`);
+  P(`| \`${short(f)}\` | ${s ? s.tests : 'went'} | ${s ? s.asserts : ''} | ${r.plan} | ${(r.by || []).map((b) => '`' + short(b) + '`').join(', ')} | ${r.note || ''} |`);
 }
 writeFileSync(OUT, L.join('\n') + '\n');
 console.log(`test-ledger: wrote ${relative(REPO, OUT)}: ${files.length} files`);

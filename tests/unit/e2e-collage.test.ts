@@ -21,21 +21,21 @@ import {
   fitShot,
   headerHtml,
   labelsHtml,
+  pngSize,
   withFreshBrowser,
   withLimit,
 } from '../e2e/collage.ts';
 import type { CollageLayout, CollageTile, LayoutBand, Placement, Size } from '../e2e/collage.ts';
-import { pngSize } from '../e2e/parity.ts';
 import { externalRefs } from '../e2e/report.ts';
 import { pixels, solidPng } from '../support/e2e.ts';
 
-/** The app band's real shape: screens of 393×852 @2x. */
+/** A band of equal tiles: phone screens of 393×852 @2x (the shape the old app's band had, until the delete step). */
 const W = 786;
 const H = 1704;
-const APP: Size = { width: W, height: H };
-const appBand = (count: number): LayoutBand => ({ box: APP, missing: APP, shots: Array.from({ length: count }, () => APP) });
+const SHOT: Size = { width: W, height: H };
+const phoneBand = (count: number): LayoutBand => ({ box: SHOT, missing: SHOT, shots: Array.from({ length: count }, () => SHOT) });
 
-/** The real suite: the website (two full-height homes, two short linked pages), six admin pages, 46 app screens. */
+/** The real suite: the website (two full-height homes, two short linked pages) and six admin pages. */
 const SUITE: LayoutBand[] = [
   {
     box: { width: 1440, height: 14000 },
@@ -49,11 +49,20 @@ const SUITE: LayoutBand[] = [
     ],
   },
   { box: { width: 1440, height: 4000 }, missing: { width: 1440, height: 900 }, shots: Array.from({ length: 6 }, () => ({ width: 1440, height: 900 })) },
-  appBand(46),
 ];
 
 const bottom = (p: Placement) => p.shotY + p.shotHeight;
 const right = (p: Placement) => p.x + Math.max(p.cellWidth, p.shotWidth);
+
+describe('pngSize', () => {
+  it('reads the size from the header', () => {
+    assert.deepEqual(pngSize(solidPng(786, 3, [1, 2, 3])), { width: 786, height: 3 });
+  });
+
+  it('rejects bytes that are not a PNG', () => {
+    assert.throws(() => pngSize(new TextEncoder().encode('GIF89a and then some more bytes')), /not a PNG/);
+  });
+});
 
 describe('fitShot', () => {
   it('keeps a screenshot that fits at its native size, and never scales one up', () => {
@@ -70,8 +79,8 @@ describe('fitShot', () => {
   });
 });
 
-describe('collageLayout: one band of app screens', () => {
-  const layout = collageLayout([appBand(19)]);
+describe('collageLayout: one band of phone screens', () => {
+  const layout = collageLayout([phoneBand(19)]);
   const band = layout.bands[0]!;
 
   it('fits every screen with no empty row', () => {
@@ -101,27 +110,21 @@ describe('collageLayout: one band of app screens', () => {
   });
 
   it('takes more columns for a wider target shape', () => {
-    assert.ok(collageLayout([appBand(19)], 2.5).bands[0]!.cols > collageLayout([appBand(19)], 0.4).bands[0]!.cols);
+    assert.ok(collageLayout([phoneBand(19)], 2.5).bands[0]!.cols > collageLayout([phoneBand(19)], 0.4).bands[0]!.cols);
   });
 
   it('handles a single screen and refuses an empty band or no bands', () => {
-    const one = collageLayout([appBand(1)]);
+    const one = collageLayout([phoneBand(1)]);
     assert.equal(one.bands[0]!.cols, 1);
     assert.equal(one.bands[0]!.rows, 1);
-    assert.throws(() => collageLayout([appBand(0)]), RangeError);
+    assert.throws(() => collageLayout([phoneBand(0)]), RangeError);
     assert.throws(() => collageLayout([]), RangeError);
   });
 });
 
-describe('collageLayout: the suite in three bands', () => {
+describe('collageLayout: the suite in two bands', () => {
   const layout = collageLayout(SUITE);
-  const [website, admin, app] = layout.bands;
-
-  it('keeps the app band the grid it has on its own: 46 screens, 11 across', () => {
-    assert.equal(app!.cols, collageLayout([appBand(46)]).bands[0]!.cols);
-    assert.equal(app!.cols, 11);
-    assert.equal(layout.contentWidth, 11 * W + 10 * GAP);
-  });
+  const [website, admin] = layout.bands;
 
   it('stacks the bands top to bottom, each bar above its own tiles and below everything before it', () => {
     let floor = PAD + HEADER_H;
@@ -143,10 +146,12 @@ describe('collageLayout: the suite in three bands', () => {
         [393, 852, 1100],
       ],
     );
-    const plain = collageLayout([{ box: APP, missing: APP, shots: [{ width: 393, height: 852 }] }]).bands[0]!.placements[0]!;
-    assert.equal(plain.cellWidth, LABEL_MIN_W, 'with no minimum of its own, a band\'s labels are an app screen wide');
+    const plain = collageLayout([{ box: SHOT, missing: SHOT, shots: [{ width: 393, height: 852 }] }]).bands[0]!.placements[0]!;
+    assert.equal(plain.cellWidth, LABEL_MIN_W, 'with no minimum of its own, a band\'s labels are LABEL_MIN_W wide');
     assert.equal(website!.rows, 1, 'the website fits on one row');
-    assert.equal(admin!.rows, 1, 'all six admin pages fit on one row');
+    // With no app band since the delete step, the six admin pages set the width: four across (4 × 1440 + 3 gaps), two rows.
+    assert.equal(layout.contentWidth, 4 * 1440 + 3 * GAP);
+    assert.deepEqual([admin!.cols, admin!.rows], [4, 2], 'the six admin pages sit four across, in two rows');
     assert.ok(admin!.placements.every((p) => p.shotWidth === 1440 && p.shotHeight === 900));
   });
 
@@ -170,9 +175,9 @@ describe('collageLayout: the suite in three bands', () => {
   });
 
   it('wraps a band to a new row when its tiles do not fit the width', () => {
-    const narrow = collageLayout([appBand(2), appBand(3)], 0.01);
+    const narrow = collageLayout([phoneBand(2), phoneBand(3)], 0.01);
     const second = narrow.bands[1]!;
-    assert.equal(narrow.contentWidth, W, 'one app screen across');
+    assert.equal(narrow.contentWidth, W, 'one phone screen across');
     assert.equal(second.rows, 3);
     assert.ok(second.placements.every((p) => p.x === PAD));
   });
@@ -221,12 +226,12 @@ describe('headerHtml, bandsHtml and labelsHtml', () => {
     const bars = bandsHtml(
       [
         { title: 'WEBSITE', subtitle: 'the site <at> /', tiles: [tiles[0]!, tiles[3]!] },
-        { title: 'APP', subtitle: 'every journey', tiles },
+        { title: 'ADMIN', subtitle: 'every section', tiles },
       ],
       9000,
     );
     assert.ok(bars.includes('<h2>WEBSITE</h2><span class="count">2/2 passed</span><p>the site &lt;at&gt; /</p>'));
-    assert.ok(bars.includes('<h2>APP</h2><span class="count">2/4 passed</span>'));
+    assert.ok(bars.includes('<h2>ADMIN</h2><span class="count">2/4 passed</span>'));
     assert.match(bars, /class="band pass" style="top:0px;width:9000px/);
     assert.match(bars, new RegExp(`class="band fail" style="top:${BAND_H}px;width:9000px`));
     assert.ok(bars.includes(`width:9000px;height:${2 * BAND_H}px`));

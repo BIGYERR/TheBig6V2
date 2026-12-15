@@ -12,8 +12,8 @@ Mario has had to repeat this more than once; a session that makes him say it aga
   and keep their tags, digest lines and file names. `Post-V239` is the right label for a pass made after
   V239 and before the first dotted release. Every release from `0.239.1` on is `v<MAJOR.MINOR.PATCH>`. Example: the build
   once called "V240" is `v0.240.0`.
-- **Names: a version appears only where a version belongs** (Versioning, below, has the full list): the `ia-version`
-  meta; the tag `v0.240.0`; the commit subject `v0.240.0: <one line>`; the digest line `- **v0.240.0** — …`; the
+- **Names: a version appears only where a version belongs** (Versioning, below, has the full list): `core/src/version.ts`;
+  the tag `v0.240.0`; the commit subject `v0.240.0: <one line>`; the digest line `- **v0.240.0** — …`; the
   release line of a decision entry in `docs/decisions/<feature>.md`; and a scratch copy of a release's body,
   `base_v<previous>.html`, where `<previous>` is the version HEAD carries, never "N-1".
 - **Feature files carry no version** (Mario, Post-v0.239.1). Tests are `tests/unit/<feature>.test.ts` and
@@ -39,7 +39,7 @@ a file does not take it out of history, and a secret that reached GitHub once is
   GitHub repository secrets, which only Mario enters (Native). A CI step writes one to disk under `$RUNNER_TEMP`, never
   under the checkout, whose `temp/` is uploaded as a run-log artifact.
 - **Never commit `.env` or any file holding a secret** (`.env.*`, `*.p8`, `*.p12`, `*.pem`, `*.key`, `*.mobileprovision`,
-  a keychain, `frontends/app/build.json`, `.npmrc`). `.gitignore` covers them; never `git add -f` one.
+  a keychain, `.npmrc`; and anything under `frontends/app/`, which held `build.json` until the delete step). `.gitignore` covers them; never `git add -f` one.
 - **Before every commit, read the staged diff (`git diff --cached`, the sources; `index.html` is their build) for
   anything that looks like a credential**: a long random string, a `key`/`token`/`secret`/`password` assignment, a URL
   with `user:pass@`, a `BEGIN … PRIVATE KEY` block. If one is there, stop: unstage it, commit nothing, and tell Mario the
@@ -58,24 +58,16 @@ a file does not take it out of history, and a secret that reached GitHub once is
   measure read his three programs from a scratch copy and wrote how many charts, rows and entries each draws).
 
 ## What this is
-Vanilla HTML/CSS/JS PWA served as one page (`index.html`, ~1.3 MB, one inline `<script>`) that
-generates multi-week hybrid strength + cardio programs from a seeded, deterministic engine
-(Engine A → B → C → D inside `buildProgram(cfg)`). **The page is generated** (architecture phase B, Post-v0.239.1):
-`frontends/app/scripts/build-index.mjs` builds it from its source files under `frontends/app/src/legacy/src/` (joined in order, each piece's comments stripped, D268) (the app's files in `js/`, TypeScript in place since v0.239.44, their type debt marked by `tools/ts-expect.mjs`,
-its CSS files and HTML partials; `order.json` lists every one) and the engine's TypeScript under `core/src/engine/` (all 17 engine files, architecture phase D, and beside them from v0.261.2 the stored state's `state-*.ts` files as the React Native migration lifts them out of the page, `MIGRATION.md`:
-`order.json` names each `engine/<name>.ts`, and the build strips its types out, `tools/engine-move.mjs` keeping the page's text
-the JavaScript's), joined in the order `order.json` lists, into `dist-github-pages/` (gitignored: the page and
-its icon, what GitHub Pages deploys from the pipeline once its source is "GitHub Actions", what every test boots, what the
-backend serves at `/app/`). Until Mario switches the Pages source, Pages serves the branch `main`'s root `index.html`, a
-committed copy of that build: code is edited in the source files, then `cd frontends/app && npm run build:index` writes both,
-and the sources and the root copy are committed together (handoff §12 has the switch). Each JS
-source file is also an ES module (architecture phase C, step 1): `npm run build:index` first rewrites its import and
-export blocks from the code (`scripts/module-blocks.mjs`), the build strips them, and the tests can import the engine
-straight from the sources (`tests/support/engine-modules.ts`). The root file is
-never edited by hand; the 60-second check and CI fail when it is not the build of the sources. Doctrine: NSW Physical Training Guide for
-test goals (pace, mile, 1.5-mile, base) and Nike Run Club plans for race goals (5K/10K/half/
-marathon). Deployed by GitHub Pages at https://bigyerr.github.io/TheBig6V2/ . iOS-only PWA.
-Mario is the sole developer, product owner and primary user.
+The Asylum: an iOS app (Expo and React Native, `frontends/native`) that generates multi-week hybrid strength + cardio
+programs from a seeded, deterministic engine (Engine A → B → C → D inside `buildProgram(cfg)`, TypeScript in
+`core/src/engine/`, the package `@ia/core`, beside the stored state's `state-*.ts` files and the domain types). The old
+app (a vanilla HTML/CSS/JS PWA served as one page, its Angular screens and its Cordova iOS project, all under
+`frontends/app`) was deleted at phase 5's delete step (v1.3.0, MIGRATION.md): what was left of it is the root
+`index.html`, the old page frozen at its last build (1.1.2, MIGRATION.md section 6, decision 2), which GitHub Pages
+serves at https://bigyerr.github.io/TheBig6V2/ from the branch `main`'s root and the backend serves at `/app/`. It is
+never edited, and nothing builds it. Doctrine: NSW Physical Training Guide for test goals (pace, mile, 1.5-mile, base)
+and Nike Run Club plans for race goals (5K/10K/half/marathon). Mario is the sole developer, product owner and primary
+user.
 
 ## Roles: four hats, ONE context, no subagents (Mario, 2026-10-12)
 Mario: "please stop using multi-agent? our context required is too big and it is much cheaper and efficient to have just 1
@@ -88,8 +80,8 @@ context at work at a time ... we do NOT spin up agents like that ever again (unl
   - **measure**: the before-picture. Prove a reported bug at the reporter's seed, sweep the configs, name the root
     cause and every other reader of the same value, with numbers and denominators. No ruling, no fix.
   - **coach**: coaching correctness and doctrine; rules on WHAT should ship, against the measured numbers.
-  - **builder**: edits the source files under `frontends/app/src/legacy/src/` and `core/src/engine/` directly and narrowly, rebuilds `index.html` from
-    them, and writes the feature's tests (Test layout). Never invents a ruling.
+  - **builder**: edits the source files under `core/` and `frontends/native/` directly and narrowly, and writes the
+    feature's tests (Test layout). Never invents a ruling.
   - **gatekeeper**: proof (Proof for new work): the 60-second check, each test for a changed behaviour fails on the
     previous release, every changed behaviour has a test, every diff hunk is classified, and the CI run is read.
 - **The order still binds:** measure, then the ruling written to `docs/decisions/<feature>.md` (Mario concurs on
@@ -102,7 +94,7 @@ context at work at a time ... we do NOT spin up agents like that ever again (unl
 ## Session rhythm (do not skip steps)
 **Versions are not tied to chats (Mario, Post-V239).** Semantic versions and git track every release, so a chat may
 carry several versions and tooling passes, and a version may start in any chat. Never ask Mario to open a fresh chat for
-a build. A compaction mid-build is not a stop: re-read the tree state (`git status`, `ia-version`, the handoff's §12 and
+a build. A compaction mid-build is not a stop: re-read the tree state (`git status`, `core/src/version.ts`, the handoff's §12 and
 D-CODE REGISTRY lines) before the next step; a builder slice either landed whole or stays parked (its diff saved as a
 patch in the scratchpad, nothing committed), and nothing merges into `main` that the pipeline has not proved. Standing rules live in this file; per-build scope lives in
 handoff §12.
@@ -136,10 +128,10 @@ until it lands, so the tool reads the registry and the meta on `origin/dev`, loc
 working tree (Post-v0.259.4: the iOS 15 chat read D280 on `dev` and wrote D281 and 0.259.3, which `chat/swipe-deck`
 already held; both were renumbered before any push). v0.254.0's ruling was promised as D265 in chat; a concurrent session
 issued D265 before the ruling was written, and it shipped as D266.
-1. `session-start` skill: confirm `index.html`'s `ia-version`, confirm the handoff header and a digest line agree with it, and print the deploy picture (step 7).
-2. **Measure before designing.** `measure` runs the harness across the relevant configs and prints the before-picture (`node tests/harness.js index.html --grid`, or a purpose-built measure script in `tests/measure/`, kept as `<feature>_<question>.js`, or `.mjs` for an ES module). A read-only measure may run while a wait blocks the step before it (a CI run, Mario's phone, his GO): the session says it did, keeps the scripts and their output in the scratchpad, or uncommitted in the chat's own worktree, until that step is done (Post-v0.262.4: the session sheet's measure was written straight into `tests/measure/` of the worktree and committed with the phone's report), and reports the measure only in its own turn (Post-v0.262.2: the deck's measure ran while TestFlight uploaded build 105, ahead of the brief's order, and nothing said it could). That turn is the first one after the step before it is done, and a push Mario has just asked for may share it: the push and its summary first, then the measure, then the one ask (Post-v0.262.3: the pop-ups' measure waited through the phone report and the swipe's fix, and was reported with the push of that fix).
+1. `session-start` skill: confirm `core/src/version.ts`'s version, confirm the handoff header and a digest line agree with it, and print the deploy picture (step 7).
+2. **Measure before designing.** `measure` runs the harness across the relevant configs and prints the before-picture (a purpose-built measure script in `tests/measure/` that builds from core, `loadCore` in `tests/support/core-engine.ts` and `weekGrid` in `tests/program-print.js`, kept as `<feature>_<question>.js`, or `.mjs` for an ES module). A read-only measure may run while a wait blocks the step before it (a CI run, Mario's phone, his GO): the session says it did, keeps the scripts and their output in the scratchpad, or uncommitted in the chat's own worktree, until that step is done (Post-v0.262.4: the session sheet's measure was written straight into `tests/measure/` of the worktree and committed with the phone's report), and reports the measure only in its own turn (Post-v0.262.2: the deck's measure ran while TestFlight uploaded build 105, ahead of the brief's order, and nothing said it could). That turn is the first one after the step before it is done, and a push Mario has just asked for may share it: the push and its summary first, then the measure, then the one ask (Post-v0.262.3: the pop-ups' measure waited through the phone report and the swipe's fix, and was reported with the push of that fix).
 3. **Design before coding.** Coach issues a ruling (D-code) with coaching rationale and the before/after week grid. Mario concurs or pushes back. Coaching correctness overrides technical convenience. The main session appends the ruling to its feature's decision file (Proof for new work).
-4. **Ask Mario for the bump** (Versioning, below): PATCH, MINOR or MAJOR, before the first builder dispatch. Builder ships: narrow edits to the source files under `frontends/app/src/legacy/src/` (every text replaced occurs exactly once in the file it edits before it is replaced), `index.html` rebuilt from them (`npm run build:index`), the feature's tests (Test layout), `ia-version` set to the version Mario picked, exactly when he says so. **Right before every builder dispatch**, re-read HEAD against `origin/dev` and `origin/main`, `index.html`'s `ia-version` and the handoff's D-CODE REGISTRY line, and run `node tools/claims.mjs`, which reads both on every chat branch too: Mario runs concurrent sessions, and V202 shipped from another one mid-design. If the version moved, the ruling goes back to coach before anything is written.
+4. **Ask Mario for the bump** (Versioning, below): PATCH, MINOR or MAJOR, before the first builder dispatch. Builder ships: narrow edits to the source files under `core/` and `frontends/native/` (every text replaced occurs exactly once in the file it edits before it is replaced), the feature's tests (Test layout), `core/src/version.ts` set to the version Mario picked, exactly when he says so. **Right before every builder dispatch**, re-read HEAD against `origin/dev` and `origin/main`, `core/src/version.ts` and the handoff's D-CODE REGISTRY line, and run `node tools/claims.mjs`, which reads both on every chat branch too: Mario runs concurrent sessions, and V202 shipped from another one mid-design. If the version moved, the ruling goes back to coach before anything is written.
 5. Gatekeeper proves it as **Pipeline** and **Proof for new work** (below) set out: locally inside 60 seconds, then the full suite in CI on the push to `dev`, which Mario reviews. Green, or a NAMED failing test.
 6. `handoff-update` skill: the seven-element session entry, with the release line of each decision this version shipped filled in (`docs/decisions/<feature>.md`). Then stage the build's files by path (every tracked change and every untracked file the build wrote; **never
    `git add -A`**, Mario, Post-V238) and commit on the chat's branch in its worktree (`git commit -m "v<version>: <one line>"`; the pre-commit hook runs the 60-second check; the Chat trailer is written for you).
@@ -168,20 +160,15 @@ issued D265 before the ruling was written, and it shipped as D266.
    Pages can report `built` with no error while sitting several commits behind (it silently did not fire on V192 or
    V193). At session start and after every push or merge, read each of these from its own source, never inferring one
    from another, and print them to Mario as one block:
-   - local: the working copy's `ia-version`, its branch and HEAD, and how far HEAD is ahead of or behind `origin/dev`;
-   - GitHub: `git show origin/dev:frontends/app/src/legacy/src/html/head.html` and the same for `origin/main` (a `main` from before phase B: its `index.html`), each `| grep -oE 'name="ia-version" content="[^"]+"'` (read out of the remote refs, not the working copy);
-   - Pages: `gh api repos/bigyerr/TheBig6V2/pages/builds/latest --jq '.status, .commit'`, and whether that commit is `origin/main`;
-   - live: `curl -s "https://bigyerr.github.io/TheBig6V2/?cb=$(date +%s)" | grep -oE 'name="ia-version" content="[^"]+"'`. Cache-bust the query string; `cache-control` is `max-age=600`, so an unbusted fetch can lie for ten minutes;
-   - any local build that records its own version, when one exists (the native app's `frontends/app/config.xml`, a running local PWA server);
-   - TestFlight, today's lane: `node frontends/app/scripts/testflight.mjs leg`, the TestFlight notice of the newest pipeline run on `main` (only CI holds the App Store Connect key). From the cutover (D347) the lane has ended and the notice says so on every run.
-   - TestFlight, The Asylum (D288, D347): `node frontends/native/scripts/testflight.mjs leg`, the "TestFlight next" notice of the same run: the Expo app's build, its version and build number as App Store Connect reports it processed, or why the upload skipped. This is the build the phone gets.
+   - local: the working copy's version (`core/src/version.ts`), its branch and HEAD, and how far HEAD is ahead of or behind `origin/dev`;
+   - GitHub: `git show origin/dev:core/src/version.ts` and the same for `origin/main`, each `| grep -oE "VERSION = '[^']+'"` (read out of the remote refs, not the working copy);
+   - TestFlight, The Asylum (D288, D347): `node frontends/native/scripts/testflight.mjs leg`, the "TestFlight next" notice of the newest pipeline run on `main` (only CI holds the App Store Connect key): the Expo app's build, its version and build number as App Store Connect reports it processed, or why the upload skipped. This is the build the phone gets.
    ```
-   DEPLOY  local 0.239.1 (dev a1b2c3d, +0/-0 origin/dev)  dev 0.239.1  main 0.239.0  pages built e4f5a6b  live 0.239.0  native 0.239.1  testflight 0.239.0 processed  next 0.262.0 (101) processed
+   DEPLOY  local 1.3.0 (chat/x a1b2c3d, +1/-0 origin/dev)  dev 1.3.0  main 1.2.0  next 1.2.0 (140) processed
    ```
-   The pipeline's `deploy proof (Pages)` job checks the main, Pages and live legs on every push to `main`
-   (`tools/deploy-check.mjs`); read its result, or run `node tools/deploy-check.mjs --expect <version>` yourself. When
-   live lags `main`, say so and recommend forcing a Pages build (`gh api -X POST repos/bigyerr/TheBig6V2/pages/builds`,
-   ~40 s); Mario may leave it behind. Tell Mario the live number you read back, never the number you pushed.
+   Pages and the live page are left out since the delete step: they serve the old page, frozen at 1.1.2, and no
+   release moves them (MIGRATION.md section 6, decision 2). Tell Mario the number you read back, never the number you
+   pushed.
 
 ## Pipeline (Mario, Post-V239): fast locally, the full suite in CI, `main` only by pull request
 - **Branches.** A chat commits on its own `chat/<work>` branch in its own worktree, as often as needed. Local `dev` in
@@ -218,10 +205,8 @@ issued D265 before the ruling was written, and it shipped as D266.
   from a worktree, from the main checkout anything but local `dev`'s own commit to `dev` or a tag, and a push of `dev`
   whose new commits come from more than one chat (`IA_PUSH_ALL=1` to carry them together on purpose). A worktree runs
   the hooks of the commit it has checked out, so one made from `dev` carries the guards.
-- **Local proof is 60 seconds, hard.** `node tools/check.mjs` runs six lanes and stops at 60 s: tests (the type
-  check of `core/` and `tests/`, and the unit and integration tests by Vitest), build (the page builds from
-  `frontends/app/src/legacy/src/` into `dist-github-pages/`, its version meta, its inline script compiles, it boots and builds
-  HALF_MANNY self-stable, and the root copy is that build byte for byte), app (sync, type check, tests, lint, the production build with its budgets), frontends (the website's and the admin's type check and lint), backend (type checks, tests, lint) and native (the Expo app's type check against core; on a change to `core/` alone it is skipped with a note when no `frontends/native/node_modules` is here or borrowable, since CI's `native (Expo)` job checks it, Post-v0.262.0). The pre-commit hook
+- **Local proof is 60 seconds, hard.** `node tools/check.mjs` runs four lanes and stops at 60 s: tests (the type
+  check of `core/` and `tests/`, and the unit and integration tests by Vitest), frontends (the website's and the admin's type check and lint), backend (type checks, tests, lint) and native (the Expo app's type check against core; on a change to `core/` alone it is skipped with a note when no `frontends/native/node_modules` is here or borrowable, since CI's `native (Expo)` job checks it, Post-v0.262.0). The pre-commit hook
   (`.githooks/pre-commit`, `--staged`) runs the lanes a commit touches. No local step waits longer than 60 s: anything
   slower belongs in CI. The check runs alone, never beside the sweeps, a break check or a simulator build: sharing the
   processors it hits its limit with no test red (Post-v0.262.3). After a check that hit its limit, wait until its test
@@ -243,47 +228,43 @@ issued D265 before the ruling was written, and it shipped as D266.
   lockfile changed and the `npm ci` to run in the main checkout, which every other worktree borrows from
   (Post-v0.262.0: the native spike chat added the widget plugin, and nothing said the main checkout lacked it).
 - **The full suite runs in CI** (`.github/workflows/pipeline.yml`) on every push to `dev`, and again on the pull request
-  into `main`: the unit and integration job (the build check, the harness boot, the type check, then Vitest over
-  `tests/unit`, `tests/integration` and `tests/sweeps`), the app and backend tests and lint, the Docker e2e, and the native job (the app built for the iOS simulator on a
-  macOS runner, unsigned; Native, below). Every
-  job must pass to merge, and each uploads its run log (`temp/`) as an artifact. After a merge the `deploy proof
-  (Pages)` job runs.
+  into `main`: the unit and integration job (the type check, then Vitest over `tests/unit`, `tests/integration` and
+  `tests/sweeps`), the app and backend tests and lint, the Docker e2e (the website and the admin), and `native (Expo)`
+  (The Asylum built for the iOS simulator on a macOS runner, unsigned, and its Maestro flows; Native, below). The
+  checks GitHub's settings require must pass to merge, and each job uploads its run log (`temp/`) as an artifact. After a
+  merge The Asylum's `next TestFlight` jobs run.
 
 ## Test layout (Mario, Post-v0.239.1): a test is named for the feature it covers
-- **Folders.** `tests/unit/<feature>.test.ts`: pure logic, one function lifted out of `index.html` and run alone
-  (`appFunction`), or one imported from `@ia/core`. `tests/integration/<feature>.test.ts`: the app booted in the VM
-  harness, programs built, behaviour checked (`loadApp`, `loadApp({ dom: true })` for a document that keeps its
-  elements, `pinClock`). `tests/sweeps/<feature>.test.ts`: the slow ones, a lattice or a fuzz over many programs; CI
+- **Folders.** `tests/unit/<feature>.test.ts`: pure logic, one function lifted out of core's engine and run alone
+  (`coreFunction`), or one imported from `@ia/core` or the Expo app. `tests/integration/<feature>.test.ts`: programs
+  built from core, or the Expo app's screens walked, behaviour checked (`loadCore`, `pinClock`). `tests/sweeps/<feature>.test.ts`: the slow ones, a lattice or a fuzz over many programs; CI
   runs them, the 60-second check only type-checks them (a file in `tests/unit` or `tests/integration` runs in a few
   seconds). `tests/snapshots/<feature>.json`: one current golden file per feature for program output;
   `tests/sweeps/program-output.test.ts` holds the digest of every program on the 864-config lattice
   (`tests/snapshots/program-output-lattice.json`), so any change to what the engine prescribes shows as a reviewable diff. The helpers are
-  `tests/support/app.ts` and `tests/support/snapshot.ts`, built on `tests/harness.js` (CommonJS, loaded through
-  `createRequire`), and `tests/support/programs.ts`, the seeded configs typed as `Cfg`. A test of the engine runs it from
-  core alone, with no page booted: `tests/support/core-engine.ts` (`loadCore`, `coreCopy` for the engine with one line
-  changed, `coreFunction`, `coreScript`, `pinClock`), whose script is the text the page ran, file for file (the test
-  ledger, Post-v1.1.0; `tests/measure/rn-migration_test-ledger.md` says what becomes of every test file at the delete
-  step). `loadApp` boots the old page and is for a test of the page itself, which goes with it. `tests/e2e/`: the Docker e2e (journeys, parity, the
-  collage over the website, the admin and the app; `cd tests && npm run e2e`, its README), whose own code is tested
-  in `tests/unit/e2e-*.test.ts` and `tests/integration/e2e-browser.test.ts`.
+  `tests/support/snapshot.ts`, `tests/program-print.js` (CommonJS, loaded through `createRequire`), and
+  `tests/support/programs.ts`, the seeded configs typed as `Cfg`. A test of the engine runs it from core alone:
+  `tests/support/core-engine.ts` (`loadCore`, `coreCopy` for the engine with one line changed, `coreFunction`,
+  `coreScript`, `pinClock`, the type `App`), whose script is the text the old page ran, file for file (the test
+  ledger, Post-v1.1.0; `tests/measure/rn-migration_test-ledger.md` says what became of every test file at the delete
+  step). `tests/e2e/`: the Docker e2e (the website's and the admin's journeys and their collage; `cd tests && npm run
+  e2e`, its README), whose own code is tested in `tests/unit/e2e-*.test.ts`. The Expo app's journeys are the Maestro
+  flows (`tests/maestro`), which CI's `native (Expo)` job runs.
 - **TypeScript and Vitest** (architecture phase A). Every test is strict TypeScript run by Vitest (`import { describe,
   test } from 'vitest'`, `node:assert/strict` inside). `tests/` is its own package: `tests/package.json` and its
   lockfile are committed, `tests/node_modules` is not. The repo root, which Pages serves, holds no `tsconfig.json`; its
   one `package.json` is Heroku's build manifest (Pipeline), so the shared strict base is `core/tsconfig.base.json`.
 - **Run.** `cd tests && npx vitest run unit integration` (a few seconds; `npx vitest run` adds the sweeps; `npm ci`
   there first on a fresh clone, which the 60-second check does by itself), and the type check `cd tests && npm run
-  typecheck` (strict `tsc` over `core/`, then `tests/`). `IA_APP=<file>` runs the same tests against another body of
-  the app (an absolute path, or one relative to `tests/`).
+  typecheck` (strict `tsc` over `core/`, then `tests/`).
 - **Shared types and code.** `core/` is the local package `@ia/core`: framework-free TypeScript, imported by the
   tests as `"@ia/core": "file:../core"`. The domain types live in `core/src/domain` (`Cfg`, `Program`, `Week`, `Day`,
   `Section`, `Item`, `LogEntry`), with runtime shape checks the compiler keeps in step with them;
   `tests/integration/program-shape.test.ts` and `tests/sweeps/program-shape.test.ts` walk real programs through them,
   so a field the engine adds, drops or retypes turns a test red until the type is changed to match. A test imports a type or
-  shared logic from `@ia/core`, never a copy. The release version lives in `core/src/version.ts`: until the build writes the
-  meta from it, a release writes the same MAJOR.MINOR.PATCH there and in the `ia-version` meta (`frontends/app/src/legacy/src/html/head.html`,
-  built into `index.html`), and `tests/unit/semver.test.ts` is red when they differ; the same version goes into `frontends/app/config.xml` (`cd frontends/app
-  && npm run version-ios`), and `frontends/app/test/unit/native-version.test.ts` is red when it lags. From phase D on, new shared logic and the
-  engine code moved out of `index.html` go in `core/` (`docs/architecture-migration.md`).
+  shared logic from `@ia/core`, never a copy. The release version lives in `core/src/version.ts`, and only there since
+  the delete step: the Expo app (`frontends/native/app.config.js`) and the tools read it. New shared logic goes in
+  `core/` (`docs/architecture-migration.md`).
 - **Naming.** A test file is named for the feature it covers, in lower case words joined by dashes (`rest-timer`,
   `version-label`, `program-output`), never for a version, a D-code or a gate. A new behaviour goes into its feature's
   file; a new file is a new feature. A test's name says the behaviour in plain words.
@@ -322,20 +303,15 @@ issued D265 before the ruling was written, and it shipped as D266.
 ## Proof for new work (Mario, Post-v0.239.1)
 - **CI is the gate.** The unit and integration tests and the type check run in the 60-second check and in CI on every
   push to `dev`; the release is proved by the CI run on the commit Mario releases (Pipeline). Gatekeeper reads it, and also:
-  - runs each new or changed test on the commit before the change (`node tools/app-at.mjs <previous>
-    <scratch>/base_v<previous>.html`: that commit's root copy, or the build of its sources; then `cd tests && IA_APP=<that
-    file> npx vitest run <file>`; a test that reads source files instead of the page (the deck's tests, the native app's
-    `frontends/app/test`) runs on a copy of the previous commit's tree: `node tools/tree-at.mjs <previous>
+  - runs each new or changed test on the commit before the change, on a copy of the previous commit's tree: `node tools/tree-at.mjs <previous>
     <scratch>/prev <changed test files>` writes the app, the Expo app (`frontends/native`), core, the tests, the tools, the page, its icon and the pipeline file (`.github/workflows`, Post-v0.262.2) as that commit
     had them, links the main checkout's node_modules and copies the changed test files over, then `npx vitest run` or
     `node --test` on them there (Post-v0.260.0: assembled by hand, the copy took four tries): a test written for a changed
     behaviour must fail there, and one that passes on both is vacuous unless its file says it guards behaviour that
     must not change. A new test file that cannot load on the previous release (it imports a module that release does not have) fails there before its first test, by construction: `git cat-file -e <previous>:<that module>` failing is its proof, the report names it so, and no run is needed. A new file that loads there is run as usual, and each of its tests must fail (Post-v0.257.0). A test added to an existing file for a module the previous release does not have is proved the same way, test by test: `git cat-file -e` on the module is its proof, and the file's other new tests run on the previous release as usual (Post-v0.261.4: 17 of the 19 tests added to `tests/unit/stored-state.test.ts`). A changed test file whose wiring also changed (it calls a function the previous release does not have) fails there whole, which proves nothing about its changed assertions: prove each changed assertion on the previous release's own tree as well (`tools/tree-at.mjs`), and name both runs in the report (Post-v0.261.0: `this-week-hero.test.ts` read `getPartSkips`). When the file cannot load there at all (it now imports a module that release does not have), the changed assertions that need no such module are copied alone into a scratch test file, run on the previous release's tree and on a copy of the working tree, and the report says how many and that each is red on the first and green on the second (Post-v0.262.4: six assertions of `tests/unit/native-progress.test.ts`, which had come to import the run cards' reader). A test file whose wiring alone changed, with no assertion changed (a function it lifts out of the page moved), proves nothing new on the previous release and needs no run there: the report names it as wiring only (Post-v0.261.8: `tests/unit/data-backup.test.ts` lifts core's reader).
   - matches every behaviour the ruling changes to a named test; a changed behaviour with no test is red;
-  - reads every hunk of the diff on the page (`git diff` on the root copy; after the Pages switch, `tools/app-at.mjs` of
-    both commits) and on `tests/snapshots/`, and classifies each against the ruling. A release meant to change no
-    behaviour (a phase D engine move) is classified whole by `node tools/same-script.mjs <previous page> <this page>`:
-    the same script tokens, so every hunk is whitespace, a comment or the version.
+  - reads every hunk of the diff on `core/`, `frontends/native/` and `tests/snapshots/`, and classifies each against
+    the ruling.
 - **Oracles.** Expected values are typed by hand from the ruling, the doctrine text or date arithmetic, never asked of
   the app; a snapshot is the one deliberate exception, a golden file in git regenerated only on purpose. Seeds are
   pinned, clock fields stripped, and a program equals itself built twice before it is compared.
@@ -350,8 +326,8 @@ issued D265 before the ruling was written, and it shipped as D266.
 - **The legacy gate suite is gone** (test-migration phase 3, Post-v0.239.1): `tests/gates/`, `gate.sh`, the row manifest
   and its licences, era rows and `era_bump.py`, sabotage and its specs, the edit scripts and the identity fuzz were
   deleted after every gate row was mapped to a feature test or dropped for a written reason (`docs/test-migration.md`
-  and `docs/test-migration/*.md`). Their history is in git. Builder edits the source files under `frontends/app/src/legacy/src/`
-  directly and narrowly and rebuilds `index.html`; the git diff is the record.
+  and `docs/test-migration/*.md`). Their history is in git. Builder edits the source files directly and narrowly; the
+  git diff is the record.
 
 ## Friction report (Mario, standing from V234)
 After each build, before the digest line, report to Mario in five lines or fewer any of these that happened (only when
@@ -367,8 +343,8 @@ Each of these was paid for in a session. They are not open questions, and no age
 without new evidence that contradicts the ruling itself. Rulings 2, 4 and 6 governed the gate suite and agent briefs,
 and retired with them (Post-v0.239.1); the numbers stay so older references still point at the right ruling.
 
-1. **A tests-only pass is not a version.** `ia-version` does not move, so nothing shipped: commit as
-   `tests: Post-v<version> tooling pass` (`Post-V<N>` before semver), cut **no tag** (tags track `ia-version`; a tag
+1. **A tests-only pass is not a version.** `core/src/version.ts` does not move, so nothing shipped: commit as
+   `tests: Post-v<version> tooling pass` (`Post-V<N>` before semver), cut **no tag** (tags track the release version; a tag
    on an unmoved artifact points at a lie), and give it a digest line named for what it was,
    `- **Post-v<version> … — no build.**`, **never a version of its own**. Nothing reaches the phone, so the deploy
    picture (rhythm step 7) has nothing new to report.
@@ -399,7 +375,8 @@ decide and to record. This narrows WHAT reaches him; it does not soften the rule
 which does reach him arrives with a recommendation.
 
 ## Versioning (hard; semantic versioning from Post-V239, Mario)
-- `<meta name="ia-version" content="MAJOR.MINOR.PATCH">` is the ground truth: three integers. Code reads and compares
+- `VERSION` in `core/src/version.ts` (`MAJOR.MINOR.PATCH`) is the ground truth: three integers. The root
+  `index.html`'s `ia-version` meta stays at 1.1.2. Code reads and compares
   versions only through `tests/semver.js` (or `@ia/core`'s `semver`): `parse`, `cmp`, `lookup`, `fromHtml`. Never
   `+version`, a string compare, or arithmetic on a version; a version used with a numeric operator throws on purpose.
   Code that runs without the repo beside it (`backend/` deployed alone to Heroku, a Docker image holding one folder)
@@ -417,7 +394,7 @@ which does reach him arrives with a recommendation.
 - **Mario picks the bump, every release.** Before the first builder dispatch, the main session asks him PATCH, MINOR
   or MAJOR with `AskUserQuestion`: the recommended option first, every option naming the number it produces and one
   line on why. A bump is never inferred from the queue, the handoff or an earlier chat. A pass that leaves
-  `index.html` and `ia-version` unmoved asks no bump (Mario, Post-v0.262.1): it is a `Post-v<version>` pass, standing
+  `core/src/version.ts` unmoved asks no bump (Mario, Post-v0.262.1): it is a `Post-v<version>` pass, standing
   ruling 1, whatever it changes in the tests, the tools, the docs or the beta app. If the build grows past the
   class he picked, ask again before the meta is written. Never out of order, never two sessions on one number;
   builder writes the number Mario named and nothing else. When another chat takes that number first
@@ -428,13 +405,13 @@ which does reach him arrives with a recommendation.
   and one that does not skips (Native). Today's rule, a version goes up once and a fix is the next PATCH (Mario,
   Post-v0.251.1), ended with today's lane.
 - Names from 0.239.1 on carry the dotted version with a lowercase v, and only where a version belongs (PRIORITY 1): the
-  `ia-version` meta, tag `v0.239.1`, commit subject `v0.239.1: …`, digest line `- **v0.239.1** — …`, the release line
+  `VERSION` in `core/src/version.ts`, tag `v0.239.1`, commit subject `v0.239.1: …`, digest line `- **v0.239.1** — …`, the release line
   of a decision entry, and a scratch copy of a release's body. Files made from Post-v0.239.1 on are named by feature,
   never by version (Test layout). Files made before keep their names (`tests/measure/v0.239.1_rulings/`). A tests-only pass after a release is
   `Post-v0.239.1`.
-- The app's one HTML page is `index.html`, built from `frontends/app/src/legacy/src/` (Pages deploys it). The previous version
-  is the release HEAD carries, never "N-1": `node tools/app-at.mjs HEAD <scratchpad>/base_v<previous>.html`. Tag each
-  release once Mario has merged it: `node tools/land.mjs --tag v<version>`.
+- The release version is `core/src/version.ts`'s. The root `index.html` is the old page, frozen at 1.1.2 since the
+  delete step, and its `ia-version` no longer moves. The previous version is the release HEAD carries, never "N-1".
+  Tag each release once Mario has merged it: `node tools/land.mjs --tag v<version>`.
 - A file version with no digest line in the handoff means a build was dropped. Stop and tell Mario.
 - **Grep the file, never trust a label.** Filename, chat title, memory and handoff can all lag the artifact.
 
@@ -466,21 +443,20 @@ which does reach him arrives with a recommendation.
 - A stand-in for a page element holds what the element holds, and a value handed back by the page is compared as text. An input's value reads back as a string whatever was written to it: a stub that keeps the number the page wrote shows a difference the two apps do not have. An array or object that comes out of the page's own realm (a model run over one of the page's tables) is never deeply equal to the test's own of the same values, and the assertion fails with no visible difference: compare it joined, or as JSON (Post-v0.262.4: the cardio walker read `2` against `"2"` from the page's stepper, and a wheel's offsets unequal to themselves).
 - A new test that reads another package's folder (the Expo app's, today's app's, a tool's) is run once where that package is not installed, before it is trusted: `node tools/tree-at.mjs --working <scratch>/ci` writes this checkout's files as they stand, committed or not, with the tests' packages alone, which is what CI's tests job has; then `npx vitest run <files>` and `npx tsc -p .` in its `tests/` (Post-v0.262.0: three files passed locally and failed in CI for want of the Expo app's packages; the next session's copy, overlaid by hand, lost a folder and read red).
 - A check that searches a binary is shown to find what is there, and to find nothing where it is not, before its build trusts it: Swift writes the class `IASpikeModule` of the module `IASpike` as `7IASpike0A6Module`, so a search for the class name failed a good build (Post-v0.262.0).
-- Run every new or changed test against the previous release first (`IA_APP`). A test that passes on both is not testing what it claims. A new file that cannot load there (its module is missing) fails by construction; `git cat-file -e` on the module is the proof (Post-v0.257.0), and it is the proof of a test added to an existing file for such a module (Post-v0.261.4).
-- Every hunk of the diff on `index.html` and `tests/snapshots/` is classified against the ruling before ship. A removal that was not ruled is a regression (a ruling that SELECTS is not a ruling that DELETES).
+- Run every new or changed test against the previous release first (`tools/tree-at.mjs`). A test that passes on both is not testing what it claims. A new file that cannot load there (its module is missing) fails by construction; `git cat-file -e` on the module is the proof (Post-v0.257.0), and it is the proof of a test added to an existing file for such a module (Post-v0.261.4).
+- Every hunk of the diff on `core/`, `frontends/native/` and `tests/snapshots/` is classified against the ruling before ship. A removal that was not ruled is a regression (a ruling that SELECTS is not a ruling that DELETES).
 - Pin `cfg.seed`, strip clock fields, and prove a program equals itself built twice before comparing anything.
 - A control a change removes or renames is grepped for in `tests/e2e` too (its selector, its words), beside its code consumers: the Docker e2e taps it, and the 60-second check never runs the e2e. When a journey changes, `cd tests && npm run e2e` runs locally in the background before the release commit, its output in a file, and the report names the run (Post-v0.258.1: D278 removed the card chevron every app journey opened its sheet through). When the e2e image fails to build for want of disk (`not enough free space` in its run's `artifacts/docker/build.log`), clear Docker's unused build cache with `docker builder prune -f` (cache only: no image in use, no volume) and rerun; pruning images or volumes is Mario's call (Post-v0.261.8: the first e2e of the backup slice, 52 GB of build cache).
 - A test of an all or nothing write refuses after a write the undo must take back, and asserts in the test that the store did not hold that key before; a refusal that comes after only keys the store already held is covered by the putting back, and proves nothing about the undo (Post-v0.261.8: two phones' programs shared a seeded id).
 - Any harness stub that accepts a callback must be able to run it. `requestAnimationFrame` that never fires deletes a code path from the test.
-- Code that measures elapsed time or ends a slice of work on a budget reads `performance.now()`, never `Date.now()`: the e2e and `pinClock` freeze the date, and a slice timed on it never ends (Post-v0.262.0: the engine check ran its 865 builds as one block, the screen still for 10 s). A journey step reads what a tap changed by waiting for it, never at once: the Angular screens draw at their next change detection, after the tap returns. A journey scrolls a target into place only through `centre` (`tests/e2e/browser.ts`): the page steps back to where it stood a frame after its own one pixel scroll, 350 ms after any focus change, and a plain `scrollIntoView` made inside that frame is undone, so the tap lands on whatever stands there (Post-v0.262.2: CI's step 24, Run the check, tapped the tab bar).
+- Code that measures elapsed time or ends a slice of work on a budget reads `performance.now()`, never `Date.now()`: the e2e and `pinClock` freeze the date, and a slice timed on it never ends (Post-v0.262.0: the engine check ran its 865 builds as one block, the screen still for 10 s). A journey step reads what a tap changed by waiting for it, never at once: the Angular screens draw at their next change detection, after the tap returns.
 - Rename passes: a map whose KEYS are old names is rewritten LAST, or excluded from the sweep. No alias row may self-map or chain.
 - A conditional write with no else branch is a latch. Move claims onto the item they describe, never onto a section label that a later filter can falsify.
 - Pool and post-filter must reason about a movement through the same lens; when one part of the build asserts something about a movement, grep for the other part that has to agree.
 - Strip comments before any "is this token gone" scan.
-- Prove a reported bug at the reporter's seed before touching anything. A bug on the phone's screen is proved on WebKit,
-  which the VM harness and Chrome are not: the app's web bundle in the iOS simulator's Safari with the reporter's program
-  seeded, its loading slowed where timing is the suspect (Post-v0.259.1: WebKit drew This Week before its stylesheet
-  applied, D279).
+- Prove a reported bug at the reporter's seed before touching anything. A bug on the phone's screen is proved on the
+  iOS simulator, on a copy of the reporter's backup (Native, below); the web bundle the old page was proved on went at
+  the delete step (Post-v0.259.1: WebKit drew This Week before its stylesheet applied, D279).
 - `let`/`const` at top level do not land on the VM context; test-injectable globals are `var`. `navigator` needs `defineProperty`.
 - Python edit scripts use literal bytes (real em-dashes, real `×`), never escapes. Any `\uXXXX` text that must land in a file is built in code with `chr(92)`, never typed.
 - Temp files go under the session's own scratchpad, never bare `/tmp`.
@@ -522,7 +498,7 @@ No mid-sentence hyphens or em-dashes in anything the athlete reads. Short declar
 
 ## Token discipline
 **Run a command that takes longer than a minute in the background, its output in a file, and read back only the summary.**
-`index.html` is ~250K tokens and generated: never read it wholesale, never edit it. Code lives in `frontends/app/src/legacy/src/` and, for the engine files phase D has moved, `core/src/engine/`: `grep -rn` the symbol and its consumers in both first. Most source files are small enough to read whole; the four largest (`core/src/engine/engine-c.ts`, `core/src/engine/cardio-progression.ts`, `js/wizard.ts`, `core/src/engine/nsw-cardio.ts`, 75 to 115 KB) are read wide at the seam. `str_replace` narrowly in the source file, rebuild, and let the tests be the backstop. Do not re-read the doctrine text mid-session unless verifying a transcription.
+`index.html` is ~250K tokens and frozen: never read it wholesale, never edit it. Code lives in `core/` and `frontends/native/`: `grep -rn` the symbol and its consumers in both first. Most source files are small enough to read whole; the largest (`core/src/engine/engine-c.ts`, `core/src/engine/cardio-progression.ts`, `core/src/engine/nsw-cardio.ts`, 75 to 115 KB) are read wide at the seam. `str_replace` narrowly in the source file, and let the tests be the backstop. Do not re-read the doctrine text mid-session unless verifying a transcription.
 
 ## Delegation carry (only when Mario explicitly asks for a builder or gatekeeper agent)
 Builder and gatekeeper agents do not load this file (`omitClaudeMd`). A brief to either carries the ruling verbatim (its
@@ -533,12 +509,10 @@ oracles never ask the engine; a test file that registers no tests is a failure; 
 equals itself before comparing; NRC sessions are verbatim; temp files only under the scratch path the brief names.
 
 ## Dev mode (Mario, Post-V239): the fastest look at a change, never a proof
-The dev container serves the website (`/`), the app (`/app/`, built from `frontends/app/src/legacy/src/`), the admin (`/admin/`,
+The dev container serves the website (`/`), the old page (`/app/`, the root `index.html`, frozen), the admin (`/admin/`,
 admin / asylum) and the backend on http://localhost:3000, and rebuilds whatever is saved by itself, in about a second,
-with nothing running on the Mac: the website and the admin (`frontends/`) by `ng build --watch`; the app built from its source files on every
-save, with the one builder (`frontends/app/scripts/build-index.mjs`), into `backend/app-web/` only, its inline script
-parsed; the server restarted on a `server/` change. A saved source file shows at `/app/` at once; the root copy still needs
-`npm run build:index`. After each change it runs only tests that finish within 3 s, then
+with nothing running on the Mac: the website and the admin (`frontends/`) by `ng build --watch`; the server restarted
+on a `server/` change. After each change it runs only tests that finish within 3 s, then
 every open page reloads itself. The watcher (`backend/scripts/dev-watch.ts`) runs inside the container
 (`backend/Dockerfile.dev`, `backend/docker-compose.dev.yml`); it reads the checkout read-only and writes only
 `backend/dist/`, `backend/app-web/` and `frontends/dist/`. The container comes back by itself whenever Docker starts.
@@ -549,45 +523,23 @@ wants to see an edit, run `npm run dev` in the background from this chat's own w
 `curl -s localhost:3000/healthz` already answers (a healthy answer may be another chat's checkout, and it names none;
 Post-v0.263.0), wait for the health check, and hand him the link to the page that changed. It shows; it proves nothing: no test or CI result comes
 from it, and a version ships only through the session rhythm. The other paths stay for devices, deploys and full
-builds: `frontends/app/` `emulator-ios`, `device-ios`, `pwa-pages`, `pwa-local`; `backend/` `docker:up`, `mac-local-backend`,
+builds: `frontends/native/` `sim-ios`, `archive-ios`; `backend/` `docker:up`, `mac-local-backend`,
 `heroku.sh deploy`, and `heroku:local` (Heroku's build and dyno on this Mac, offline: `npm run heroku:local -- --check`
 before a merge into `main` touches the build).
 
 ## Native (iOS) (Mario, Post-v0.240.0): the iOS app is the product, and its proof runs in lanes
-- **What is tracked:** `frontends/app/config.xml`, `plugins-src/` (`ia-island`, `ia-gps`) and `scripts/ios.mjs` (with `scripts/signing.mjs`, the release signing). `platforms/`, `plugins/` and
-  `www/` are generated by Cordova and gitignored: never commit them. A change to the native project is a change to one of
-  the three tracked things, so there is no Xcode project diff to classify.
-- **The version.** `config.xml`'s `version` and `ios-CFBundleVersion` carry the page's `ia-version`, written by `cd frontends/app
-  && npm run version-ios` in the release commit, after the page is rebuilt (`npm run build:index`): it reads the built
-  page's version and stops before that (Post-v0.262.3). `test/unit/native-version.test.ts`, in the app lane of the
-  60-second check, is red when they differ.
-- **The compile proof is CI's.** The 60-second check cannot build iOS. The pipeline's `native (iOS simulator)` job runs
-  `npm run build-ios` (`scripts/ios.mjs build`: the Angular app, the Cordova platform, an unsigned Xcode build for the
-  simulator, nothing launched) on a macOS runner on every push to `dev` and every pull request; its Xcode log is the
-  `native-run-log` artifact. Locally the same command is the fastest native build, minutes, run in the background. A
-  chat's worktree builds into `~/Library/Caches/iron-asylum-ios/worktrees/<name>`, so two checkouts never overwrite
-  each other's products (`scripts/build-root.mjs`, Post-v0.259.4); read the bundle's own version before trusting it.
-- **Today's TestFlight lane ended at the cutover** (D347, `docs/decisions/testflight.md`): the Cordova app's last
-  build is 0.263.0, its gate skips on every run, and its three jobs go at phase 5's delete step. What follows is how
-  it ran, kept until then.
-  **The phone: TestFlight from CI** (Mario, Post-v0.251.1). After the deploy proof on each push to `main` (and on a hand
-  run of the pipeline on `main`), the TestFlight jobs archive the release (`npm run release-ios`, `scripts/ios.mjs
-  release`), upload it and wait until App Store Connect has processed it; the phone's TestFlight app then offers it.
-  Plain signing: one Apple Distribution certificate and the App Store profiles of the app and its RestTimerWidget
-  extension, made once by Mario, and his App Store Connect API key (App Manager role), seven repo secrets that only Mario
-  enters (`frontends/app/README.md`, TestFlight from CI). No agent handles a secret or asks for one in chat. While any
-  secret is unset the gate skips and stays green. **A version goes up once**: the gate skips a version App Store Connect
-  already holds, so tests-only and docs merges stay green, and a fix is the next PATCH. Rhythm step 7's TestFlight leg is
-  the newest main run's TestFlight notice; the native leg still reads config.xml. A session that changes the native app
-  runs `device-ios` or `emulator-ios` and says which: the signed Release build first compiles on `main`.
+- **The old app's iOS lanes went at the delete step** (v1.3.0): the Cordova project, its compile proof in CI
+  (`native (iOS simulator)`) and today's TestFlight lane, which had ended at the cutover (D347,
+  `docs/decisions/testflight.md`; its last build is 0.263.0). The iOS app is the Expo app alone.
 - **The Expo app is The Asylum, and its lane is the phone's** (D288, Mario, Post-v0.262.0; D347, the cutover,
   `docs/decisions/testflight.md`). The Expo app (`frontends/native`, `com.bigyerr.ironasylum` from 1.0.0, with its
   RestTimerWidget extension; IA Next, `com.bigyerr.ironasylum.next`, before it) goes up through the three
-  `next TestFlight` jobs to The Asylum's record: no job of it needs a job of today's lane, and nothing
-  under `frontends/app` is its own. **A build goes up once**: its version is core's, its build number counts the
+  `next TestFlight` jobs to The Asylum's record. **A build goes up once**: its version is core's, its build number counts the
   commits that changed `frontends/native`, `core` or `tests/semver.js`, so a merge that changes none of them skips.
-  Its secrets are the seven today's lane read, `IOS_PROFILE_APP` and `IOS_PROFILE_WIDGET` among them
-  (`frontends/native/README.md`, TestFlight from CI). Its `ios/` is generated by `expo prebuild` and never
+  Plain signing (`frontends/native/scripts/signing.mjs`): one Apple Distribution certificate, the App Store profiles
+  of the app and its RestTimerWidget extension, and Mario's App Store Connect API key, seven repo secrets that only
+  Mario enters, `IOS_PROFILE_APP` and `IOS_PROFILE_WIDGET` among them (`frontends/native/README.md`, TestFlight from
+  CI). No agent handles a secret or asks for one in chat. While any secret is unset the gate skips and stays green. Its `ios/` is generated by `expo prebuild` and never
   committed; the widget target (`targets/`) and the Swift modules (`modules/`) are the tracked native code. A session
   that changes it runs `npm run sim-ios` there (`npm run sim-ios:fast` skips prebuild and pod install while `ios/` is
   current, Post-v0.262.1), and `npm run archive-ios` when the release path changed. No file under `frontends/native`
@@ -616,7 +568,7 @@ before a merge into `main` touches the build).
   build 109 showed on no plain swipe, and on every resting drag).
   A piece the copy of his backup has no day for is seen on the simulator on a test phone's keys, and his copy is put
   back: the app stopped, the simulator's store (`Documents/SQLite/iron-asylum-state` in the beta's own container) copied
-  aside and its hash read, the keys of a `Phone` (`tests/support/stored-state.ts`) written into it, the piece looked
+  aside and its hash read, a test phone's keys (a fresh HALF_MANNY built by the wizard's own build) written into it, the piece looked
   at, then the saved file copied back with its `-wal` and `-shm` removed and the hash read again, the same. The report
   names both hashes. Only the simulator's store is ever written this way, never a phone's (Post-v0.262.4: the 1RM
   card, the day's note, the jog and the Wildcard tag, none of which The Half Manny has a day for).
@@ -678,24 +630,20 @@ before a merge into `main` touches the build).
   open app, which iOS never does; Mario's first answer was given on it, and the rule was measured only after).
 
 ## Files
-- `index.html` — the app's page, generated. Its source is `frontends/app/src/legacy/src/`: `js/`, `css/`, `html/` (the `ia-version` meta
-  is in `html/head.html`), `order.json` (the one list of pieces, in build order) and a README saying what each file
-  holds. `frontends/app/scripts/build-index.mjs` builds it into `dist-github-pages/` (gitignored) and writes the root copy
-  Pages serves until its source switch (`cd frontends/app && npm run build:index`; `npm run build:index:check` fails,
-  naming the first differing byte, unless the root copy is the build). The sources and the root copy are committed
-  together; the root copy is never edited by hand. `tools/app-at.mjs <ref> <file>` writes the page as any commit had it.
+- `index.html` — the old page, frozen at 1.1.2 since the delete step (MIGRATION.md section 6, decision 2): Pages
+  serves it and the backend serves it at `/app/`. Never edited; its sources and builder went with `frontends/app`, and
+  `git show v1.1.2:frontends/app/src/legacy/src/<file>` reads them.
 - `IRON_ASYLUM_HANDOFF_1_1.md` — the record (stable name, overwrite in place, ONE digest line per version at the tail, never a narrative at the top).
 - `docs/design/THE_ASYLUM_DS_REFERENCE*.md` — design system (the Track look, D263: neutral paper `#F3F3F1` and ink, true black at night, signal orange `#CF4E1A`; `asyIcon()` inline SVG, never emoji in chrome).
-- `frontends/` — every UI: `app/` (above, and the Cordova iOS project), and the website, the admin and `common/` (what
+- `frontends/` — every UI: `native/` (The Asylum, the Expo app), and the website, the admin and `common/` (what
   more than one frontend uses) as one Angular workspace (`frontends/README.md`), built into `frontends/dist/`, which the
   backend serves. `backend/` is the server only.
 - `tests/` — the only test suite: `unit/`, `integration/`, `sweeps/` and `snapshots/` (named by feature), `support/`
-  (helpers, on `tests/harness.js`), `package.json` (Vitest, TypeScript); `tests/harness.js` (the VM boot of the old
-  page), `tests/program-print.js` (the live config, `weekGrid`, `progDigest`), `tests/lattice193.js` (the shared 864-config lattice), `tests/semver.js` (the version
+  (helpers), `package.json` (Vitest, TypeScript); `tests/program-print.js` (the live config, `weekGrid`, `progDigest`), `tests/lattice193.js` (the shared 864-config lattice), `tests/semver.js` (the version
   rule for tools and CI), `tests/measure/` (measure scripts and saved reports, keep them), `tests/parked/` (parked
   rulings). `core/` (`@ia/core`: the release version, semver, the domain types in `core/src/domain`).
   `docs/decisions/<feature>.md` (the rulings, one file per feature); `docs/test-migration.md` and
   `docs/test-migration/*.md` (how every legacy gate row was carried over or dropped); `docs/architecture-migration.md`.
-- `tools/check.mjs` — the 60-second local proof (Pipeline). `.githooks/pre-commit` runs it on every commit and refuses a commit on `dev` in the main checkout; `.githooks/prepare-commit-msg` writes the `Chat: <work>` trailer on a `chat/<work>` branch; `.githooks/pre-push` lets only local `dev` and tags reach GitHub and a push of `dev` carry one chat (`git config core.hooksPath .githooks` once per clone; keep it relative). `tools/land.mjs` — how a chat's branch reaches `origin/dev` (One chat per worktree) and, with `--tag v<version>`, how a merged release is tagged and its tag pushed; its judges tested in `tests/unit/landing.test.ts`. `tools/claims.mjs` — the next free D-code and the highest version across `origin/dev`, `dev`, every chat branch and the working tree, tested in `tests/unit/claims.test.ts`. `tools/tree-at.mjs` — a past commit's tree for the previous-release proof of a test that reads source files (Proof for new work), and with `--working` this checkout's files as they stand with the tests' packages alone (Engineering invariants), tested in `tests/unit/tree-at.test.ts`. `.github/workflows/pipeline.yml` — the full suite on every push to `dev` and every pull request from `dev` into `main`, and the deploy proof after each merge.
-- `tools/` — the run log (`tools/README.md`): every test, build, deploy and server run is a folder under `temp/runs/` (gitignored) with a line in `temp/events.log`; `~/Library/Logs/IronAsylum/orchestration.log` has one line per top-level start on this Mac. When something went wrong, `node tools/logs.mjs` is the first place to look. `tools/deploy-check.mjs` is rhythm step 7 as one command.
+- `tools/check.mjs` — the 60-second local proof (Pipeline). `.githooks/pre-commit` runs it on every commit and refuses a commit on `dev` in the main checkout; `.githooks/prepare-commit-msg` writes the `Chat: <work>` trailer on a `chat/<work>` branch; `.githooks/pre-push` lets only local `dev` and tags reach GitHub and a push of `dev` carry one chat (`git config core.hooksPath .githooks` once per clone; keep it relative). `tools/land.mjs` — how a chat's branch reaches `origin/dev` (One chat per worktree) and, with `--tag v<version>`, how a merged release is tagged and its tag pushed; its judges tested in `tests/unit/landing.test.ts`. `tools/claims.mjs` — the next free D-code and the highest version across `origin/dev`, `dev`, every chat branch and the working tree, tested in `tests/unit/claims.test.ts`. `tools/tree-at.mjs` — a past commit's tree for the previous-release proof of a test that reads source files (Proof for new work), and with `--working` this checkout's files as they stand with the tests' packages alone (Engineering invariants), tested in `tests/unit/tree-at.test.ts`. `.github/workflows/pipeline.yml` — the full suite on every push to `dev` and every pull request from `dev` into `main`, and The Asylum's TestFlight lane after each merge.
+- `tools/` — the run log (`tools/README.md`): every test, build, deploy and server run is a folder under `temp/runs/` (gitignored) with a line in `temp/events.log`; `~/Library/Logs/IronAsylum/orchestration.log` has one line per top-level start on this Mac. When something went wrong, `node tools/logs.mjs` is the first place to look.
 - `doctrine/*.txt` — page-ordered OCR of the NSW guide and the four NRC plans. Gitignored (not published by Pages); regenerate from the archives with `doctrine/README.md` if missing.

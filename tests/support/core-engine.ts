@@ -3,11 +3,11 @@
 //
 // What it runs is the text the page ran. The page's build took each engine file of core/src/engine, cut its module
 // blocks, its types and its comments, and joined the files in order into one classic script
-// (frontends/app/scripts/build-index.mjs). coreScript() does the same from core's files, with its own copy of those
+// (frontends/app/scripts/build-index.mjs, gone with the page at the delete step). coreScript() does the same from core's files, with its own copy of those
 // steps, so it needs no file of the app: a test that names a line of the engine (an off arm, a recorder spliced in)
 // names the line it always named, and one that reaches a name core does not export reaches it as before, through
-// eval. tests/integration/core-engine-page.test.ts holds each file's text here equal to the page's while the page's
-// build is still in the repo; tests/integration/core-engine.test.ts holds what this file promises with no page.
+// eval. tests/integration/core-engine-page.test.ts held each file's text here equal to the page's until the delete
+// step took the page's build away; tests/integration/core-engine.test.ts holds what this file promises with no page.
 //
 // What it does not have: a document, a store, timers, or any name the page's own script declared. A test that needs
 // one of those is not a test of the engine, and fails here by name.
@@ -18,7 +18,6 @@ import { fileURLToPath } from 'node:url';
 import type * as VM from 'node:vm';
 import type { Cfg, Program } from '@ia/core';
 import type * as TS from 'typescript';
-import type { App } from './app.ts';
 
 const require = createRequire(import.meta.url);
 const vm: typeof VM = require('node:vm');
@@ -28,6 +27,55 @@ const P: {
   weekGrid(prog: Program, opts?: { order?: string[]; showRest?: boolean }): string;
   progDigest(prog: Program): string;
 } = require('../program-print.js');
+
+/** The localStorage stub the old page's harness gave the app, a Map underneath: the engine run from core has none, and names it for the tests that type one. */
+export interface StorageStub {
+  getItem(k: string): string | null;
+  setItem(k: string, v: string): void;
+  removeItem(k: string): void;
+  clear(): void;
+  key(i: number): string | null;
+  readonly length: number;
+  _map: Map<string, string>;
+}
+
+/**
+ * The engine's surface as loadCore hands it back, shaped as the old page's harness shaped a booted app (tests/support/app.ts,
+ * gone with the page at the delete step, held this type until then): the names it exports by property, handles on its
+ * VM. The page's own handles (html, localStorage, flushTimers, els, docListeners) throw by name here.
+ */
+export interface App {
+  /** Core's version (core/src/version.ts). */
+  version: string;
+  html: string;
+  js: string;
+  localStorage: StorageStub;
+  /** The VM's global object (also `ctx`). */
+  window: Record<string, any>;
+  ctx: VM.Context;
+  flushTimers(n?: number): number;
+  /**
+   * Runs `code` in the engine's context: reaches any name, exported or not. What comes back is whatever the engine's
+   * (untyped) script returns, so it is typed any; a test asserts on it.
+   */
+  eval(code: string): any;
+  fixtures: { HALF_MANNY: Cfg };
+  /**
+   * The engine. A config typed as Cfg gives a typed Program; a looser record (a test building a shape the wizard never
+   * writes, then editing the program in place) gives the engine's untyped value.
+   */
+  buildProgram(cfg: Cfg): Program;
+  buildProgram(cfg: Record<string, any>): any;
+  /** The old page's element stubs: none here. */
+  els: Record<string, any>;
+  /** The old page's document listeners: none here. */
+  docListeners: Record<string, ((e: any) => void)[]>;
+  /**
+   * Every other name of EXPORT_NAMES, undefined when the engine has no such name: the engine's own functions and
+   * tables, untyped.
+   */
+  [name: string]: any;
+}
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** core/src/engine. IA_CORE_ENGINE=<folder> runs another copy of it (an absolute path, or one relative to tests/): the commit before a change. */

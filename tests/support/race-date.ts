@@ -13,7 +13,7 @@
 //                         days dated start <= d < 2026-09-24.
 import type { CardioGoal, CardioGoals, Cfg, Program } from '@ia/core';
 import { fixtures } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import * as T from './test-week.ts';
 import { registryDom } from './test-length.ts';
 // ── the countdown (D182) ────────────────────────────────────────────────────────────────────────────────────────

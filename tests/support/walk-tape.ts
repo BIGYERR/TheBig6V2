@@ -9,15 +9,17 @@
 //   what the page SHOWED        a drawn screen, the store after a tap. The Expo side is compared to it, so the record
 //                               holds its digest, and the value itself only where it is short (same, sameStore).
 //
-// Three ways to run, by UPDATE_WALKS:
+// Two ways to run, by UPDATE_WALKS:
 //
 //   (unset)   the walk runs on the Expo app alone, against tests/snapshots/walks/<walk>.json (a sweep's record is
-//             rolled and held compressed, <walk>.json.br). What CI runs, and what is left when the old page is gone.
-//             No page is booted and none is imported.
-//   page      the old page is booted: every comparison is made live, the Expo app against the page, exactly as before
-//             the freeze, and what the page gave is written to the record. Only while the page exists.
+//             rolled and held compressed, <walk>.json.br). What CI runs.
 //   1         the record's expectations are pinned again from the Expo app, its inputs kept, as UPDATE_SNAPSHOTS=1
 //             does for program output: for a ruling that moves what the app shows. The git diff is the review.
+//
+// UPDATE_WALKS=page recorded from the old page, booted beside the Expo app, every comparison made live. The page went
+// at the delete step (MIGRATION.md phase 5), and with it every walk's page half: a walk now hands the tape the Expo
+// side alone, and its inputs come from the record. The tape keeps one more mode, `record`, for its own tests only
+// (tests/unit/walk-tape.test.ts): a record made from values the test hands in where the page's used to come.
 //
 // A record is regenerated only on purpose. Each test's entries carry a seal, and each long value is held under its own
 // sha256, so a record changed by hand is red before its walk begins. The walk and the record are read side by side:
@@ -34,16 +36,7 @@ import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
 import { afterAll, afterEach, expect } from 'vitest';
 import { SNAPSHOT_DIR } from './snapshot.ts';
 
-/** The old page's test phone, as far as a walk's own lines read it (support/stored-state.ts Phone; gone with the page). */
-export interface PagePhone {
-  ev(code: string): any;
-  dump(): Record<string, string>;
-  readonly prog: any;
-  toasts: string[];
-  settle(): void;
-}
-
-export type WalkMode = 'replay' | 'page' | 'repin';
+export type WalkMode = 'replay' | 'record' | 'repin';
 type Entry = [string, ...unknown[]];
 interface Section { seal: string; entries: Entry[] }
 interface TapeFile { walk: string; zone: string | null; rolled: boolean; tests: Record<string, Section> }
@@ -92,15 +85,15 @@ const sealOf = (entries: Entry[]): string => digest(entries.map((e) => JSON.stri
 function modeFromEnv(): WalkMode {
   const v = process.env['UPDATE_WALKS'];
   if (v === undefined || v === '' || v === '0') return 'replay';
-  if (v === 'page') return 'page';
   if (v === '1') return 'repin';
-  throw new Error('UPDATE_WALKS is "page" (record from the old page) or "1" (pin the expectations again from the Expo app), not ' + JSON.stringify(v));
+  if (v === 'page') throw new Error('UPDATE_WALKS=page recorded from the old page, which went at the delete step: UPDATE_WALKS=1 pins a record again from the Expo app');
+  throw new Error('UPDATE_WALKS is "1" (pin the expectations again from the Expo app), not ' + JSON.stringify(v));
 }
 
 export interface TapeOptions {
   /** One digest for each run of comparisons between two inputs, in place of a line each: for a sweep. */
   rolled?: boolean;
-  /** For the tape's own tests: where the records live, how it runs, and which test is in hand. */
+  /** For the tape's own tests: where the records live, how it runs (`record` is theirs alone), and which test is in hand. */
   dir?: string;
   mode?: WalkMode;
   section?: () => string;
@@ -111,7 +104,7 @@ interface Open {
   /** The record's entries for this test and where the walk stands in them (replay, repin). */
   old: Entry[] | null;
   at: number;
-  /** What this run writes (page, repin). */
+  /** What this run writes (record, repin). */
   neu: Entry[];
   /** The last store the walk started from, whole, and the last store the page showed, as digests. */
   inKeys: Map<string, string>;
@@ -125,8 +118,6 @@ interface Open {
 export class Tape {
   readonly name: string;
   readonly mode: WalkMode;
-  /** The old page is booted and is the reference (UPDATE_WALKS=page). */
-  readonly fromPage: boolean;
   readonly rolled: boolean;
   private readonly path: string;
   private readonly valuesPath: string;
@@ -145,7 +136,6 @@ export class Tape {
   constructor(name: string, opts: TapeOptions = {}) {
     this.name = name;
     this.mode = opts.mode ?? modeFromEnv();
-    this.fromPage = this.mode === 'page';
     const dir = opts.dir ?? join(SNAPSHOT_DIR, 'walks');
     this.rolled = opts.rolled ?? false;
     // A rolled record is a sweep's: thousands of lines no one reads one by one, so it is held compressed.
@@ -153,8 +143,8 @@ export class Tape {
     this.valuesPath = join(dir, name.replace(/\//g, '-') + '.values.br');
     this.sectionOf = opts.section ?? (() => expect.getState().currentTestName ?? '(load)');
     this.file = existsSync(this.path) ? (JSON.parse(this.rolled ? unpacked(this.path) : readFileSync(this.path, 'utf8')) as TapeFile) : null;
-    if (this.mode !== 'page') {
-      if (!this.file) throw new Error(`tests/snapshots/walks/${name.replace(/\//g, '-')}.json${this.rolled ? '.br' : ''} does not exist: this walk has no record. While the old page exists, UPDATE_WALKS=page writes it.`);
+    if (this.mode !== 'record') {
+      if (!this.file) throw new Error(`tests/snapshots/walks/${name.replace(/\//g, '-')}.json${this.rolled ? '.br' : ''} does not exist: this walk has no record. A walk's record was made from the old page, which is gone: a new walk is a new kind of test.`);
       if (this.file.zone !== (process.env['TZ'] ?? null)) throw new Error(`${name}: its record was made in the zone ${this.file.zone}, and this run is in ${process.env['TZ'] ?? 'the machine\'s own'}; the walk pins its zone before anything else`);
       if (this.file.rolled !== this.rolled) throw new Error(`${name}: its record is ${this.file.rolled ? '' : 'not '}rolled and the walk asks for the other`);
     }
@@ -197,7 +187,7 @@ export class Tape {
     if (this.cur && this.cur.name === name) return this.cur;
     if (this.cur) this.endSection(true);
     let old: Entry[] | null = null;
-    if (this.mode !== 'page') {
+    if (this.mode !== 'record') {
       const sec = this.file!.tests[name];
       if (!sec) throw new Error(`${this.name}: the record holds nothing for the test "${name}"`);
       if (sealOf(sec.entries) !== sec.seal) throw new Error(`${this.name}, "${name}": the record's entries are not the ones its seal names: the record was changed by hand. A record is regenerated, never edited.`);
@@ -231,11 +221,14 @@ export class Tape {
   }
 
   // ── What the walk starts from ──────────────────────────────────────────────────────────────────────────────────
-  /** A value the walk takes from the page: its clock, a count, whether a sheet opens. Plain data, handed back as plain data. */
-  input<T>(label: string, page: () => T): T {
+  /**
+   * A value the walk starts from, as the page gave it: its clock, a count, whether a sheet opens. Plain data, handed
+   * back as plain data, from the record. `given` is the tape's own tests' (mode `record`), where the page's came.
+   */
+  input<T>(label: string, given?: () => T): T {
     const c = this.open();
-    if (this.mode === 'page') {
-      const v = page();
+    if (this.mode === 'record') {
+      const v = this.given(given, label)();
       const text = JSON.stringify(v);
       if (text === undefined || canon(JSON.parse(text)) !== canon(v)) throw new Error(`${this.name}: the input "${label}" is not plain data`);
       if (text.length <= INLINE_INPUT) this.write(c, ['in', label, JSON.parse(text)]);
@@ -249,11 +242,11 @@ export class Tape {
     return (e[0] === 'in' ? JSON.parse(JSON.stringify(e[2])) : JSON.parse(this.value(e[2] as string))) as T;
   }
 
-  /** The keys the page had stored, which the Expo side starts from: whole, each value as stored. */
-  inputStore(label: string, page: () => Record<string, string>): Record<string, string> {
+  /** The keys the page had stored, which the Expo side starts from: whole, each value as stored, from the record. */
+  inputStore(label: string, given?: () => Record<string, string>): Record<string, string> {
     const c = this.open();
-    if (this.mode === 'page') {
-      const s = page();
+    if (this.mode === 'record') {
+      const s = this.given(given, label)();
       const set: Record<string, KeyRef> = {}, del: string[] = [];
       for (const k of Object.keys(s).sort()) {
         const v = s[k]!;
@@ -307,12 +300,12 @@ export class Tape {
   }
 
   /** What the Expo app shows, against what the page showed: whole, as assert.deepStrictEqual compares. */
-  same(label: string, actual: unknown, page: () => unknown): void {
+  same(label: string, actual: unknown, given?: () => unknown): void {
     const c = this.open();
     const a = canon(actual), d = digest(a);
     this.trace(c, label, d, () => a);
-    if (this.mode === 'page') {
-      const e = page();
+    if (this.mode === 'record') {
+      const e = this.given(given, label)();
       assert.deepStrictEqual(actual, e, label);
       if (canon(e) !== a) throw new Error(`${this.name}: "${label}" is equal on both apps and its two lines of text differ: the record cannot hold it`);
     }
@@ -340,10 +333,10 @@ export class Tape {
   }
 
   /** The Expo app's store after a step, against the page's: every key, value for value. */
-  sameStore(label: string, actual: Record<string, string>, page: () => Record<string, string>): void {
+  sameStore(label: string, actual: Record<string, string>, given?: () => Record<string, string>): void {
     const c = this.open();
-    if (this.mode === 'page') {
-      const e = page();
+    if (this.mode === 'record') {
+      const e = this.given(given, label)();
       for (const k of new Set([...Object.keys(actual), ...Object.keys(e)])) assert.equal(actual[k], e[k], label + ': ' + k + ' differs');
     }
     const now = new Map(Object.keys(actual).sort().map((k) => [k, digest(actual[k]!)]));
@@ -375,15 +368,21 @@ export class Tape {
     }
   }
 
+  /** Recording (the tape's own tests): the value a test handed in, which only that mode asks for. */
+  private given<V>(f: (() => V) | undefined, label: string): () => V {
+    if (!f) throw new Error(`${this.name}: recording, "${label}" was handed no value`);
+    return f;
+  }
+
   // ── The steps the page drove ───────────────────────────────────────────────────────────────────────────────────
-  /** Under the page: a step it is about to drive (a launch, a stage of a history), named. */
+  /** Recording: a step the page drove (a launch, a stage of a history), named. */
   mark(kind: string, value: unknown = null): void {
-    if (this.mode !== 'page') throw new Error(`${this.name}: only the page marks a step`);
+    if (this.mode !== 'record') throw new Error(`${this.name}: only a recording marks a step`);
     this.write(this.open(), ['mark', kind, JSON.parse(JSON.stringify(value))]);
   }
   /** From the record: whether the page's next step was one of this kind. */
   more(kind: string): boolean {
-    if (this.mode === 'page') throw new Error(`${this.name}: under the page the page drives the steps`);
+    if (this.mode === 'record') throw new Error(`${this.name}: recording, the test drives the steps`);
     const c = this.open();
     this.align(c);
     if (c.rollIn) return false;
@@ -392,7 +391,7 @@ export class Tape {
   }
   /**
    * A kind of step the page drove wherever it fell (every launch of a phone): from the record, `replay` is run for
-   * each one where the record holds it, before the walk's own next step. Under the page the page drives it.
+   * each one where the record holds it, before the walk's own next step.
    */
   on<V>(kind: string, replay: (v: V) => void): void { this.handlers.set(kind, replay); }
   /**
@@ -422,7 +421,7 @@ export class Tape {
    * first that many of them (the one launch a walk makes itself, where the page's next launches follow it).
    */
   pump(limit = Infinity): void {
-    if (this.mode === 'page') return;
+    if (this.mode === 'record') return;
     const c = this.open();
     for (let n = 0; n < limit; n++) {
       if (c.rollIn) return;
@@ -445,11 +444,12 @@ export class Tape {
     return JSON.parse(JSON.stringify(e[2])) as V;
   }
   /**
-   * A stretch the page drives step by step (the stages of a history). Under the page `drive` runs it, calling `step`
-   * at each; from the record each recorded step comes in turn. `body` is the walk's own work at a step, either way.
+   * A stretch the page drove step by step (the stages of a history): from the record each recorded step comes in turn,
+   * and `body` is the walk's own work at a step. Recording (the tape's own tests), `drive` runs it, calling `step` at each.
    */
-  each<V>(kind: string, drive: (step: (v: V) => void) => void, body: (v: V) => void): void {
-    if (this.mode === 'page') {
+  each<V>(kind: string, body: (v: V) => void, drive?: (step: (v: V) => void) => void): void {
+    if (this.mode === 'record') {
+      if (!drive) throw new Error(`${this.name}: recording, "${kind}" was handed no value`);
       drive((v) => { this.mark(kind, v); body(v); });
       this.write(this.open(), ['end', kind]);
       return;
@@ -469,8 +469,8 @@ export class Tape {
     if (!c) return;
     if (!passed) { this.cur = null; if (this.mode !== 'replay') this.broken = c.name; return; }
     this.ending = true;
-    try { if (this.mode !== 'page') this.align(c); } finally { this.ending = false; this.cur = null; }
-    if (this.mode !== 'page') {
+    try { if (this.mode !== 'record') this.align(c); } finally { this.ending = false; this.cur = null; }
+    if (this.mode !== 'record') {
       if (c.rollIn) this.fail(c, `the walk ended ${c.rollIn.left} comparisons short of a run the record holds (from "${c.rollIn.first}")`);
       if (c.at < c.old!.length) this.fail(c, `the walk ended and the record holds ${c.old!.length - c.at} more steps, the next ${JSON.stringify(c.old![c.at]!.slice(0, 2))}`);
     }

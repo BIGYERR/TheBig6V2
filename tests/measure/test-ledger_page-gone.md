@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. In the copy: `frontends/app`, `dist-github-pages`, `index.html`, `tests/harness.js` removed, and no page built before the run.
 
-164 files. 164 green, 0 red. 2708 tests ran (2706 passed, 0 failed, 2 skipped).
+167 files. 167 green, 0 red. 2728 tests ran (2726 passed, 0 failed, 2 skipped).
 
 | File | Plan | Tests that ran | With the old app gone |
 |---|---|---|---|
@@ -99,6 +99,7 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `sweeps/test-week.test.ts` | RE-POINTED | 10 | green |
 | `unit/add-sheet-model.test.ts` | CARRIED | 3 | green |
 | `unit/bug-report-model.test.ts` | CARRIED | 5 | green |
+| `unit/calendar-days.test.ts` | NEW | 5 | green |
 | `unit/cardio-card-model.test.ts` | CARRIED | 3 | green |
 | `unit/cardio-fields-model.test.ts` | CARRIED | 5 | green |
 | `unit/cardio-goal-model.test.ts` | CARRIED | 10 | green |
@@ -122,7 +123,9 @@ Written by `node tests/measure/test-ledger_page-gone.mjs <a copy of the tree>`. 
 | `unit/gps-recording.test.ts` | KEEP | 38 | green |
 | `unit/landing.test.ts` | KEEP | 12 | green |
 | `unit/ledger-model.test.ts` | CARRIED | 7 | green |
-| `unit/mile-nudge-model.test.ts` | CARRIED | 14 | green |
+| `unit/maestro-flows.test.ts` | KEEP | 7 | green |
+| `unit/maestro-numbers.test.ts` | KEEP | 6 | green |
+| `unit/mile-nudge-model.test.ts` | CARRIED | 16 | green |
 | `unit/mile-sheet-model.test.ts` | CARRIED | 5 | green |
 | `unit/native-backup-import.test.ts` | EXPO OWN | 9 | green |
 | `unit/native-bugs-tab.test.ts` | EXPO OWN | 37 | green |

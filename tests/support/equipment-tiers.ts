@@ -13,7 +13,7 @@ import type { Cfg, Day, DayKey, Equipment, Experience, Injury, InjuryTier, Item,
 import { equipmentChoices } from '../../frontends/native/src/wizard/wizard-model';
 import { fixtures, progDigest } from './core-engine.ts';
 import { swapCandidates } from './expo-swaps.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import * as D from './duplicate-movements.ts';
 const DAYS: readonly DayKey[] = DAY_KEYS;
 

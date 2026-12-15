@@ -15,7 +15,7 @@
 //                       and how many cells reached the case, so a sample that reaches nothing fails.
 import type { DayKey } from '@ia/core';
 import { loadCore, pinClock } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 
 /** A program, a day or a card as the app builds them, cloned to plain JSON: untyped app data a test reads freely. */
 export type Prog = any;

@@ -5,9 +5,8 @@
 // the Expo app's taps alone.
 //
 //   the page   today's own handlers, run on the page of a test phone, its sheet the Angular screen's draw made step
-//              for step from the page's own Math.random and pools (support/native-random-workout-page.ts
-//              PageRandoms). Driven only under UPDATE_WALKS=page, where every comparison below is made live and
-//              recorded.
+//              for step from the page's own Math.random and pools. Driven while the record was made (the page went
+//              at the delete step; its record stays).
 //   the beta   the Expo app's own view and taps (frontends/native/src/random-workout and the deck's writes handed
 //              the Wildcard's working day), the ones its screen calls, over its own SQLite store and the grid its
 //              own launch handed back.
@@ -38,8 +37,7 @@ import { completeWildcard, fireWildcardPopup, resetWildcards, wildcardDayFor } f
 import { currentWeek } from '../../frontends/native/src/this-week/week-readers.ts';
 import { midnight } from '../../frontends/native/src/this-week/week-screen.ts';
 import { type Two, held } from './native-deck-logging.ts';
-import type { DeckSwapPage } from './native-deck-swap.ts';
-import { type Pop, type Raised, sameView, seedBoth } from './native-pop-ups.ts';
+import { type Pop, sameView, seedBoth } from './native-pop-ups.ts';
 import { nativeView } from './native-this-week.ts';
 import type { Tape } from './walk-tape.ts';
 
@@ -64,56 +62,13 @@ export const randTally = (): RandTally => ({
   checks: 0, taps: 0, toasts: 0, kinds: {}, landed: {}, wrote: {},
 });
 
-/**
- * Random Workout on the page (support/native-random-workout-page.ts PageRandoms): each tap made by today's own
- * handler, and the toasts it raised handed back.
- */
-export interface PageRandom {
-  /** The week the page has in hand (currentWeek). */
-  week(): number;
-  /** The sheet as the page last drew it: see TwoRandoms.sameSheet, which builds the Expo app's side. */
-  drawn(): unknown;
-  /** What a day's open left behind, the week in hand and the counter: see TwoRandoms.check. */
-  state(): unknown;
-  /** What the page's elements hold for every card as last drawn: see TwoRandoms.shown. */
-  shown(reuse: string[]): unknown;
-  /** A day's session sheet as today's open() draws it; null where it opens none. */
-  daySheet(week: number, dayKey: string): unknown;
-  /** The Angular reroll() under a filter, from the page's own Math.random and pools. */
-  draw(filter: RandFilter): string[];
-  /** One workout of See All, from the page's own pools, and a workout handed to it, as the draw in hand. */
-  show(i: number): void;
-  showWorkout(w: unknown): void;
-  step(exKey: string, row: number, by: number): string[];
-  typeRep(exKey: string, row: number, text: string): string[];
-  typeLoad(exKey: string, text: string): string[];
-  log(x: { exKey: string; name: string; rxDetail: string }): string[];
-  edit(a: CardAct, off: boolean): string[];
-  /** The Angular swap sheet's open() over the page, for one lift of the working day. */
-  swapSheet(secIdx: number, itemIdx: number): unknown;
-  pick(ctx: unknown, to: string): string[];
-  unswap(from: string): string[];
-  reset(): string[];
-  complete(title: string): string[];
-  /** After Complete: the sheet closed and nothing raised yet, then the pop-up its 380 ms raise. */
-  popAfterComplete(what: string): Raised[];
-  /** This Week under the sheet, with the title holding today. */
-  weekView(): unknown;
-}
-/** The page's half, as these walks call it (support/native-random-workout-page.ts; null when the walk runs from its record). */
-export interface RandomWorkoutPage extends DeckSwapPage {
-  pageRandom(P: any): PageRandom;
-}
-
-/** Random Workout, open on today's page (under UPDATE_WALKS=page) and in the Expo app, over the same keys. */
+/** Random Workout, open in the Expo app and, while the record was made, on today's page, over the same keys. */
 export class TwoRandoms {
   /** The beta's side: what outlives the sheet, what a day's open left behind, the sheet as drawn, each move's fields. */
   readonly st: RandState = newRandState();
   readonly hand: DayInHand = newDayInHand();
   sheet!: RandSheet;
   fields: Fields = {};
-  /** The filter in hand on both (the Angular screen's filter signal). */
-  private filterNow: RandFilter = 'mine';
   /** The week in hand on both (the page's currentWeek; the week This Week holds as its own). */
   week: number;
   /** The toasts the beta raised at the last tap, which the tap held equal to the page's. */
@@ -123,26 +78,23 @@ export class TwoRandoms {
 
   private readonly X: Pop;
   private readonly tape: Tape;
-  /** Random Workout on the page: null from the record. */
-  private readonly PR: PageRandom | null;
   readonly store: StateStore;
   readonly grid: RandProgram;
   private readonly T: RandTally;
   private readonly what: string;
 
-  constructor(B: Two<RandomWorkoutPage>, seed: number, T: RandTally, what: string) {
-    this.X = { T: B.T, PAGE: B.PAGE, P: B.P };
+  constructor(B: Two, seed: number, T: RandTally, what: string) {
+    this.X = { T: B.T };
     this.tape = B.T;
     this.store = B.store;
     this.grid = B.grid as RandProgram;
     this.T = T;
     this.what = what;
     this.now = B.now;
-    this.PR = B.PAGE ? B.PAGE.pageRandom(B.P) : null;
     this.random = seedBoth(this.X, seed);
     this.week = currentWeek(this.grid as never, midnight(new Date(this.now)));
-    this.tape.same(what + ': the week in hand at a launch', this.week, () => this.PR!.week());
-    this.tape.sameStore(what + ': both apps start from the same keys', held(this.store), () => B.P!.dump());
+    this.tape.same(what + ': the week in hand at a launch', this.week);
+    this.tape.sameStore(what + ': both apps start from the same keys', held(this.store));
   }
 
   private get goal(): string { return goalOf(this.grid); }
@@ -159,7 +111,7 @@ export class TwoRandoms {
   private sameSheet(when: string): void {
     const what = this.what + ', ' + when;
     this.tape.same(what + ': the head, the sections and their cards, the working day and the last draw',
-      plain({ head: this.sheet.head, sections: this.sheet.sections, wild: { w: this.wild.w, sections: this.wild.sections, swaps: this.wild.swaps }, lastIdx: this.st.lastIdx }), () => this.PR!.drawn());
+      plain({ head: this.sheet.head, sections: this.sheet.sections, wild: { w: this.wild.w, sections: this.wild.sections, swaps: this.wild.swaps }, lastIdx: this.st.lastIdx }));
     this.T.draws++;
     // The kinds this draw held, read off the model's builders (randView, sectionsView).
     const K = this.T.kinds, h = this.sheet.head;
@@ -212,26 +164,24 @@ export class TwoRandoms {
    * what a day's open left behind (which a Wildcard's cards read), the week in hand, the counter on This Week's
    * button (the Angular updateCounter), and every field of every card with what the card says from them.
    */
-  check(tap: string, toasts?: { said: string[]; raised: () => string[] | null }): void {
+  check(tap: string, toasts?: { said: string[] }): void {
     const what = this.what + ', after ' + tap;
     this.T.checks++;
-    this.tape.sameStore(what + ': the stores', held(this.store), () => this.X.P!.dump());
+    this.tape.sameStore(what + ': the stores', held(this.store));
     const mine = this.sheet ? this.shown() : null;
     const state = { hand: [this.hand.dayKey, this.hand.unit, this.hand.warn.shown, this.hand.warn.src], week: this.week, counter: randCounter(this.store, this.grid) };
     this.tape.same(what + ': ' + (toasts ? 'the toasts, ' : '') + 'the day in hand, the counter and the fields of every card',
-      { ...(toasts ? { toasts: toasts.said } : {}), state, ...(mine ? { moves: mine.moves, fields: mine.fields } : {}) },
-      () => ({ ...(toasts ? { toasts: toasts.raised() } : {}), state: this.PR!.state(), ...(mine ? (this.PR!.shown(mine.reuse) as object) : {}) }));
+      { ...(toasts ? { toasts: toasts.said } : {}), state, ...(mine ? { moves: mine.moves, fields: mine.fields } : {}) });
   }
 
-  /** A tap: made on the page, then on the beta, then checked. `kind` names it in the record of what each tap stored. */
-  private tap(name: string, kind: string, page: (d: PageRandom) => string[], beta: () => string[]): void {
+  /** A tap: made on the beta, then checked against the page's. `kind` names it in the record of what each tap stored. */
+  private tap(name: string, kind: string, beta: () => string[]): void {
     const pre = held(this.store);
-    const raised = this.PR ? page(this.PR) : null;
     const said = beta();
     this.said = said;
     this.T.taps++;
     this.T.toasts += said.length;
-    this.check(name, { said, raised: () => raised });
+    this.check(name, { said });
     // What the tap stored, read from the Expo app's store, which the check has just held equal to the page's.
     const post = held(this.store), id = this.grid.id;
     const fams = [...new Set([...Object.keys(pre), ...Object.keys(post)])].filter((k) => pre[k] !== post[k]).map((k) => k.split(id).join('<id>')).sort();
@@ -242,7 +192,7 @@ export class TwoRandoms {
   /** A day's session sheet drawn on both apps (today's open(), the beta's sheetView with the app's day in hand): the same sheet. */
   openDay(week: number, dayKey: string): boolean {
     const beta = sheetView(this.store, this.grid as never, week, dayKey, this.now, this.hand);
-    this.tape.same(this.what + ': the session sheet of week ' + week + ', ' + dayKey, beta ? plain(beta) : null, () => this.PR!.daySheet(week, dayKey));
+    this.tape.same(this.what + ': the session sheet of week ' + week + ', ' + dayKey, beta ? plain(beta) : null);
     if (!beta) return false;
     this.week = week;
     this.T.daysOpened++;
@@ -251,9 +201,9 @@ export class TwoRandoms {
   }
 
   // ── The sheet ──────────────────────────────────────────────────────────────────────────────────────────────────
-  /** The Angular reroll(): made on the page from its own Math.random and pools, then the beta's own, from the same pinned sequence. */
+  /** The Angular reroll(): the beta's own, from the pinned sequence the page drew from with its own Math.random and pools. */
   private drawBoth(name: string, kind: string, when: string): void {
-    this.tap(name, kind, (d) => d.draw(this.filterNow), () => {
+    this.tap(name, kind, () => {
       this.sheet = openRandom(this.st, this.store, this.grid, this.hand, this.week, this.random, this.now);
       this.fields = wildFields(this.sheet.sections);
       this.sameSheet(when);
@@ -267,7 +217,6 @@ export class TwoRandoms {
   }
   /** A filter's tap (the Angular setFilter): the filter kept, then a fresh draw. */
   filter(f: RandFilter): void {
-    this.filterNow = f;
     this.st.filter = f;
     this.drawBoth('the filter ' + f, 'a filter', 'drawn again on ' + f);
     this.T.filters++;
@@ -277,12 +226,10 @@ export class TwoRandoms {
    * workout the pools hold; the last draw's index is left where it stood.
    */
   show(i: number): void {
-    if (this.PR) this.PR.show(i);
     this.shownBoth(randPool(RAND_POOLS, this.goal, 'all')[i]!, 'workout ' + i + ' of See All');
   }
-  /** A workout handed to both as the draw in hand: a copy to the page, and the beta's own. */
+  /** A workout handed to the beta as the draw in hand (the page was handed a copy). */
   showWorkout(mine: RandWorkout, which: string): void {
-    if (this.PR) this.PR.showWorkout(plain(mine));
     this.shownBoth(mine, which);
   }
   private shownBoth(mine: RandWorkout, which: string): void {
@@ -299,29 +246,26 @@ export class TwoRandoms {
   // ── A card's taps (the session sheet's own handlers, under the week in hand and the day last opened) ───────────
   step(exKey: string, row: number, dir: 1 | -1): void {
     const f = this.fields[exKey]!, by = dir * f.reps[row]!.step;
-    this.tap('a step on ' + exKey, f.logged ? 'a step on a logged card' : 'a step', (d) => d.step(exKey, row, by), () => { this.fields = tapStep(this.session, this.fields, exKey, row, by, this.now); return []; });
+    this.tap('a step on ' + exKey, f.logged ? 'a step on a logged card' : 'a step', () => { this.fields = tapStep(this.session, this.fields, exKey, row, by, this.now); return []; });
     this.T.steps++;
   }
   /** A rep typed into a row, then the field left (the page's blur): what the move's cells hold is saved. */
   typeRep(exKey: string, row: number, text: string): void {
-    this.tap('a rep typed on ' + exKey, 'a rep typed and left', (d) => d.typeRep(exKey, row, text),
-      () => { this.fields = { ...this.fields, [exKey]: typeRep(this.fields[exKey]!, row, text) }; this.fields = leftField(this.session, this.fields, exKey, this.now); return []; });
+    this.tap('a rep typed on ' + exKey, 'a rep typed and left', () => { this.fields = { ...this.fields, [exKey]: typeRep(this.fields[exKey]!, row, text) }; this.fields = leftField(this.session, this.fields, exKey, this.now); return []; });
     this.T.typed++;
   }
   /** The load typed, then the field left. */
   typeLoad(exKey: string, text: string): void {
-    this.tap('the load typed on ' + exKey, 'a load typed and left', (d) => d.typeLoad(exKey, text),
-      () => { this.fields = { ...this.fields, [exKey]: typeLoad(this.fields[exKey]!, text) }; this.fields = leftField(this.session, this.fields, exKey, this.now); return []; });
+    this.tap('the load typed on ' + exKey, 'a load typed and left', () => { this.fields = { ...this.fields, [exKey]: typeLoad(this.fields[exKey]!, text) }; this.fields = leftField(this.session, this.fields, exKey, this.now); return []; });
     this.T.typed++;
   }
   log(x: { exKey: string; name: string; rxDetail: string }): void {
-    this.tap('Log on ' + x.exKey, 'Log', (d) => d.log({ exKey: x.exKey, name: x.name, rxDetail: x.rxDetail }),
-      () => { const r = tapLog(this.session, this.fields, x, this.now); this.fields = r.fields; return r.toast ? [r.toast] : []; });
+    this.tap('Log on ' + x.exKey, 'Log', () => { const r = tapLog(this.session, this.fields, x, this.now); this.fields = r.fields; return r.toast ? [r.toast] : []; });
     this.T.logs++;
   }
   /** A minus or its put back, on a card or a round: today's handlers with the source 'wild', each drawing the cards again. */
   edit(a: CardAct, off: boolean): void {
-    this.tap((off ? 'a minus' : 'a put back') + ' of ' + J(a), off ? 'a minus' : 'a put back', (d) => d.edit(a, off), () => {
+    this.tap((off ? 'a minus' : 'a put back') + ' of ' + J(a), off ? 'a minus' : 'a put back', () => {
       const t = act(this.session, a, off, this.wild);
       this.betaDraw();
       this.sameSheet('drawn again after ' + (off ? 'a minus' : 'a put back'));
@@ -335,14 +279,14 @@ export class TwoRandoms {
   swapSheet(secIdx: number, itemIdx: number): SwapOpen | null {
     const before = held(this.store);
     const beta = swapSheetOn(this.grid, this.wild, secIdx, itemIdx);
-    this.tape.same(this.what + ': the swap sheet of ' + secIdx + ',' + itemIdx, beta ? plain(beta.view) : null, () => this.PR!.swapSheet(secIdx, itemIdx));
+    this.tape.same(this.what + ': the swap sheet of ' + secIdx + ',' + itemIdx, beta ? plain(beta.view) : null);
     assert.deepStrictEqual(held(this.store), before, this.what + ': opening the swap sheet stored something');
     if (beta) { this.T.sheets++; this.T.rows += beta.view.sameJob.length + beta.view.otherJob.length; }
     return beta;
   }
   /** A move picked in the sheet (applySwapChoice with the source 'wild'). */
   pick(open: SwapOpen, to: string): void {
-    this.tap('a swap of ' + open.ctx.name + ' for ' + to, 'a swap', (d) => d.pick({ ...open.ctx }, to), () => {
+    this.tap('a swap of ' + open.ctx.name + ' for ' + to, 'a swap', () => {
       const r = swapMove(this.session, open.ctx, to, this.now, this.wild);
       assert.ok(r, this.what + ': the beta made the swap');
       assert.equal(r.nudge, false, this.what + ': a Wildcard\'s swap never comes due for the coach\'s nudge');
@@ -353,7 +297,7 @@ export class TwoRandoms {
     this.T.picks++;
   }
   unswap(from: string): void {
-    this.tap('put it back, ' + from, 'a swap put back', (d) => d.unswap(from), () => {
+    this.tap('put it back, ' + from, 'a swap put back', () => {
       const t = undoSwap(this.session, from, this.wild);
       this.betaDraw();
       this.sameSheet('drawn again after a swap put back');
@@ -365,21 +309,20 @@ export class TwoRandoms {
   // ── The counter's reset, and Complete ──────────────────────────────────────────────────────────────────────────
   /** The reset's second tap, as the Angular reset() makes it: the record emptied, the toast. The first tap stores nothing. */
   reset(): void {
-    this.tap('the reset, tapped twice', 'the reset', (d) => d.reset(), () => [resetWildcards(this.store, this.grid)]);
+    this.tap('the reset, tapped twice', 'the reset', () => [resetWildcards(this.store, this.grid)]);
     this.T.resets++;
   }
   /** Complete on the workout in hand: the record, the toast, the sheet gone, then the pop-up 380 ms on, the same on both. */
   complete(): void {
     const title = this.sheet.head.title, now = new Date(this.now);
     let isTraining = false;
-    this.tap('Complete on ' + title, 'Complete', (d) => d.complete(title), () => {
+    this.tap('Complete on ' + title, 'Complete', () => {
       const r = completeWildcard(this.store, this.grid, title, now);
       isTraining = r.isTraining;
       return [r.toast];
     });
-    const raised = this.PR ? this.PR.popAfterComplete(this.what) : null;
     const ps = { store: this.store, prog: this.grid } as unknown as PopSession;
-    const v = sameView(this.X, ps, fireWildcardPopup(this.store, this.grid, isTraining, now), now, this.random, () => raised![0], this.what + ', the Wildcard\'s pop-up');
+    const v = sameView(this.X, ps, fireWildcardPopup(this.store, this.grid, isTraining, now), now, this.random, this.what + ', the Wildcard\'s pop-up');
     const slot = wildcardDayFor(this.grid, now);
     bump(this.T.landed, (slot ? (isTraining ? 'a training day' : 'a rest day') : 'no day of the program') + ' → ' + String(v.sub).replace(/\d+/, 'N'));
     this.T.completes++;
@@ -389,7 +332,7 @@ export class TwoRandoms {
   }
   /** This Week under the sheet, drawn again on both: the same screen, whole (the Wildcard's tag, its mark, the streak). */
   weekAfter(): void {
-    this.tape.same(this.what + ': This Week after the Wildcard', nativeView(this.store, this.grid as never, new Date(this.now), null, null, false), () => this.PR!.weekView());
+    this.tape.same(this.what + ': This Week after the Wildcard', nativeView(this.store, this.grid as never, new Date(this.now), null, null, false));
     this.T.weeks++;
   }
 }
@@ -402,7 +345,7 @@ const rowsOf = (sh: SwapOpen): string[] => [...sh.view.sameJob, ...sh.view.other
  * from `n`, so each kind falls on some draw across a history. With `day`, the first training day of the week in hand
  * is opened first, so the Wildcard's cards are read and logged under a day last opened; without, under none.
  */
-export function walkRandom(B: Two<RandomWorkoutPage>, n: number, T: RandTally, what: string, opts: { day?: boolean } = {}): TwoRandoms {
+export function walkRandom(B: Two, n: number, T: RandTally, what: string, opts: { day?: boolean } = {}): TwoRandoms {
   const R = new TwoRandoms(B, 7001 + n * 131, T, what);
   if (opts.day) DAYS7.some((d) => R.openDay(R.week, d));
   R.open();

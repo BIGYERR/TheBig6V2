@@ -1,6 +1,8 @@
 // The walk tape (tests/support/walk-tape.ts; the walkers' freeze, MIGRATION.md section 6, decision 28): the record of
 // what the old page showed at every step of a walk, and the walk run against it. Every tape here writes to a folder
-// of its own; "the page" is a plain object, since the tape only ever calls the function it is handed.
+// of its own; "the page" is a plain object, since the tape only ever calls the function it is handed. The old page went
+// at the delete step: the walks replay their records, and only these tests still record (mode `record`), handing in
+// the values the page used to give.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -36,7 +38,7 @@ function walk(T: Tape, at: { name: string }, page: { n: number; keys: Record<str
 const PAGE: { n: number; keys: Record<string, string>; view: unknown; store: Record<string, string> } = { n: 3, keys: { ia_a: 'short', ia_b: LONG }, view: { title: 'Week 1', days: [LONG, 'b'] }, store: { ia_a: 'short', ia_b: LONG } };
 function recorded(rolled = false): string {
   const dir = fresh(), at = { name: '' };
-  const T = tape(dir, 'page', at, rolled);
+  const T = tape(dir, 'record', at, rolled);
   walk(T, at, PAGE);
   T.close();
   return dir;
@@ -102,7 +104,7 @@ describe('a walk recorded from the page, then run from its record', () => {
 
   test('a store that changes between two steps is recorded as what changed, and read back whole', () => {
     const dir = fresh(), at = { name: 't' };
-    const T = tape(dir, 'page', at);
+    const T = tape(dir, 'record', at);
     T.inputStore('k', () => ({ a: '1', b: '2', c: '3' }));
     T.inputStore('k', () => ({ a: '1', b: 'two' }));
     T.sameStore('s', { a: '1', b: '2' }, () => ({ a: '1', b: '2' }));
@@ -187,28 +189,28 @@ describe('a record changed by hand', () => {
     writeFileSync(file(dir), readFileSync(file(dir), 'utf8').replace(/"zone": [^,]+,/, '"zone": "Pacific/Auckland-not-here",'));
     assert.throws(() => tape(dir, 'replay', at), /its record was made in the zone Pacific\/Auckland-not-here/);
     assert.throws(() => tape(recorded(true), 'replay', at), /does not exist: this walk has no record/);
-    assert.throws(() => tape(fresh(), 'replay', at), /does not exist: this walk has no record\. While the old page exists, UPDATE_WALKS=page writes it/);
+    assert.throws(() => tape(fresh(), 'replay', at), /does not exist: this walk has no record\. A walk's record was made from the old page, which is gone/);
   });
 });
 
 describe('recording from the page', () => {
   test('every comparison is made live: where the Expo side is not the page\'s, the walk is red and no record is written', () => {
     const dir = fresh(), at = { name: 't' };
-    const T = tape(dir, 'page', at);
+    const T = tape(dir, 'record', at);
     assert.throws(() => T.same('a view', { n: 1 }, () => ({ n: 2 })), /a view/);
     T.endSection(false);
     T.close();
     assert.equal(existsSync(file(dir)), false);
-    const U = tape(dir, 'page', at);
+    const U = tape(dir, 'record', at);
     assert.throws(() => U.sameStore('the store', { a: '1' }, () => ({ a: '2' })), /the store: a differs/);
     assert.throws(() => U.sameStore('the store', { a: '1' }, () => ({ a: '1', b: '2' })), /the store: b differs/);
   });
   test('an input that is not plain data is refused, and a file that did not run whole writes nothing', () => {
     const dir = fresh(), at = { name: 't' };
-    const T = tape(dir, 'page', at);
+    const T = tape(dir, 'record', at);
     assert.throws(() => T.input('a date', () => new Date(0)), /is not plain data/);
     assert.throws(() => T.input('nothing', () => undefined), /is not plain data/);
-    const U = tape(dir, 'page', at);
+    const U = tape(dir, 'record', at);
     U.input('n', () => 1);
     U.close(false);
     assert.equal(existsSync(file(dir)), false);
@@ -216,7 +218,7 @@ describe('recording from the page', () => {
   test('recorded twice, the record is the same bytes', () => {
     const a = recorded(), at = { name: '' };
     const before = readFileSync(file(a), 'utf8');
-    const T = tape(a, 'page', at);
+    const T = tape(a, 'record', at);
     walk(T, at, PAGE);
     T.close();
     assert.equal(readFileSync(file(a), 'utf8'), before);
@@ -229,17 +231,17 @@ describe('the steps the page drove', () => {
     at.name = 'a history';
     T.on<string>('launch', (what) => { launched.push(what + ' at ' + T.input('the instant', () => 0)); T.same('the launch', what, () => what); });
     const launch = (what: string, now: number): void => { T.mark('launch', what); launched.push(what + ' at ' + T.input('the instant', () => now)); T.same('the launch', what, () => what); };
-    T.each<string>('stage', (step) => { launch('boot', 10); step('one'); step('two'); launch('again', 30); step('three'); }, (stage) => {
+    T.each<string>('stage', (stage) => {
       staged.push(stage);
       T.same('the stage', stage.length, () => stage.length);
-    });
-    if (T.fromPage) launch('last', 40);
+    }, (step) => { launch('boot', 10); step('one'); step('two'); launch('again', 30); step('three'); });
+    if (T.mode === 'record') launch('last', 40);
     T.endSection(true);
   }
   test('each step comes back in turn, and a step with a handler is replayed where it fell, the last one at the test\'s end', () => {
     const dir = fresh(), at = { name: '' };
     const a: string[] = [], b: string[] = [];
-    const T = tape(dir, 'page', at);
+    const T = tape(dir, 'record', at);
     history(T, at, a, b);
     T.close();
     assert.deepStrictEqual(a, ['boot at 10', 'again at 30', 'last at 40']);
@@ -258,15 +260,15 @@ describe('the steps the page drove', () => {
       T.on<string>('launch', (what) => { seen.push(what); T.same('the launch', what, () => what); });
       const launch = (what: string): void => { T.mark('launch', what); seen.push(what); T.same('the launch', what, () => what); };
       T.same('a step', 1, () => 1);
-      if (T.fromPage) launch('the walk\'s own');
+      if (T.mode === 'record') launch('the walk\'s own');
       T.pump(1);
       seen.push('counted');
-      if (T.fromPage) launch('the history\'s');
+      if (T.mode === 'record') launch('the history\'s');
       seen.push('asked ' + T.input('what the walk starts from next', () => 7));
       T.endSection(true);
     };
     const a: string[] = [], b: string[] = [];
-    const T = tape(dir, 'page', at);
+    const T = tape(dir, 'record', at);
     walk(T, a);
     T.close();
     const R = tape(dir, 'replay', at);
@@ -275,13 +277,21 @@ describe('the steps the page drove', () => {
     assert.deepStrictEqual(a, ['the walk\'s own', 'counted', 'the history\'s', 'asked 7']);
     assert.deepStrictEqual(b, a);
   });
-  test('only the page marks a step, and under the page the record is not asked for one', () => {
+  test('only a recording marks a step, and recording the record is not asked for one', () => {
     const dir = fresh(), at = { name: 't' };
-    const T = tape(dir, 'page', at);
-    assert.throws(() => T.more('stage'), /under the page the page drives the steps/);
+    const T = tape(dir, 'record', at);
+    assert.throws(() => T.more('stage'), /recording, the test drives the steps/);
     T.mark('stage', 1);
     T.close();
-    assert.throws(() => tape(dir, 'replay', at).mark('stage', 1), /only the page marks a step/);
+    assert.throws(() => tape(dir, 'replay', at).mark('stage', 1), /only a recording marks a step/);
+  });
+
+  test('recording, a value or a stretch handed nothing is refused by its label', () => {
+    const at = { name: 't' };
+    const T = tape(fresh(), 'record', at);
+    assert.throws(() => T.input('the instant'), /recording, "the instant" was handed no value/);
+    assert.throws(() => T.same('a view', 1), /recording, "a view" was handed no value/);
+    assert.throws(() => T.each('stage', () => {}), /recording, "stage" was handed no value/);
   });
 });
 
@@ -314,13 +324,13 @@ describe('pinned again from the Expo app', () => {
     const dir = fresh(), at = { name: 't' };
     const run = (T: Tape): void => {
       T.on<number>('launch', (n) => { T.same('the launch', n, () => n); });
-      if (T.fromPage) { T.mark('launch', 1); T.same('the launch', 1, () => 1); }
+      if (T.mode === 'record') { T.mark('launch', 1); T.same('the launch', 1, () => 1); }
       T.same('a', 1, () => 1);
-      if (T.fromPage) { T.mark('launch', 2); T.same('the launch', 2, () => 2); }
+      if (T.mode === 'record') { T.mark('launch', 2); T.same('the launch', 2, () => 2); }
       T.same('b', 2, () => 2);
       T.endSection(true);
     };
-    const P = tape(dir, 'page', at); run(P); P.close();
+    const P = tape(dir, 'record', at); run(P); P.close();
     const before = readFileSync(file(dir), 'utf8');
     const N = tape(dir, 'repin', at); run(N); N.close();
     assert.equal(readFileSync(file(dir), 'utf8'), before);
@@ -351,5 +361,19 @@ describe('a rolled record, for a sweep', () => {
     walk(N, at, PAGE);
     N.close();
     assert.ok(readFileSync(file(dir) + '.br').equals(before));
+  });
+});
+
+describe('how a walk is run', () => {
+  test('UPDATE_WALKS=page, which recorded from the old page, is refused now the page is gone; 1 pins again; anything else is refused', () => {
+    const was = process.env['UPDATE_WALKS'];
+    try {
+      process.env['UPDATE_WALKS'] = 'page';
+      assert.throws(() => new Tape('unit/a-walk', { dir: fresh() }), /UPDATE_WALKS=page recorded from the old page, which went at the delete step/);
+      process.env['UPDATE_WALKS'] = 'yes';
+      assert.throws(() => new Tape('unit/a-walk', { dir: fresh() }), /UPDATE_WALKS is "1"/);
+    } finally {
+      if (was === undefined) delete process.env['UPDATE_WALKS']; else process.env['UPDATE_WALKS'] = was;
+    }
   });
 });

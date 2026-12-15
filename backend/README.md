@@ -15,8 +15,8 @@ A small Node (Express 5) service in TypeScript with four jobs today, all on one 
    searchable table of every device, which app versions are in use and who runs an old one, and this backend's
    own facts. **Log out** ends the session on the server.
 
-The app's source is `frontends/app/src/legacy/src/`, from which its page is built (`frontends/app/scripts/build-index.mjs`);
-this folder builds `/app/` from the sources too (`scripts/app-bundle.ts`, and in dev mode on every save). The app
+`/app/` serves the old page, the repo root's `index.html`, frozen at its last build since the delete step (MIGRATION.md
+section 6, decision 2), copied by `scripts/app-bundle.ts`. The app is The Asylum, the Expo app in `frontends/native/`. The app
 side of the connection (`client/ia-link.js`) is ready, but it reaches the phone only through a version build. See
 [The app side](#the-app-side).
 
@@ -49,7 +49,7 @@ side of the connection (`client/ia-link.js`) is ready, but it reaches the phone 
 
 ## Run it
 
-From this folder (`cd backend`). Node 26 (the same line as `frontends/app/` and its e2e image).
+From this folder (`cd backend`). Node 26.
 
 ```bash
 npm install
@@ -71,15 +71,13 @@ container. `npm run dev:down` stops it, and `npm run docker:up` puts back the pl
 | Save in | What happens | Typical time |
 |---|---|---|
 | `frontends/website/`, `frontends/admin/` or `frontends/common/` | `ng build --watch` in the frontends workspace rebuilds it (development build), the fast backend tests run, open pages reload | under a second |
-| `frontends/app/src/legacy/src/` (the app's source files) | the app is built from them into `app-web/index.html` with `frontends/app/scripts/build-index.mjs`, the one builder (the repo is never written), its inline script is parsed, the app's unit tests run, open pages reload | under a second |
 | `server/` | the server restarts, open pages reload when it is back, then tsc checks the server's types beside the fast backend tests | under a second |
 | `client/` | the fast backend tests run, open pages reload | under a second |
 
 It prints the links when it is up (website `/`, app `/app/`, admin `/admin/` with admin / asylum, snippet `/client/`)
 and one line per rebuild, test run, restart and reload. **Tests stay fast on purpose:** each set (the backend tests
 that need no child process or git, the app script parse) is stopped at 3 seconds; `npm test`, the pre-commit check and
-CI run everything. The app's unit tests run only with `--no-docker`: they need `frontends/app/`'s own `node_modules`, and the
-container never loads the Mac's. Pages reload by themselves: in dev mode only (`IA_DEV=1`), the server adds one script
+CI run everything. Pages reload by themselves: in dev mode only (`IA_DEV=1`), the server adds one script
 tag to the three pages (`server/dev.ts`), and the watcher tells it after each rebuild. **The server runs from its
 TypeScript source here** (`node server/server.ts`, Node strips the types), so a restart needs no compile; the type
 check after each save is where a type error shows. Every other way to run it runs what tsc compiled.
@@ -99,8 +97,8 @@ line per request.
 - `npm run dev -- --no-docker` runs the same watcher with this Mac's Node instead, in the foreground (kind `local`,
   devices in `data/dev/`); Ctrl-C stops it. Stop the container first (`npm run dev:down`), or give it another
   `API_PORT`.
-- It replaces none of the build paths for devices: `frontends/app/`'s `emulator-ios`, `device-ios`, `pwa-pages` and
-  `pwa-local`, and this folder's `docker:up`, `mac-local-backend` and `heroku.sh deploy` work as before.
+- It replaces none of the build paths: the Expo app's in `frontends/native/` (`sim-ios`, `archive-ios`), and this
+  folder's `docker:up`, `mac-local-backend` and `heroku.sh deploy` work as before.
 
 | Command | What it does |
 |---|---|
@@ -270,7 +268,7 @@ beats, and latency.
   iOS 16 even a native app gets only "iPhone" unless Apple grants it a special entitlement. So:
 - **The label** is what a web page can tell: device kind and iOS version from the user agent, plus the screen size
   and pixel ratio, which narrow the model (393x852@3 is a 6.1-inch model). **Platform** is `home-screen` (the
-  installed PWA), `browser` (a Safari tab) or `ios-app` (the Cordova build in `frontends/app/`).
+  installed PWA), `browser` (a Safari tab) or `ios-app` (the Cordova build, deleted at v1.3.0).
 - **Names are given in the admin table.** Type into the Name cell; it saves on Enter or when you leave the field.
   The **Search by name** box searches these names. **Search anything** covers name, label, platform, version,
   screen, user agent and UID.
@@ -285,8 +283,8 @@ needs `package.json` and the `Procfile` at the root of what it receives, so they
 serves them too; nothing in them is secret). It runs the `web` process from that `Procfile`:
 `cd backend && node --enable-source-maps dist/server/server.js`, listening on the `PORT` Heroku assigns. The Node
 buildpack runs the root `npm run build`: it installs and builds the frontends workspace (the website and the admin),
-drops its `node_modules`, then installs this folder and runs its build, which builds the app's page from
-`frontends/app/src/legacy/src` into `app-web/` (`scripts/app-bundle.ts`) and compiles the server through tsc, and
+drops its `node_modules`, then installs this folder and runs its build, which copies the frozen page into `app-web/`
+(`scripts/app-bundle.ts`) and compiles the server through tsc, and
 prunes the dev dependencies. So the one dyno serves the website at `/`, the admin at `/admin/`, the app at `/app/`
 and the API, and the running slug holds nothing of TypeScript's or Angular's toolchain.
 
@@ -427,16 +425,5 @@ one line, such as `Connected to docker backend "docker on this Mac" v0.1.0 (2048
 Before the first beat the kind is guessed from the URL (localhost and LAN addresses read as local, `herokuapp.com`
 as heroku). The demo page at `/client/` shows both, as the app's debug section will.
 
-It is **not in `index.html` yet**, on purpose. `index.html` is the shipped app, so the snippet lands through a
-version build with the usual proof (`ia-version` bump, its feature tests, CI, deploy proof). That build:
-
-1. pastes `ia-link.js` into the inline script with `IA_BACKEND_URL` set to the Heroku URL from setup, and the dot's
-   two CSS rules plus `<span id="iaLinkDot">` into the top bar;
-2. adds the Heroku origin to `frontends/app/config.xml` (`<access origin>`) for the iOS app;
-3. proves the harness boots it with no network: the first beat is behind a 1.5 s timer, every failure is
-   swallowed, and an empty `IA_BACKEND_URL` turns it all off;
-4. shows `iaLinkSummary()` and the `iaLinkStatus()` fields in the app's debug section (the Bugs tab), and appends the
-   summary to every bug report, so a test phone always says which backend it reached. When the app is served by a
-   backend at `/app/`, `IA_BACKEND_URL` can default to that same origin, so each backend's app talks to that backend.
-
-`ia_device_uid` is a new stored key, so that build counts as cross-cutting under the repo's proof rules.
+It is **not in `index.html`**, and never will be: the page is frozen at 1.1.2 since the delete step (v1.3.0).
+The Asylum (`frontends/native`) is the app that would carry it, as a build of its own with its ruling.

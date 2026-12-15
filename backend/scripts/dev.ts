@@ -8,10 +8,10 @@
 //
 // The container is the docker backend's own (docker-compose.yml with docker-compose.dev.yml laid over it): the same
 // name, port and devices volume as npm run docker:up, which puts back the plain production image. It runs
-// scripts/dev-watch.ts from Dockerfile.dev, which rebuilds frontends/website/, frontends/admin/, server/, client/, the app's source files
-// (frontends/app/src/legacy/src/) as they are saved, with nothing running on this Mac, and comes back
-// whenever Docker starts (restart: unless-stopped).
-// It shows a change; it proves nothing. The pre-commit check, CI, and the build paths for devices in frontends/app/ do that.
+// scripts/dev-watch.ts from Dockerfile.dev, which rebuilds frontends/website/, frontends/admin/, server/ and client/ as
+// they are saved, with nothing running on this Mac, and comes back whenever Docker starts (restart: unless-stopped).
+// /app/ serves the old page, frozen at the delete step (the repo root's index.html).
+// It shows a change; it proves nothing. The pre-commit check, CI, and the Expo app's builds in frontends/native/ do that.
 import { spawn } from 'node:child_process';
 import type { SpawnOptions } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -67,8 +67,8 @@ function banner(health: Health) {
     app      ${BASE}/app/      (app ${health.app || 'not bundled'})
     admin    ${BASE}/admin/    (${login})
     snippet  ${BASE}/client/
-  Edit frontends/website/, frontends/admin/, frontends/common/, server/, client/ or the app's source files
-  (frontends/app/src/legacy/src/); open pages reload by themselves.
+  Edit frontends/website/, frontends/admin/, frontends/common/, server/ or client/; open pages reload by themselves.
+  /app/ is the old page, frozen.
   ${DOCKER ? 'Ctrl-C stops following the log; the container keeps rebuilding. npm run dev:down stops it.' : 'Ctrl-C stops.'}
 `);
 }

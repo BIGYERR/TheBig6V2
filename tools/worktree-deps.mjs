@@ -1,12 +1,12 @@
 // A chat's worktree and its packages' node_modules (CLAUDE.md, Pipeline: the 60-second check). A worktree is checked out
-// without them, and an `npm ci` of the app, the website or the backend takes longer than the check's 60 s. So the check
+// without them, and an `npm ci` of the website, the backend or the Expo app takes longer than the check's 60 s. So the check
 // borrows the main checkout's folder through a link, but only when this branch's lockfile is the main checkout's byte for
 // byte: then the packages installed there are the ones this branch would install. Anything else names the npm ci to run.
 // The judge is pure (tests/unit/worktree-deps.test.ts); linkDeps does the reading, the git call and the link.
 //
 // Run it on its own at the start of a chat, before the first build (the session-start skill, step 0; Post-v0.261.7: a
-// fresh worktree's `npm run build:index` failed on the app's missing node_modules, which only the check had linked):
-//   node tools/worktree-deps.mjs                     the app's, the website's, the backend's and the Expo app's, here
+// fresh worktree's build failed on the old app's missing node_modules, which only the check had linked):
+//   node tools/worktree-deps.mjs                     the website's, the backend's and the Expo app's, here
 //   node tools/worktree-deps.mjs --repo <dir> <rel>  another checkout, or other folders (the tests use it)
 // One line per folder; exit 1, naming the npm ci to run, when any folder has none.
 import { execFileSync } from 'node:child_process';
@@ -14,9 +14,9 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSy
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** The folders whose node_modules the 60-second check's lanes need (tools/check.mjs): the app, the website, the backend,
- * the Expo app. */
-export const LANE_DEPS = ['frontends/app', 'frontends', 'backend', 'frontends/native'];
+/** The folders whose node_modules the 60-second check's lanes need (tools/check.mjs): the website, the backend, the
+ * Expo app. The old app's (frontends/app) went with it at the delete step. */
+export const LANE_DEPS = ['frontends', 'backend', 'frontends/native'];
 
 /**
  * What a lane uses for `<rel>/node_modules`.

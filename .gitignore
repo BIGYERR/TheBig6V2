@@ -36,5 +36,7 @@ profile.txt
 
 # gate output and run logs; local, never committed
 /temp/
-# the app as GitHub Pages deploys it, built from the sources (frontends/app/scripts/build-index.mjs); never committed
+# the old page's build folder and the old app's folder, gone at the delete step: what a checkout made before it may
+# still hold (the old app's packages, Cordova's platforms/, its signing file build.json); never committed
 /dist-github-pages/
+/frontends/app/

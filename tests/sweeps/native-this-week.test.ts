@@ -15,26 +15,19 @@
 // tests of the stored-state sweep keep their names here; from the record each one replays its launches.
 process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
-import { TestRunner, test } from 'vitest';
-import type { Cfg } from '@ia/core';
+import { test } from 'vitest';
 import { launches as seamLaunches, sameLaunch } from '../support/native-launch.ts';
 import { Launch, everyDraw, gridOf, seen } from '../support/native-this-week.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('sweeps/native-this-week', { rolled: true });
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-const PAGE = T.fromPage ? await import('../support/native-this-week-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
-// Under the page, the stored-state sweep's own tests run here with each launch compared and recorded; from the
-// record, a test of each name replays its launches.
-if (T.fromPage) await import('./stored-state.test.ts');
-const histories = T.input('the tests of the stored-state sweep', () => TestRunner.getCurrentSuite().tasks.map((t) => t.name));
-if (!T.fromPage) for (const name of histories) test(name, () => { T.pump(); });
+// While the record was made, the stored-state sweep's own tests ran here with each launch compared and recorded; a
+// test of each name now replays its launches.
+const histories = T.input<string[]>('the tests of the stored-state sweep');
+for (const name of histories) test(name, () => { T.pump(); });
 
 // First among this file's own tests, so it reads what the stored-state sweeps launched above it. The ten programs
 // alone make 114 launches a walk, 104 with a program, and a key written on 10 (tests/measure/native-this-week_launch.md,
@@ -50,13 +43,10 @@ test('the ten seeded programs through the standard history: every title and ever
   assert.equal(Object.keys(PROGRAMS).length, 10);
   const tally = seen();
   let launches = 0, expected = 0;
-  for (const [name, seeded] of Object.entries(PROGRAMS)) {
-    // The swim goal gets a timed 500, as tests/sweeps/stored-state.test.ts gives it: the wizard requires one.
-    const cfg: Cfg = seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded;
-    let P: PagePhone | null = null;
-    T.each<string>('stage', (step) => { PHONE!.life(cfg, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
+  for (const name of Object.keys(PROGRAMS)) {
+    T.each<string>('stage', (stage) => {
       launches++;
-      const L = new Launch(T, PAGE, P);
+      const L = new Launch(T);
       const grid = gridOf(L.store(), L.now);
       expected += ((grid.totalWeeks || 6) + 1) * 9;
       L.sameGrid(name + ', ' + stage + ': the launch\'s grid is the page\'s', grid);

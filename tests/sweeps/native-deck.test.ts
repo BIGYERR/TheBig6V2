@@ -14,35 +14,20 @@
 process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { Cfg } from '@ia/core';
 import { DeckLaunch, everyDeck, seen } from '../support/native-deck.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('sweeps/native-deck', { rolled: true });
-const PAGE = T.fromPage ? await import('../support/native-deck-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
 
 test('the ten seeded programs through the standard history: every training day of every week, the Expo app\'s deck is today\'s', () => {
   assert.equal(Object.keys(PROGRAMS).length, 10);
   const tally = seen();
   let launches = 0;
-  for (const [name, seeded] of Object.entries(PROGRAMS)) {
-    // The swim goal gets a timed 500, as tests/sweeps/stored-state.test.ts gives it: the wizard requires one.
-    const cfg: Cfg = seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded;
-    let P: PagePhone | null = null;
-    T.each<string>('stage', (step) => {
-      PHONE!.life(cfg, CREATED, undefined, (stage, phone) => {
-        P = phone;
-        const before = phone.dump();
-        step(stage);
-        assert.deepStrictEqual(phone.dump(), before, name + ', ' + stage + ': drawing today\'s deck left the phone\'s keys as they were');
-      });
-    }, (stage) => {
+  for (const name of Object.keys(PROGRAMS)) {
+    T.each<string>('stage', (stage) => {
       launches++;
-      everyDeck(new DeckLaunch(T, PAGE, P), name + ', ' + stage, tally);
+      everyDeck(new DeckLaunch(T), name + ', ' + stage, tally);
     });
   }
   assert.equal(launches, 50);

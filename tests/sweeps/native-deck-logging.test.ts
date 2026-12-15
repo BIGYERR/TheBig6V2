@@ -13,35 +13,26 @@ process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import type { Cfg } from '@ia/core';
 import { tally, workDay } from '../support/native-deck-logging.ts';
 import { both, nextMorning, weekInView } from '../support/native-deck-swap.ts';
 import { launches, sameLaunch } from '../support/native-launch.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('sweeps/native-deck-logging', { rolled: true });
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-const PAGE = T.fromPage ? await import('../support/native-deck-swap-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 test('the ten seeded programs: every training day of the week in view, at each stretch, worked through its deck on both apps', () => {
   assert.equal(Object.keys(PROGRAMS).length, 10);
   const C = tally();
   let stages = 0;
   const before = launches.compared;
-  for (const [name, seeded] of Object.entries(PROGRAMS)) {
-    // The seeded swim goal gets the timed 500 the wizard asks for, as tests/sweeps/stored-state.test.ts gives it.
-    const cfg: Cfg = seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded;
+  for (const name of Object.keys(PROGRAMS)) {
     let n = 0;
-    let P: PagePhone | null = null;
-    T.each<string>('stage', (step) => { PHONE!.life(cfg, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
+    T.each<string>('stage', (stage) => {
       // Both apps launched on the keys as they stand, and the launch's reminder compared (support/native-deck-swap.ts).
       void name; void stage;
-      const B = both(T, PAGE, P);
+      const B = both(T);
       const { week, days } = weekInView(B);
       for (const d of days) workDay(B, week, d, n++, C);
       nextMorning(B);

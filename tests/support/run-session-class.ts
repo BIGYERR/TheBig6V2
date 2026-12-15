@@ -11,7 +11,7 @@
 // from core (coreCopy), and the chip readers are handed the page by the one test file that still reads it.
 import type { Cardio, CardioGoal, CardioGoals, CardioType, Cfg, Day, DayKey, Experience, Injury, Program, Section } from '@ia/core';
 import { coreCopy, loadCore, fixtures } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 const ALL: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const WEEK: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));

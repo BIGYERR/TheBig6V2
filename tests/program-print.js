@@ -2,8 +2,8 @@
 //
 // These lived in tests/harness.js, the VM boot of the old page, until the test ledger's session (Post-v1.1.0,
 // MIGRATION.md section 6, decision 24). They need no page: a program is plain data, whoever built it. So they stand
-// here, and both the page's harness (tests/harness.js) and the engine run from core alone
-// (tests/support/core-engine.ts) read this one copy. When the delete step removes the harness, this file stays.
+// here, and the engine run from core alone (tests/support/core-engine.ts) reads them. The harness went with the old
+// page at the delete step; this file stayed.
 //
 // CommonJS, like tests/semver.js and tests/lattice193.js beside it.
 

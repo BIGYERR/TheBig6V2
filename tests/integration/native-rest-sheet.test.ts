@@ -20,42 +20,32 @@ import { describe, test } from 'vitest';
 import { openRest } from '../../frontends/native/src/rest-sheet/rest-sheet-model.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { type Side, bothNeighboursWalk, cardioWalk, doorWalk, moveWalk, nudgeWalk, restTally } from '../support/native-rest-sheet.ts';
-import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
-const names = Object.keys(PROGRAMS);
-const HALF = PROGRAMS[names[0]!]!;
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('integration/native-rest-sheet');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones and today's calls, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-rest-sheet-page.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
-const S: Side = { T, PAGE };
+T.on('launch', (what: string) => sameLaunch(T, what));
+
+const S: Side = { T };
 
 describe('native rest sheet: The Half Manny', () => {
   const C = restTally();
   const at = (k: string): number => C[k] || 0;
-  // A phone of the page's with one program made the wizard's way at CREATED (null from the record), made by the
-  // first walk of this group to run; and its first whole week, which each walk reads where it starts.
-  let phone: PagePhone | null | undefined;
-  const P = (): PagePhone | null => (phone === undefined ? (phone = PAGE ? PAGE.madePhone(HALF, CREATED) : null) : phone);
-  const week = (): number => { const q = P(); return T.input('the program\'s first whole week', () => PAGE!.firstWholeWeek(q as never, CREATED)); };
+  // The program's first whole week, which each walk reads where it starts.
+  const week = (): number => T.input<number>('the program\'s first whole week');
 
   test('the doors: both views asked on every day of the first two weeks, each refused or opened as today\'s', () => {
     const w = week();
-    doorWalk(S, P(), C, 'half manny, the doors', [w, w + 1]);
+    doorWalk(S, C, 'half manny, the doors', [w, w + 1]);
     assert.ok(at('door refused: That rest day has not come around yet') > 0 && at('taps') >= 28, JSON.stringify(C));
   });
 
   test('Move: two sessions moved onto a rest day, the store, the grid and This Week equal, and kept at the next launch', () => {
-    assert.equal(moveWalk(S, P(), week(), C, 'half manny, move', 2), 2);
+    assert.equal(moveWalk(S, week(), C, 'half manny, move', 2), 2);
     assert.ok(at('move stored') === 2 && at('move kept at the next launch') === 2 && at('toast: Pick a session') === 1 && at('door opened on cardio, asked move') === 1, JSON.stringify(C));
   });
 
   test('Log cardio: every sport\'s face, the efforts, Log, Edit, Clear, a second sport, a double day, nothing left to move', () => {
-    assert.ok(cardioWalk(S, P(), week(), C, 'half manny, cardio'), 'the week has a rest day that takes a move');
+    assert.ok(cardioWalk(S, week(), C, 'half manny, cardio'), 'the week has a rest day that takes a move');
     for (const k of ['cardio: What did you do?', 'cardio: Your <jog> on <day>', 'cardio: Noted', 'cardio: Logged ✓', 'cardio: Tap again to clear', 'Logged ✓ unchanged: closed, nothing written',
       'toast: To remove it, use Clear.', 'toast: <minutes> <jog> logged', 'toast: <distance> <jog> logged', 'toast: <Jog> cleared', 'clear: another jog stays', 'clear: the day\'s entry goes',
       'move: Already logged here', 'move: Nothing left to move', 'door opened on a double day', 'the session sheet drawn again', 'a button rewritten by hand compared',
@@ -65,12 +55,12 @@ describe('native rest sheet: The Half Manny', () => {
   test('the spacing warning names both neighbours when both train the moved session\'s region', () => {
     const w = week();
     let drew = false;
-    for (let k = w; k < w + 4 && !drew; k++) drew = bothNeighboursWalk(S, P(), k, C, 'half manny, both neighbours');
+    for (let k = w; k < w + 4 && !drew; k++) drew = bothNeighboursWalk(S, k, C, 'half manny, both neighbours');
     assert.ok(drew && at('move: the warning names two days') === 1, JSON.stringify(C));
   });
 
   test('the coach\'s mile nudge: no offer after one run, the offer after two, Keep, Update mile time, and the three silences', () => {
-    assert.ok(nudgeWalk(S, P(), week(), C, 'half manny, the nudge') >= 2, 'the program has two easy cards');
+    assert.ok(nudgeWalk(S, week(), C, 'half manny, the nudge') >= 2, 'the program has two easy cards');
     if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'], JSON.stringify(C, null, 1));
     for (const k of ['nudge: an offer to go slower', 'nudge: an offer to go faster', 'nudge: against one pace', 'nudge: against two paces', 'nudge: Keep', 'nudge: Update mile time', 'nudge: the pencil opened on the offer',
       'nudge: no offer, the first easy card', 'nudge: no offer, a record in the way', 'nudge: no offer, off the plan in opposite ways', 'nudge: no offer, the pencil locked']) assert.ok(at(k) > 0, k + ': ' + JSON.stringify(C));
@@ -81,6 +71,6 @@ describe('native rest sheet: with no program', () => {
   test('a door asked with no program in hand says today\'s words and opens nothing', () => {
     const r = openRest(null, {}, 1, 'mon', 'cardio', new Date(2026, 7, 29, 9));
     assert.deepEqual(r, { toast: 'No active program. Tap Set Active or build a new one.' });
-    T.same('the toast with no program', ['toast' in r ? r.toast : null], () => PAGE!.doorWithNoProgram(CREATED));
+    T.same('the toast with no program', ['toast' in r ? r.toast : null]);
   });
 });

@@ -4,7 +4,7 @@
 // Oracles here are written from the authoring contract, never read back from the app: refItemSets and refStrip parse
 // the two authored grammars ('N×reps' and 'N sets — RPE x'), and the lattice is config input typed by hand.
 import { fixtures } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 
 /** A config as these tests write it: Mario's program with the lattice's axes over it. */
 export type CfgRec = Record<string, any>;

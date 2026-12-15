@@ -614,3 +614,19 @@ it (D288): `frontends/native/scripts/`, its setup in `frontends/native/README.md
   TestFlight; the backup he saved that morning loaded ("loaded, all good"); the recorder's list held his past runs
   ("runs are there"). He had kept no copy of the backup on the phone: the file was handed back to him from the
   worktree's `temp/` and loaded from Files. The seven days of phase 5 step 4 run from 2026-12-12.
+
+## D347 at the delete step: today's lane leaves the pipeline (v1.3.0, 2026-12-14)
+
+- **What changed:** today's three TestFlight jobs (`TestFlight (gate)`, `(upload)`, `(processed)`), the Cordova
+  compile proof (`native (iOS simulator)`), the Pages build and the deploy proof (`deploy proof (Pages)`) are gone from
+  `.github/workflows/pipeline.yml`, with the Cordova project and `frontends/app/scripts/testflight.mjs`. The Expo lane's
+  gate no longer waits on the deploy proof. Its script stopped importing the old app's: the App Store Connect token
+  and the processing verdict it read from there are its own (`frontends/native/scripts/testflight.mjs`, `ascToken`,
+  `processingVerdict`), and the release signing it archives with moved to `frontends/native/scripts/signing.mjs`
+  (`tests/unit/native-signing.test.ts`, the 14 tests of the old app's release signing).
+- **What does not change:** the Expo lane's job names (`next TestFlight ...`) and notice title (`TestFlight next`),
+  which the deploy picture's leg reads; the seven secrets; a build goes up once (D288). Renaming them is left for a
+  session of its own, since the leg reads the newest run on `main` by name.
+- **Mario's hands:** the branch protection of `main` names `native (iOS simulator)` among its required checks. That job
+  is gone, so a pull request waits on it until he takes it off the list (GitHub, Settings, Branches).
+- **Released:** v1.3.0 (the delete step).

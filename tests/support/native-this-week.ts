@@ -2,8 +2,8 @@
 // sweep of that name). The walkers' freeze (MIGRATION.md section 6, decision 28): what the page drew at each launch
 // is on the walk's tape (support/walk-tape.ts), and this file draws the Expo app's side alone.
 //
-//   the page   the Angular screen's own model fed by the legacy page's own functions (support/native-this-week-page.ts
-//              pageView), read only under UPDATE_WALKS=page, where every comparison below is made live and recorded.
+//   the page   the Angular screen's own model fed by the legacy page's own functions, while the record was made
+//              (the page went at the delete step; its record stays).
 //   the beta   frontends/native/src/this-week/week-screen.ts over core's store, the phone's keys in it (nativeView).
 //
 // Each draws its own grid: the page the one it held (activeProg), the Expo app the one its own launch hands back from
@@ -13,15 +13,7 @@ import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { type ScreenProgram, drawWeek, liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
 import type { WeekView } from '../../frontends/native/src/this-week/week-view-model.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
-
-/** The page's half, as this walk calls it (support/native-this-week-page.ts; null when the walk runs from its record). */
-export interface ThisWeekPage {
-  pageGrid(P: any): ScreenProgram;
-  pageShown(P: any): number;
-  bootWeek(P: any): boolean;
-  pageView(P: any, shown: number, picked: number | null, gps: boolean): unknown;
-}
+import type { Tape } from './walk-tape.ts';
 
 /** The Expo app's screen for a title and a column, over the grid given (its own launch's). */
 export function nativeView(store: StateStore, grid: ScreenProgram, now: Date, shown: number | null, picked: number | null, gps: boolean): WeekView {
@@ -50,35 +42,29 @@ export function gridOf(store: StateStore, now: Date, told: { overlay: number; fr
   return JSON.parse(JSON.stringify(grid)) as ScreenProgram;
 }
 
-/** One launch of a test phone, as the walk holds it on both sides: the page's phone (null from the record) and what the Expo side starts from. */
+/** One launch of a test phone, as the walk holds it: what the Expo side starts from, from the record. */
 export class Launch {
   readonly T: Tape;
-  readonly PAGE: ThisWeekPage | null;
-  readonly P: PagePhone | null;
   /** The phone's keys, and the launch's clock as the page read it (pinClock). */
   readonly keys: Record<string, string>;
   readonly now: Date;
-  constructor(T: Tape, PAGE: ThisWeekPage | null, P: PagePhone | null) {
+  constructor(T: Tape) {
     this.T = T;
-    this.PAGE = PAGE;
-    this.P = P;
-    this.keys = T.inputStore('the phone\'s keys', () => P!.dump());
-    this.now = new Date(T.input('the instant', () => P!.ev('Date.now()') as number));
+    this.keys = T.inputStore('the phone\'s keys');
+    this.now = new Date(T.input<number>('the instant'));
   }
   /** The phone's keys in a store of core's. */
   store(into?: StateStore): StateStore { return storeOf(this.keys, into); }
   /** The grid the page held, compared to the Expo app's own. */
-  sameGrid(label: string, grid: ScreenProgram): void { this.T.same(label, grid, () => this.PAGE!.pageGrid(this.P)); }
+  sameGrid(label: string, grid: ScreenProgram): void { this.T.same(label, grid); }
   /** The title the Angular screen showed at this launch. */
-  sameShown(label: string, shown: number | null): void { this.T.same(label, shown, () => this.PAGE!.pageShown(this.P)); }
-  /** A drawn screen, compared to the page's for a title and column; null for the title the Angular screen showed at launch. */
-  sameView(label: string, native: unknown, shown: number | null, picked: number | null, gps: boolean): void {
-    this.T.same(label, native, () => this.PAGE!.pageView(this.P, shown === null ? this.PAGE!.pageShown(this.P) : shown, picked, gps));
-  }
+  sameShown(label: string, shown: number | null): void { this.T.same(label, shown); }
+  /** A drawn screen, compared to the page's. */
+  sameView(label: string, native: unknown): void { this.T.same(label, native); }
   /** Whether the legacy currentWeek is still the week holding today, as a launch leaves it. */
-  bootWeek(): boolean { return this.T.input('the page still sits on the week it launched on', () => this.PAGE!.bootWeek(this.P)); }
+  bootWeek(): boolean { return this.T.input<boolean>('the page still sits on the week it launched on'); }
   /** A store after the walk's reads, against the phone's keys: nothing was written. */
-  sameKeys(label: string, s: StateStore): void { this.T.sameStore(label, keysOf(s), () => this.P!.dump()); }
+  sameKeys(label: string, s: StateStore): void { this.T.sameStore(label, keysOf(s)); }
 }
 
 /**
@@ -88,14 +74,14 @@ export class Launch {
 export function everyDraw(L: Launch, what: string, tally: Seen = seen()): Seen {
   const store = L.store();
   const grid = gridOf(store, L.now);
-  const total = L.T.input('the program\'s weeks', () => L.PAGE!.pageGrid(L.P).totalWeeks || 6);
+  const total = L.T.input<number>('the program\'s weeks');
   for (const gps of [true, false]) {
     for (let shown = 1; shown <= total + 1; shown++) {
       for (const picked of [null, 0, 1, 2, 3, 4, 5, 6]) {
         // The run card's words turn on gps alone: every pick with it, the launch's own pick without.
         if (!gps && picked !== null) continue;
         const native = nativeView(store, grid, L.now, shown, picked, gps);
-        L.sameView(what + 'title ' + shown + ', column ' + picked + (gps ? ', gps' : ''), native, shown, picked, gps);
+        L.sameView(what + 'title ' + shown + ', column ' + picked + (gps ? ', gps' : ''), native);
         // What the draw held, read from the Expo app's, which the line above holds equal to the page's.
         tally.draws++;
         const d = native.days;

@@ -20,19 +20,13 @@ import {
   type Side, TwoWizards, type WizardTally, addOnThenRaceWalk, day, draftOf, fillOf, goalToGenerate, goalsWalk, hybridWalk, raceWalk, reachWalk, refusedWalk, sameDayReaders, seedWalk, seededGoalsWalk, strengthWalk, testWeekWalk,
   wholeWalk, wizardTally,
 } from '../support/native-wizard.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
+import { walkTape } from '../support/walk-tape.ts';
 
 const NOW = '2026-08-29T09:00:00';   // a Saturday
 const TODAY = NOW.slice(0, 10);
 
 const T = walkTape('sweeps/native-wizard', { rolled: true });
-// The page's half: its test phones and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-wizard-page.ts') : null;
-const S: Side = { T, PAGE };
-/** A phone of the page's with nothing on it, launched at `at`; null from the record. */
-const fresh = (at = NOW): PagePhone | null => (PAGE ? PAGE.freshPhone(at) : null);
-/** A phone of the page's a day after a program's three weeks of history; null from the record. */
-const walked = (cfg: unknown): PagePhone | null => (PAGE ? PAGE.dayLater(PAGE.walkedPhone(cfg, NOW)) : null);
+const S: Side = { T };
 /** The swim 500 config carries no timed 500, which the wizard has required since it asked for one (MIGRATION.md): the sweep gives it one. */
 const walkable = (seeded: any): any => (seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded);
 const NAMES = Object.keys(PROGRAMS);
@@ -53,12 +47,12 @@ const floor = (k: string, n: number): void => assert.ok((C[k] || 0) >= n, k + ':
 
 describe('the Expo app\'s wizard on the ten seeded programs', () => {
   test.each(NAMES.map((n, i) => [n, i] as const))('%s: every step, and the program generated on an empty phone equal to today\'s, grid and all', (name, i) => {
-    const g = wholeWalk(S, fresh(), CFGS[i], C, name, i % 2 === 0);
+    const g = wholeWalk(S, CFGS[i], C, name, i % 2 === 0);
     assert.equal(g.refused, null);
     assert.ok((g.prog.totalWeeks || 0) >= 6);
   });
   test.each(NAMES.map((n, i) => [n, i] as const))('%s: generated as a second program beside three weeks of history, a day later', (name, i) => {
-    const g = wholeWalk(S, walked(CFGS[i]), { ...CFGS[i], name: 'Second' }, C, name + ', a second program', false);
+    const g = wholeWalk(S, { ...CFGS[i], name: 'Second' }, C, name + ', a second program', false);
     // The Expo app's keys as the wizard found them and as Generate left them (each held equal to the page's on the way).
     const before = g.opened, after = g.left;
     const changed = Object.keys({ ...before, ...after }).filter((k) => before[k] !== after[k]).sort();
@@ -71,23 +65,22 @@ describe('the Expo app\'s wizard on the ten seeded programs', () => {
 
 describe('the Expo app\'s wizard by taps alone', () => {
   test('every walk on an empty phone', () => {
-    strengthWalk(S, fresh(), C, 'an empty phone');
-    raceWalk(S, fresh(), C, 'an empty phone');
-    hybridWalk(S, fresh(), C, 'an empty phone');
-    addOnThenRaceWalk(S, fresh(), C, 'an empty phone');
+    strengthWalk(S, C, 'an empty phone');
+    raceWalk(S, C, 'an empty phone');
+    hybridWalk(S, C, 'an empty phone');
+    addOnThenRaceWalk(S, C, 'an empty phone');
   });
   test('every walk beside a program with three weeks of history', () => {
-    const P = PAGE ? PAGE.walkedPhone(CFGS[0], NOW) : null;
-    for (const w of [strengthWalk, raceWalk, hybridWalk]) w(S, PAGE ? PAGE.dayLater(P!) : null, C, 'a walked phone');
+    for (const w of [strengthWalk, raceWalk, hybridWalk]) w(S, C, 'a walked phone');
   });
   test('the walks on each day of a week: the start resolves from a Monday through a Sunday', () => {
-    for (let n = 2; n < 9; n++) { strengthWalk(S, fresh(day(TODAY, n) + 'T07:30:00'), C, 'the day ' + day(TODAY, n)); raceWalk(S, fresh(day(TODAY, n) + 'T21:15:00'), C, 'the day ' + day(TODAY, n)); }
+    for (let n = 2; n < 9; n++) { strengthWalk(S, C, 'the day ' + day(TODAY, n)); raceWalk(S, C, 'the day ' + day(TODAY, n)); }
   });
 });
 
 describe('the Expo app\'s wizard on drafts set whole', () => {
   test('the rest days: every set of them under each goal and each focus, and a tap on every training day', () => {
-    const two = new TwoWizards(S, fresh(), C, 'the rest days');
+    const two = new TwoWizards(S, C, 'the rest days');
     two.open();
     const sets: object[] = [{ primaryPath: 'body', cardioTypes: [], cardioGoals: {} }, { primaryPath: 'body', cardioTypes: ['run', 'swim'], cardioGoals: {} }];
     for (const path of ['event', 'both']) {
@@ -108,7 +101,7 @@ describe('the Expo app\'s wizard on drafts set whole', () => {
     }
   });
   test('the name step: the start date over two weeks under each set of rest days and each kind of goal, and its repaint', () => {
-    const two = new TwoWizards(S, fresh(), C, 'the name step');
+    const two = new TwoWizards(S, C, 'the name step');
     two.open();
     const RESTS = [[], ['sun'], ['sat', 'sun'], ['fri', 'sat', 'sun'], ['mon', 'wed'], ['thu', 'fri', 'sat', 'sun']];
     const pace = goal('run_pace_goal', { targetDist: '1.5', targetMins: '14', targetSecs: '0', paceUnit: 'mi', mileBestMins: '8', mileBestSecs: '0' });
@@ -132,7 +125,7 @@ describe('the Expo app\'s wizard on drafts set whole', () => {
     two.whole(draftOf(two, { name: 'X', primaryPath: 'both', cardioTypes: ['run', 'bike', 'swim'], cardioGoals: { run: goal('run_base'), bike: goal('bike_base'), swim: goal('swim_base') } }), 'name');
   });
   test('the small steps at each of their answers, and the cardio goals with every set of sports open', () => {
-    const two = new TwoWizards(S, fresh(), C, 'the small steps');
+    const two = new TwoWizards(S, C, 'the small steps');
     two.open();
     for (const path of ['event', 'body', 'both']) {
       two.whole(draftOf(two, { primaryPath: path }), 'primary');
@@ -147,33 +140,33 @@ describe('the Expo app\'s wizard on drafts set whole', () => {
   });
   test('race plans generated: opened weeks in (the first title), under their floor, and the hybrid path\'s 5K, whose race is today', () => {
     const five = (path: string, race: string | undefined): object => ({ primaryPath: path, name: 'R', liftingFocus: path === 'event' ? 'support_strength' : 'balanced', cardioTypes: ['run'], cardioGoals: { run: goal('run_5k', { mileBestMins: '8', mileBestSecs: '0' }) }, ...(race ? { raceDate: race } : {}) });
-    const behind = wholeWalk(S, fresh(), five('event', day(TODAY, 21)), C, 'a 5K three weeks out');
+    const behind = wholeWalk(S, five('event', day(TODAY, 21)), C, 'a 5K three weeks out');
     assert.deepEqual([(behind.prog as unknown as { startDate: string }).startDate, (behind.prog as unknown as { blockOpen: string }).blockOpen], ['2026-07-27', TODAY]);
     // The hybrid path's own taps leave the race date today's (the measure's finding): set whole here, held equal to today's.
-    const hybrid = wholeWalk(S, fresh(), five('both', TODAY), C, 'the hybrid path\'s 5K');
+    const hybrid = wholeWalk(S, five('both', TODAY), C, 'the hybrid path\'s 5K');
     assert.equal((hybrid.prog as unknown as { startDate: string }).startDate, '2026-07-06', 'seven Mondays before this week\'s, as today\'s builds it');
-    wholeWalk(S, fresh(), { primaryPath: 'event', name: 'T', liftingFocus: 'support_strength', cardioTypes: ['run'], eventTargeted: true, raceDate: day(TODAY, 30),
+    wholeWalk(S, { primaryPath: 'event', name: 'T', liftingFocus: 'support_strength', cardioTypes: ['run'], eventTargeted: true, raceDate: day(TODAY, 30),
       cardioGoals: { run: goal('run_pace_goal', { targetDist: '1.5', targetMins: '12', targetSecs: '0', paceUnit: 'mi', mileBestMins: '8', mileBestSecs: '15' }) } }, C, 'a dated test goal');
     // The same test goal from a start with nothing left to train that week (the start moves to Monday, and the pin with it),
     // and with the test tomorrow in that week (the week holds the test: the start stays, and week 1 is the test week).
     const pace = { run: goal('run_pace_goal', { targetDist: '1.5', targetMins: '12', targetSecs: '0', paceUnit: 'mi', mileBestMins: '8', mileBestSecs: '15' }) };
-    const moved = wholeWalk(S, fresh(), { primaryPath: 'event', name: 'T', liftingFocus: 'support_strength', cardioTypes: ['run'], eventTargeted: true, raceDate: day(TODAY, 30), restDays: ['sat', 'sun'], cardioGoals: pace }, C, 'a dated test goal, the start moved');
+    const moved = wholeWalk(S, { primaryPath: 'event', name: 'T', liftingFocus: 'support_strength', cardioTypes: ['run'], eventTargeted: true, raceDate: day(TODAY, 30), restDays: ['sat', 'sun'], cardioGoals: pace }, C, 'a dated test goal, the start moved');
     assert.equal((moved.prog as unknown as { startDate: string }).startDate, '2026-08-31');
-    const held = wholeWalk(S, fresh(), { primaryPath: 'event', name: 'T', liftingFocus: 'support_strength', cardioTypes: ['run'], eventTargeted: true, raceDate: day(TODAY, 1), restDays: ['sat', 'sun'], cardioGoals: pace }, C, 'a dated test goal, the week holds the test');
+    const held = wholeWalk(S, { primaryPath: 'event', name: 'T', liftingFocus: 'support_strength', cardioTypes: ['run'], eventTargeted: true, raceDate: day(TODAY, 1), restDays: ['sat', 'sun'], cardioGoals: pace }, C, 'a dated test goal, the week holds the test');
     assert.deepEqual([(held.prog as unknown as { startDate: string }).startDate, held.prog.totalWeeks], [TODAY, 1]);
   });
   test('each refusal: the mile\'s four and the swim\'s four', () => {
     const run = (id: string, mile: object): object => ({ primaryPath: 'event', eventTargeted: false, raceDate: '', name: 'X', cardioTypes: ['run'], cardioGoals: { run: goal(id, mile) } });
     const swim = (id: string, t: object): object => ({ primaryPath: 'event', eventTargeted: false, raceDate: '', name: 'X', cardioTypes: ['swim'], cardioGoals: { swim: goal(id, t) } });
     const said = [
-      refusedWalk(S, fresh(), run('run_base', { mileBestMins: '2', mileBestSecs: '30' }), C, 'under three'),
-      refusedWalk(S, fresh(), run('run_5k', { mileBestMins: '26', mileBestSecs: '0' }), C, 'over twenty five'),
-      refusedWalk(S, fresh(), run('run_10k', { mileBestMins: '8', mileBestSecs: '75' }), C, 'not a time'),
-      refusedWalk(S, fresh(), run('run_pace_goal', { targetDist: '1.5', targetMins: '9', targetSecs: '0' }), C, 'a pace goal with no mile'),
-      refusedWalk(S, fresh(), swim('swim_500_time', {}), C, 'no 500'),
-      refusedWalk(S, fresh(), swim('swim_100_time', { base500Mins: '10', base500Secs: '30' }), C, 'no 100'),
-      refusedWalk(S, fresh(), swim('swim_100_time', { baseMins: '2', baseSecs: '30', base500Mins: '9', base500Secs: '0' }), C, 'the 500 faster'),
-      refusedWalk(S, fresh(), swim('swim_500_time', { baseMins: '1', baseSecs: '75' }), C, 'not a time'),
+      refusedWalk(S, run('run_base', { mileBestMins: '2', mileBestSecs: '30' }), C, 'under three'),
+      refusedWalk(S, run('run_5k', { mileBestMins: '26', mileBestSecs: '0' }), C, 'over twenty five'),
+      refusedWalk(S, run('run_10k', { mileBestMins: '8', mileBestSecs: '75' }), C, 'not a time'),
+      refusedWalk(S, run('run_pace_goal', { targetDist: '1.5', targetMins: '9', targetSecs: '0' }), C, 'a pace goal with no mile'),
+      refusedWalk(S, swim('swim_500_time', {}), C, 'no 500'),
+      refusedWalk(S, swim('swim_100_time', { base500Mins: '10', base500Secs: '30' }), C, 'no 100'),
+      refusedWalk(S, swim('swim_100_time', { baseMins: '2', baseSecs: '30', base500Mins: '9', base500Secs: '0' }), C, 'the 500 faster'),
+      refusedWalk(S, swim('swim_500_time', { baseMins: '1', baseSecs: '75' }), C, 'not a time'),
     ];
     assert.equal(new Set(said).size, 8, 'eight refusals, each its own words: ' + JSON.stringify(said));
   });
@@ -182,30 +175,29 @@ describe('the Expo app\'s wizard on drafts set whole', () => {
 describe('the Expo app\'s cardio goals by taps, wide', () => {
   const VALUES = ['', '0', '4', '5', '25', '60', '1.5', '007', '-1', '1e2'];
   const DAYS_OUT = [-3, 0, 1, 3, 6, 7, 8, 10, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 112, 119, 126, 140, 210];
-  const runs = (): PagePhone | null => (PAGE ? PAGE.runsPhone(CFGS[0], NOW, '2026-09-23T09:00:00') : null);
 
   test('every goal of the race path at each level: every field typed into with ten values, twenty four race days, Reset, the buttons', () => {
-    goalsWalk(S, fresh(), C, 'an empty phone', 'event', VALUES, DAYS_OUT);
-    goalsWalk(S, fresh(), C, 'an empty phone', 'event', ['', '9', '59'], [0, 7, 14, 56, 126], 'beginner');
-    goalsWalk(S, fresh(), C, 'an empty phone', 'event', ['', '9', '59'], [0, 7, 14, 56, 126], 'advanced');
+    goalsWalk(S, C, 'an empty phone', 'event', VALUES, DAYS_OUT);
+    goalsWalk(S, C, 'an empty phone', 'event', ['', '9', '59'], [0, 7, 14, 56, 126], 'beginner');
+    goalsWalk(S, C, 'an empty phone', 'event', ['', '9', '59'], [0, 7, 14, 56, 126], 'advanced');
   });
   test('every goal of the hybrid path at each level', () => {
-    for (const exp of ['beginner', 'intermediate', 'advanced']) goalsWalk(S, fresh(), C, 'an empty phone', 'both', VALUES, [], exp);
+    for (const exp of ['beginner', 'intermediate', 'advanced']) goalsWalk(S, C, 'an empty phone', 'both', VALUES, [], exp);
   });
   test('every goal on other days of the week, and beside a program with three weeks of history', () => {
-    for (const n of [2, 4, 6]) goalsWalk(S, fresh(day(TODAY, n) + 'T07:30:00'), C, 'the day ' + day(TODAY, n), 'event', ['', '9'], [0, 5, 8, 30, 120]);
-    const two = goalsWalk(S, walked(CFGS[0]), C, 'a walked phone', 'event', ['', '9'], [0, 8, 56]);
+    for (const n of [2, 4, 6]) goalsWalk(S, C, 'the day ' + day(TODAY, n), 'event', ['', '9'], [0, 5, 8, 30, 120]);
+    const two = goalsWalk(S, C, 'a walked phone', 'event', ['', '9'], [0, 8, 56]);
     assert.equal(JSON.stringify(two.keys()), JSON.stringify(two.opened), 'the cardio goals store nothing, whatever is tapped or typed');
   });
   test('the pace goal\'s reach on both paths at each level and age', () => {
-    for (const path of ['event', 'both'] as const) for (const exp of ['beginner', 'intermediate', 'advanced']) for (const age of ['18-35', '36-54', '55+']) reachWalk(S, fresh(), C, 'an empty phone', path, exp, age);
+    for (const path of ['event', 'both'] as const) for (const exp of ['beginner', 'intermediate', 'advanced']) for (const age of ['18-35', '36-54', '55+']) reachWalk(S, C, 'an empty phone', path, exp, age);
   });
   test('a dated test: the days rested, the start moved, a target far and one in reach', () => {
-    for (const rest of [[], ['sat'], ['sat', 'sun'], ['sat', 'sun', 'mon']]) for (const start of [null, 3, 9]) for (const mins of ['9', '13']) testWeekWalk(S, fresh(), C, 'an empty phone', rest, start, mins);
+    for (const rest of [[], ['sat'], ['sat', 'sun'], ['sat', 'sun', 'mon']]) for (const start of [null, 3, 9]) for (const mins of ['9', '13']) testWeekWalk(S, C, 'an empty phone', rest, start, mins);
   });
   test('the seed offer on both paths, on a phone with logged recovery paces', () => {
     for (const path of ['event', 'both'] as const) {
-      const g = seedWalk(S, runs(), C, 'a phone with three weeks of runs', path);
+      const g = seedWalk(S, C, 'a phone with three weeks of runs', path);
       const before = g.opened, after = g.left;
       assert.deepEqual(Object.keys({ ...before, ...after }).filter((k) => before[k] !== after[k]).sort(), ['ia_active', 'ia_programs'], 'the two programs generated change the list and the active program alone');
       const made = (JSON.parse(after['ia_programs']!) as { cfg: Record<string, unknown> }[]).slice(-2).map((x) => x.cfg);
@@ -215,20 +207,20 @@ describe('the Expo app\'s cardio goals by taps, wide', () => {
   test('each goal by taps to Generate: the race path with a race day from today to seventeen weeks out and with none, the hybrid path, and time goals left blank', () => {
     const goals = (path: string): [string, string][] => Object.entries(GOALS).flatMap(([sport, ids]) => ids.filter(([id]) => path === 'event' || !HYB.has(id)).map(([id]) => [sport, id] as [string, string]));
     let n = 0;
-    for (const [sport, id] of goals('event')) for (const race of [0, 10, 28, 56, 119, null]) goalToGenerate(S, fresh(), C, 'an empty phone', 'event', sport, id, fillOf(sport, id), race, n++ % 7 === 0);
-    for (const [sport, id] of goals('both')) goalToGenerate(S, fresh(), C, 'an empty phone', 'both', sport, id, fillOf(sport, id), null);
+    for (const [sport, id] of goals('event')) for (const race of [0, 10, 28, 56, 119, null]) goalToGenerate(S, C, 'an empty phone', 'event', sport, id, fillOf(sport, id), race, n++ % 7 === 0);
+    for (const [sport, id] of goals('both')) goalToGenerate(S, C, 'an empty phone', 'both', sport, id, fillOf(sport, id), null);
     for (const [sport, id] of [['run', 'run_pace_goal'], ['swim', 'swim_500_time'], ['swim', 'swim_100_time']] as [string, string][]) {
-      assert.ok(goalToGenerate(S, fresh(), C, 'an empty phone', 'event', sport, id, [], 56).refused, id + ' with its times blank is refused');
-      assert.ok(goalToGenerate(S, fresh(), C, 'an empty phone', 'both', sport, id, [], null).refused);
+      assert.ok(goalToGenerate(S, C, 'an empty phone', 'event', sport, id, [], 56).refused, id + ' with its times blank is refused');
+      assert.ok(goalToGenerate(S, C, 'an empty phone', 'both', sport, id, [], null).refused);
     }
   });
   test.each(NAMES.map((n, i) => [n, i] as const))('%s: its goals made by taps build the program its config set whole builds, on an empty phone and as a second program', (name, i) => {
-    const taps = seededGoalsWalk(S, fresh(), CFGS[i], C, name);
-    const whole = wholeWalk(S, fresh(), CFGS[i], wizardTally(), name);
+    const taps = seededGoalsWalk(S, CFGS[i], C, name);
+    const whole = wholeWalk(S, CFGS[i], wizardTally(), name);
     assert.equal(taps.refused, null);
     assert.equal(JSON.stringify(taps.prog.weeks), JSON.stringify(whole.prog.weeks), name + ': the grid from the goals made by taps is the grid from the seeded config');
     assert.deepEqual([taps.prog.totalWeeks, taps.prog.startDate], [whole.prog.totalWeeks, whole.prog.startDate]);
-    const second = seededGoalsWalk(S, walked(CFGS[i]), { ...CFGS[i], name: 'Second' }, C, name + ', a second program');
+    const second = seededGoalsWalk(S, { ...CFGS[i], name: 'Second' }, C, name + ', a second program');
     const before = second.opened, after = second.left;
     assert.deepEqual(Object.keys({ ...before, ...after }).filter((k) => before[k] !== after[k]).sort(), ['ia_active', 'ia_programs']);
   });

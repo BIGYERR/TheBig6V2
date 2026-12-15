@@ -2,7 +2,7 @@
 // app's own way (its wizard's writer, frontends/native/src/wizard/wizard-writes.ts finishGenerate, over core's
 // store), so it stands once the old page is gone. Nothing of the old page is read.
 //
-// The program is The Half Manny's choices (tests/harness.js fixtures, typed here so the seed reads no page), built
+// The program is The Half Manny's choices (tests/program-print.js fixtures, typed here so the seed reads no page), built
 // "just building fitness" so no race date in the past pins it, made on the Monday on or before a week back (madeAt).
 // Launched today, the strip holds the program's second or third week, whatever day the flow runs on: its Sunday and
 // Wednesday are rest days, its Tuesday holds a timed recovery run, its Thursday a lift day that opens the deck.
@@ -27,7 +27,7 @@ function atInstant<T>(ms: number, fn: () => T): T {
   try { return fn(); } finally { (globalThis as { Date: DateConstructor }).Date = Real; }
 }
 
-/** The Half Manny's choices, as tests/harness.js fixtures.HALF_MANNY holds them, with no race date. */
+/** The Half Manny's choices, as tests/program-print.js fixtures.HALF_MANNY holds them, with no race date. */
 export const SEED_DRAFT = {
   name: 'THE HALF MANNY', primaryPath: 'event', cardioTypes: ['run'],
   cardioGoals: { run: { id: 'run_half', label: 'Half Marathon', mileBestMins: '10', mileBestSecs: '30', baselineDist: '5', baseline: '5mi' } },

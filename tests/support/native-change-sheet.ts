@@ -13,9 +13,9 @@
 // the chips as strings. The Expo app's views are printed here as those strings (changeMarkup, chipMarkup, typed by
 // hand from _renderTravelTab, _renderInjuryTab and renderOverlayChip) and compared with the page's own, byte for byte.
 //
-// The page's half is support/native-change-sheet-page.ts, driven only under UPDATE_WALKS=page, where every
-// comparison below is made live and recorded. A walk starts from a phone of the page's just launched: what the Expo
-// side starts from (the phone's keys as that launch left them, and its instant) is on the tape whole. The page's
+// The page's half was driven while the record was made, every comparison below made live (the page went at the
+// delete step; its record stays). A walk started from a phone of the page's just launched: what the Expo side starts
+// from (the phone's keys as that launch left them, and its instant) is on the tape whole. The page's
 // clock is pinned for a launch, so two changes stored in one launch share an id (ov_ and the instant); a walk that
 // stores two launches again between them, as a phone's clock moves between two taps.
 import assert from 'node:assert/strict';
@@ -31,58 +31,15 @@ import { currentWeek } from '../../frontends/native/src/this-week/week-readers.t
 import { liveProgram, midnight } from '../../frontends/native/src/this-week/week-screen.ts';
 import type { WeekView } from '../../frontends/native/src/this-week/week-view-model.ts';
 import { iso } from './native-deck-swap.ts';
-import { type Pop, type PopUpsPage, type Raised, held, sameView, seedBoth } from './native-pop-ups.ts';
+import { type Pop, held, sameView, seedBoth } from './native-pop-ups.ts';
 import { nativeView } from './native-this-week.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import type { Tape } from './walk-tape.ts';
 
 const J = JSON.stringify;
 const plain = <T>(x: T): T => JSON.parse(J(x)) as T;
-
-/** Two long texts held equal: a difference is named by where it starts, never handed whole to the assertion. */
-function sameText(mine: string, theirs: string, what: string): void {
-  if (mine === theirs) return;
-  let i = 0;
-  while (i < mine.length && i < theirs.length && mine[i] === theirs[i]) i++;
-  assert.fail(what + ' (they part at ' + i + ' of ' + mine.length + ' and ' + theirs.length + ': here "' + mine.slice(Math.max(0, i - 50), i + 70) + '", today\'s "' + theirs.slice(Math.max(0, i - 50), i + 70) + '")');
-}
-/** What one tap did on the page: its toasts, the pop-ups it raised, and whether it drew the sheet (true), closed it (false) or neither (null). */
-export interface PageTap { toasts: string[]; raised: Raised[]; open: boolean | null }
-/** The change sheet's walk on the page of a test phone just launched (support/native-change-sheet-page.ts PageChanges). */
-export interface PageChange {
-  /** The program the page holds, as its JSON text, and the week it has in hand. */
-  program(): string;
-  currentWeek(): number;
-  /** Everything that stands after a tap: see TwoChanges.same, which builds the Expo app's side. */
-  shown(open: boolean, what: string): { draft: unknown; sheet: string | null; chips: { cls: string; html: string }[]; program: string };
-  hurt(): PageTap;
-  travel(): PageTap;
-  set(k: string, v: string): PageTap;
-  apply(which: 'travel' | 'injury'): PageTap;
-  close(): PageTap;
-  remove(id: string): PageTap;
-  imBack(id: string): PageTap;
-  answer(id: string, ans: string): PageTap;
-  snooze(id: string): PageTap;
-  date(which: 'race' | 'start', value: string): PageTap;
-  copy(what: string): Promise<{ clip: string[]; toasts: string[] }>;
-  /** This Week with the title holding today and one column picked. */
-  weekView(col: number | null): unknown;
-}
-/** The page's half, as these walks call it (support/native-change-sheet-page.ts; null when the walk runs from its record). */
-export interface ChangeSheetPage extends PopUpsPage {
-  pageChanges(P: any): PageChange;
-  /** A phone holding another's keys, launched `days` and `minutes` after it. */
-  phoneAfter(P: any, days: number, minutes?: number): any;
-  /** A maker of phones on another's keys with the changes no tap stores laid in its stored program. */
-  strangePhones(P: any): () => any;
-  /** A phone on another's keys with the active program's start date taken out. */
-  noStartPhone(P: any): any;
-}
-/** A walk's two sides: its tape and the page's half (null from the record). */
-export interface Side { T: Tape; PAGE: ChangeSheetPage | null }
-/** A phone of the page's holding another's keys, launched `days` and `minutes` after it; null from the record. */
-export const after = (S: Side, P: PagePhone | null, days: number, minutes = 0): PagePhone | null => (S.PAGE ? S.PAGE.phoneAfter(P, days, minutes) : null);
+/** A walk's tape. */
+export interface Side { T: Tape }
 
 /** What the walks compared so far, by kind: each is a thing the screens can draw, a toast, a pop-up or a write. */
 export type ChangeTally = Record<string, number>;
@@ -136,8 +93,6 @@ const SPANS: [RegExp, string][] = [
 
 /** Both apps on Hurt?, Traveling?, the chips, the two dates and the copy button, over one stored state. */
 export class TwoChanges {
-  /** The page's phone (null from the record), which the next phone of a walk is launched from. */
-  readonly P: PagePhone | null;
   readonly store: StateStore;
   readonly T: ChangeTally;
   readonly what: string;
@@ -161,30 +116,26 @@ export class TwoChanges {
   reset = false;
   private readonly X: Pop;
   private readonly tape: Tape;
-  /** The walk on the page: null from the record. */
-  private readonly PC: PageChange | null;
   private readonly draw: () => number;
   private readonly failures: string[] = [];
   private readonly report = { overlay: () => { this.failures.push('overlay'); }, freeze: () => { this.failures.push('freeze'); }, rebuild: () => { this.failures.push('rebuild'); } };
 
-  /** `P` is a phone of the page's just launched (null from the record); the Expo app's store takes its keys, and makes its own launch on them. */
-  constructor(S: Side, P: PagePhone | null, T: ChangeTally, what: string) {
-    this.P = P; this.T = T; this.what = what;
+  /** The Expo app's store takes the keys a phone of the page's launch left (the record's), and makes its own launch on them. */
+  constructor(S: Side, T: ChangeTally, what: string) {
+    this.T = T; this.what = what;
     this.tape = S.T;
-    this.X = { T: S.T, PAGE: S.PAGE, P };
-    // The page's side first: its launch's queued timers run, as before the keys are read.
-    this.PC = S.PAGE ? S.PAGE.pageChanges(P) : null;
+    this.X = { T: S.T };
     this.store = sqliteTestStore();
-    for (const [k, v] of Object.entries(this.tape.inputStore('the keys the phone\'s launch left', () => P!.dump()))) this.store.set(k, v);
-    this.now = this.tape.input('the instant', () => P!.ev('Date.now()') as number);
+    for (const [k, v] of Object.entries(this.tape.inputStore('the keys the phone\'s launch left'))) this.store.set(k, v);
+    this.now = this.tape.input<number>('the instant');
     const prog = liveProgram(this.store, this.now, this.report);
     assert.ok(prog, what + ': the store holds an active program');
     this.prog = prog as unknown as OverlayProgram;
-    this.tape.sameStore(what + ': the Expo app\'s launch leaves the keys today\'s launch left', held(this.store), () => P!.dump());
+    this.tape.sameStore(what + ': the Expo app\'s launch leaves the keys today\'s launch left', held(this.store));
     this.draw = seedBoth(this.X, 11);
     // The week the screen holds at a launch is the week holding today, on both.
     this.own = currentWeek(this.prog as never, midnight(new Date(this.now)));
-    this.tape.same(what + ': the week the screen holds at the launch', this.own, () => this.PC!.currentWeek());
+    this.tape.same(what + ': the week the screen holds at the launch', this.own);
     this.same(what + ', the launch');
   }
 
@@ -197,21 +148,15 @@ export class TwoChanges {
    * and whether the sheet is open (where it is a tap), the draft, every byte of the sheet while it is open, every
    * byte of the chips, and the program in hand whole, as its JSON text.
    */
-  private same(what: string, tap?: { toasts: string[]; open: boolean }, pageTap?: () => { toasts: string[]; open: boolean }): void {
+  private same(what: string, tap?: { toasts: string[]; open: boolean }): void {
     this.view = this.open ? sheetView(this.draft, this.prog, new Date(this.now)) : null;
     const sheet = this.view ? changeMarkup(this.view) : null;
     this.chips = overlayChips(this.prog, this.now);
     const chips = this.chips.map(chipMarkup);
     const program = J(this.prog);
     const mine = held(this.store);
-    this.tape.sameStore(what + ': the store is not today\'s, key for key', mine, () => this.P!.dump());
-    this.tape.same(what + ': ' + (tap ? 'the toast, whether the sheet is open, ' : '') + 'the draft, the sheet, the chips and the program in hand', { ...(tap || {}), draft: plain(this.draft), sheet, chips, program }, () => {
-      const page = this.PC!.shown(this.open, what);
-      // Under the page a long text that differs is named by where it parts, before the comparison hands both whole.
-      if (sheet !== null && page.sheet !== null) sameText(sheet, page.sheet, what + ': the sheet is not today\'s, byte for byte');
-      sameText(program, page.program, what + ': the program in hand is not today\'s, whole');
-      return { ...(pageTap ? pageTap() : {}), ...page };
-    });
+    this.tape.sameStore(what + ': the store is not today\'s, key for key', mine);
+    this.tape.same(what + ': ' + (tap ? 'the toast, whether the sheet is open, ' : '') + 'the draft, the sheet, the chips and the program in hand', { ...(tap || {}), draft: plain(this.draft), sheet, chips, program });
     // Counted once held equal: what the sheet and the chips drew, and the store's keys.
     if (this.view && sheet !== null) { this.n('sheet markup bytes compared', sheet.length); this.countSheet(this.view); }
     this.n('chip draws compared'); this.n('chip markup bytes compared', chips.reduce((a, c) => a + c.html.length, 0));
@@ -220,15 +165,14 @@ export class TwoChanges {
   }
 
   /**
-   * One tap on both, then everything equal. `page` is today's call. `native` makes the same tap and hands back what
+   * One tap on the Expo app, then everything equal to what the page's did. `native` makes the tap and hands back what
    * it left, or null when it does nothing; `opens` says what the tap does to the Expo app's sheet when it is not the
    * tap's own `closed`.
    */
-  private tap(name: string, page: (d: PageChange) => PageTap, native: () => OverlayTap | null, opens?: boolean): OverlayTap | null {
+  private tap(name: string, native: () => OverlayTap | null, opens?: boolean): OverlayTap | null {
     const what = this.what + ', ' + name;
-    const wasOpen = this.open, f0 = this.failures.length;
+    const f0 = this.failures.length;
     const pre = held(this.store);
-    const pg = this.PC ? page(this.PC) : null;
     const out = native();
     if (out && out.prog) this.prog = out.prog;
     if (opens !== undefined) this.open = opens; else if (out && out.closed) this.open = false;
@@ -237,14 +181,13 @@ export class TwoChanges {
     // A plan change that failed to apply is said by the page as a toast of its own, before the tap's.
     const failed = this.failures.slice(f0).filter((f) => f === 'overlay').map(() => 'A plan change failed to apply. Flag it in Bugs.');
     if (out && out.pop) {
-      if (pg) assert.equal(pg.raised.length, 1, what + ': today\'s raises one pop-up');
-      const v = sameView(this.X, { store: this.store, prog: this.prog } as unknown as PopSession, out.pop, new Date(this.now), this.draw, () => pg!.raised[0], what);
+      const v = sameView(this.X, { store: this.store, prog: this.prog } as unknown as PopSession, out.pop, new Date(this.now), this.draw, what);
       this.n('pop-up: ' + v.kicker + ', ' + v.msg);
       if (/Your pace targets resume/.test(v.sub)) this.n(/Race day does not move/.test(v.sub) ? 'pop-up: the pace clock, race day does not move' : / 1 more week than/.test(v.sub) ? 'pop-up: the pace clock, one more week' : 'pop-up: the pace clock, more weeks');
       if (v.actions.length > 1) this.n('pop-up: two answers');
-    } else if (pg) assert.equal(pg.raised.length, 0, what + ': today\'s raises no pop-up');
+    }
     // The toast, and whether the sheet is open on today's page (drawn, closed, or left as it stood), with all that stands.
-    this.same(what, { toasts: failed.concat(this.said ? [this.said] : []), open: this.open }, () => ({ toasts: pg!.toasts, open: pg!.open === null ? wasOpen : pg!.open }));
+    this.same(what, { toasts: failed.concat(this.said ? [this.said] : []), open: this.open });
     if (this.said) this.n('toast: ' + this.said.replace(/[A-Z][a-z]{2}, [A-Z][a-z]{2} \d+/g, '<day>'));
     const mine = held(this.store);
     this.wrote = [...new Set([...Object.keys(pre), ...Object.keys(mine)])].filter((k) => pre[k] !== mine[k]).map((k) => k.split(this.prog.id).join('<id>')).sort();
@@ -254,13 +197,13 @@ export class TwoChanges {
 
   // ── The sheet ──
   /** The Hurt? pill. */
-  hurt(): void { this.tap('Hurt?', (d) => d.hurt(), () => { this.draft = openInjury(this.draft, this.prog, new Date(this.now)); return { toast: null, closed: false }; }, true); this.n('opened: Hurt?'); }
+  hurt(): void { this.tap('Hurt?', () => { this.draft = openInjury(this.draft, this.prog, new Date(this.now)); return { toast: null, closed: false }; }, true); this.n('opened: Hurt?'); }
   /** Traveling? at the foot of This Week. */
-  travel(): void { this.tap('Traveling?', (d) => d.travel(), () => { this.draft = openTravel(this.draft, new Date(this.now)); return { toast: null, closed: false }; }, true); this.n('opened: Traveling?'); }
+  travel(): void { this.tap('Traveling?', () => { this.draft = openTravel(this.draft, new Date(this.now)); return { toast: null, closed: false }; }, true); this.n('opened: Traveling?'); }
   /** A card tapped, or a date box's change (a blank value is the box's Reset). */
   set(k: DraftKey, v: string): void {
     assert.ok(this.open, this.what + ': a choice is made on an open sheet');
-    this.tap('set ' + k + ' to ' + (v || 'blank'), (d) => d.set(k, v), () => { this.draft = setDraft(this.draft, k, v, new Date(this.now)); return { toast: null, closed: false }; });
+    this.tap('set ' + k + ' to ' + (v || 'blank'), () => { this.draft = setDraft(this.draft, k, v, new Date(this.now)); return { toast: null, closed: false }; });
     this.n('set: ' + k + (v === '' ? ', blank' : ''));
   }
   /** The button at the sheet's foot: Apply change, or Got it. Returns whether the sheet closed. */
@@ -269,8 +212,8 @@ export class TwoChanges {
     const a = this.view.travel ? this.view.travel.action : this.view.injury!.action;
     assert.ok(a, this.what + ': the sheet has a button');
     const now = this.now;
-    if (a === 'close') { this.tap('Got it', (d) => d.close(), () => ({ toast: null, closed: true })); this.n('Got it'); return true; }
-    const out = this.tap('Apply change', (d) => d.apply(a), () => (a === 'travel' ? applyOverlayDraft(this.session, this.draft, now, this.report) : applyInjuryDraft(this.session, this.draft, now, this.report)))!;
+    if (a === 'close') { this.tap('Got it', () => ({ toast: null, closed: true })); this.n('Got it'); return true; }
+    const out = this.tap('Apply change', () => (a === 'travel' ? applyOverlayDraft(this.session, this.draft, now, this.report) : applyInjuryDraft(this.session, this.draft, now, this.report)))!;
     this.n(out.closed ? 'applied: ' + a : 'refused: ' + a);
     if (out.closed) this.wroteOnly('ia_programs', 'Apply change');
     else assert.deepStrictEqual(this.wrote, [], this.what + ': a refusal writes nothing');
@@ -279,25 +222,25 @@ export class TwoChanges {
   /** Apply change asked of a draft the sheet shows no button for (the page's guards behind the button). */
   force(which: 'travel' | 'injury'): OverlayTap {
     const now = this.now;
-    return this.tap('Apply change, forced', (d) => d.apply(which), () => (which === 'travel' ? applyOverlayDraft(this.session, this.draft, now, this.report) : applyInjuryDraft(this.session, this.draft, now, this.report)))!;
+    return this.tap('Apply change, forced', () => (which === 'travel' ? applyOverlayDraft(this.session, this.draft, now, this.report) : applyInjuryDraft(this.session, this.draft, now, this.report)))!;
   }
   /** The sheet's Back. */
-  back(): void { this.tap('Back', (d) => d.close(), () => ({ toast: null, closed: true })); this.n('Back'); }
+  back(): void { this.tap('Back', () => ({ toast: null, closed: true })); this.n('Back'); }
 
   // ── The chips ──
   /** A chip's ✕. */
   remove(id: string): void {
-    this.tap('✕', (d) => d.remove(id), () => removeOverlay(this.session, id, this.now, this.report));
+    this.tap('✕', () => removeOverlay(this.session, id, this.now, this.report));
     this.n('removed'); this.wroteOnly('ia_programs', '✕');
   }
   /** I'm back on a chip. */
   imBack(id: string): void {
-    this.tap('I’m back', (d) => d.imBack(id), () => imBackFromInjury(this.session, id, this.now, this.report));
+    this.tap('I’m back', () => imBackFromInjury(this.session, id, this.now, this.report));
     this.n('I’m back'); this.wroteOnly('ia_programs', 'I’m back');
   }
   /** The check in's answer. */
   answer(id: string, ans: 'better' | 'same' | 'worse'): void {
-    this.tap('check in, ' + ans, (d) => d.answer(id, ans), () => injReassess(this.session, id, ans, this.now));
+    this.tap('check in, ' + ans, () => injReassess(this.session, id, ans, this.now));
     this.n('check in: ' + ans);
     if (ans === 'better') assert.deepStrictEqual(this.wrote, [], this.what + ': Better writes nothing');
     else this.wroteOnly('ia_programs', 'the check in');
@@ -307,7 +250,7 @@ export class TwoChanges {
     const a = this.acts && this.acts[index];
     assert.ok(a, this.what + ': the pop-up has that button');
     if (a.kind === 'back') { this.imBack(a.id); this.n('Good sign: I’m back'); return; }
-    this.tap('More time', (d) => d.snooze(a.id), () => injSnooze(this.session, a.id, this.now));
+    this.tap('More time', () => injSnooze(this.session, a.id, this.now));
     this.n('Good sign: More time'); this.wroteOnly('ia_programs', 'More time');
   }
 
@@ -315,7 +258,7 @@ export class TwoChanges {
   /** A date picked in the row's box (blank is the box's Reset). Returns the toast, or null when the tap does nothing. */
   date(which: 'race' | 'start', value: string): string | null {
     let set = false;
-    this.tap(which + ' date ' + (value || 'blank'), (d) => d.date(which, value), () => {
+    this.tap(which + ' date ' + (value || 'blank'), () => {
       const r = which === 'race' ? setProgRace(this.store, this.prog as DatedProgram, value, this.now, this.report) : setProgStart(this.store, this.prog as DatedProgram, value, this.now, this.report);
       if (!r) return null;
       set = r.set;
@@ -325,7 +268,7 @@ export class TwoChanges {
     if (set) {
       const t = titleAfterDate(this.own, this.prog as DatedProgram, midnight(new Date(this.now)));
       this.own = t.own; this.reset = t.reset;
-      this.tape.same(this.what + ': the week the screen holds after a date is the page\'s current week', this.own, () => this.PC!.currentWeek());
+      this.tape.same(this.what + ': the week the screen holds after a date is the page\'s current week', this.own);
       // The day it already holds stores the same bytes; any other writes ia_programs alone.
       if (this.wrote.length) this.wroteOnly('ia_programs', 'a date'); else this.n(which + ' date set to the day it held: the same bytes');
       this.n(which + ' date set');
@@ -341,12 +284,11 @@ export class TwoChanges {
   async copy(): Promise<string> {
     const what = this.what + ', copy';
     const pre = held(this.store);
-    const pg = this.PC ? await this.PC.copy(what) : null;
     const text = copyText(this.store, this.prog.id, new Date(this.now));
     assert.ok(text !== null, what + ': the program is stored');
-    this.tape.same(what + ': the text handed to the clipboard and the toast are today\'s', { clip: [text], toasts: [COPIED] }, () => pg!);
+    this.tape.same(what + ': the text handed to the clipboard and the toast are today\'s', { clip: [text], toasts: [COPIED] });
     assert.deepStrictEqual(held(this.store), pre, what + ': the copy writes nothing');
-    this.tape.sameStore(what + ': the store is today\'s', held(this.store), () => this.P!.dump());
+    this.tape.sameStore(what + ': the store is today\'s', held(this.store));
     this.n('copied'); this.n('copied lines', text.split('\n').length);
     for (const head of ['Run anchor: ', 'Event: ', 'Seed: ']) if (text.split('\n').some((l) => l.startsWith(head))) this.n('copied: a line of ' + head.trim());
     if (/\(est\. from experience\)/.test(text)) this.n('copied: 1RM from experience'); else this.n('copied: 1RM as entered');
@@ -357,7 +299,7 @@ export class TwoChanges {
   /** This Week with the title holding today and one column picked: the Expo app's draw against today's. Hands back the Expo app's. */
   week(col: number | null = null): WeekView {
     const mine = nativeView(this.store, this.prog as never, new Date(this.now), null, col, true);
-    this.tape.same(this.what + ': This Week is not today\'s (the title holding today, column ' + col + ')', mine, () => this.PC!.weekView(col));
+    this.tape.same(this.what + ': This Week is not today\'s (the title holding today, column ' + col + ')', mine);
     this.n('This Week compared');
     this.n(mine.hurt.injured ? 'This Week: the pill names a region' : 'This Week: the pill reads Hurt?');
     this.n(mine.row.kind === 'race' ? 'This Week: the row is the race date' : mine.row.shown ? 'This Week: the row is Program Start' : 'This Week: the row reads Set date');
@@ -450,8 +392,8 @@ const checkIn = (two: TwoChanges): CheckIn | null => (two.chips.find((c) => c.ki
  * is today), then Apply change. Where an injury is live already (the week after a return week counts, as today's),
  * Hurt? opens on it, and the sheet with no region is not drawn. Returns the walk, the injury live.
  */
-export function hurtWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string, region = 'knee', tier: 'workaround' | 'protect' = 'workaround'): TwoChanges {
-  const two = new TwoChanges(S, after(S, P, 0), T, what);
+export function hurtWalk(S: Side, T: ChangeTally, what: string, region = 'knee', tier: 'workaround' | 'protect' = 'workaround'): TwoChanges {
+  const two = new TwoChanges(S, T, what);
   two.week();
   two.hurt();
   const live = two.draft.injRegion !== null;
@@ -472,7 +414,7 @@ export function hurtWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: str
   two.set('from', '');
   two.back();
   // A blank From is today: applied on a phone of its own, the stored change starts today.
-  const blank = new TwoChanges(S, after(S, P, 0, 3), T, what + ', a blank From');
+  const blank = new TwoChanges(S, T, what + ', a blank From');
   blank.hurt(); blank.set('injRegion', region); blank.set('from', '');
   assert.equal(blank.foot(), true, what + ': a blank From is applied');
   assert.equal(blank.prog.overlays![blank.prog.overlays!.length - 1]!.from, dayOf(blank.now, 0), what + ': and starts today');
@@ -490,8 +432,8 @@ export function hurtWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: str
  * guard behind Apply), Through before From carried, one day, a long trip, a blank Through (onward) and a blank From
  * refused, a Through before From refused behind the box, a span outside the program refused, then the trip applied.
  */
-export function travelWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string, gear = 'home_basic', from = 1, days = 5): TwoChanges {
-  const two = new TwoChanges(S, after(S, P, 0), T, what);
+export function travelWalk(S: Side, T: ChangeTally, what: string, gear = 'home_basic', from = 1, days = 5): TwoChanges {
+  const two = new TwoChanges(S, T, what);
   two.travel();
   assert.equal(two.draft.equipment, 'home_basic', what + ': Traveling? opens on Mini gym');
   two.set('equipment', 'commercial');
@@ -531,8 +473,8 @@ export function travelWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: s
  * A whole injury: flagged, the chip, the check in two weeks on with each answer, I'm back and the return week's
  * chips, then each chip's ✕. `days` is how long the injury runs before I'm back. Returns how many chips I'm back left.
  */
-export function injuryLife(S: Side, P: PagePhone | null, T: ChangeTally, what: string, region: string, tier: 'workaround' | 'protect', days = 15): number {
-  let two = new TwoChanges(S, after(S, P, 0), T, what + ', flagged');
+export function injuryLife(S: Side, T: ChangeTally, what: string, region: string, tier: 'workaround' | 'protect', days = 15): number {
+  let two = new TwoChanges(S, T, what + ', flagged');
   two.hurt(); two.set('injRegion', region); two.set('injTier', tier);
   assert.equal(two.foot(), true, what + ': applied');
   assert.ok(backChip(two), what + ': the chip offers I’m back');
@@ -540,23 +482,23 @@ export function injuryLife(S: Side, P: PagePhone | null, T: ChangeTally, what: s
   two.week();
   const id = newest(two);
   if (days >= 14) {
-    two = new TwoChanges(S, after(S, two.P, 13, 0), T, what + ', thirteen days on');
+    two = new TwoChanges(S, T, what + ', thirteen days on');
     assert.equal(checkIn(two), null, what + ': no check in at thirteen days');
-    two = new TwoChanges(S, after(S, two.P, 1, 1), T, what + ', fourteen days on');
+    two = new TwoChanges(S, T, what + ', fourteen days on');
     assert.ok(checkIn(two), what + ': the check in at fourteen days');
     two.answer(id, 'same');
     assert.equal(checkIn(two), null, what + ': Same puts the check in away');
-    two = new TwoChanges(S, after(S, two.P, 14, 1), T, what + ', asked again');
+    two = new TwoChanges(S, T, what + ', asked again');
     assert.ok(checkIn(two), what + ': the check in two weeks after Same');
     two.answer(id, 'worse');
     assert.equal(checkIn(two), null, what + ': Worse puts the check in away');
-    two = new TwoChanges(S, after(S, two.P, 14, 1), T, what + ', asked a third time');
+    two = new TwoChanges(S, T, what + ', asked a third time');
     two.answer(id, 'better');
     assert.ok(checkIn(two), what + ': the check in stays until Better\'s pop-up is answered');
     two.popAct(1);
     assert.equal(checkIn(two), null, what + ': More time puts the check in away');
-    two = new TwoChanges(S, after(S, two.P, days - 13 - 1 - 14 - 14 > 0 ? days - 42 : 1, 1), T, what + ', the day back');
-  } else two = new TwoChanges(S, after(S, two.P, days, 1), T, what + ', the day back');
+    two = new TwoChanges(S, T, what + ', the day back');
+  } else two = new TwoChanges(S, T, what + ', the day back');
   two.week();
   two.imBack(id);
   const left = two.chips.length;
@@ -565,20 +507,20 @@ export function injuryLife(S: Side, P: PagePhone | null, T: ChangeTally, what: s
   // The week after the return week still offers I'm back (carried as today's): tapped a week on, in that week, it
   // leaves a second return week after the first, and the pace clock counts both.
   const again = backChip(two);
-  if (again) { const next = new TwoChanges(S, after(S, two.P, 7, 2), T, what + ', I’m back on the week after'); next.imBack(again.id); next.week(); next.note('I’m back on the week after a return week'); }
-  for (const c of two.chips.slice()) if (c.kind === 'chip' && two.chips.some((x) => x.id === c.id)) { two = new TwoChanges(S, after(S, two.P, 0, 1), T, what + ', removed'); two.remove(c.id); }
+  if (again) { const next = new TwoChanges(S, T, what + ', I’m back on the week after'); next.imBack(again.id); next.week(); next.note('I’m back on the week after a return week'); }
+  for (const c of two.chips.slice()) if (c.kind === 'chip' && two.chips.some((x) => x.id === c.id)) { two = new TwoChanges(S, T, what + ', removed'); two.remove(c.id); }
   assert.equal(two.chips.length, 0, what + ': every chip removed');
   two.week();
   return left;
 }
 
 /** Better's pop-up answered I'm back: the check in's other way out. */
-export function betterBackWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string, region: string): void {
-  let two = new TwoChanges(S, after(S, P, 0), T, what + ', flagged');
+export function betterBackWalk(S: Side, T: ChangeTally, what: string, region: string): void {
+  let two = new TwoChanges(S, T, what + ', flagged');
   two.hurt(); two.set('injRegion', region);
   assert.equal(two.foot(), true);
   const id = newest(two);
-  two = new TwoChanges(S, after(S, two.P, 15, 1), T, what + ', fifteen days on');
+  two = new TwoChanges(S, T, what + ', fifteen days on');
   assert.ok(checkIn(two), what + ': the check in at fifteen days');
   two.answer(id, 'better');
   two.popAct(0);
@@ -588,11 +530,11 @@ export function betterBackWalk(S: Side, P: PagePhone | null, T: ChangeTally, wha
 }
 
 /** Hurt? applied again with an injury live: today's stores a second one, and Hurt? opens on the first. */
-export function secondInjuryWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string): void {
-  let two = new TwoChanges(S, after(S, P, 0), T, what + ', the first');
+export function secondInjuryWalk(S: Side, T: ChangeTally, what: string): void {
+  let two = new TwoChanges(S, T, what + ', the first');
   two.hurt(); two.set('injRegion', 'shoulder'); two.set('injTier', 'protect');
   assert.equal(two.foot(), true);
-  two = new TwoChanges(S, after(S, two.P, 0, 1), T, what + ', the second');
+  two = new TwoChanges(S, T, what + ', the second');
   two.hurt();
   assert.deepStrictEqual([two.draft.injRegion, two.draft.injTier], ['shoulder', 'protect'], what + ': Hurt? opens on the live injury');
   two.set('injRegion', 'hip'); two.set('injTier', 'workaround');
@@ -612,8 +554,8 @@ export function secondInjuryWalk(S: Side, P: PagePhone | null, T: ChangeTally, w
 }
 
 /** Trips of every span grammar, each on a phone of its own: a whole week, two whole weeks, one day, days in a month, days across two, and the three gears. */
-export function spansWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string): void {
-  const base = new TwoChanges(S, after(S, P, 0), T, what + ', the spans');
+export function spansWalk(S: Side, T: ChangeTally, what: string): void {
+  const base = new TwoChanges(S, T, what + ', the spans');
   const today = new Date(base.now); today.setHours(12, 0, 0, 0);
   const toMonday = (8 - today.getDay()) % 7 || 7;
   const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 12).getTime();
@@ -622,20 +564,18 @@ export function spansWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: st
     ['a whole week', toMonday, 7, 'home_basic'], ['two whole weeks', toMonday, 14, 'bodyweight'], ['one day', 2, 1, 'home_basic'],
     ['days across two months', lastDay - 1, 4, 'bodyweight'], ['days in one month', lastDay + 2, 3, 'home_basic'],
   ];
-  let P1 = base.P;
   for (const [name, from, days, gear] of trips) {
-    const two = new TwoChanges(S, after(S, P1, 0, 1), T, what + ', ' + name);
+    const two = new TwoChanges(S, T, what + ', ' + name);
     two.travel();
     two.set('equipment', gear);
     two.set('from', dayOf(two.now, from)); two.set('to', dayOf(two.now, from + days - 1));
     if (two.foot()) { two.week(); two.remove(newest(two)); }
-    P1 = two.P;
   }
 }
 
 /** This Week's row: the date it shows set again, a week on, a week back, a blank box; and for a start date a Monday and a midweek day. */
-export function datesWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string): 'race' | 'start' {
-  const two = new TwoChanges(S, after(S, P, 0), T, what);
+export function datesWalk(S: Side, T: ChangeTally, what: string): 'race' | 'start' {
+  const two = new TwoChanges(S, T, what);
   const row = two.week().row;
   const which = row.kind === 'race' ? 'race' : 'start';
   assert.equal(two.date(which, ''), null, what + ': a blank box does nothing');
@@ -658,8 +598,8 @@ export function datesWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: st
  * The changes a phone already holds, each on a phone of its own: Hurt? opened (on the live injury when there is
  * one), I'm back on each chip that offers it, and each chip's ✕. Returns how many chips the launch drew.
  */
-export function storedWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string): number {
-  const base = new TwoChanges(S, after(S, P, 0), T, what);
+export function storedWalk(S: Side, T: ChangeTally, what: string): number {
+  const base = new TwoChanges(S, T, what);
   base.week();
   base.hurt();
   base.back();
@@ -667,8 +607,8 @@ export function storedWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: s
   base.back();
   const chips = base.chips.filter((c): c is ChangeChip => c.kind === 'chip');
   for (const c of chips) {
-    if (c.back) { const two = new TwoChanges(S, after(S, P, 0, 1), T, what + ', I’m back on ' + c.title); two.imBack(c.id); two.week(); }
-    const two = new TwoChanges(S, after(S, P, 0, 1), T, what + ', ✕ on ' + c.title);
+    if (c.back) { const two = new TwoChanges(S, T, what + ', I’m back on ' + c.title); two.imBack(c.id); two.week(); }
+    const two = new TwoChanges(S, T, what + ', ✕ on ' + c.title);
     two.remove(c.id);
     two.week();
   }
@@ -681,22 +621,20 @@ export function storedWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: s
  * an injury in a region it has no name for and its check in, each gear's name), and the ones it hides (ended,
  * outside the program, no start). Then the taps the page offers on them. Returns how many chips the launch drew.
  */
-export function strangeWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string): number {
-  const made = S.PAGE ? S.PAGE.strangePhones(P) : null;
-  const laid = (): PagePhone | null => (made ? made() : null);
-  const base = new TwoChanges(S, laid(), T, what);
+export function strangeWalk(S: Side, T: ChangeTally, what: string): number {
+  const base = new TwoChanges(S, T, what);
   base.week();
   const drawn = base.chips.filter((c) => c.kind === 'chip').length;
   assert.ok(checkIn(base), what + ': the check in of an injury in a region with no name');
-  let two = new TwoChanges(S, laid(), T, what + ', the check in answered');
+  let two = new TwoChanges(S, T, what + ', the check in answered');
   two.answer('s_neck', 'worse');
-  two = new TwoChanges(S, laid(), T, what + ', I’m back from a region with no name');
+  two = new TwoChanges(S, T, what + ', I’m back from a region with no name');
   two.imBack('s_neck');
   two.week();
-  two = new TwoChanges(S, laid(), T, what + ', I’m back asked of a trip');
+  two = new TwoChanges(S, T, what + ', I’m back asked of a trip');
   two.imBack('s_open');
   assert.equal(two.said, 'Change removed ✓', what + ': I’m back on a change that is no injury only removes it');
-  two = new TwoChanges(S, laid(), T, what + ', each removed');
+  two = new TwoChanges(S, T, what + ', each removed');
   for (const c of ['s_reduce', 's_suspend', 's_open', 's_kind', 's_ended', 's_nofrom']) two.remove(c);
   two.week();
   return drawn;
@@ -706,8 +644,8 @@ export function strangeWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: 
  * A stored program with no start date, which no tap of today's app leaves: the row reads Set date, and a date
  * picked there is its start. Returns whether the launch left the row unset (it may give the program a start).
  */
-export function noStartWalk(S: Side, P: PagePhone | null, T: ChangeTally, what: string): boolean {
-  const two = new TwoChanges(S, S.PAGE ? S.PAGE.noStartPhone(P) : null, T, what);
+export function noStartWalk(S: Side, T: ChangeTally, what: string): boolean {
+  const two = new TwoChanges(S, T, what);
   const row = two.week().row;
   if (row.kind !== 'start' || row.shown) return false;
   assert.equal(two.date('start', ''), null, what + ': a blank box does nothing');

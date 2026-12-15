@@ -14,38 +14,28 @@ process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import type { Cfg } from '@ia/core';
 import { tally, workDay } from '../support/native-deck-logging.ts';
 import { both, weekInView } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { everySheetDrawn, sheetTally, sheetsSeen, workSheet } from '../support/native-session-sheet.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('sweeps/native-session-sheet', { rolled: true });
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-session-sheet-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 /** Floors for the second session's counts, each under what was measured. */
 // Measured: 2,755 add sheets holding 41,093 rows; 40 sheets with the move the history added, 30 with the Wildcard tag;
 // in the walk 198 add sheets (706, 950 and 1,188 rows by tier), 198 picks (89 on the fallback dose, 87 on a donor's,
 // 22 as open sets), 127 removes, 354 sheets drawn holding an added move.
 const ADD_ROWS_FLOOR = 40000, ADDED_FLOOR = 30, WILD_FLOOR = 25;
-/** The seeded swim goal gets the timed 500 the wizard asks for, as tests/sweeps/stored-state.test.ts gives it. */
-const walkable = (seeded: Cfg): Cfg => (seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded);
 
 test('the ten seeded programs: every day\'s sheet drawn by the beta is today\'s, whole, at every launch of the standard history', () => {
   assert.equal(Object.keys(PROGRAMS).length, 10);
   const seen = sheetsSeen();
   let stages = 0;
-  for (const seeded of Object.values(PROGRAMS)) {
-    let P: PagePhone | null = null;
-    T.each<string>('stage', (step) => { PHONE!.life(walkable(seeded), CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, () => { everySheetDrawn(T, PAGE, P, seen); stages++; });
+  for (const _program of Object.values(PROGRAMS)) {
+    T.each<string>('stage', () => { everySheetDrawn(T, seen); stages++; });
   }
   assert.equal(stages, 50);
   if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'] + '.drawn', JSON.stringify(seen));
@@ -62,11 +52,10 @@ test('the ten seeded programs: every day\'s sheet drawn by the beta is today\'s,
 test('the ten seeded programs: every training day of the week in view, at each stretch, worked through its sheet on both apps', () => {
   const C = sheetTally(), D = tally();
   let stages = 0;
-  for (const seeded of Object.values(PROGRAMS)) {
+  for (const _program of Object.values(PROGRAMS)) {
     let n = 0;
-    let P: PagePhone | null = null;
-    T.each<string>('stage', (step) => { PHONE!.life(walkable(seeded), CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, () => {
-      const B = both(T, PAGE, P);
+    T.each<string>('stage', () => {
+      const B = both(T);
       const { week, days } = weekInView(B);
       for (const d of days) {
         // Every other day its cards are worked through the deck first, on both, and left unmarked.

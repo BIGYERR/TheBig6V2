@@ -16,37 +16,27 @@ process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import type { Cfg } from '@ia/core';
 import type { RandProgram } from '../../frontends/native/src/random-workout/random-screen.ts';
 import { both } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { TwoRandoms, randTally, walkRandom } from '../support/native-random-workout.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 const J = JSON.stringify;
 
 const T = walkTape('sweeps/native-random-workout', { rolled: true });
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-random-workout-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 test('the ten seeded programs: Random Workout worked through on both apps at each stretch, and every workout of See All shown on both in the third week', () => {
   assert.equal(Object.keys(PROGRAMS).length, 10);
   const C = randTally(), S = randTally();
   const goals: Record<string, number> = {};
   let stages = 0, n = 0;
-  for (const [name, seeded] of Object.entries(PROGRAMS)) {
-    // The seeded swim goal gets the timed 500 the wizard asks for, as tests/sweeps/stored-state.test.ts gives it.
-    const cfg: Cfg = seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded;
-    let P: PagePhone | null = null;
-    T.each<string>('stage', (step) => { PHONE!.life(cfg, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
-      for (const day of [false, true]) walkRandom(both(T, PAGE, P), n++, C, name + ', ' + stage + (day ? ', a day opened first' : ', no day opened'), { day });
+  for (const name of Object.keys(PROGRAMS)) {
+    T.each<string>('stage', (stage) => {
+      for (const day of [false, true]) walkRandom(both(T), n++, C, name + ', ' + stage + (day ? ', a day opened first' : ', no day opened'), { day });
       if (stage === '3 third week') {
-        const B = both(T, PAGE, P);
+        const B = both(T);
         const R = new TwoRandoms(B, 31 + n, S, name + ', every workout');
         for (let i = 0; i < 149; i++) R.show(i);
         const goal = String((B.grid as RandProgram).goal);

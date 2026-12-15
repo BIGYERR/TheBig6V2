@@ -41,14 +41,14 @@ test('every source is mounted read-only; it writes only its three build folders'
   assert.ok(readOnly.includes('..:/repo'), "the repo root read-only, for the app's source files and its icon");
 });
 
-test("the app's source files and their build script reach the watcher through the read-only repo mount", () => {
+test("the frozen page reaches the watcher through the read-only repo mount, and nothing builds it", () => {
   const WATCH = read('scripts/dev-watch.ts');
   assert.ok(mounts.some((m) => m.source === '..' && m.target === '/repo' && m.mode === 'ro'), 'the repo root read-only');
   assert.ok(!mounts.some((m) => m.target.startsWith('/repo/')), 'nothing under the repo is mounted writable over it');
-  // Under the repo root (APP_SOURCE_DIR=/repo): frontends/app/src/legacy/src/ and frontends/app/scripts/build-index.mjs.
-  assert.match(WATCH, /const APP_SOURCES = join\(REPO, 'frontends', 'app', 'src', 'legacy', 'src'\);/);
-  assert.match(WATCH, /const BUILD_INDEX = join\(REPO, 'frontends', 'app', 'scripts', 'build-index\.mjs'\);/);
-  assert.match(WATCH, /watchFolder\(APP_SOURCES, /);
+  // Under the repo root (APP_SOURCE_DIR=/repo): its index.html, which scripts/app-bundle.ts copies at the start. The old
+  // app's sources and their builder went at the delete step, and the watcher names neither.
+  assert.match(WATCH, /await bundleApp\(\);/);
+  assert.doesNotMatch(WATCH, /'frontends', 'app'|build-index|legacy/);
 });
 
 test("never the Mac's node_modules: the image installs its own", () => {

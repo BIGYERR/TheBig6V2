@@ -28,27 +28,21 @@ import { allowWatch } from '../../frontends/native/src/watch-import/watch-read.t
 import { answerOf, checklist, inviteShows } from '../../frontends/native/src/watch-import/watch-setup-model.ts';
 import { WATCH_INVITE_KEY, WATCH_KEY, hideInvite, inviteHidden, readWatch } from '../../frontends/native/src/watch-import/watch-store.ts';
 import { watchBlock } from '../../frontends/native/src/watch-import/your-watch-model.ts';
-import { fixtures } from '../support/core-engine.ts';
 import { both } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { walkTape } from '../support/walk-tape.ts';
 
-const CREATED = '2026-08-29T09:00:00';
-/** The launch the phone is on, and the same instant as the beta's clock reads it. */
-const TODAY = '2026-09-09T09:00:00';
+/** The instant the phone is launched at, as the beta's clock reads it. */
 const NOW = new Date(2026, 8, 9, 9, 0, 0).getTime();
 /** The import's key as Allow leaves it on that day: connected, COROS read, nothing read yet. */
 const CONNECTED = '{"since":"2026-09-09","source":"COROS","last":null,"ids":[],"runs":[]}';
 
 const T = walkTape('integration/native-watch-setup');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-run-day-page.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 /** A phone with The Half Manny on it, the beta's own store over its keys after the beta's own launch. */
 function phone(): StateStore {
-  return both(T, PAGE, PAGE ? PAGE.madeAt(fixtures.HALF_MANNY, CREATED, TODAY) : null).store;
+  return both(T).store;
 }
 
 const dump = (store: StateStore): Record<string, string> => Object.fromEntries(store.keys().sort().map((k) => [k, store.get(k)!]));

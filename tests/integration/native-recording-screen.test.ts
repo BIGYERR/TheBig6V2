@@ -39,28 +39,21 @@ import { PROGRAMS } from '../support/programs.ts';
 import { both } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
 const MILE = 1609.344;
 const NOW = Date.UTC(2026, 10, 30, 15, 0, 0);
 const RUN = 'run-1764514800000';
 
 type Day = { rest?: boolean; cardio?: (CardioDay & { dose?: { k?: string; cap?: number; tgt?: number } | null }) | null };
 
-
 const T = walkTape('integration/native-recording-screen');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-run-day-page.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
-/** A phone on the first day of `cfg`'s program whose run `want` picks, the beta's own store and grid over its keys. */
+/** A phone on the first day of `cfg`'s program whose run `want` picked while the record was made (the record holds it), the beta's own store and grid over its keys. */
 function onRun(cfg: Cfg, want: (c: NonNullable<Day['cardio']>) => boolean) {
   const isRun = (day: Day | null | undefined): boolean => !!day && !day.rest && !!day.cardio && String(day.cardio.type).toLowerCase() === 'run' && want(day.cardio);
-  const found = PAGE ? PAGE.firstDay(cfg, CREATED, (day: Day | null) => isRun(day)) : null;
-  const at = T.input('the run\'s day, as the page\'s program holds it', () => (found ? found.at : null));
+  const at = T.input<{ week: number; d: string; date: string } | null>('the run\'s day, as the page\'s program holds it');
   if (!at) throw new Error('no such run');
-  const { store, grid } = both(T, PAGE, found ? found.phone : null);
+  const { store, grid } = both(T);
   const w = at.week, d = at.d;
   const day = grid.weeks[w]![d] as unknown as Day;
   assert.ok(isRun(day), 'the beta\'s grid holds that run on the day the page picked');

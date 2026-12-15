@@ -1,8 +1,7 @@
 /**
  * The release version, MAJOR.MINOR.PATCH, and the one place it lives (docs/architecture-migration.md, section 5).
  *
- * Until the build writes `<meta name="ia-version">` from this constant, the meta is written by hand as well (in
- * frontends/app/src/legacy/src/html/head.html, which the build copies into index.html), and tests/unit/semver.test.ts holds the
- * two equal: a release writes both, or the check is red.
+ * The Expo app (frontends/native/app.config.js) and the repo's tools (tools/claims.mjs, tools/land.mjs) read it here.
+ * The root index.html is the old page, frozen at 1.1.2 since the delete step: its `ia-version` meta no longer moves.
  */
-export const VERSION = '1.1.2';
+export const VERSION = '1.3.0';
