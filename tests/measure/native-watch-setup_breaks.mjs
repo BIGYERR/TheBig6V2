@@ -43,7 +43,7 @@ const APP = N + 'App.tsx', WEEK = N + 'this-week/ThisWeek.tsx';
 
 // ── Texts broken more than one way ──
 const S_RUNS = "export const runsWord = (n: number): string => (n === 1 ? '1 run' : n + ' runs');";
-const S_WATCH = "export const SETUP_WATCH = { name: 'COROS', source: WATCH_SOURCE, via: 'Through Apple Health' } as const;";
+const S_WATCH = "    name: 'COROS', via: THROUGH, from: 'COROS', who: 'COROS',";
 const S_OFF = "const ACCESS_OFF = 'Turned access off? Open Health. Tap your picture. Under Privacy, tap Apps, then ' + APP_NAME + '. Turn on Workouts.';";
 const S_STEP = "export const stepOf = (n: 1 | 2 | 3): string => 'Step ' + n + ' of 3';";
 const S_SETUP = "export const setUp = (since: string | null, asked: boolean): boolean => !!since && asked;";
@@ -56,10 +56,10 @@ const S_READ_ASK = "  const read: CheckRow = !asked ? { id: 'read', state: 'no',
 const S_READ_OFF = "    : !any ? { id: 'read', state: 'warn', title: L.read.title, line: L.read.off, pill: null }";
 const S_READ_OK = "      : { id: 'read', state: 'ok', title: L.read.title, line: L.read.ok, pill: null };";
 const S_SEND_OK = "  const send: CheckRow = found ? { id: 'send', state: 'ok', title: L.send.title, line: L.send.ok(n), pill: null }";
-const S_SEND_NO = "    : { id: 'send', state: 'no', title: L.send.title, line: L.send.no, pill: 'how' };";
+const S_SEND_NO = "    : { id: 'send', state: 'no', title: L.send.title, line: L.send.no, pill: watch.send.rows ? 'how' : null };";
 const S_FILL_OK = "  const fill: CheckRow = found ? { id: 'fill', state: 'ok', title: L.fill.title, line: L.fill.ok, pill: null }";
 const S_FILL_NO = "    : { id: 'fill', state: 'no', title: L.fill.title, line: L.fill.no, pill: null };";
-const S_LIST = "  return { title: L.title, line: L.line, rows: [read, send, fill], foot: asked ? L.checked : L.start, again: asked && !found ? SETUP_COPY.again : null, done: L.done };";
+const S_LIST = "  return { title: L.title, line: L.line, rows: [read, send, fill], foot: asked ? L.checked : L.start, again: asked && !found ? C.again : null, done: L.done };";
 const S_SHOWS = "  return health && !setUp(since, asked) && !hidden;";
 
 const C_FROM = "  from.setDate(from.getDate() - WATCH_WINDOW_DAYS);";
@@ -92,15 +92,15 @@ const V_CHECK = "    onCheck().then(() => { setBusy(false); then(); }, () => set
 const V_CHECK_BUSY = "  const recheck = (then: () => void): void => {\n    if (busy) return;\n    setBusy(true);";
 const V_STEP = "      {step !== 0 && <Text testID=\"watch-setup-step\" style={[s.stepOf, { color: p.muted }]}>{stepOf(step)}</Text>}";
 const V_BARS = "          {[1, 2, 3].map((i) => <View key={i} testID={'watch-setup-bar-' + i} style={[s.barOne, { backgroundColor: i <= step ? p.accent : p.border2 }]} />)}";
-const V_BUTTON = "    <Pressable testID={id} accessibilityRole=\"button\" accessibilityState={{ disabled: busy }} disabled={busy} onPress={onPress}";
+const V_BUTTON = "    <Pressable testID={id} accessibilityRole=\"button\" accessibilityState={{ disabled: busy || off }} disabled={busy || off} onPress={onPress}";
 const V_NUM = "            <View style={[s.num, { backgroundColor: inner }]}><Text style={[s.numText, { color: p.text }]}>{i + 1}</Text></View>";
-const V_NEXT = "    foot = button('watch-setup-next', C.pick.next, true, () => setScreen(1));";
+const V_NEXT = "    foot = button('watch-setup-next', C.pick.next, true, pick, !picked);";
 const V_GO = "    foot = button('watch-setup-allow', C.allow.go, true, () => allow(() => setScreen(2)));";
 const V_DID = "    foot = button('watch-setup-did', C.send.go, true, () => recheck(() => setScreen(3)));";
-const V_ANSWER = "    const a = answerOf(check);";
+const V_ANSWER = "    const a = answerOf(check, W);";
 const V_AGAIN_A = "        {a.again !== null && button('watch-setup-again', a.again, false, () => recheck(() => {}))}";
 const V_DONE_A = "        {button('watch-setup-done', a.done, true, onClose)}";
-const V_LIST = "    const l = checklist(asked, check);";
+const V_LIST = "    const l = checklist(asked, check, W);";
 const V_AGAIN_L = "        {l.again !== null && button('watch-setup-again', l.again, false, () => recheck(() => {}))}";
 const V_DONE_L = "        {button('watch-setup-done', l.done, true, onClose)}";
 const V_STATE = "        <View testID={'watch-setup-state-' + r.state} style={[s.state, { backgroundColor: r.state === 'ok' ? p.run : r.state === 'warn' ? 'rgba(' + p.signalRgb + ',0.16)' : p.surface2 }]}>";
@@ -111,7 +111,22 @@ const V_PILL_HOW = "          <Pressable testID=\"watch-setup-pill-how\" accessi
 const V_HOW_WORD = "            <Text style={[s.pillText, { color: p.text }]}>{how ? C.list.send.hide : C.list.send.how}</Text>";
 const V_MARK = "        <View testID={'watch-setup-mark-' + a.mark} style={[s.mark, { backgroundColor: a.mark === 'ok' ? OK_TINT : p.surface2 }]}>";
 const V_ROOT = "    <View testID={'watch-setup-' + from} accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: p.bg }]}>";
-const V_TILE = "          <View testID=\"watch-setup-watch\" accessibilityRole=\"button\" accessibilityState={{ selected: true }} style={[s.tile, { backgroundColor: p.accent, width: (width - 2 * PAD - 8) / 2 }]}>";
+const V_TILE = "              <Pressable key={w.name} testID={'watch-setup-watch-' + w.name} accessibilityRole=\"button\" accessibilityState={{ selected: on }} onPress={() => setPicked(w)}";
+// Every watch on the pick (Amendment 3, 2026-12-13).
+const V_PICKED = "  const [picked, setPicked] = useState<SetupWatch | null>(() => (store.get(WATCH_KEY) !== null ? pickedWatch(readWatch(store).source) : null));";
+const V_PICK = "    if (!picked) return;\n    pickWatch(store, picked.name);\n    setScreen(1);";
+const V_ON = "            const on = !!picked && picked.name === w.name;";
+const V_TILE_INK = "                style={({ pressed }) => [s.tile, { backgroundColor: on ? p.accent : p.surface, width: (width - 2 * PAD - 8) / 2 }, pressed && s.sunk]}>";
+const V_W = "  const W = picked || SETUP_WATCH;\n  const C = setupCopy(W);";
+const S_APPLE = "    send: { title: 'Your watch is ready.', line: 'Nothing to do here. Your Apple Watch saves each run to Health by itself.', rows: null, go: 'Next' },";
+const S_APPLE_FROM = "    name: 'Apple Watch', via: THROUGH, from: 'your Apple Watch', who: 'Your Apple Watch',";
+const S_APPLE_SYNC = "    sync: 'Record a run with the Workout app on your watch.', notYet: 'Not yet. Record a run with the Workout app on your watch.',";
+const S_GARMIN = "    send: inApp('Garmin Connect', ['More', 'Settings', 'Connected Apps', 'Apple Health']),";
+const S_GARMIN_FROM = "    name: 'Garmin', via: THROUGH, from: 'Garmin Connect', who: 'Garmin Connect',";
+const S_PICKED = "export const pickedWatch = (source: string): SetupWatch | null => PICK.find((w) => w.name.toLowerCase() === source.trim().toLowerCase()) || null;";
+const S_FALLBACK = "export const setupWatch = (source: string): SetupWatch => pickedWatch(source) || SETUP_WATCHES.COROS;";
+const S_PICK = "export const PICK = WATCHES.map((w) => SETUP_WATCHES[w]);";
+const W_PICK = "  if (state.source === watch) return false;\n  writeWatch(store, { ...state, source: watch });\n  return true;";
 
 const A_CHECK = "    ? checkWatch(HEALTH, readWatch(phoneStore).source, Date.now()).then(setWatchCheck, () => { /* Health answered nothing: the next check asks again */ })";
 const A_GUARD = "    if (!HEALTH || !watchOn || healthAsked !== true) return;\n    checkHealth();";
@@ -131,8 +146,8 @@ const BREAKS = [
   [SM, 'the tap path names a fixed app', S_OFF, S_OFF.replace("' + APP_NAME + '", "The Asylum")],
   [SM, 'the tap path skips Privacy', S_OFF, S_OFF.replace("Tap your picture. Under Privacy, tap Apps, then ", "Tap your picture, then Apps, then ")],
   [SM, 'the watch is named another', S_WATCH, S_WATCH.replace("name: 'COROS'", "name: 'Garmin'")],
-  [SM, 'the watch is read under another app\'s name', S_WATCH, S_WATCH.replace("source: WATCH_SOURCE", "source: 'Garmin Connect'")],
-  [SM, 'the tile says another route', S_WATCH, S_WATCH.replace("'Through Apple Health'", "'Saves to Health itself'")],
+  [CV, 'the watch is read under another app\'s name', V_PICK, V_PICK.replace("pickWatch(store, picked.name)", "pickWatch(store, picked.from)")],
+  [SM, 'the tile says another route', "const THROUGH = 'Through Apple Health';", "const THROUGH = 'Saves to Health itself';"],
   [SM, 'one run reads as 1 runs', S_RUNS, S_RUNS.replace("(n === 1 ? '1 run' : n + ' runs')", "(n + ' runs')")],
   [SM, 'two runs read as one run', S_RUNS, S_RUNS.replace("n === 1 ?", "n <= 2 ?")],
   [SM, 'no runs read as one run', S_RUNS, S_RUNS.replace("n === 1 ?", "n <= 1 ?")],
@@ -149,25 +164,25 @@ const BREAKS = [
   word('step 1 lists its types in another order', "    chips: ['Workouts', 'Walking + Running Distance', 'Workout Routes'],", "    chips: ['Walking + Running Distance', 'Workouts', 'Workout Routes'],"),
   word('step 1 does not say nothing is written', "    hint: 'We read runs only. Nothing is written to Health.',", "    hint: 'We read runs only.',"),
   word('step 2 says Setting, as the app once read', "'Profile', 'Settings', '3rd Party Apps'", "'Profile', 'Setting', '3rd Party Apps'"),
-  word('step 2 gives two taps in the wrong order', "'3rd Party Apps', 'Data Sync', 'Apple Health'],", "'Data Sync', '3rd Party Apps', 'Apple Health'],"),
-  word('step 2 drops a tap', "'3rd Party Apps', 'Data Sync', 'Apple Health'],", "'3rd Party Apps', 'Apple Health'],"),
-  word('step 2 does not open the app first', "    rows: ['Open the ' + SETUP_WATCH.name + ' app', 'Profile',", "    rows: ['Profile',"),
+  word('step 2 gives two taps in the wrong order', "'3rd Party Apps', 'Data Sync', 'Apple Health']),", "'Data Sync', '3rd Party Apps', 'Apple Health']),"),
+  word('step 2 drops a tap', "'3rd Party Apps', 'Data Sync', 'Apple Health']),", "'3rd Party Apps', 'Apple Health']),"),
+  word('step 2 does not open the app first', "rows: ['Open the ' + app + ' app', ...taps]", "rows: [...taps]"),
   word('step 2 turns on routes too', "    on: 'Turn on',\n    chips: ['Workouts', 'Walking + Running Distance'],", "    on: 'Turn on',\n    chips: ['Workouts', 'Walking + Running Distance', 'Workout Routes'],"),
   word('step 2 does not say to come back', "    hint: 'Then tap Allow. Come back here when you are done.',", "    hint: 'Then tap Allow.',"),
-  word('step 2\'s button reads Next', "    go: 'I did it',", "    go: 'Next',"),
-  word('step 2 says it happens in the watch', "    line: 'This part happens in the ' + SETUP_WATCH.name + ' app.',", "    line: 'This part happens on your watch.',"),
+  word('step 2\'s button reads Next', "go: 'I did it' });", "go: 'Next' });"),
+  word('step 2 says it happens in the watch', "line: 'This part happens in the ' + app + ' app.',", "line: 'This part happens on your watch.',"),
   word('found says sixty days', "' in the last ' + WATCH_WINDOW_DAYS + ' days.',\n    more: 'Your next run fills", "' in the last ' + (2 * WATCH_WINDOW_DAYS) + ' days.',\n    more: 'Your next run fills"),
-  word('found names no watch', "    line: (n: number): string => 'Found ' + runsWord(n) + ' from ' + SETUP_WATCH.name + ' in the last '", "    line: (n: number): string => 'Found ' + runsWord(n) + ' in the last '"),
+  word('found names no watch', "'Found ' + runsWord(n) + ' from ' + W.from + ' in the last '", "'Found ' + runsWord(n) + ' in the last '"),
   word('found says a fixed count', "    line: (n: number): string => 'Found ' + runsWord(n) + ' from '", "    line: (_n: number): string => 'Found ' + runsWord(6) + ' from '"),
   word('found\'s title is another', "    title: \"You're set.\",", "    title: 'You are set.',"),
-  word('almost there says to sync on the watch', "    more: 'Sync your watch in the ' + SETUP_WATCH.name + ' app. Your next run shows up after that.',", "    more: 'Sync your watch. Your next run shows up after that.',"),
+  word('almost there says to sync on the watch', "    sync: 'Sync your watch in the COROS app.',", "    sync: 'Sync your watch.',"),
   word('nothing gives no way back', "    more: ACCESS_OFF,\n  },", "    more: '',\n  },"),
   word('the hint says each day', "  hint: 'We check again each time you open the app.',", "  hint: 'We check again each day.',"),
   word('Check again reads Retry', "  again: 'Check again',", "  again: 'Retry',"),
   word('Done for now reads Done', "  later: 'Done for now',", "  later: 'Done',"),
   word('the Checklist says two things', "    line: 'Three things, once. Each one ticks itself.',", "    line: 'Two things, once. Each one ticks itself.',"),
   word('the warning gives no way back', "      off: 'We asked. We see no runs at all. ' + ACCESS_OFF,", "      off: 'We asked. We see no runs at all.',"),
-  word('the second row names no watch', "      title: SETUP_WATCH.name + ' sends runs to Health',", "      title: 'Your watch sends runs to Health',"),
+  word('the second row names no watch', "      title: W.who + ' sends runs to Health',", "      title: 'Your watch sends runs to Health',"),
   word('the second row counts another window', "      ok: (n: number): string => runsWord(n) + ' found in the last ' + WATCH_WINDOW_DAYS + ' days.',", "      ok: (n: number): string => runsWord(n) + ' found in the last 7 days.',"),
   word('How reads Show', "      how: 'How',", "      how: 'Show',"),
   word('Hide reads Close', "      hide: 'Hide',", "      hide: 'Close',"),
@@ -229,8 +244,8 @@ const BREAKS = [
   [SM, 'the second row counts one more', S_SEND_OK, S_SEND_OK.replace("L.send.ok(n)", "L.send.ok(n + 1)")],
   [SM, 'the second row found still offers How', S_SEND_OK, S_SEND_OK.replace("pill: null", "pill: 'how'")],
   [SM, 'the second row not yet reads as ticked', S_SEND_NO, S_SEND_NO.replace("state: 'no'", "state: 'ok'")],
-  [SM, 'the second row not yet offers no How', S_SEND_NO, S_SEND_NO.replace("pill: 'how'", "pill: null")],
-  [SM, 'the second row not yet offers Allow', S_SEND_NO, S_SEND_NO.replace("pill: 'how'", "pill: 'allow'")],
+  [SM, 'the second row not yet offers no How', S_SEND_NO, S_SEND_NO.replace("pill: watch.send.rows ? 'how' : null", "pill: null")],
+  [SM, 'the second row not yet offers Allow', S_SEND_NO, S_SEND_NO.replace("pill: watch.send.rows ? 'how' : null", "pill: 'allow'")],
   [SM, 'the second row not yet says another line', S_SEND_NO, S_SEND_NO.replace("line: L.send.no", "line: L.fill.no")],
   [SM, 'the third row never ticks', S_FILL_OK, S_FILL_OK.replace("found ? {", "false ? {")],
   [SM, 'the third row found reads as not yet', S_FILL_OK, S_FILL_OK.replace("state: 'ok'", "state: 'no'")],
@@ -243,8 +258,8 @@ const BREAKS = [
   [SM, 'the foot says start once iOS has asked', S_LIST, S_LIST.replace("foot: asked ? L.checked : L.start", "foot: asked ? L.start : L.checked")],
   [SM, 'Check again stands before iOS has asked', S_LIST, S_LIST.replace("again: asked && !found ?", "again: !found ?")],
   [SM, 'Check again stands with runs found', S_LIST, S_LIST.replace("again: asked && !found ?", "again: asked ?")],
-  [SM, 'Check again never stands', S_LIST, S_LIST.replace("again: asked && !found ? SETUP_COPY.again : null", "again: null")],
-  [SM, 'Check again reads Done for now', S_LIST, S_LIST.replace("? SETUP_COPY.again : null", "? SETUP_COPY.later : null")],
+  [SM, 'Check again never stands', S_LIST, S_LIST.replace("again: asked && !found ? C.again : null", "again: null")],
+  [SM, 'Check again reads Done for now', S_LIST, S_LIST.replace("? C.again : null", "? C.later : null")],
   [SM, 'the Checklist closes with Done for now', S_LIST, S_LIST.replace("done: L.done", "done: SETUP_COPY.later")],
   [SM, 'the Checklist\'s title is the card\'s', S_LIST, S_LIST.replace("title: L.title", "title: SETUP_COPY.card.title")],
   [SM, 'the Checklist has no line', S_LIST, S_LIST.replace("line: L.line", "line: ''")],
@@ -357,18 +372,18 @@ const BREAKS = [
   [CV, 'the step\'s own bar is not filled', V_BARS, V_BARS.replace("i <= step", "i < step")],
   [CV, 'the bars after the step are the filled ones', V_BARS, V_BARS.replace("i <= step", "i >= step")],
   [CV, 'a step has four bars', V_BARS, V_BARS.replace("[1, 2, 3].map", "[1, 2, 3, 4].map")],
-  [CV, 'a button can be tapped while an ask is out', V_BUTTON, V_BUTTON.replace("disabled={busy} onPress={onPress}", "disabled={false} onPress={onPress}")],
+  [CV, 'a button can be tapped while an ask is out', V_BUTTON, V_BUTTON.replace("disabled={busy || off} onPress={onPress}", "disabled={off} onPress={onPress}")],
   [CV, 'a button does nothing', V_BUTTON, V_BUTTON.replace("onPress={onPress}", "onPress={() => {}}")],
   [CV, 'the taps are numbered from nought', V_NUM, V_NUM.replace("{i + 1}", "{i}")],
   [CV, 'the taps are drawn in another order', "        {C.send.rows.map((row, i) => (", "        {[...C.send.rows].reverse().map((row, i) => ("],
   [CV, 'the taps card turns on step 1\'s types', "      {chips(C.send.chips, inner)}", "      {chips(C.allow.chips, inner)}"],
   [CV, 'the taps card does not say to come back', "      {hint(C.send.hint)}", "      {hint(C.allow.hint)}"],
   [CV, 'Back on the pick goes to step 1', "        {top(onClose, 0)}\n        {title(C.pick.title)}", "        {top(() => setScreen(1), 0)}\n        {title(C.pick.title)}"],
-  [CV, 'Next skips step 1', V_NEXT, V_NEXT.replace("setScreen(1)", "setScreen(2)")],
-  [CV, 'Next closes the cover', V_NEXT, V_NEXT.replace("() => setScreen(1)", "onClose")],
+  [CV, 'Next skips step 1', V_PICK, V_PICK.replace("setScreen(1)", "setScreen(2)")],
+  [CV, 'Next closes the cover', V_NEXT, V_NEXT.replace("true, pick,", "true, onClose,")],
   [CV, 'Next reads Allow', V_NEXT, V_NEXT.replace("C.pick.next", "C.allow.go")],
-  [CV, 'the pick\'s watch is drawn as not picked', V_TILE, V_TILE.replace("selected: true", "selected: false")],
-  [CV, 'the pick names the route in place of the watch', "            <Text style={[s.tileName, { color: p.onInk }]}>{SETUP_WATCH.name}</Text>", "            <Text style={[s.tileName, { color: p.onInk }]}>{SETUP_WATCH.via}</Text>"],
+  [CV, 'the pick\'s watch is drawn as not picked', V_TILE, V_TILE.replace("selected: on", "selected: false")],
+  [CV, 'the pick names the route in place of the watch', "{ color: on ? p.onInk : p.text }]}>{w.name}</Text>", "{ color: on ? p.onInk : p.text }]}>{w.via}</Text>"],
   [CV, 'the pick draws no question', "        <Text style={[s.label, { color: p.muted }]}>{C.pick.which}</Text>", "        <Text style={[s.label, { color: p.muted }]}>{''}</Text>"],
   [CV, 'Back on step 1 closes the cover', "        {top(() => setScreen('pick'), 1)}", "        {top(onClose, 1)}"],
   [CV, 'step 1 is drawn as step 2', "        {top(() => setScreen('pick'), 1)}", "        {top(() => setScreen('pick'), 2)}"],
@@ -383,7 +398,7 @@ const BREAKS = [
   [CV, 'I did it asks iOS again', V_DID, V_DID.replace("recheck(() => setScreen(3))", "allow(() => setScreen(3))")],
   [CV, 'I did it opens the Checklist', V_DID, V_DID.replace("setScreen(3)", "setScreen('list')")],
   [CV, 'Back on step 3 goes to step 1', "        {top(() => setScreen(2), 3)}", "        {top(() => setScreen(1), 3)}"],
-  [CV, 'step 3 answers with no check in hand', V_ANSWER, V_ANSWER.replace("answerOf(check)", "answerOf(null)")],
+  [CV, 'step 3 answers with no check in hand', V_ANSWER, V_ANSWER.replace("answerOf(check, W)", "answerOf(null, W)")],
   [CV, 'step 3 draws the tick whatever the answer', V_MARK, V_MARK.replace("'watch-setup-mark-' + a.mark", "'watch-setup-mark-ok'")],
   [CV, 'step 3 draws one mark whatever the answer', "          <Mark kind={a.mark} size={28} color={a.mark === 'ok' ? p.run : p.muted} />", "          <Mark kind=\"wait\" size={28} color={a.mark === 'ok' ? p.run : p.muted} />"],
   [CV, 'step 3 draws its second line as its first', "        {line(a.line)}\n        {quiet(a.more)}", "        {line(a.more)}\n        {quiet(a.line)}"],
@@ -393,8 +408,8 @@ const BREAKS = [
   [CV, 'step 3\'s Check again is drawn in ink', V_AGAIN_A, V_AGAIN_A.replace("a.again, false,", "a.again, true,")],
   [CV, 'step 3\'s Done checks again', V_DONE_A, V_DONE_A.replace("onClose)", "() => recheck(() => {}))")],
   [CV, 'step 3\'s Done goes back to the taps', V_DONE_A, V_DONE_A.replace("onClose)", "() => setScreen(2))")],
-  [CV, 'the Checklist is told iOS has asked', V_LIST, V_LIST.replace("checklist(asked, check)", "checklist(true, check)")],
-  [CV, 'the Checklist is told no check', V_LIST, V_LIST.replace("checklist(asked, check)", "checklist(asked, null)")],
+  [CV, 'the Checklist is told iOS has asked', V_LIST, V_LIST.replace("checklist(asked, check, W)", "checklist(true, check, W)")],
+  [CV, 'the Checklist is told no check', V_LIST, V_LIST.replace("checklist(asked, check, W)", "checklist(asked, null, W)")],
   [CV, 'Back on the Checklist goes to the pick', "        {top(onClose, 0)}\n        {title(l.title)}", "        {top(() => setScreen('pick'), 0)}\n        {title(l.title)}"],
   [CV, 'the Checklist draws no foot', "        <Text testID=\"watch-setup-foot\" style={[s.foot, { color: p.muted }]}>{l.foot}</Text>", "        <Text testID=\"watch-setup-foot\" style={[s.foot, { color: p.muted }]}>{''}</Text>"],
   [CV, 'the Checklist draws its first row three times', "{l.rows.map(row)}</View>", "{l.rows.map((_r, i) => row(l.rows[0], i))}</View>"],
@@ -420,7 +435,7 @@ const BREAKS = [
   [CV, 'a hint is drawn with no words', "<Text style={[s.hint, { color: p.muted }]}>{text}</Text>;", "<Text style={[s.hint, { color: p.muted }]}>{''}</Text>;"],
   [CV, 'a quiet line is drawn as loud as the line', "<Text style={[s.quiet, { color: p.muted }]}>{text}</Text>;", "<Text style={[s.quiet, { color: p.text }]}>{text}</Text>;"],
   [CV, 'a button draws no label', "      <Text style={[s.btnText, { color: ink ? p.onInk : p.text }]}>{label}</Text>", "      <Text style={[s.btnText, { color: ink ? p.onInk : p.text }]}>{''}</Text>"],
-  [CV, 'the quiet button is drawn in ink', "[s.btn, { backgroundColor: ink ? p.accent : p.surface }, pressed && s.sunk]", "[s.btn, { backgroundColor: p.accent }, pressed && s.sunk]"],
+  [CV, 'the quiet button is drawn in ink', "[s.btn, { backgroundColor: ink ? p.accent : p.surface }, off && s.off, pressed && s.sunk]", "[s.btn, { backgroundColor: p.accent }, off && s.off, pressed && s.sunk]"],
   [CV, 'Back draws no word', "        <Text style={[s.backText, { color: p.text }]}>{C.back}</Text>", "        <Text style={[s.backText, { color: p.text }]}>{''}</Text>"],
   [CV, 'Back goes nowhere', "<Pressable testID=\"watch-setup-back\" accessibilityRole=\"button\" onPress={back}", "<Pressable testID=\"watch-setup-back\" accessibilityRole=\"button\" onPress={() => {}}"],
   [CV, 'a chip draws no word', "<Text style={[s.chipText, { color: p.text }]}>{w}</Text>", "<Text style={[s.chipText, { color: p.text }]}>{''}</Text>"],
@@ -464,6 +479,53 @@ const BREAKS = [
   [WEEK, 'This Week draws no card', K_CARD, ""],
   [WEEK, 'the card stands under the day\'s cards', K_CARD + "        <CardContext.Provider value={cardShell}>", "        <CardContext.Provider value={cardShell}>\n" + K_CARD],
   [WEEK, 'the card reads no store', K_CARD, K_CARD.replace("store={store}", "store={null as never}")],
+
+  // ── every watch on the pick (Amendment 3, 2026-12-13) ──
+  [SM, 'the pick offers no Garmin', S_PICK, "export const PICK = WATCHES.filter((w) => w !== 'Garmin').map((w) => SETUP_WATCHES[w]);"],
+  [SM, 'the pick offers COROS alone', S_PICK, "export const PICK = [SETUP_WATCHES.COROS];"],
+  [SM, 'the key\'s watch is matched by its case', S_PICKED, S_PICKED.replace("w.name.toLowerCase() === source.trim().toLowerCase()", "w.name === source.trim()")],
+  [SM, 'the key\'s watch is matched with its spaces', S_PICKED, S_PICKED.replace("source.trim().toLowerCase()", "source.toLowerCase()")],
+  [SM, 'another value names COROS', S_PICKED, S_PICKED.replace("|| null;", "|| SETUP_WATCHES.COROS;")],
+  [SM, 'the words fall back to Garmin', S_FALLBACK, S_FALLBACK.replace("SETUP_WATCHES.COROS", "SETUP_WATCHES.Garmin")],
+  [SM, 'the words are COROS\'s whatever the key names', S_FALLBACK, "export const setupWatch = (source: string): SetupWatch => SETUP_WATCHES.COROS;"],
+  word('Garmin\'s taps drop Connected Apps', S_GARMIN, S_GARMIN.replace("'Connected Apps', ", "")),
+  word('Garmin\'s taps are in another order', S_GARMIN, S_GARMIN.replace("'More', 'Settings'", "'Settings', 'More'")),
+  word('Garmin\'s step 2 names another app', S_GARMIN, S_GARMIN.replace("inApp('Garmin Connect'", "inApp('Garmin'")),
+  word('Garmin\'s lines name Garmin alone', S_GARMIN_FROM, S_GARMIN_FROM.replace("from: 'Garmin Connect'", "from: 'Garmin'")),
+  word('Garmin\'s row names Garmin alone', S_GARMIN_FROM, S_GARMIN_FROM.replace("who: 'Garmin Connect'", "who: 'Garmin'")),
+  word('an Apple Watch gets taps', S_APPLE, S_APPLE.replace("rows: null", "rows: ['Open the Watch app']")),
+  word('an Apple Watch\'s step 2 reads I did it', S_APPLE, S_APPLE.replace("go: 'Next'", "go: 'I did it'")),
+  word('an Apple Watch\'s step 2 has its title from the others', S_APPLE, S_APPLE.replace("title: 'Your watch is ready.'", "title: SEND")),
+  word('an Apple Watch\'s step 2 has no line', S_APPLE, S_APPLE.replace("line: 'Nothing to do here. Your Apple Watch saves each run to Health by itself.'", "line: ''")),
+  word('an Apple Watch\'s lines name the watch bare', S_APPLE_FROM, S_APPLE_FROM.replace("from: 'your Apple Watch'", "from: 'Apple Watch'")),
+  word('an Apple Watch\'s row names it in lower case', S_APPLE_FROM, S_APPLE_FROM.replace("who: 'Your Apple Watch'", "who: 'your Apple Watch'")),
+  word('an Apple Watch is told to sync in an app', S_APPLE_SYNC, S_APPLE_SYNC.replace("sync: 'Record a run with the Workout app on your watch.'", "sync: 'Sync your watch in the Watch app.'")),
+  word('an Apple Watch\'s row says another not yet', S_APPLE_SYNC, S_APPLE_SYNC.replace("notYet: 'Not yet. Record a run with the Workout app on your watch.'", "notYet: 'Not yet. It takes a minute in the Watch app.'")),
+  [SM, 'a watch with no taps offers How', S_SEND_NO, S_SEND_NO.replace("pill: watch.send.rows ? 'how' : null", "pill: 'how'")],
+  [SM, 'the Checklist names COROS whatever the watch', "  const C = setupCopy(watch), L = C.list;", "  const C = setupCopy(SETUP_WATCH), L = C.list;"],
+  [SM, 'the answers name COROS whatever the watch', "export function answerOf(check: WatchCheck | null, watch: SetupWatch = SETUP_WATCH): Answer {\n  const C = setupCopy(watch);", "export function answerOf(check: WatchCheck | null, watch: SetupWatch = SETUP_WATCH): Answer {\n  const C = setupCopy(SETUP_WATCH);"],
+  [SM, 'step 2\'s line is its title', "    line: W.send.line,", "    line: W.send.title,"],
+  [SM, 'step 2\'s button is the same for every watch', "    go: W.send.go,", "    go: 'I did it',"],
+  [SM, 'step 2\'s taps are COROS\'s for every watch', "    rows: W.send.rows,", "    rows: SETUP_WATCHES.COROS.send.rows,"],
+  [SM, 'almost there\'s line names COROS for every watch', "    line: 'Health is open to us. Nothing from ' + W.from + ' is in it yet.',", "    line: 'Health is open to us. Nothing from COROS is in it yet.',"],
+  [SM, 'the second row\'s not yet is COROS\'s for every watch', "      no: W.notYet,", "      no: SETUP_WATCHES.COROS.notYet,"],
+  [CV, 'a fresh phone opens with COROS picked', V_PICKED, V_PICKED.replace(" : null));", " : SETUP_WATCH));")],
+  [CV, 'a kept key picks nothing', V_PICKED, V_PICKED.replace("? pickedWatch(readWatch(store).source) : null", "? null : null")],
+  [CV, 'the words are COROS\'s whatever is picked', V_W, V_W.replace("setupCopy(W)", "setupCopy(SETUP_WATCH)")],
+  [CV, 'Next keeps no pick', V_PICK, V_PICK.replace("    pickWatch(store, picked.name);\n", "")],
+  [CV, 'Next goes on with nothing picked', V_PICK, V_PICK.replace("    if (!picked) return;\n    pickWatch(store, picked.name);", "    if (picked) pickWatch(store, picked.name);")],
+  [CV, 'Next stands on before a pick', V_NEXT, V_NEXT.replace(", !picked);", ", false);")],
+  [CV, 'an off button is drawn as on', "  off: { opacity: 0.4 },", "  off: {},"],
+  [CV, 'a tap on a tile picks nothing', V_TILE, V_TILE.replace("onPress={() => setPicked(w)}", "onPress={() => {}}")],
+  [CV, 'every tile reads as picked', V_ON, "            const on = !!picked;"],
+  [CV, 'the picked tile is not in ink', V_TILE_INK, V_TILE_INK.replace("on ? p.accent : p.surface", "p.surface")],
+  [CV, 'step 3 answers for COROS whatever is picked', V_ANSWER, V_ANSWER.replace("answerOf(check, W)", "answerOf(check)")],
+  [CV, 'the Checklist names COROS whatever is picked', V_LIST, V_LIST.replace("checklist(asked, check, W)", "checklist(asked, check)")],
+  [CV, 'step 2 draws an empty taps card where there are none', "  const taps = (ground: string, inner: string): ReactNode => C.send.rows && (", "  const taps = (ground: string, inner: string): ReactNode => ("],
+  [WS, 'a pick equal to the one held writes', W_PICK, W_PICK.replace("  if (state.source === watch) return false;\n", "")],
+  [WS, 'a pick writes nothing', W_PICK, W_PICK.replace("  writeWatch(store, { ...state, source: watch });\n", "")],
+  [WS, 'a pick clears what was read', W_PICK, W_PICK.replace("{ ...state, source: watch }", "{ ...state, source: watch, ids: [], runs: [] }")],
+  [WS, 'a pick clears the day connected', W_PICK, W_PICK.replace("{ ...state, source: watch }", "{ ...state, source: watch, since: null }")],
 ];
 
 /** The files run in the copy: per file, how many tests failed (a file that could not load counts as failed whole). */

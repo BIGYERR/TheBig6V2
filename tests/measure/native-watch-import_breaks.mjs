@@ -56,7 +56,13 @@ const C_SUM = "  for (const r of runs) { seconds += r.seconds; metres += r.metre
 const C_REST_MINS = "  const mins = Number((Math.round(seconds) / 60).toFixed(2));";
 const C_REST_DIST = "  const dist = Number((metres / METRES_PER_MILE).toFixed(2));";
 const C_REST = "  return mins > 0 && dist > 0 ? { mins, dist } : null;";
-const C_READS = "  return run.source.trim().toLowerCase() === source.trim().toLowerCase() && watchDate(run.startMs) >= since;";
+const C_READS = "  return watchMade(run, source) && watchDate(run.startMs) >= since;";
+// Every watch on the pick (Amendment 3, 2026-12-13): the rule each watch is read by.
+const C_NAME = "  return fold(run.source) === w;";
+const C_FOLD = "const fold = (s: string | undefined): string => (s || '').trim().toLowerCase();";
+const C_APPLE = "  if (w === 'apple watch') return /^Watch/.test(run.device || '');";
+const C_GARMIN = "  if (w === 'garmin') return run.app === GARMIN_APP || GARMIN_NAMES.includes(fold(run.source));";
+const H_RUN = "    ...(app ? { app } : {}),\n    ...(device ? { device } : {}),";
 
 const S_KEEP = "export const WATCH_KEEP = { runs: 30, ids: 400 } as const;";
 const S_SINCE = "      since: typeof v.since === 'string' && v.since !== '' ? v.since : null,";
@@ -182,10 +188,10 @@ const BREAKS = [
   [CI, 'a rest day\'s record with no time is written', C_REST, C_REST.replace('mins > 0 && ', '')],
   [CI, 'a rest day\'s record with no distance is written', C_REST, C_REST.replace(' && dist > 0', '')],
   // ── core: which workouts are read ──
-  [CI, 'another app whose name holds the watch\'s is read', C_READS, C_READS.replace("run.source.trim().toLowerCase() === source.trim().toLowerCase()", "run.source.trim().toLowerCase().includes(source.trim().toLowerCase())")],
+  [CI, 'another app whose name holds the watch\'s is read', C_NAME, "  return fold(run.source).includes(w);"],
   [CI, 'every app\'s workouts are read', C_READS, "  return watchDate(run.startMs) >= since;"],
-  [CI, 'the app\'s name is matched by its case', C_READS, C_READS.replace("run.source.trim().toLowerCase() === source.trim().toLowerCase()", "run.source.trim() === source.trim()")],
-  [CI, 'the app\'s name is matched with its spaces', C_READS, C_READS.replace("run.source.trim().toLowerCase() === source.trim().toLowerCase()", "run.source.toLowerCase() === source.toLowerCase()")],
+  [CI, 'the app\'s name is matched by its case', C_FOLD, C_FOLD.replace(".trim().toLowerCase()", ".trim()")],
+  [CI, 'the app\'s name is matched with its spaces', C_FOLD, C_FOLD.replace(".trim().toLowerCase()", ".toLowerCase()")],
   [CI, 'a run from before the day connected is read', C_READS, C_READS.replace(" && watchDate(run.startMs) >= since", '')],
   [CI, 'a run on the day connected is not read', C_READS, C_READS.replace('>= since', '> since')],
   [CI, 'the watch read by default is another', "export const WATCH_SOURCE = 'COROS';", "export const WATCH_SOURCE = 'Garmin Connect';"],
@@ -597,6 +603,26 @@ const BREAKS = [
   [WEEK, 'the line shows on a run not done', K_LINE, K_LINE.replace("k.done && k.kind === 'run' && ", "k.kind === 'run' && ")],
   [WEEK, 'This Week draws no line', K_LINE, K_LINE.replace("{k.done && ", "{false && k.done && ")],
   [WEEK, 'the line asks about another day', K_LINE, K_LINE.replace("dayKey={k.key}", "dayKey={'mon'}")],
+
+  // ── every watch on the pick (Amendment 3, 2026-12-13): the rule each watch is read by, and what Health hands over ──
+  [CI, 'an Apple Watch is read by its name', C_APPLE, "  if (w === 'apple watch') return fold(run.source) === w;"],
+  [CI, 'an Apple Watch reads every device', C_APPLE, "  if (w === 'apple watch') return true;"],
+  [CI, 'an Apple Watch reads a model id that holds Watch anywhere', C_APPLE, C_APPLE.replace("/^Watch/", "/Watch/")],
+  [CI, 'the Apple Watch rule is never asked', C_APPLE, ""],
+  [CI, 'Garmin is read by its bundle id alone', C_GARMIN, C_GARMIN.replace(" || GARMIN_NAMES.includes(fold(run.source))", "")],
+  [CI, 'Garmin is read by its name alone', C_GARMIN, C_GARMIN.replace("run.app === GARMIN_APP || ", "")],
+  [CI, 'Garmin reads every app', C_GARMIN, "  if (w === 'garmin') return true;"],
+  [CI, 'Garmin Connect has another bundle id', "const GARMIN_APP = 'com.garmin.connect.mobile';", "const GARMIN_APP = 'com.garmin.connect';"],
+  [CI, 'Garmin Connect is not read by its short name', "const GARMIN_NAMES = ['connect', 'garmin connect'];", "const GARMIN_NAMES = ['garmin connect'];"],
+  [CI, 'Garmin Connect is not read by its full name', "const GARMIN_NAMES = ['connect', 'garmin connect'];", "const GARMIN_NAMES = ['connect'];"],
+  [CI, 'the watch asked is matched by its case', "  const w = fold(watch);", "  const w = watch.trim();"],
+  [CI, 'the pick offers Garmin before COROS', "export const WATCHES = ['COROS', 'Garmin', 'Apple Watch'] as const;", "export const WATCHES = ['Garmin', 'COROS', 'Apple Watch'] as const;"],
+  [CI, 'the pick offers no Apple Watch', "export const WATCHES = ['COROS', 'Garmin', 'Apple Watch'] as const;", "export const WATCHES = ['COROS', 'Garmin'] as const;"],
+  [HB, 'a run carries no bundle id', H_RUN, "    ...(device ? { device } : {}),"],
+  [HB, 'a run carries no model id', H_RUN, "    ...(app ? { app } : {}),"],
+  [HB, 'a run carries empty ids where Health hands none', H_RUN, "    app,\n    device,"],
+  [HB, 'the bundle id is the app\'s name', "s.sourceRevision.source.bundleIdentifier) || '');", "s.sourceRevision.source.name) || '');"],
+  [HB, 'the model id is not read', "const deviceOf = (s: Sourced): string => String((s.sourceRevision && s.sourceRevision.productType) || '');", "const deviceOf = (s: Sourced): string => String((s.sourceRevision && '') || '');"],
 ];
 
 /** The files run in the copy: per file, how many tests failed (a file that could not load counts as failed whole). */

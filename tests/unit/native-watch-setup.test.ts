@@ -1,5 +1,5 @@
 // The watch import's guided setup in the Expo app, rule by rule (MIGRATION.md phase 4; D292 Amendment 3 with its
-// corrections of 2026-11-29 and "COROS alone for the first build", docs/decisions/watch-import.md): every word the
+// corrections of 2026-11-29 and "every watch on the pick", docs/decisions/watch-import.md): every word the
 // athlete reads, the check's three answers, the Checklist's rows, the Your watch block's line and button, when the
 // card stands on This Week, what the check asks Health, and the wiring. Every expected value is typed by hand from
 // the ruling; the window's first day is counted on the calendar (thirty days before December 5 is November 5).
@@ -16,8 +16,9 @@ import type { WatchRun } from '@ia/core';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import { type HealthBridge, type HealthCalls, healthOver } from '../../frontends/native/src/watch-import/health-bridge.ts';
 import { checkFrom, checkWatch } from '../../frontends/native/src/watch-import/watch-check.ts';
-import { APP_NAME, SETUP_COPY, SETUP_WATCH, answerOf, checklist, inviteShows, runsWord, setUp, stepOf } from '../../frontends/native/src/watch-import/watch-setup-model.ts';
-import { WATCH_INVITE_KEY, WATCH_KEY, type WatchRecord, type WatchState, hideInvite, inviteHidden } from '../../frontends/native/src/watch-import/watch-store.ts';
+import { allowWatch } from '../../frontends/native/src/watch-import/watch-read.ts';
+import { APP_NAME, PICK, SETUP_COPY, SETUP_WATCH, SETUP_WATCHES, answerOf, checklist, inviteShows, pickedWatch, runsWord, setUp, setupCopy, setupWatch, stepOf } from '../../frontends/native/src/watch-import/watch-setup-model.ts';
+import { WATCH_INVITE_KEY, WATCH_KEY, type WatchRecord, type WatchState, hideInvite, inviteHidden, pickWatch, readWatch } from '../../frontends/native/src/watch-import/watch-store.ts';
 import { WATCH_COPY, watchBlock } from '../../frontends/native/src/watch-import/your-watch-model.ts';
 
 process.env['TZ'] = 'America/New_York';
@@ -29,7 +30,7 @@ const require = createRequire(import.meta.url);
 /** The way back to Health's own switch, as Mario's phone showed it on 2026-11-29, the app named as Health lists the beta. */
 const ACCESS_OFF = 'Turned access off? Open Health. Tap your picture. Under Privacy, tap Apps, then The Asylum. Turn on Workouts.';
 
-describe('native watch setup: the words (D292 Amendment 3, its corrections, COROS alone)', () => {
+describe('native watch setup: the words (D292 Amendment 3, its corrections, every watch on the pick)', () => {
   test('every word the setup holds, as the ruling types them', () => {
     // The two lines that carry a count are functions, read below; JSON leaves them out.
     assert.deepStrictEqual(JSON.parse(JSON.stringify(SETUP_COPY)), {
@@ -115,8 +116,59 @@ describe('native watch setup: the words (D292 Amendment 3, its corrections, CORO
     assert.equal(stepOf(3), 'Step 3 of 3');
   });
 
-  test('the watch is COROS alone, read under its app\'s name in Health', () => {
-    assert.deepStrictEqual(SETUP_WATCH, { name: 'COROS', source: 'COROS', via: 'Through Apple Health' });
+  test('the pick offers COROS, Garmin and Apple Watch, in that order, each through Apple Health', () => {
+    assert.deepStrictEqual(PICK.map((w) => [w.name, w.via]), [['COROS', 'Through Apple Health'], ['Garmin', 'Through Apple Health'], ['Apple Watch', 'Through Apple Health']]);
+    assert.equal(SETUP_WATCH.name, 'COROS');
+  });
+
+  test('the watch the key names, case and spaces aside; another value names none, and the words fall back to COROS', () => {
+    assert.equal(pickedWatch('Apple Watch')!.name, 'Apple Watch');
+    assert.equal(pickedWatch(' garmin ')!.name, 'Garmin');
+    assert.equal(pickedWatch('COROS')!.name, 'COROS');
+    assert.equal(pickedWatch('Strava'), null);
+    assert.equal(setupWatch('Strava').name, 'COROS');
+    assert.equal(setupWatch('Apple Watch').name, 'Apple Watch');
+  });
+
+  test('Garmin: step 2 happens in Garmin Connect, and every line names it', () => {
+    const G = setupCopy(SETUP_WATCHES.Garmin);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(G.send)), {
+      title: 'Send your runs to Health.',
+      line: 'This part happens in the Garmin Connect app.',
+      rows: ['Open the Garmin Connect app', 'More', 'Settings', 'Connected Apps', 'Apple Health'],
+      on: 'Turn on',
+      chips: ['Workouts', 'Walking + Running Distance'],
+      hint: 'Then tap Allow. Come back here when you are done.',
+      go: 'I did it',
+    });
+    assert.equal(G.found.line(6), 'Found 6 runs from Garmin Connect in the last 30 days.');
+    assert.equal(G.almost.line, 'Health is open to us. Nothing from Garmin Connect is in it yet.');
+    assert.equal(G.almost.more, 'Sync your watch in the Garmin Connect app. Your next run shows up after that.');
+    assert.equal(G.list.send.title, 'Garmin Connect sends runs to Health');
+    assert.equal(G.list.send.no, 'Not yet. It takes a minute in the Garmin Connect app.');
+  });
+
+  test('Apple Watch: nothing to do on step 2, and every line names the watch', () => {
+    const A = setupCopy(SETUP_WATCHES['Apple Watch']);
+    assert.equal(A.send.title, 'Your watch is ready.');
+    assert.equal(A.send.line, 'Nothing to do here. Your Apple Watch saves each run to Health by itself.');
+    assert.equal(A.send.rows, null);
+    assert.equal(A.send.go, 'Next');
+    assert.equal(A.found.line(6), 'Found 6 runs from your Apple Watch in the last 30 days.');
+    assert.equal(A.found.line(1), 'Found 1 run from your Apple Watch in the last 30 days.');
+    assert.equal(A.almost.line, 'Health is open to us. Nothing from your Apple Watch is in it yet.');
+    assert.equal(A.almost.more, 'Record a run with the Workout app on your watch. Your next run shows up after that.');
+    assert.equal(A.list.send.title, 'Your Apple Watch sends runs to Health');
+    assert.equal(A.list.send.no, 'Not yet. Record a run with the Workout app on your watch.');
+  });
+
+  test('the words that do not name the watch read the same for every watch', () => {
+    const strip = (c: ReturnType<typeof setupCopy>): unknown => {
+      const o = JSON.parse(JSON.stringify(c)) as Record<string, Record<string, unknown>>;
+      delete o['send']; delete o['almost']!['line']; delete o['almost']!['more']; delete (o['list']!['send'] as Record<string, unknown>)['title']; delete (o['list']!['send'] as Record<string, unknown>)['no'];
+      return o;
+    };
+    for (const w of PICK) assert.deepStrictEqual(strip(setupCopy(w)), strip(SETUP_COPY), w.name);
   });
 
   // Health lists the app under its own name, The Asylum from the cutover (D347): the tap path names the row that is there.
@@ -140,6 +192,14 @@ describe('native watch setup: the words (D292 Amendment 3, its corrections, CORO
     // Counted on the typed object above: 5 on the card, Back, 4 on the pick, 7 and 13 on the first two steps, 4, 3
     // and 3 on the answers, 3 shared, and 21 on the Checklist.
     assert.equal(lines.length, 61);
+    // Garmin has one tap fewer (12 on step 2); an Apple Watch none (7 on step 2: title, line, on, two chips, hint, go).
+    const garmin = lines.length;
+    walk(setupCopy(SETUP_WATCHES.Garmin));
+    assert.equal(lines.length - garmin, 60);
+    const apple = lines.length;
+    walk(setupCopy(SETUP_WATCHES['Apple Watch']));
+    assert.equal(lines.length - apple, 55);
+    for (const w of PICK) lines.push(w.name, w.via);
     for (const l of lines) assert.doesNotMatch(l, / [-–—] |—|–/, l);
   });
 });
@@ -171,6 +231,28 @@ describe('native watch setup: the check\'s three answers (Amendment 3 item 2, st
     };
     assert.deepStrictEqual(answerOf({ found: 0, any: false }), nothing);
     assert.deepStrictEqual(answerOf(null), nothing);
+  });
+});
+
+describe('native watch setup: the answers and the Checklist name the watch picked (every watch on the pick)', () => {
+  test('an Apple Watch: found and almost name it, and its second row has no How', () => {
+    const A = SETUP_WATCHES['Apple Watch'];
+    assert.equal(answerOf({ found: 2, any: true }, A).line, 'Found 2 runs from your Apple Watch in the last 30 days.');
+    assert.equal(answerOf({ found: 0, any: true }, A).line, 'Health is open to us. Nothing from your Apple Watch is in it yet.');
+    assert.deepStrictEqual(checklist(true, { found: 0, any: true }, A).rows[1],
+      { id: 'send', state: 'no', title: 'Your Apple Watch sends runs to Health', line: 'Not yet. Record a run with the Workout app on your watch.', pill: null });
+    assert.deepStrictEqual(checklist(true, { found: 3, any: true }, A).rows[1],
+      { id: 'send', state: 'ok', title: 'Your Apple Watch sends runs to Health', line: '3 runs found in the last 30 days.', pill: null });
+  });
+
+  test('Garmin: its second row keeps How', () => {
+    assert.deepStrictEqual(checklist(false, null, SETUP_WATCHES.Garmin).rows[1],
+      { id: 'send', state: 'no', title: 'Garmin Connect sends runs to Health', line: 'Not yet. It takes a minute in the Garmin Connect app.', pill: 'how' });
+  });
+
+  test('with no watch handed over, the words are COROS\'s, as before', () => {
+    assert.deepStrictEqual(answerOf({ found: 6, any: true }), answerOf({ found: 6, any: true }, SETUP_WATCHES.COROS));
+    assert.deepStrictEqual(checklist(true, { found: 0, any: true }), checklist(true, { found: 0, any: true }, SETUP_WATCHES.COROS));
   });
 });
 
@@ -255,6 +337,50 @@ describe('native watch setup: the Your watch block\'s line and button (Amendment
   test('a check that found none, with runs listed: the line stops at Health', () => {
     assert.deepStrictEqual(watchBlock(state({ runs: [rec()] }), true, { found: 0, any: true }), { note: 'COROS through Apple Health.', button: 'Open', runs: LISTED });
     assert.deepStrictEqual(watchBlock(state({ runs: [rec()] }), true, null), { note: 'COROS through Apple Health.', button: 'Open', runs: LISTED });
+  });
+});
+
+describe('native watch setup: the pick is kept (every watch on the pick)', () => {
+  // 2026-12-13 09:00 on the phone.
+  const NOW = new Date(2026, 11, 13, 9, 0, 0).getTime();
+  const run = (id: string, source: string, daysBack: number, over: Partial<WatchRun> = {}): WatchRun => ({ id, source, startMs: NOW - daysBack * 86400000, seconds: 2700, metres: 7500, indoor: false, ...over });
+  /** Three runs an Apple Watch saved under its owner's name, two COROS saved, one an iPhone recorded. */
+  const RUNS = [run('w1', 'Sam’s Apple Watch', 2, { device: 'Watch7,3' }), run('c1', 'COROS', 3), run('w2', 'Sam’s Apple Watch', 9, { device: 'Watch7,3' }),
+    run('p1', 'Sam’s iPhone', 12, { device: 'iPhone16,2' }), run('c2', 'COROS', 20), run('w3', 'Sam’s Apple Watch', 29, { device: 'Watch7,3' })];
+  const health = (): HealthBridge => ({
+    asked: async () => true, allow: async () => true, moved: async () => false, watch: () => () => {},
+    runs: async (from, to) => RUNS.filter((r) => r.startMs >= from.getTime() && r.startMs <= to.getTime()),
+  });
+
+  test('picking the key\'s own watch writes nothing; another writes the import\'s key alone, and only its source', () => {
+    const store = memoryStore();
+    store.set('ia_active', 'p1');
+    assert.equal(pickWatch(store, 'COROS'), false);
+    assert.deepStrictEqual(store.keys(), ['ia_active']);
+    assert.equal(pickWatch(store, 'Apple Watch'), true);
+    assert.deepStrictEqual(store.keys().sort(), ['ia_active', 'ia_watch']);
+    assert.equal(store.get(WATCH_KEY), '{"since":null,"source":"Apple Watch","last":null,"ids":[],"runs":[]}');
+    assert.equal(pickWatch(store, 'Apple Watch'), false, 'the same pick again writes nothing');
+  });
+
+  test('a pick on a connected phone keeps its day and what it read', () => {
+    const store = memoryStore();
+    store.set(WATCH_KEY, '{"since":"2026-11-20","source":"COROS","last":"2026-12-01","ids":["c9"],"runs":[]}');
+    assert.equal(pickWatch(store, 'Garmin'), true);
+    assert.equal(store.get(WATCH_KEY), '{"since":"2026-11-20","source":"Garmin","last":"2026-12-01","ids":["c9"],"runs":[]}');
+  });
+
+  test('Allow keeps the watch picked; the check counts its runs and no other app\'s', async () => {
+    const store = memoryStore();
+    pickWatch(store, 'Apple Watch');
+    assert.equal(await allowWatch(store, health(), NOW), true);
+    assert.equal(store.get(WATCH_KEY), '{"since":"2026-12-13","source":"Apple Watch","last":null,"ids":[],"runs":[]}');
+    const check = await checkWatch(health(), readWatch(store).source, NOW);
+    assert.deepStrictEqual(check, { found: 3, any: true });
+    assert.equal(answerOf(check, SETUP_WATCHES['Apple Watch']).line, 'Found 3 runs from your Apple Watch in the last 30 days.');
+    assert.deepStrictEqual(watchBlock(readWatch(store), true, check), { note: 'Apple Watch through Apple Health. 3 runs found. Checked just now.', button: 'Open', runs: [] });
+    // The same Health, read for COROS: its two.
+    assert.deepStrictEqual(await checkWatch(health(), 'COROS', NOW), { found: 2, any: true });
   });
 });
 
@@ -408,7 +534,8 @@ describe('native watch setup: the wiring (Amendment 3)', () => {
 
   test('the steps go in order, and Back goes one back', () => {
     assert.match(cover, /\{top\(onClose, 0\)\}\s*\{title\(C\.pick\.title\)\}/);
-    assert.match(cover, /foot = button\('watch-setup-next', C\.pick\.next, true, \(\) => setScreen\(1\)\);/);
+    assert.match(cover, /foot = button\('watch-setup-next', C\.pick\.next, true, pick, !picked\);/);
+    assert.match(cover, /const pick = \(\): void => \{\s*if \(!picked\) return;\s*pickWatch\(store, picked\.name\);\s*setScreen\(1\);\s*\};/);
     assert.match(cover, /\{top\(\(\) => setScreen\('pick'\), 1\)\}\s*\{title\(C\.allow\.title\)\}/);
     assert.match(cover, /\{top\(\(\) => setScreen\(1\), 2\)\}\s*\{title\(C\.send\.title\)\}/);
     assert.match(cover, /\{top\(\(\) => setScreen\(2\), 3\)\}/);
@@ -428,11 +555,11 @@ describe('native watch setup: the wiring (Amendment 3)', () => {
   test('I did it runs the check, then shows what it found; Check again runs it in place; Done closes', () => {
     assert.match(cover, /const recheck = \(then: \(\) => void\): void => \{\s*if \(busy\) return;\s*setBusy\(true\);\s*onCheck\(\)\.then\(\(\) => \{ setBusy\(false\); then\(\); \}, \(\) => setBusy\(false\)\);\s*\};/);
     assert.match(cover, /foot = button\('watch-setup-did', C\.send\.go, true, \(\) => recheck\(\(\) => setScreen\(3\)\)\);/);
-    assert.match(cover, /const a = answerOf\(check\);/);
-    assert.match(cover, /const l = checklist\(asked, check\);/);
+    assert.match(cover, /const a = answerOf\(check, W\);/);
+    assert.match(cover, /const l = checklist\(asked, check, W\);/);
     const foot = /foot = \(\s*<>\s*\{(a|l)\.again !== null && button\('watch-setup-again', \1\.again, false, \(\) => recheck\(\(\) => \{\}\)\)\}\s*\{button\('watch-setup-done', \1\.done, true, onClose\)\}\s*<\/>\s*\);/g;
     assert.deepStrictEqual([...cover.matchAll(foot)].map((m) => m[1]), ['a', 'l'], 'Step 3 and the Checklist');
-    assert.match(cover, /disabled=\{busy\} onPress=\{onPress\}/, 'a button waits while an ask is out');
+    assert.match(cover, /disabled=\{busy \|\| off\} onPress=\{onPress\}/, 'a button waits while an ask is out, and while it is off');
   });
 
   test('Step 3 draws the answer: its mark, its lines, and the hint where there is one', () => {
@@ -450,6 +577,7 @@ describe('native watch setup: the wiring (Amendment 3)', () => {
   });
 
   test('Step 2 draws the taps in order, numbered from one, then what to turn on', () => {
+    assert.match(cover, /const taps = \(ground: string, inner: string\): ReactNode => C\.send\.rows && \(/, 'no taps where the watch has none');
     assert.match(cover, /\{C\.send\.rows\.map\(\(row, i\) => \(\s*<View key=\{row\} style=\{s\.pathRow\}>\s*<View style=\{\[s\.num, \{ backgroundColor: inner \}\]\}><Text style=\{\[s\.numText, \{ color: p\.text \}\]\}>\{i \+ 1\}<\/Text><\/View>\s*<Text style=\{\[s\.pathText, i === 0 \? \{ color: p\.muted, fontWeight: '500' \} : \{ color: p\.text \}\]\}>\{row\}<\/Text>/);
     assert.match(cover, /<Text style=\{\[s\.label, \{ color: p\.muted \}\]\}>\{C\.send\.on\}<\/Text>\s*\{chips\(C\.send\.chips, inner\)\}\s*\{hint\(C\.send\.hint\)\}/);
     assert.match(cover, /\{line\(C\.send\.line\)\}\s*\{taps\(p\.surface, p\.surface2\)\}/);
@@ -469,13 +597,22 @@ describe('native watch setup: the wiring (Amendment 3)', () => {
     assert.match(cover, /<Text style=\{\[s\.btnText, \{ color: ink \? p\.onInk : p\.text \}\]\}>\{label\}<\/Text>/);
     assert.match(cover, /<Pressable testID="watch-setup-back" accessibilityRole="button" onPress=\{back\}[^\n]*>\s*<Text style=\{\[s\.backText, \{ color: p\.text \}\]\}>\{C\.back\}<\/Text>/);
     assert.match(cover, /\{words\.map\(\(w\) => <View key=\{w\} style=\{\[s\.chip, \{ backgroundColor: ground \}\]\}><Text style=\{\[s\.chipText, \{ color: p\.text \}\]\}>\{w\}<\/Text><\/View>\)\}/);
-    assert.match(cover, /style=\{\(\{ pressed \}\) => \[s\.btn, \{ backgroundColor: ink \? p\.accent : p\.surface \}, pressed && s\.sunk\]\}/);
+    assert.match(cover, /style=\{\(\{ pressed \}\) => \[s\.btn, \{ backgroundColor: ink \? p\.accent : p\.surface \}, off && s\.off, pressed && s\.sunk\]\}/);
+    assert.match(cover, /off: \{ opacity: 0\.4 \},/);
   });
 
-  test('the pick holds COROS alone, already picked', () => {
-    assert.match(cover, /<View testID="watch-setup-watch" accessibilityRole="button" accessibilityState=\{\{ selected: true \}\}[^\n]*>\s*<Text style=\{\[s\.tileName, \{ color: p\.onInk \}\]\}>\{SETUP_WATCH\.name\}<\/Text>\s*<Text style=\{\[s\.tileVia, \{ color: p\.onInk \}\]\}>\{SETUP_WATCH\.via\}<\/Text>/);
-    assert.equal((cover.match(/testID="watch-setup-watch"/g) || []).length, 1);
-    assert.doesNotMatch(cover, /Garmin|Apple Watch|Another watch|Linking/);
+  test('the pick draws a tile for each watch; a tap picks it, ink on the one picked', () => {
+    assert.match(cover, /\{PICK\.map\(\(w\) => \{\s*const on = !!picked && picked\.name === w\.name;/);
+    assert.match(cover, /<Pressable key=\{w\.name\} testID=\{'watch-setup-watch-' \+ w\.name\} accessibilityRole="button" accessibilityState=\{\{ selected: on \}\} onPress=\{\(\) => setPicked\(w\)\}/);
+    assert.match(cover, /\[s\.tile, \{ backgroundColor: on \? p\.accent : p\.surface, width: \(width - 2 \* PAD - 8\) \/ 2 \}, pressed && s\.sunk\]/);
+    assert.match(cover, /<Text style=\{\[s\.tileName, \{ color: on \? p\.onInk : p\.text \}\]\}>\{w\.name\}<\/Text>\s*<Text style=\{\[s\.tileVia, \{ color: on \? p\.onInk : p\.muted \}\]\}>\{w\.via\}<\/Text>/);
+    assert.doesNotMatch(cover, /Another watch|Linking/);
+  });
+
+  test('nothing is picked on a fresh phone; a kept key picks its watch; every word is the picked watch\'s', () => {
+    assert.match(cover, /const \[picked, setPicked\] = useState<SetupWatch \| null>\(\(\) => \(store\.get\(WATCH_KEY\) !== null \? pickedWatch\(readWatch\(store\)\.source\) : null\)\);/);
+    assert.match(cover, /const W = picked \|\| SETUP_WATCH;\s*const C = setupCopy\(W\);/);
+    assert.doesNotMatch(cover, /SETUP_COPY/, 'no word of the setup is COROS\'s alone');
   });
 
   test('the card stands on This Week above the day\'s cards, and is the model\'s to show', () => {
@@ -487,9 +624,9 @@ describe('native watch setup: the wiring (Amendment 3)', () => {
     assert.match(card, /<Pressable testID="watch-invite-no" accessibilityRole="button" onPress=\{setup\.hide\}[^\n]*>\s*<Text style=\{\[s\.noText, \{ color: p\.muted \}\]\}>\{C\.no\}<\/Text>/);
   });
 
-  test('no file of the setup opens another app or names a watch that is not checked', () => {
+  test('no file of the setup opens another app', () => {
     for (const f of ['watch-setup-model.ts', 'watch-check.ts', 'setup-context.ts', 'WatchInvite.tsx', 'WatchSetup.tsx']) {
-      assert.doesNotMatch(src('watch-import', f), /Linking|openURL|x-apple-health|Garmin Connect/, f);
+      assert.doesNotMatch(src('watch-import', f), /Linking|openURL|x-apple-health/, f);
     }
   });
 });

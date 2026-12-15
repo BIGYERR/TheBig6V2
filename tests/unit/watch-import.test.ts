@@ -7,7 +7,7 @@
 // (`git cat-file -e` on the module is its proof).
 import assert from 'node:assert/strict';
 import { afterAll, beforeAll, describe, test } from 'vitest';
-import { WATCH_SOURCE, type WatchRun, localDay, watchDate, watchDayOf, watchFields, watchFills, watchReads, watchRest, watchSum } from '@ia/core';
+import { WATCHES, WATCH_SOURCE, type WatchRun, localDay, watchMade, watchDate, watchDayOf, watchFields, watchFills, watchReads, watchRest, watchSum } from '@ia/core';
 
 const SYSTEM_TZ = process.env['TZ'];
 const zone = (tz: string): void => { process.env['TZ'] = tz; };
@@ -194,5 +194,56 @@ describe('watch import: which workouts are read (Amendment 1)', () => {
     assert.equal(watchReads(run({}), 'COROS', '2026-11-20'), true, 'the day itself is read');
     // 19:30 EST on the 20th is the 21st in UTC: the phone's date decides.
     assert.equal(watchReads(run({ startMs: 1795221000 * 1000 }), 'COROS', '2026-11-21'), false);
+  });
+});
+
+describe('watch import: each watch the pick offers is read by its own rule (Amendment 3, every watch on the pick)', () => {
+  const run = (over: Partial<WatchRun>): WatchRun => ({ id: 'a', source: 'COROS', startMs: 1795212000 * 1000, seconds: 2700, metres: 7500, indoor: false, ...over });
+  /** The ruling's four workouts, typed by hand. */
+  const appleWatch = run({ source: 'Sam’s Apple Watch', device: 'Watch7,3' });
+  const garmin = run({ source: 'Connect', app: 'com.garmin.connect.mobile' });
+  const coros = run({ source: 'COROS', device: 'iPhone16,2' });
+  const iphone = run({ source: 'Sam’s iPhone', device: 'iPhone16,2' });
+  beforeAll(() => zone('America/New_York'));
+
+  test('the pick offers COROS, Garmin and Apple Watch, in that order', () => {
+    assert.deepStrictEqual([...WATCHES], ['COROS', 'Garmin', 'Apple Watch']);
+  });
+
+  test('each workout is read for its own watch and for no other; an iPhone\'s own run for none', () => {
+    const reads = (r: WatchRun): string[] => WATCHES.filter((w) => watchMade(r, w));
+    assert.deepStrictEqual(reads(appleWatch), ['Apple Watch']);
+    assert.deepStrictEqual(reads(garmin), ['Garmin']);
+    assert.deepStrictEqual(reads(coros), ['COROS']);
+    assert.deepStrictEqual(reads(iphone), []);
+  });
+
+  test('an Apple Watch is read by the device, whatever its owner named it; a name alone is not enough', () => {
+    assert.equal(watchMade(run({ source: 'Running Watch', device: 'Watch6,14' }), 'Apple Watch'), true);
+    assert.equal(watchMade(run({ source: 'Apple Watch' }), 'Apple Watch'), false, 'no device handed over');
+    assert.equal(watchMade(run({ source: 'Apple Watch', device: 'iPhone16,2' }), 'Apple Watch'), false);
+    assert.equal(watchMade(run({ source: 'x', device: 'iWatch1,1' }), 'Apple Watch'), false, 'the model id begins with Watch');
+  });
+
+  test('Garmin is read by Garmin Connect\'s bundle id, or by its name, case and spaces aside', () => {
+    assert.equal(watchMade(run({ source: 'Whatever', app: 'com.garmin.connect.mobile' }), 'Garmin'), true);
+    assert.equal(watchMade(run({ source: ' Garmin Connect ' }), 'Garmin'), true);
+    assert.equal(watchMade(run({ source: 'connect' }), 'Garmin'), true);
+    assert.equal(watchMade(run({ source: 'Garmin' }), 'Garmin'), false, 'not a name Garmin Connect saves under');
+    assert.equal(watchMade(run({ source: 'Strava', app: 'com.strava.stravaride' }), 'Garmin'), false);
+  });
+
+  test('the watch is matched case and spaces aside; any other value reads the app\'s name, as before', () => {
+    assert.equal(watchMade(appleWatch, ' apple watch '), true);
+    assert.equal(watchMade(garmin, 'GARMIN'), true);
+    assert.equal(watchMade(run({ source: 'Strava' }), 'Strava'), true);
+    assert.equal(watchMade(run({ source: 'Strava' }), 'COROS'), false);
+  });
+
+  test('the import reads an Apple Watch\'s run from the day connected, and no other watch\'s', () => {
+    assert.equal(watchReads(appleWatch, 'Apple Watch', '2026-11-20'), true);
+    assert.equal(watchReads(appleWatch, 'Apple Watch', '2026-11-21'), false);
+    assert.equal(watchReads(appleWatch, 'COROS', '2026-11-20'), false);
+    assert.equal(watchReads(garmin, 'Garmin', '2026-11-20'), true);
   });
 });
