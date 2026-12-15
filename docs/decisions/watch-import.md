@@ -884,3 +884,50 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   asked of the screenshot.
 - **What changes:** nothing. No D-code.
 - **Release:** none; the gate's record (MIGRATION.md, phase 4).
+
+## D292 Amendment 3: every watch on the pick, each matched by a fixed rule (Mario, 2026-12-13)
+
+- **Date:** 2026-12-13, Post-v1.1.0, `chat/all-watches`. **Ruled by:** Mario. No new D-code. **Amends:** "COROS alone
+  for the first build" (2026-12-05), and Amendment 3 item 2 (the pick of the watch). **Shipped:** not yet (1.4.0, below).
+- **The finding.** One of Mario's testers, on an Apple Watch, opened the setup and found **COROS** as its one tile
+  (his screenshot). The read keeps a run only when the app that saved it is named `COROS` (core's `watchReads`), so his
+  runs, which the watch saves to Health by itself, are never read: no step of the setup could connect him. Mario: "we
+  gotta be able to connect everything! Apple Watches, garmin, all that".
+- **Asked, with the session's recommendation:** let the runner pick from the apps that have saved runs to Health, or
+  fix a rule for each watch. The session recommended the first (it needs no name seen on a phone, and covers a watch
+  nobody named). **Mario: "Hardcode each watch".**
+- **What changes.**
+  1. **The pick.** Three tiles, two to a row, in Amendment 3's order: **COROS**, **Garmin**, **Apple Watch**, each
+     **Through Apple Health**. None is picked on a fresh setup; **Next** waits until one is tapped. A watch already
+     picked is picked again when the setup opens. Next keeps the pick in the import's key (`ia_watch`'s `source`, the
+     same string it held, now one of `COROS`, `Garmin`, `Apple Watch`); a pick equal to the one held writes nothing.
+     **Another watch** has no fixed rule, so it has no tile.
+  2. **The rule each watch is read by** (core, `watchMade`), on the workout as Health hands it over:
+     - **COROS:** the app that saved it is named `COROS`, case and spaces aside. Seen on Mario's phone (2026-11-29).
+     - **Garmin:** the app that saved it is Garmin Connect: its bundle id `com.garmin.connect.mobile`, or its name
+       `Connect` or `Garmin Connect`. **Not seen on a phone.**
+     - **Apple Watch:** the device that recorded it is an Apple Watch: its product type begins with `Watch` (Apple's
+       model ids, `Watch7,3`). The name, which the owner gives, is not read. **Not seen on a phone.**
+     - Any other value held under `source` is read by name, as before.
+  3. **Step 2 follows the watch.** COROS keeps its taps. Garmin: **This part happens in the Garmin Connect app.**, the
+     rows **Open the Garmin Connect app**, **More**, **Settings**, **Connected Apps**, **Apple Health**, the same chips
+     and hint. Apple Watch: **Your watch is ready.** **Nothing to do here. Your Apple Watch saves each run to Health by
+     itself.** (Amendment 3's words), and its button is **Next**.
+  4. **The answers and the Checklist name the watch.** Found: **Found 6 runs from COROS** / **from Garmin Connect** /
+     **from your Apple Watch** **in the last 30 days.** Almost: **Nothing from \<the same\> is in it yet.**, then
+     **Sync your watch in the COROS app.** / **in the Garmin Connect app.** or, for an Apple Watch, **Record a run with
+     the Workout app on your watch.**, each followed by **Your next run shows up after that.** The Checklist's second
+     row: **COROS sends runs to Health** / **Garmin Connect sends runs to Health** / **Your Apple Watch sends runs to
+     Health**; not yet: **Not yet. It takes a minute in the COROS app.** / **in the Garmin Connect app.** / **Not yet.
+     Record a run with the Workout app on your watch.**, with How for COROS and Garmin and no How for an Apple Watch.
+- **Does not change:** which day takes a run and with which fields (D292, Amendment 4); the window; Allow; the
+  check's three kinds of answer; the card on This Week; a phone already connected to COROS, which reads as it did and
+  sees no change.
+- **Expected values (typed by hand, for the tests):** a workout `{ source: 'Sam’s Apple Watch', device: 'Watch7,3' }`
+  is read for Apple Watch and not for COROS or Garmin; `{ source: 'Connect', app: 'com.garmin.connect.mobile' }` is
+  read for Garmin alone; `{ source: 'COROS', device: 'iPhone16,2' }` for COROS alone; an iPhone's
+  own run (`device: 'iPhone16,2'`, `source: 'Sam’s iPhone'`) for none of the three.
+- **The case against (the session's, kept):** Garmin's and the Apple Watch's rules are from Apple's and Garmin's
+  published ids, not from a phone. If either is wrong, the check says **Almost there.** with runs in Health, and that
+  watch reads nothing until the rule is fixed. The first Apple Watch tester's phone is the check.
+- **Release:** 1.4.0 (MINOR, Mario, 2026-12-13; picked as 1.2.0, landed after 1.3.0 as the next MINOR), `chat/all-watches`. Proof: 209 files, 3,505 tests; 25 of 26 new or changed red on 1.1.0; 380 breaks of the five changed files, 0 let through; seen on the simulator (iPhone 17, a signed local build).

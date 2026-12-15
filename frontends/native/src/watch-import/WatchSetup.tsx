@@ -1,7 +1,8 @@
 // The watch import's guided setup (MIGRATION.md phase 4; D292 Amendment 3 with its corrections of 2026-11-29 and
-// "COROS alone for the first build", docs/decisions/watch-import.md): a cover over the whole screen, as the wizard
-// is. STEPS the first time: the pick of the watch, then 1 Allow (iOS's own Health sheet), 2 the taps in the COROS
-// app, 3 what the check found. The CHECKLIST on every visit after: three rows that tick themselves.
+// "every watch on the pick", docs/decisions/watch-import.md): a cover over the whole screen, as the wizard is. STEPS
+// the first time: the pick of the watch, then 1 Allow (iOS's own Health sheet), 2 the taps in the watch's app (or
+// nothing to do, for an Apple Watch), 3 what the check found. The CHECKLIST on every visit after: three rows that
+// tick themselves. Every word that names the watch is the picked watch's (setupCopy).
 //
 // It opens on Steps until the watch is set up (a day connected, and iOS has shown its sheet), else on the Checklist,
 // and stays in the one it opened on. Allow and the check are the shell's (App.tsx), which holds Health and the
@@ -17,8 +18,8 @@ import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import { Glow } from '../this-week/marks';
 import type { SetupFrom } from './setup-context';
-import { readWatch } from './watch-store';
-import { type CheckRow, SETUP_COPY as C, SETUP_WATCH, type WatchCheck, answerOf, checklist, setUp, stepOf } from './watch-setup-model';
+import { WATCH_KEY, pickWatch, readWatch } from './watch-store';
+import { type CheckRow, PICK, SETUP_WATCH, type SetupWatch, type WatchCheck, answerOf, checklist, pickedWatch, setUp, setupCopy, stepOf } from './watch-setup-model';
 import { WATCH_COPY } from './your-watch-model';
 
 export interface WatchSetupProps {
@@ -65,6 +66,16 @@ export function WatchSetup({ palette: p, store, from, asked, check, onAllow, onC
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [screen, setScreen] = useState<Screen>(() => (setUp(readWatch(store).since, asked) ? 'list' : 'pick'));
+  // The watch picked: the one the import's key names, once a key is kept; none on a fresh phone, so Next waits for a tap.
+  const [picked, setPicked] = useState<SetupWatch | null>(() => (store.get(WATCH_KEY) !== null ? pickedWatch(readWatch(store).source) : null));
+  const W = picked || SETUP_WATCH;
+  const C = setupCopy(W);
+  /** Next on the pick: the watch is kept in the import's key where it differs from the one held, then Step 1. */
+  const pick = (): void => {
+    if (!picked) return;
+    pickWatch(store, picked.name);
+    setScreen(1);
+  };
   const [busy, setBusy] = useState(false);
   const [how, setHow] = useState(false);
   const s = styles;
@@ -107,14 +118,14 @@ export function WatchSetup({ palette: p, store, from, asked, check, onAllow, onC
       {words.map((w) => <View key={w} style={[s.chip, { backgroundColor: ground }]}><Text style={[s.chipText, { color: p.text }]}>{w}</Text></View>)}
     </View>
   );
-  const button = (id: string, label: string, ink: boolean, onPress: () => void): ReactNode => (
-    <Pressable testID={id} accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={onPress}
-      style={({ pressed }) => [s.btn, { backgroundColor: ink ? p.accent : p.surface }, pressed && s.sunk]}>
+  const button = (id: string, label: string, ink: boolean, onPress: () => void, off = false): ReactNode => (
+    <Pressable testID={id} accessibilityRole="button" accessibilityState={{ disabled: busy || off }} disabled={busy || off} onPress={onPress}
+      style={({ pressed }) => [s.btn, { backgroundColor: ink ? p.accent : p.surface }, off && s.off, pressed && s.sunk]}>
       <Text style={[s.btnText, { color: ink ? p.onInk : p.text }]}>{label}</Text>
     </Pressable>
   );
   /** Step 2's card: the taps in the watch's app in the order they are tapped, what to turn on, and the way back. */
-  const taps = (ground: string, inner: string): ReactNode => (
+  const taps = (ground: string, inner: string): ReactNode => C.send.rows && (
     <View testID="watch-setup-taps" style={[s.card, { backgroundColor: ground }]}>
       <View style={s.path}>
         {C.send.rows.map((row, i) => (
@@ -139,14 +150,20 @@ export function WatchSetup({ palette: p, store, from, asked, check, onAllow, onC
         {line(C.pick.line)}
         <Text style={[s.label, { color: p.muted }]}>{C.pick.which}</Text>
         <View style={s.pick}>
-          <View testID="watch-setup-watch" accessibilityRole="button" accessibilityState={{ selected: true }} style={[s.tile, { backgroundColor: p.accent, width: (width - 2 * PAD - 8) / 2 }]}>
-            <Text style={[s.tileName, { color: p.onInk }]}>{SETUP_WATCH.name}</Text>
-            <Text style={[s.tileVia, { color: p.onInk }]}>{SETUP_WATCH.via}</Text>
-          </View>
+          {PICK.map((w) => {
+            const on = !!picked && picked.name === w.name;
+            return (
+              <Pressable key={w.name} testID={'watch-setup-watch-' + w.name} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setPicked(w)}
+                style={({ pressed }) => [s.tile, { backgroundColor: on ? p.accent : p.surface, width: (width - 2 * PAD - 8) / 2 }, pressed && s.sunk]}>
+                <Text style={[s.tileName, { color: on ? p.onInk : p.text }]}>{w.name}</Text>
+                <Text style={[s.tileVia, { color: on ? p.onInk : p.muted }]}>{w.via}</Text>
+              </Pressable>
+            );
+          })}
         </View>
       </>
     );
-    foot = button('watch-setup-next', C.pick.next, true, () => setScreen(1));
+    foot = button('watch-setup-next', C.pick.next, true, pick, !picked);
   } else if (screen === 1) {
     body = (
       <>
@@ -171,7 +188,7 @@ export function WatchSetup({ palette: p, store, from, asked, check, onAllow, onC
     );
     foot = button('watch-setup-did', C.send.go, true, () => recheck(() => setScreen(3)));
   } else if (screen === 3) {
-    const a = answerOf(check);
+    const a = answerOf(check, W);
     body = (
       <>
         {top(() => setScreen(2), 3)}
@@ -191,7 +208,7 @@ export function WatchSetup({ palette: p, store, from, asked, check, onAllow, onC
       </>
     );
   } else {
-    const l = checklist(asked, check);
+    const l = checklist(asked, check, W);
     const row = (r: CheckRow, i: number): ReactNode => (
       <View key={r.id} testID={'watch-setup-row-' + r.id} style={[s.item, i > 0 && { borderTopWidth: 1, borderTopColor: p.border }]}>
         <View testID={'watch-setup-state-' + r.state} style={[s.state, { backgroundColor: r.state === 'ok' ? p.run : r.state === 'warn' ? 'rgba(' + p.signalRgb + ',0.16)' : p.surface2 }]}>
@@ -308,4 +325,6 @@ const styles = StyleSheet.create({
   btn: { borderRadius: 999, paddingTop: 15.3, paddingBottom: 16.4, paddingHorizontal: 18, alignItems: 'center' },
   btnText: { fontFamily: DISPLAY, fontSize: 16, fontWeight: '700' },
   sunk: { transform: [{ scale: 0.98 }] },
+  // Next before a watch is picked.
+  off: { opacity: 0.4 },
 });

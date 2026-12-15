@@ -23,7 +23,7 @@ const ASKED = 2;
 const AT_ONCE = 1;
 
 interface Amount { unit?: string; quantity: number }
-interface Sourced { sourceRevision?: { source?: { name?: string } } | null }
+interface Sourced { sourceRevision?: { source?: { name?: string; bundleIdentifier?: string }; productType?: string | null } | null }
 
 /** A workout as the package hands it over. */
 export interface RawWorkout extends Sourced {
@@ -65,6 +65,9 @@ export interface HealthBridge {
 }
 
 const nameOf = (s: Sourced): string => String((s.sourceRevision && s.sourceRevision.source && s.sourceRevision.source.name) || '');
+/** The app's bundle id and the device's model id, where Health hands them over (Amendment 3, every watch on the pick). */
+const appOf = (s: Sourced): string => String((s.sourceRevision && s.sourceRevision.source && s.sourceRevision.source.bundleIdentifier) || '');
+const deviceOf = (s: Sourced): string => String((s.sourceRevision && s.sourceRevision.productType) || '');
 const metresOf = (a: Amount | null | undefined): number => (a && a.quantity > 0 ? a.quantity : 0);
 
 /** A workout's distance in metres: its own, else its statistic, else its app's distance entries inside its window. 0 when Health holds none. */
@@ -87,7 +90,10 @@ export async function distanceOf(calls: Pick<HealthCalls, 'queryQuantitySamples'
 
 /** A workout as the import reads it. */
 export async function runOf(calls: Pick<HealthCalls, 'queryQuantitySamples'>, w: RawWorkout): Promise<WatchRun> {
+  const app = appOf(w), device = deviceOf(w);
   return {
+    ...(app ? { app } : {}),
+    ...(device ? { device } : {}),
     id: w.uuid,
     source: nameOf(w),
     startMs: w.startDate.getTime(),

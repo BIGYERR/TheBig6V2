@@ -95,6 +95,14 @@ export function writeWatch(store: StateStore, state: WatchState): void {
   }));
 }
 
+/** The watch picked on the setup's first screen (Amendment 3, every watch on the pick): kept under `source` where it differs from the one held; nothing else moves. True when it wrote. */
+export function pickWatch(store: StateStore, watch: string): boolean {
+  const state = readWatch(store);
+  if (state.source === watch) return false;
+  writeWatch(store, { ...state, source: watch });
+  return true;
+}
+
 /** The athlete has answered iOS's sheet: the day is kept, once. A later answer never moves it back or forward. */
 export function connectWatch(store: StateStore, today: string): WatchState {
   const state = readWatch(store);

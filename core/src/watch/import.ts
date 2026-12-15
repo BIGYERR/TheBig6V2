@@ -24,10 +24,34 @@ export interface WatchRun {
   metres: number;
   /** Health's indoor mark: a treadmill run. */
   indoor: boolean;
+  /** The bundle id of the app that saved it ("com.garmin.connect.mobile"), where Health hands one over. */
+  app?: string;
+  /** The model id of the device that recorded it ("Watch7,3", "iPhone16,2"), where Health hands one over. */
+  device?: string;
 }
 
 /** The watch app whose runs are read until the athlete picks another (Amendment 1). */
 export const WATCH_SOURCE = 'COROS';
+
+/** The watches the setup offers, in the pick's order, each read by a fixed rule (Amendment 3, every watch on the pick). */
+export const WATCHES = ['COROS', 'Garmin', 'Apple Watch'] as const;
+export type Watch = (typeof WATCHES)[number];
+
+/** Garmin Connect, as Health names the app (its bundle id, then its names). Not seen on a phone. */
+const GARMIN_APP = 'com.garmin.connect.mobile';
+const GARMIN_NAMES = ['connect', 'garmin connect'];
+const fold = (s: string | undefined): string => (s || '').trim().toLowerCase();
+
+/**
+ * Whether a run is the watch's. COROS: its app's name. Garmin: Garmin Connect's bundle id or name. Apple Watch: the
+ * device that recorded it is one ("Watch…"), whatever its owner named it. Any other value: the app's name, as before.
+ */
+export function watchMade(run: WatchRun, watch: string): boolean {
+  const w = fold(watch);
+  if (w === 'apple watch') return /^Watch/.test(run.device || '');
+  if (w === 'garmin') return run.app === GARMIN_APP || GARMIN_NAMES.includes(fold(run.source));
+  return fold(run.source) === w;
+}
 
 const two = (n: number): string => (n < 10 ? '0' : '') + n;
 
@@ -124,7 +148,7 @@ export function watchRest(seconds: number, metres: number): { mins: number; dist
   return mins > 0 && dist > 0 ? { mins, dist } : null;
 }
 
-/** A workout the import reads: a run of the chosen app, started on or after the day the athlete connected. */
+/** A workout the import reads: a run of the chosen watch (watchMade), started on or after the day the athlete connected. */
 export function watchReads(run: WatchRun, source: string, since: string): boolean {
-  return run.source.trim().toLowerCase() === source.trim().toLowerCase() && watchDate(run.startMs) >= since;
+  return watchMade(run, source) && watchDate(run.startMs) >= since;
 }

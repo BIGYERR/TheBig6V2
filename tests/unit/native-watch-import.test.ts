@@ -394,6 +394,18 @@ describe('native watch import: what Health is asked (D292 Amendment 1; read only
     assert.equal((await runOf(c, workout({ duration: { unit: 's', quantity: 0 } }))).seconds, 0);
   });
 
+  test('a workout carries the app\'s bundle id and the device\'s model id where Health hands them over, and neither key where it does not', async () => {
+    const { c } = calls();
+    const watch = await runOf(c, workout({ sourceRevision: { source: { name: 'Sam’s Apple Watch', bundleIdentifier: 'com.apple.health.81AC' }, productType: 'Watch7,3' } }));
+    assert.equal(watch.app, 'com.apple.health.81AC');
+    assert.equal(watch.device, 'Watch7,3');
+    assert.equal(watch.source, 'Sam’s Apple Watch');
+    const coros = await runOf(c, workout({}));
+    assert.equal('app' in coros, false);
+    assert.equal('device' in coros, false);
+    assert.equal('device' in (await runOf(c, workout({ sourceRevision: { source: { name: 'Connect' }, productType: null } }))), false);
+  });
+
   test('the distance is the workout\'s own; with none, its statistic; with none, its app\'s distance entries inside its window', async () => {
     const entries = [
       { quantity: 3000, sourceRevision: { source: { name: 'COROS' } } },
