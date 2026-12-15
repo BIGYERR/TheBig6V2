@@ -4,6 +4,9 @@
 # session moves onto it: the Saturday before, through Training anyway? and Move it here. A part is skipped and
 # brought back on Thursday's deck: its first card skipped, then put back. Then Thursday's lift is skipped and brought
 # back by its Skip pill on This Week (D284; it did nothing in the Expo app before v1.1.1).
+# The moved Sunday's head reads by the simulator's day (whenText): "Today · Sunday", "Yesterday · Sunday", or
+# "Sunday, Dec 13" from Tuesday on, so its pattern takes all three. It took only the first two, and the flow failed
+# every day but Sunday and Monday (pipeline run 49457134831, a Tuesday on the simulator's clock).
 appId: com.bigyerr.ironasylum
 ---
 - runFlow: ../subflows/settle.yaml
@@ -39,7 +42,7 @@ appId: com.bigyerr.ironasylum
     id: rest-row-sat
 - tapOn: "Move it here"
 - extendedWaitUntil:
-    visible: ".*Sunday · moved from Saturday"
+    visible: "((Today|Yesterday) · )?Sunday(, [A-Z][a-z]{2} [0-9]{1,2})? · moved from Saturday"
     timeout: 15000
 - assertNotVisible:
     id: week-card-rest
@@ -112,4 +115,4 @@ appId: com.bigyerr.ironasylum
     direction: UP
 - tapOn:
     id: week-day-0
-- assertVisible: ".*Sunday · moved from Saturday"
+- assertVisible: "((Today|Yesterday) · )?Sunday(, [A-Z][a-z]{2} [0-9]{1,2})? · moved from Saturday"
