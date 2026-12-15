@@ -45,8 +45,6 @@ import { PROGRAMS } from '../support/programs.ts';
 import { both } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
 const MILE = 1609.344;
 const RUN = 'run-1764514800000';
 const TEST_PLAN = PROGRAMS['1.5 mile test goal, commercial, balanced']!;
@@ -57,10 +55,7 @@ type Day = { rest?: boolean; title?: string; cardio?: (CardioDay & { dose?: Dose
 type Prog = ImportProgram & DeckProgram;
 
 const T = walkTape('integration/native-watch-import');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-run-day-page.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 /** `iso` plus `days`, at `hh:mm`, as a local date and time (support/stored-state.ts at, which goes with the page). */
@@ -73,14 +68,13 @@ function at(iso: string, days: number, time = '18:00'): string {
 const local = (date: string, hh: number, mm = 0): number => { const [y, m, d] = date.split('-').map(Number); return new Date(y!, m! - 1, d!, hh, mm, 0, 0).getTime(); };
 
 /**
- * A phone on the first day of `cfg`'s program that `want` picks, the beta's own store and grid over its keys, the
+ * A phone on the first day of `cfg`'s program that `want` picked while the record was made (the record holds it), the beta's own store and grid over its keys, the
  * watch connected that day. The day's date is counted here on the calendar, from the Monday of the program's start.
  */
 function onDay(cfg: Cfg, want: (day: Day) => boolean) {
-  const found = PAGE ? PAGE.firstDay(cfg, CREATED, (day: Day | null, _w, _d, date, startDate) => !!day && want(day) && date >= startDate) : null;
-  const picked = T.input('the day, as the page\'s program holds it', () => (found ? found.at : null));
+  const picked = T.input<{ week: number; d: string; date: string } | null>('the day, as the page\'s program holds it');
   if (!picked) throw new Error('no such day');
-  const { store, grid } = both(T, PAGE, found ? found.phone : null);
+  const { store, grid } = both(T);
   const w = picked.week, d = picked.d, date = picked.date;
   connectWatch(store, date);
   const prog = grid as unknown as Prog;

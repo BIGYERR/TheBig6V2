@@ -25,27 +25,18 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { RAND_POOLS } from '../../frontends/native/src/random-workout/random-pools.ts';
-import { fixtures } from '../support/core-engine.ts';
 import { both } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
-import type { Two } from '../support/native-deck-logging.ts';
-import { type RandomWorkoutPage, TwoRandoms, randTally, walkRandom } from '../support/native-random-workout.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { TwoRandoms, randTally, walkRandom } from '../support/native-random-workout.ts';
+import { walkTape } from '../support/walk-tape.ts';
 const J = JSON.stringify;
 
 const T = walkTape('integration/native-random-workout');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-random-workout-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 test('the pools the beta holds are the pools today\'s page boots with', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
   const mine = JSON.parse(J(RAND_POOLS)) as Record<string, { title: string }[]>;
-  T.same('the pools', mine, () => PAGE!.pagePools(P!));
+  T.same('the pools', mine);
   // Typed from the page's table: five pools, 149 workouts (the fat loss pool holds 29).
   assert.deepStrictEqual(Object.keys(mine), ['strength', 'hypertrophy', 'fatloss', 'athletic', 'balanced']);
   assert.deepStrictEqual(Object.values(mine).map((p) => p.length), [30, 30, 29, 30, 30]);
@@ -54,10 +45,9 @@ test('the pools the beta holds are the pools today\'s page boots with', () => {
 test('HALF_MANNY: every workout of See All is the same sheet on both apps, in the third week and two weeks unopened', () => {
   const C = randTally();
   let stages = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
+  T.each<string>('stage', (stage) => {
     if (stage !== '3 third week' && stage !== '4 after two weeks away') return;
-    const R = new TwoRandoms(both(T, PAGE, P), 4242, C, stage);
+    const R = new TwoRandoms(both(T), 4242, C, stage);
     for (let i = 0; i < 149; i++) R.show(i);
     for (const type of ['Bike', 'Swim', 'Rower']) {
       const w = { title: 'Made up ' + type, cardio: { type, detail: '20 min easy' }, note: 'A note', sections: [{ label: 'Main', items: [{ name: 'Back squat', detail: '3×5' }] }] };
@@ -85,9 +75,8 @@ test('HALF_MANNY: every workout of See All is the same sheet on both apps, in th
 test('HALF_MANNY through the standard history: Random Workout worked through on both apps at each stretch, the stores equal after every tap', () => {
   const C = randTally();
   let n = 0, stages = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
-    for (const day of [false, true]) walkRandom(both(T, PAGE, P), n++, C, stage + (day ? ', a day opened first' : ', no day opened'), { day });
+  T.each<string>('stage', (stage) => {
+    for (const day of [false, true]) walkRandom(both(T), n++, C, stage + (day ? ', a day opened first' : ', no day opened'), { day });
     stages++;
   });
   assert.equal(stages, 5);
@@ -118,14 +107,11 @@ test('HALF_MANNY through the standard history: Random Workout worked through on 
 
 test('HALF_MANNY: Complete on each day of a week and a year on stores the same record and raises the same pop-up on both', () => {
   const C = randTally();
-  // The third week's keys on a phone of their own (a second phone, launched at the history's instant), under the page.
-  let third: PagePhone | null = null;
   let thirds = 0;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { if (stage === '3 third week') third = PAGE!.secondPhone(phone as never); step(stage); }); }, (stage) => { if (stage === '3 third week') thirds++; });
+  T.each<string>('stage', (stage) => { if (stage === '3 third week') thirds++; });
   assert.equal(thirds, 1);
   for (const days of [0, 1, 2, 3, 4, 5, 6, 400]) {
-    const later: PagePhone | null = T.fromPage ? PAGE!.laterPhone(third as never, days) : null;
-    const B: Two<RandomWorkoutPage> = both<RandomWorkoutPage>(T, PAGE, later);
+    const B = both(T);
     const { store, grid } = B;
     const R = new TwoRandoms(B, 99 + days, C, 'Complete ' + days + ' days on');
     R.open();
@@ -145,9 +131,8 @@ test('HALF_MANNY: Complete on each day of a week and a year on stores the same r
 test('a kilogram program: a Wildcard\'s cards read pounds until a day has been opened, on both apps', () => {
   const C = randTally();
   const kinds: Record<string, number> = {};
-  const first = T.fromPage ? PAGE!.madePhone({ ...fixtures.HALF_MANNY, unit: 'kg' }, CREATED, '2026-09-09T18:00:00') : null;
   for (const day of [false, true]) {
-    const B = both(T, PAGE, first);
+    const B = both(T);
     const { store, grid } = B;
     const R = walkRandom(B, day ? 2 : 1, C, 'kilograms' + (day ? ', a day opened first' : ''), { day });
     assert.equal(R.hand.unit, day ? 'kg' : 'lbs');

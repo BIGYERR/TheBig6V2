@@ -1,20 +1,19 @@
-// npm run e2e: the whole suite in Docker. Bundles the app for the backend image, builds the three images (nginx serving
-// the app and the Puppeteer runner from e2e/Dockerfile, the backend from backend/Dockerfile), starts nginx and the
-// backend, runs the runner to completion, copies its report out, then tears it all down.
+// npm run e2e: the whole suite in Docker. Bundles the old page for the backend image, builds the two images (the
+// Puppeteer runner from e2e/Dockerfile, the backend from backend/Dockerfile), starts the backend, runs the runner to
+// completion, copies its report out, then tears it all down.
 //
 // Every run is a logged run (tools/runlog.mjs), kept under temp/runs/<stamp>-e2e/:
 //   artifacts/index.html     the report, one self-contained file (every screenshot embedded)
 //   artifacts/collage.png    every screen the suite covers on one labelled image
-//   artifacts/docker/        the app bundle, docker build, up, cp and down output, and nginx's and the backend's own
-//                            logs of every request they served
+//   artifacts/docker/        the app bundle, docker build, up, cp and down output, and the backend's own log of
+//                            every request it served
 //   events.log, output.log   the run as it happened: each phase, each step's PASS or FAIL, everything printed
 // temp/latest/e2e always points at the newest one.
 //
 //   npm run e2e                  build, run, tear down
-//   E2E_KEEP=1 npm run e2e       leave nginx and the backend running afterwards and print their addresses
-//   E2E_PORT=4280                pin nginx's host port (default: any free port)
-//   E2E_PARITY_MAX=0             largest pixel difference allowed against the original, in percent (default 0)
-//   E2E_ONLY=race-10k,admin      run only the named journeys (comma separated); step numbers stay the full suite's
+//   E2E_KEEP=1 npm run e2e       leave the backend running afterwards and print its address
+//   E2E_BACKEND_PORT=4280        pin the backend's host port (default: any free port)
+//   E2E_ONLY=website-phone,admin run only the named journeys (comma separated); step numbers stay the full suite's
 //
 // The compose project is named after this checkout, so two checkouts (or two sessions) never share containers,
 // images or a port.
@@ -111,7 +110,7 @@ function removeRunner(): void {
   spawnSync('docker', ['rm', '--force', RUNNER], { stdio: 'ignore' });
 }
 
-/** A service's log of every request it served (nginx's, the backend's), saved before the container goes. Never fails the run. */
+/** A service's log of every request it served (the backend's), saved before the container goes. Never fails the run. */
 function saveLog(service: string, file: string): void {
   const res = spawnSync('docker', [...COMPOSE, 'logs', '--no-color', '--timestamps', service], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   if (res.status === 0) {
@@ -121,9 +120,9 @@ function saveLog(service: string, file: string): void {
 }
 
 /**
- * backend/Dockerfile copies app-web/, the app the backend serves at /app/, which is built on the host from the app's
- * source files (backend/scripts/app-bundle.ts, Node alone, no install). Done here so the image never needs a step by
- * hand, locally or in CI.
+ * backend/Dockerfile copies app-web/, the old page the backend serves at /app/, which is copied on the host from the
+ * repo root's index.html (backend/scripts/app-bundle.ts, Node alone, no install). Done here so the image never needs a
+ * step by hand, locally or in CI.
  */
 function bundleApp(): void {
   const script = join(REPO, 'backend', 'scripts', 'app-bundle.ts');
@@ -145,14 +144,14 @@ function main(): number {
 
   bundleApp();
   let t = Date.now();
-  console.log(`e2e: building the web, backend and runner images for ${PROJECT} (the first build downloads Chrome; later builds reuse the cache)`);
-  note('docker', `building the web, backend and runner images (${PROJECT})`);
-  dockerLogged([...COMPOSE, 'build', 'web', 'backend', 'runner'], 'build.log');
+  console.log(`e2e: building the backend and runner images for ${PROJECT} (the first build downloads Chrome; later builds reuse the cache)`);
+  note('docker', `building the backend and runner images (${PROJECT})`);
+  dockerLogged([...COMPOSE, 'build', 'backend', 'runner'], 'build.log');
   note('docker', `images built in ${duration(Date.now() - t)}`);
-  console.log('e2e: starting nginx and the backend');
+  console.log('e2e: starting the backend');
   t = Date.now();
-  dockerLogged([...COMPOSE, 'up', '--detach', '--wait', 'web', 'backend'], 'up.log');
-  note('docker', `nginx and the backend up and healthy in ${duration(Date.now() - t)}`);
+  dockerLogged([...COMPOSE, 'up', '--detach', '--wait', 'backend'], 'up.log');
+  note('docker', `the backend up and healthy in ${duration(Date.now() - t)}`);
 
   let status: number;
   try {
@@ -164,15 +163,12 @@ function main(): number {
     dockerLogged(['cp', `${RUNNER}:/report/.`, REPORT], 'cp.log');
   } finally {
     removeRunner();
-    saveLog('web', 'nginx.log');
     saveLog('backend', 'backend.log');
     if (KEEP) {
-      const address = dockerLogged([...COMPOSE, 'port', 'web', '80'], 'port.log').trim();
-      const backend = dockerLogged([...COMPOSE, 'port', 'web', '3000'], 'port-backend.log').trim();
-      console.log(`e2e: E2E_KEEP=1, nginx left running: http://${address}/ (the original at /reference/)`);
-      console.log(`e2e: E2E_KEEP=1, the backend left running: http://${backend}/ (the admin at /admin/, the app at /app/)`);
-      console.log(`e2e: stop them with docker compose -p ${PROJECT} down`);
-      note('docker', `nginx left running at http://${address}/, the backend at http://${backend}/ (E2E_KEEP=1)`);
+      const backend = dockerLogged([...COMPOSE, 'port', 'backend', '3000'], 'port-backend.log').trim();
+      console.log(`e2e: E2E_KEEP=1, the backend left running: http://${backend}/ (the admin at /admin/, the old page at /app/)`);
+      console.log(`e2e: stop it with docker compose -p ${PROJECT} down`);
+      note('docker', `the backend left running at http://${backend}/ (E2E_KEEP=1)`);
     } else {
       dockerLogged([...COMPOSE, 'down', '--remove-orphans'], 'down.log');
       note('docker', 'containers removed');

@@ -25,24 +25,16 @@ import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { POP_CFG, POP_DISMISS, POP_KNICKS, POP_POOLS } from '../../frontends/native/src/pop-up/pop-ups.ts';
 import { importBackup, misses } from '../../frontends/native/src/store/backup-import.ts';
-import { fixtures } from '../support/core-engine.ts';
 import { held, tally } from '../support/native-deck-logging.ts';
 import { both, swapDay, weekInView } from '../support/native-deck-swap.ts';
 import { popLife, popTally } from '../support/native-pop-ups.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
 const T = walkTape('integration/native-pop-ups');
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-deck-swap-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
 
 test('the lines, the tiers, the button\'s words and the confetti\'s colours are the page\'s own', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  T.same('the pools, the tiers, the button\'s words and the confetti\'s colours', plain({ pools: POP_POOLS, cfg: POP_CFG, dismiss: POP_DISMISS, knicks: POP_KNICKS }),
-    () => JSON.parse(P!.ev('JSON.stringify({pools:POP_POOLS,cfg:POP_CFG,dismiss:POP_DISMISS,knicks:POP_KNICKS})') as string) as Record<string, unknown>);
+  T.same('the pools, the tiers, the button\'s words and the confetti\'s colours', plain({ pools: POP_POOLS, cfg: POP_CFG, dismiss: POP_DISMISS, knicks: POP_KNICKS }));
   // The page holds something to compare: four pools, each with lines, four tiers, seven ways to wave it off.
   assert.deepStrictEqual(Object.keys(POP_POOLS).sort(), ['reminder', 'season', 'streak', 'workout']);
   assert.ok(Object.values(POP_POOLS).every((p) => p.length >= 3) && POP_DISMISS.length === 7 && Object.keys(POP_CFG).length === 4);
@@ -50,7 +42,7 @@ test('the lines, the tiers, the button\'s words and the confetti\'s colours are 
 
 test('HALF_MANNY from its first week to the day after race day: every pop-up is today\'s on every day it fires, and every ia_ key is equal after every step', () => {
   const C = popTally();
-  const { P, store } = popLife(T, PAGE, fixtures.HALF_MANNY, CREATED, C);
+  const { store } = popLife(T, C);
   if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'] + '.pops', JSON.stringify(C));
   // Each kind was raised and compared. The floors sit under what was measured when this was written.
   assert.ok(C.launches >= 45 && C.checks >= 90, 'launches and checks: ' + JSON.stringify(C));
@@ -61,17 +53,16 @@ test('HALF_MANNY from its first week to the day after race day: every pop-up is 
   // What the two stores hold at the end: every pop-up family, on both.
   const keys = Object.keys(held(store));
   for (const f of ['ia_pop_idx_', 'ia_pop_dismiss_', 'ia_season_shown_', 'ia_remind_last_', 'ia_reminded_']) assert.ok(keys.some((k) => k.startsWith(f)), 'the beta holds ' + f);
-  T.sameStore('at the end the two stores are one', held(store), () => P!.dump());
+  T.sameStore('at the end the two stores are one', held(store));
 });
 
 test('a backup loaded after a pop-up and after an accepted nudge leaves the beta\'s store the file\'s, key for key and hash for hash', () => {
   let done = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
+  T.each<string>('stage', (stage) => {
     if (stage !== '3 third week') return;
-    const text = T.input('the backup the page saves', () => JSON.stringify(P!.ev('backupSnapshot()')));
+    const text = T.input<string>('the backup the page saves');
     const data = (JSON.parse(text) as { data: Record<string, string> }).data;
-    const B = both(T, PAGE, P);
+    const B = both(T);
     const { store, grid } = B;
     const { week, days } = weekInView(B);
     const C = tally();

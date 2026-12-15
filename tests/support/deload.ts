@@ -10,7 +10,7 @@
 //
 // THE STAGES. buildProgram assembles each lifting day in one statement: p1 = applyInjuryFilter(buildSections(...)),
 // p2 = recoveryDeload(p1) on a recovery week (p1 otherwise), p3 = capRegionalFatigue(p2). A copy of the app under test
-// (tests/support/app-copy.js) splits that statement in three and records a snapshot of each stage. The copy is inert:
+// (coreCopy, tests/support/core-engine.ts) splits that statement in three and records a snapshot of each stage. The copy is inert:
 // the integration test proves it builds the same programs as the app.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import type { CardioGoalId, Cfg, DayKey, Equipment, Experience, Injury, LiftingFocus, Program } from '@ia/core';
 import { coreCopy, loadCore } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import { updating, SNAPSHOT_DIR } from './snapshot.ts';
 
 // ── hand oracle: posterior chain ────────────────────────────────────────────────────────────────────────────────────

@@ -4,8 +4,8 @@
 # docker-compose.yml) brings it back whenever Docker starts. npm run dev:down stops it; npm run docker:up puts back the
 # plain production image.
 #
-# What it may touch: every source folder and the repo root (for the app's icon, and the app's source files
-# frontends/app/src/legacy/src/ with frontends/app/scripts/build-index.mjs, which builds them) are mounted read-only;
+# What it may touch: every source folder and the repo root (for the frozen page, index.html, and its icon) are mounted
+# read-only;
 # backend/dist/, backend/app-web/ and frontends/dist/, the three build folders, are the only ones it writes. Its
 # node_modules are the image's own (Linux), and the Angular cache lives in a volume of its own. The image is built from
 # the repo root and lays the checkout out as the repo does: /srv/backend and /srv/frontends.

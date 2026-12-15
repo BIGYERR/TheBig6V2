@@ -13,7 +13,7 @@
 //   clock  m:ss, rounding the whole value first.
 import type { Cardio, CardioGoal, CardioGoals, CardioType, Cfg, Day, DayKey, Experience, Program } from '@ia/core';
 import { fixtures } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const E_DEFAULT: Record<Experience, number> = { beginner: 150, intermediate: 120, advanced: 95 };
 const RATE: Record<Experience, number> = { beginner: 4, intermediate: 3, advanced: 2 };

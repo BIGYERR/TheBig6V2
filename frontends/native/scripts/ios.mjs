@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The Expo app's iOS builds. From the cutover (D347, docs/decisions/testflight.md) its bundle id is The Asylum's,
-// com.bigyerr.ironasylum. Nothing here reads, builds or signs the Cordova project (frontends/app).
+// com.bigyerr.ironasylum. The release signing it archives with is ./signing.mjs (moved here at the delete step, v1.3.0).
 //
 //   node scripts/ios.mjs build     expo prebuild (ios/, generated, never committed; CocoaPods), then an unsigned Release
 //                                  build for the simulator with the JavaScript bundled in as Hermes bytecode: CI's
@@ -21,7 +21,7 @@
 //                                  the widget's), then uploaded with the API key in ASC_KEY_PATH, ASC_KEY_ID and
 //                                  ASC_ISSUER_ID. `-- --no-upload` keeps an .ipa instead.
 //
-// The signing is today's lane's own code, imported and never changed (frontends/app/scripts/signing.mjs): plain
+// The signing is scripts/signing.mjs (today's lane's own code until the delete step, moved here whole): plain
 // signing, one profile per signed target, no EAS. The Xcode logs go to <repo>/temp/native-expo/ (CI uploads temp/).
 // The products stay under ios/build, inside this checkout, so two worktrees never share them.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -30,7 +30,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exportOptions, profileProblems, readProfile, signForRelease } from '../../app/scripts/signing.mjs';
+import { exportOptions, profileProblems, readProfile, signForRelease } from './signing.mjs';
 import { STAMP, nativeInputsDigest, prebuildDecision } from './prebuild-stamp.mjs';
 import { NOTICE_TITLE, archiveProblems, buildLabel, currentBuild, healthkitProblem, nextRelease } from './testflight.mjs';
 
@@ -173,8 +173,7 @@ function sim() {
 }
 
 // ---------------------------------------------------------------------------------------------------- release
-// installProfiles, checkIdentity and uploadAuth say what frontends/app/scripts/ios.mjs says for today's lane. They are
-// written out again here because that file is today's lane, which this one does not touch; cutover leaves one copy.
+// installProfiles, checkIdentity and uploadAuth: the release's signing files installed, checked and handed to Xcode.
 
 /** Where Xcode looks for installed profiles: the folder Xcode 16 and later reads, and the one before it. */
 const PROFILE_DIRS = [

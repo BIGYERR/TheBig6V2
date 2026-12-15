@@ -7,7 +7,7 @@
 // or a counterfactual copy of the app with one ruled line written out; none asks the engine what a card should be.
 import { coreScript, fixtures, loadCore } from './core-engine.ts';
 import type { DayKey } from '@ia/core';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 
 /** A config as these tests write it, built by the app: untyped app input. */
 export type CfgRec = Record<string, any>;

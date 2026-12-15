@@ -5,8 +5,8 @@
 //
 //   the page   its wheels are the page's own, each a stub holding its columns and rows as the Angular template
 //              writes them, seeded by the page's iaWheelInit and brought to rest by its own settle; its sport picker
-//              is the legacy setCardioSwap, whose markup is held to the Angular model's fields
-//              (support/native-cardio-sheet-page.ts PageCards). Driven only under UPDATE_WALKS=page.
+//              is the legacy setCardioSwap, whose markup is held to the Angular model's fields. Driven while the
+//              record was made (the page went at the delete step; its record stays).
 //   the beta   wheels.ts and cardio-log.ts, with no element at all.
 import assert from 'node:assert/strict';
 import type { CardioFields, Dose, WheelView } from '../../frontends/native/src/day-detail/cardio-fields-model.ts';
@@ -16,36 +16,12 @@ import { type SheetProgram, logOf, sheetDay, sheetFrame } from '../../frontends/
 import { cardioLive } from '../../frontends/native/src/day-detail/sheet-writes.ts';
 import { WHEEL_ROW, type WheelMoved, wheelRecentre, wheelRest, wheelSeed, wheelSel } from '../../frontends/native/src/day-detail/wheels.ts';
 import type { Two } from './native-deck-logging.ts';
-import { type PageSheet, type SessionSheetPage, type SheetTally, TwoSheets } from './native-session-sheet.ts';
+import { type SheetTally, TwoSheets } from './native-session-sheet.ts';
 
 const J = JSON.stringify;
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 /** The sheet opened for one cardio alone, as the Expo app's frame takes it. */
 export type CardioOnly = NonNullable<Parameters<typeof sheetFrame>[1]>;
-
-/** One day's sheet on the page, with the cardio card's taps (support/native-cardio-sheet-page.ts PageCards). */
-export interface PageCard extends PageSheet {
-  /**
-   * What the page's cardio card shows, in the shape TwoCards.cardioShown builds the Expo app's: draft or logged, the
-   * Log button's words (`button` handed back where the page's button holds none), the dose in hand, the fields on
-   * show, the picker, the note, the reps shown, the readout, and each wheel named: where it stands, the face it
-   * opened on, whether it has left it.
-   */
-  cardio(button: string, wheels: string[]): unknown;
-  roll(id: string, ci: number, row: number): string[];
-  yards(text: string): string[];
-  step(delta: number): string[];
-  log(): string[];
-  picker(): string[];
-  /** A sport chip: the legacy picker, its markup held to the Angular template's fields, the page's wheels seeded afresh. */
-  chip(sport: string): string[];
-  /** The Angular sheet's last step over the page's day and the page's sheet, for one cardio alone or whole. */
-  frame(only: CardioOnly | null): unknown;
-}
-/** The page's half, as these walks call it (support/native-cardio-sheet-page.ts; null when the walk runs from its record). */
-export interface CardioSheetPage extends SessionSheetPage {
-  pageCards(P: any, week: number, dayKey: string): PageCard;
-}
 
 /** What the cardio taps of a walk added up to. */
 export interface CardioTally {
@@ -71,14 +47,10 @@ export class TwoCards extends TwoSheets {
   /** The Expo app's side: the cardio card, and what each wheel remembers and where its columns stand. */
   cardio!: CardioLog;
   private wheels: Record<string, { w: WheelView; st: WheelMoved; offsets: number[] }> = {};
-  /** The page's sheet for the day, with its cardio card: null from the record. */
-  private readonly PC: PageCard | null;
   readonly C: CardioTally;
 
-  constructor(B: Two<CardioSheetPage>, week: number, dayKey: string, T: SheetTally, C: CardioTally, what: string) {
-    const PC = B.PAGE ? B.PAGE.pageCards(B.P, week, dayKey) : null;
-    super(B, week, dayKey, T, what, PC);
-    this.PC = PC;
+  constructor(B: Two, week: number, dayKey: string, T: SheetTally, C: CardioTally, what: string) {
+    super(B, week, dayKey, T, what);
     this.C = C;
   }
   protected override doseNow(): Dose | null { return this.cardio ? this.cardio.dose : this.view.dose; }
@@ -98,7 +70,7 @@ export class TwoCards extends TwoSheets {
   }
 
   // ── The check, after every tap ─────────────────────────────────────────────────────────────────────────────────
-  /** The cardio card as the beta holds it, in the shape the page's half builds from its elements (PageCard.cardio). */
+  /** The cardio card as the beta holds it, in the shape the page's half built from its elements. */
   private cardioShown(live: boolean, button: string): unknown {
     const kind = this.cardio.fields.kind;
     const wheels: Record<string, unknown> = {};
@@ -118,7 +90,7 @@ export class TwoCards extends TwoSheets {
     super.check(tap, toasts);
     if (!this.open_ || !this.form.wrap) return;
     const live = cardioLive(this.s, this.form), button = cardioLogLabel(live);
-    this.tape.same(this.what + ', after ' + tap + ': the cardio card', this.cardioShown(live, button), () => this.PC!.cardio(button, Object.keys(this.wheels)));
+    this.tape.same(this.what + ', after ' + tap + ': the cardio card', this.cardioShown(live, button));
     this.C.readouts++;
   }
 
@@ -136,7 +108,7 @@ export class TwoCards extends TwoSheets {
   roll(id: string, ci: number, row: number): void {
     const bw = this.wheels[id]!;
     const before = this.form.nodes[id];
-    this.tap('wheel ' + id + ' column ' + ci + ' to row ' + row, () => this.PC!.roll(id, ci, row), () => {
+    this.tap('wheel ' + id + ' column ' + ci + ' to row ' + row, () => {
       const y = row * WHEEL_ROW, back = wheelRecentre(bw.w.cols[ci]!, y);
       if (back !== y) this.C.recentres++;
       bw.offsets[ci] = back;
@@ -161,17 +133,17 @@ export class TwoCards extends TwoSheets {
   }
   /** The swim's box typed into. */
   yards(text: string): void {
-    this.tap('yards typed', () => this.PC!.yards(text), () => { this.form = setNode(this.s, this.form, this.cardio, 'log_swim_yards', text, this.now); return []; });
+    this.tap('yards typed', () => { this.form = setNode(this.s, this.form, this.cardio, 'log_swim_yards', text, this.now); return []; });
   }
   /** The reps stepper, one rep fewer or more. */
   step(delta: number): void {
-    this.tap('the stepper ' + delta, () => this.PC!.step(delta), () => { const r = stepReps(this.s, this.form, this.cardio, delta, this.now); this.form = r.form; this.cardio = r.log; return []; });
+    this.tap('the stepper ' + delta, () => { const r = stepReps(this.s, this.form, this.cardio, delta, this.now); this.form = r.form; this.cardio = r.log; return []; });
     this.C.steps++;
   }
   /** Log. Returns the toast. */
   log(): string {
     let said = '';
-    this.tap('Log', () => this.PC!.log(), () => { const t = logCardio(this.s, this.form, this.cardio, this.now); said = t || ''; return t ? [t] : []; });
+    this.tap('Log', () => { const t = logCardio(this.s, this.form, this.cardio, this.now); said = t || ''; return t ? [t] : []; });
     this.C.logs++;
     if (said === 'Nothing to log yet.') this.C.logsEmpty++;
     this.C.toasts[said] = (this.C.toasts[said] || 0) + 1;
@@ -179,14 +151,14 @@ export class TwoCards extends TwoSheets {
   }
   /** Did a different activity? */
   picker(): void {
-    this.tap('the picker', () => this.PC!.picker(), () => { this.cardio = togglePicker(this.cardio); return []; });
+    this.tap('the picker', () => { this.cardio = togglePicker(this.cardio); return []; });
     this.C.pickers++;
   }
   /** A sport chip. The page's fields are then the Angular model's for the sport, and its wheels start afresh on both. */
   chip(sport: string): void {
     const same = sport === (this.form.wrap!.active || this.form.wrap!.planned);
     const parkedBefore = J((this.entry() || {})['parked'] || {});
-    this.tap('the ' + sport + ' chip', () => this.PC!.chip(sport), () => {
+    this.tap('the ' + sport + ' chip', () => {
       const r = swapSport(this.s, this.form, this.cardio, sport, this.now);
       this.form = r.form; this.cardio = r.log;
       this.seedWheels(this.cardio.fields);
@@ -204,7 +176,7 @@ export class TwoCards extends TwoSheets {
    */
   frame(only: CardioOnly | null): ReturnType<typeof sheetFrame> {
     const beta = sheetFrame(this.view, only, this.s.prog as SheetProgram);
-    this.tape.same(this.what + ': the sheet\'s frame' + (only ? ', one cardio alone' : ''), plain(beta), () => this.PC!.frame(only));
+    this.tape.same(this.what + ': the sheet\'s frame' + (only ? ', one cardio alone' : ''), plain(beta));
     if (only) { this.C.alone++; if (beta.foot) this.C.aloneWithFoot++; }
     return beta;
   }
@@ -226,7 +198,7 @@ function faceFor(id: string, turn: number): string[] {
  * the card is on, and on some days Done over a rolled card that was never logged. False where the day draws no
  * cardio log.
  */
-export function workCard(B: Two<CardioSheetPage>, week: number, dayKey: string, n: number, T: SheetTally, C: CardioTally): boolean {
+export function workCard(B: Two, week: number, dayKey: string, n: number, T: SheetTally, C: CardioTally): boolean {
   const S = new TwoCards(B, week, dayKey, T, C, 'week ' + week + ', ' + dayKey);
   if (!S.open()) return false;
   if (!S.form.wrap) return false;

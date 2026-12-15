@@ -1,9 +1,9 @@
 // Versions as MAJOR.MINOR.PATCH (CLAUDE.md, PRIORITY 1): @ia/core's semver (core/src/semver.ts), the release version
-// in core/src/version.ts, and their agreement with the two places that held them before, tests/semver.js (kept for the
-// frozen legacy tools) and index.html's <meta name="ia-version">.
+// in core/src/version.ts, and their agreement with tests/semver.js, which held them before (kept for the tools). The
+// root index.html, the old page frozen at the delete step, carries its own last version and is asked nothing here.
 //
 // Oracles: hand-typed versions, orders and labels, the rows of tests/semver.js's own selftest carried across (S1 to
-// S11 and S13; S12 is its command line, which only that file has). The meta is read out of index.html as text.
+// S11 and S13; S12 is its command line, which only that file has).
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { describe, test } from 'vitest';

@@ -1,15 +1,17 @@
 // The Expo app's TestFlight lane (D288 P-NEXTLANE and, from the cutover, D347 P-REALID, docs/decisions/testflight.md):
-// the Expo app is The Asylum, com.bigyerr.ironasylum, uploaded to The Asylum's record with the seven secrets today's
-// lane read, and today's lane has ended. What the lane decides from the version,
+// the Expo app is The Asylum, com.bigyerr.ironasylum, uploaded to The Asylum's record with the seven secrets the
+// Cordova lane read. That lane ended at the cutover and went at the delete step (MIGRATION.md phase 5), which moved here
+// the API token and the processing verdict this lane took from it, with their tests. What the lane decides from the version,
 // the secrets present and what App Store Connect already holds; its build number, a count of the commits that changed
-// what the app is built from, so a build goes up once; the archive it refuses to upload; and the pipeline's wiring,
-// which must leave today's three TestFlight jobs and today's leg alone.
+// what the app is built from, so a build goes up once; the archive it refuses to upload; the token it signs; and the
+// pipeline's wiring.
 // Expected values are typed by hand from the ruling, never asked of the script. The counting is checked against real
 // git in a temp repository whose history is written out below, commit by commit.
 // This file imports plain Node files only (frontends/native/scripts/testflight.mjs and what it imports): CI's tests job
-// installs neither the Expo app's packages nor today's app's, and it must still run here.
+// does not install the Expo app's packages, and it must still run here.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { generateKeyPairSync, verify } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -37,12 +39,12 @@ interface Lane {
   HEALTHKIT: string;
   healthkitProblem(profile: { name: string; text: string }): string | null;
   nextRelease(): { bundleId: string; version: string };
+  ascToken(key: { keyId: string; issuerId: string; privateKey: string; now?: number }): string;
+  processingVerdict(version: string, builds: Array<{ state: string }>): { done: boolean; ok: boolean; notice: string };
 }
-interface Today { SECRETS: string[] }
 
 const NATIVE = join(REPO, 'frontends', 'native');
 const L = (await import(pathToFileURL(join(NATIVE, 'scripts', 'testflight.mjs')).href)) as Lane;
-const T = (await import(pathToFileURL(join(REPO, 'frontends', 'app', 'scripts', 'testflight.mjs')).href)) as Today;
 
 describe('beta lane: the gate uploads a build once, and only with every secret set', () => {
   test('it skips, naming the unset secrets, while any is missing', () => {
@@ -292,45 +294,82 @@ describe('beta lane: the app\'s own config', () => {
   });
 });
 
-describe('beta lane: the pipeline runs it beside today\'s lane and apart from it', () => {
+// Carried at the delete step from frontends/app/test/unit/testflight.test.ts, with the two functions the lane took from
+// the Cordova lane's script: the wait's verdict and the API token. Typed by hand, or checked by Node's own verifier.
+describe('the wait ends on a processed or failed build', () => {
+  test('keeps waiting while the build is not listed or still processing', () => {
+    assert.equal(L.processingVerdict('0.251.1', []).done, false);
+    assert.equal(L.processingVerdict('0.251.1', [{ state: 'PROCESSING' }]).done, false);
+  });
+
+  test('ends well on VALID, with the notice rhythm step 7 reads', () => {
+    assert.deepEqual(L.processingVerdict('0.251.1', [{ state: 'VALID' }]), { done: true, ok: true, notice: 'testflight 0.251.1 processed' });
+  });
+
+  test('ends badly on FAILED or INVALID', () => {
+    assert.deepEqual(L.processingVerdict('0.251.1', [{ state: 'FAILED' }]), { done: true, ok: false, notice: 'testflight 0.251.1 failed processing' });
+    assert.equal(L.processingVerdict('0.251.1', [{ state: 'INVALID' }]).ok, false);
+  });
+});
+
+describe('the App Store Connect token', () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+  const now = Date.UTC(2026, 9, 28, 12, 0, 0);
+  const token = L.ascToken({ keyId: 'KEY1234567', issuerId: '00000000-1111-2222-3333-444444444444', privateKey: pem, now });
+  const [header, payload, signature] = token.split('.') as [string, string, string];
+  const json = (part: string): unknown => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
+
+  test('names the key and the ES256 algorithm', () => {
+    assert.deepEqual(json(header), { alg: 'ES256', kid: 'KEY1234567', typ: 'JWT' });
+  });
+
+  test('claims the issuer and App Store Connect for 15 minutes', () => {
+    const iat = Date.UTC(2026, 9, 28, 12, 0, 0) / 1000;
+    assert.deepEqual(json(payload), { iss: '00000000-1111-2222-3333-444444444444', iat, exp: iat + 900, aud: 'appstoreconnect-v1' });
+  });
+
+  test('is signed in the 64-byte raw form, which verifies against the public key', () => {
+    const raw = Buffer.from(signature, 'base64url');
+    assert.equal(raw.length, 64, 'r and s, 32 bytes each; a DER signature would be about 70');
+    assert.ok(verify('sha256', Buffer.from(`${header}.${payload}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, raw));
+  });
+});
+
+describe('beta lane: the pipeline runs it on main, its three jobs alone', () => {
   const code = (text: string): string => text.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n');
   const pipeline = readFileSync(join(REPO, '.github', 'workflows', 'pipeline.yml'), 'utf8');
   const nextAt = pipeline.indexOf('\n  next-testflight-gate:');
-  const todayAt = pipeline.indexOf('\n  testflight-gate:');
-  const next = code(pipeline.slice(nextAt, todayAt));
-  const today = code(pipeline.slice(todayAt));
+  const next = code(pipeline.slice(nextAt));
   const jobs = [...code(pipeline).matchAll(/^ {2}([a-z0-9-]+):\n {4}name: (.+)$/gm)].map((m) => ({ id: m[1]!, name: m[2]! }));
 
-  test('its three jobs sit before today\'s gate, which today\'s own test reads from to the end of the file', () => {
-    assert.ok(nextAt > 0 && todayAt > nextAt, 'next-testflight-gate comes before testflight-gate');
-    assert.deepEqual(jobs.filter((j) => j.id.startsWith('next-')).map((j) => j.id),
+  test('its three jobs end the file, and no other TestFlight job is left (the Cordova lane went at the delete step)', () => {
+    assert.ok(nextAt > 0, 'next-testflight-gate is there');
+    assert.deepEqual(jobs.filter((j) => /testflight/i.test(j.id + j.name)).map((j) => j.id),
       ['next-testflight-gate', 'next-testflight', 'next-testflight-processed']);
   });
 
-  test('its job names start with "next TestFlight", so today\'s leg, which reads jobs that start with "TestFlight", never reads them', () => {
+  test('its job names start with "next TestFlight", the prefix its leg reads', () => {
     assert.equal(L.JOB_PREFIX, 'next TestFlight');
     assert.deepEqual(jobs.filter((j) => j.id.startsWith('next-')).map((j) => j.name),
       ['next TestFlight (gate)', 'next TestFlight (upload)', 'next TestFlight (processed)']);
-    assert.deepEqual(jobs.filter((j) => j.name.startsWith('TestFlight')).map((j) => j.id),
-      ['testflight-gate', 'testflight', 'testflight-processed']);
   });
 
-  test('its notices are titled "TestFlight next", never "TestFlight", the title today\'s leg reads', () => {
+  test('its notices are titled "TestFlight next"', () => {
     assert.equal(L.NOTICE_TITLE, 'TestFlight next');
   });
 
-  test('it needs none of today\'s TestFlight jobs', () => {
-    assert.deepEqual([...next.matchAll(/^ {4}needs: (.+)$/gm)].map((m) => m[1]), ['deployed', 'next-testflight-gate', 'next-testflight']);
+  test('its gate waits on no other job, and the other two on the job before them', () => {
+    assert.deepEqual([...next.matchAll(/^ {4}needs: (.+)$/gm)].map((m) => m[1]), ['next-testflight-gate', 'next-testflight']);
   });
 
-  test('it reads exactly the seven secrets today\'s lane read: the key, the certificate and The Asylum\'s two profiles (D347)', () => {
+  test('it reads exactly the seven secrets the Cordova lane read: the key, the certificate and The Asylum\'s two profiles (D347)', () => {
     assert.deepEqual(L.NEXT_SECRETS, ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY_P8', 'IOS_DIST_CERT_P12', 'IOS_DIST_CERT_PASSWORD',
       'IOS_PROFILE_APP', 'IOS_PROFILE_WIDGET']);
     const read = new Set([...next.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]!));
     assert.deepEqual([...read].sort(), [...L.NEXT_SECRETS].sort());
     assert.ok(!read.has('IOS_PROFILE_NEXT_APP') && !read.has('IOS_PROFILE_NEXT_WIDGET'), 'IA Next\'s profiles are read by nothing');
     assert.doesNotMatch(pipeline, /IOS_PROFILE_NEXT_/, 'anywhere in the pipeline, comments included');
-    assert.deepEqual(L.NEXT_SECRETS, T.SECRETS);
   });
 
   test('its gate is told whether each secret is set, never given the signing ones', () => {
@@ -356,9 +395,5 @@ describe('beta lane: the pipeline runs it beside today\'s lane and apart from it
     assert.match(next, /npm run release-ios/);
     assert.doesNotMatch(next, /frontends\/app\b/);
     assert.match(next, /dir="\$RUNNER_TEMP\/signing-next"/);
-  });
-
-  test('today\'s three jobs read nothing of the beta\'s', () => {
-    assert.doesNotMatch(today, /NEXT|frontends\/native|next-testflight|signing-next/);
   });
 });

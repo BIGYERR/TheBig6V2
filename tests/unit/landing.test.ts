@@ -64,7 +64,7 @@ test('IA_PUSH_ALL=1 is the one deliberate exception: unpushed dev commits and a 
 });
 
 // The release tag (Mario, Post-v0.261.5): after his merge, `land.mjs --tag v<version>` tags what merged and pushes the tag
-// from the main checkout. Shas here are made up; the versions are the ones a head.html would carry.
+// from the main checkout. Shas here are made up; the versions are the ones a core/src/version.ts would carry.
 const MAIN = 'a'.repeat(40);
 const OLD = 'b'.repeat(40);
 const T = (over: Record<string, unknown> = {}) => ({ name: 'v0.261.5', mainSha: MAIN, mainVersion: '0.261.5', local: null, remoteSha: null, ...over });
@@ -93,11 +93,11 @@ test('tag: one GitHub already holds at the same commit needs nothing', () => {
 test('tag refuses: before the merge; a name that is not a release tag; a tag off main; a tag on another version; a pushed tag that would move', () => {
   const unmerged = L.judgeTag(T({ mainVersion: '0.261.4' }));
   assert.equal(unmerged.ok, false);
-  assert.match(String(unmerged.reason), /origin\/main \(aaaaaaa\) carries ia-version 0\.261\.4, not 0\.261\.5/);
-  assert.match(String(L.judgeTag(T({ mainVersion: null })).reason), /carries ia-version none/);
+  assert.match(String(unmerged.reason), /origin\/main \(aaaaaaa\) carries version 0\.261\.4, not 0\.261\.5/);
+  assert.match(String(L.judgeTag(T({ mainVersion: null })).reason), /carries version none/);
   assert.match(String(L.judgeTag(T({ name: 'V262' })).reason), /V262 is not a release tag/);
   assert.match(String(L.judgeTag(T({ local: { sha: OLD, version: '0.261.5', onMain: false } })).reason), /bbbbbbb, which is not on origin\/main/);
-  assert.match(String(L.judgeTag(T({ local: { sha: OLD, version: '0.261.4', onMain: true } })).reason), /bbbbbbb, which carries ia-version 0\.261\.4/);
+  assert.match(String(L.judgeTag(T({ local: { sha: OLD, version: '0.261.4', onMain: true } })).reason), /bbbbbbb, which carries version 0\.261\.4/);
   const moved = L.judgeTag(T({ local: { sha: MAIN, version: '0.261.5', onMain: true }, remoteSha: OLD }));
   assert.equal(moved.ok, false);
   assert.match(String(moved.reason), /GitHub already holds v0\.261\.5 at bbbbbbb.*a pushed tag is never moved/);

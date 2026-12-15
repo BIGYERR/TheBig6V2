@@ -884,3 +884,13 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
   the break list `tests/measure/native-skip-pill_breaks.mjs` (breaks 37 to 67 new, all 67 turned a test red, 0 let
   through); the simulator's frames, before and after.
 - **Released:** v1.1.2 (this commit).
+
+## D284 at the delete step: the Skip pill's motion numbers typed by hand (v1.3.0, 2026-12-14)
+
+- **What changed:** `tests/unit/native-skip-pill.test.ts` held two tests' motion numbers (the heights, MOVE and EASE,
+  the press, the fade and the snap) equal to today's app's module (`frontends/app/src/app/screens/week-view/skip-motion.ts`,
+  imported as `today`), so the file could not load with the old app gone. They are typed by hand from D284 and the
+  1.1.2 entry above, beside the ones already typed, and the import is gone: the file reads core and the Expo app alone
+  (the test ledger's row, EXPO OWN). The values themselves are unchanged.
+- **What does not change:** The Asylum's Skip pill, what a tap writes, its motion; nothing a program prescribes.
+- **Released:** v1.3.0 (the delete step).

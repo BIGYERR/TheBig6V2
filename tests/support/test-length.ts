@@ -17,7 +17,7 @@
 //                        date arithmetic only: the entered day is not a Monday, every weekday from it through its Sunday
 //                        is a rest day, and the test falls from the entered day through that Sunday. On those points the
 //                        start is kept (no snap) and week 1 is the test week (D184 (c')).
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import * as T from './test-week.ts';
 import type { Prog, TestCfg } from './test-week.ts';
 

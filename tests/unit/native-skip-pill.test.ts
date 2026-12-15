@@ -4,7 +4,8 @@
 // table (every part skipped is `skipped`, a record the parts wrote carries parts:1, putting a part back opens the day)
 // and from what today's page writes on a tap and an untap (tests/measure/skip-pill_tap-writes.md): the keys and
 // their bytes. HALF_MANNY (seed pinned by the fixture): week 11 Tuesday holds a run and a lift, Thursday lift work only,
-// Wednesday is a rest day. The motion's numbers are D284's, held equal to today's app's own module. From v1.1.2 the
+// Wednesday is a rest day. The motion's numbers are D284's, typed by hand (held equal to today's app's own module until the
+// delete step took that module away). From v1.1.2 the
 // motion is today's on the phone as well (Mario's phone on 1.1.1: "less polished"; the frames side by side on the
 // simulator, tests/measure/skip-pill_motion.md): the card's fade and the dumbbell's snap on the native driver, and the
 // buttons' change (the run's sinking, the orange passing to the lift) over the card's 1,050 ms, as today's
@@ -19,7 +20,6 @@ import { buildProgram } from '@ia/core/engine/budget-engine-d.ts';
 import { REPO, fixtures } from '../support/core-engine.ts';
 import { type ScreenProgram, drawWeek, skipPart } from '../../frontends/native/src/this-week/week-screen.ts';
 import * as motion from '../../frontends/native/src/this-week/skip-motion.ts';
-import * as today from '../../frontends/app/src/app/screens/week-view/skip-motion.ts';
 
 const NOW = 1797219114569;
 const prog = (): ScreenProgram => Object.assign(JSON.parse(JSON.stringify(buildProgram(fixtures.HALF_MANNY))), { id: 'P' }) as ScreenProgram;
@@ -170,7 +170,6 @@ describe('the buttons\' change, decided (buttonTurn)', () => {
     assert.deepStrictEqual([motion.lookHeight('glow'), motion.lookHeight('sunk'), motion.lookHeight('plain')], [56, 48, 48]);
     assert.deepStrictEqual([...motion.MOVE], [0.2, 0.8, 0.2, 1]);
     assert.deepStrictEqual([...motion.EASE], [0.25, 0.1, 0.25, 1]);
-    assert.deepStrictEqual([[...motion.MOVE], [...motion.EASE]], [[...today.MOVE], [...today.EASE]]);
     assert.equal(motion.BUTTON_WINDOW_MS, 300);
   });
 });
@@ -178,11 +177,12 @@ describe('the buttons\' change, decided (buttonTurn)', () => {
 describe('the Skip pill\'s motion: D284\'s numbers', () => {
   const week = readFileSync(join(REPO, 'frontends/native/src/this-week/ThisWeek.tsx'), 'utf8');
   test('the press, the fade and the snap are today\'s, number for number', () => {
-    assert.deepStrictEqual(motion.POP, today.POP);
-    assert.deepStrictEqual([motion.FADE_MS, motion.SLOW, motion.CARD_MS, motion.DIM, motion.BREAK_MS], [today.FADE_MS, today.SLOW, today.CARD_MS, today.DIM, today.BREAK_MS]);
+    assert.deepStrictEqual(motion.POP, { inMs: 150, to: 0.7, outMs: 320, peak: 1.12, at: 0.55 });
+    assert.deepStrictEqual([motion.FADE_MS, motion.SLOW, motion.CARD_MS, motion.DIM, motion.BREAK_MS], [350, 3, 1050, 0.5, 520]);
     assert.deepStrictEqual([motion.CARD_MS, motion.BREAK_MS, motion.BUSY_MS], [1050, 520, 620]);
-    assert.deepStrictEqual(motion.SHRINK, today.SHRINK);
-    assert.deepStrictEqual(motion.BREAK.map(({ x, y, deg }) => ({ x, y, deg })), today.BREAK.map(({ x, y, deg }) => ({ x, y, deg })));
+    assert.deepStrictEqual([...motion.SHRINK], [0.5, 0, 0.75, 0]);
+    assert.deepStrictEqual(motion.BREAK.map(({ x, y, deg }) => ({ x, y, deg })),
+      [{ x: 0, y: 0, deg: 0 }, { x: 0, y: 0, deg: 7 }, { x: 0, y: 0, deg: 2 }, { x: 2.8, y: 1.8, deg: 30 }, { x: 2, y: 1.2, deg: 22 }]);
     assert.deepStrictEqual(motion.BREAK.map((s) => s.at), [0, 0.16, 0.28, 0.68, 1]);
   });
 

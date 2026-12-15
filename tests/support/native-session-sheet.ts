@@ -5,9 +5,8 @@
 // (support/walk-tape.ts). This file makes the Expo app's taps alone.
 //
 //   the page   today's own handlers, run on the page of a test phone, its sheet the Angular sheet's open() over the
-//              page and its log's form placed as the Angular templates draw it (support/native-session-sheet-page.ts
-//              PageSheets). Driven only under UPDATE_WALKS=page, where every comparison below is made live and
-//              recorded.
+//              page and its log's form placed as the Angular templates draw it. Driven while the record was made (the
+//              page went at the delete step; its record stays).
 //   the beta   the Expo app's own view and taps (frontends/native/src/day-detail/sheet-screen.ts and
 //              sheet-writes.ts), the ones its screen calls, over its own SQLite store (support/sqlite-kv.ts) and
 //              the grid its own launch handed back.
@@ -30,53 +29,11 @@ import { type LogForm, addMove, formOf, moveRpe, persistLog, removeAdded, saveTe
 import { type Session, act } from '../../frontends/native/src/deck/deck-writes.ts';
 import { type PopSession, fireCompletionPopup } from '../../frontends/native/src/pop-up/pop-ups.ts';
 import { type Two, held } from './native-deck-logging.ts';
-import type { DeckSwapPage } from './native-deck-swap.ts';
-import { type Pop, type Raised, sameView, seedBoth } from './native-pop-ups.ts';
+import { type Pop, sameView, seedBoth } from './native-pop-ups.ts';
 import { gridOf, storeOf } from './native-this-week.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import type { Tape } from './walk-tape.ts';
 
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-
-/**
- * One day's sheet on the page (support/native-session-sheet-page.ts PageSheets): each tap made by today's own
- * handler, its queued timers run, and the toasts it raised handed back.
- */
-export interface PageSheet {
-  /** Whether the day opens a sheet: a training day. */
-  opens(): boolean;
-  /** The page's sheet drawn afresh and its log's form placed as the templates write it. */
-  draw(): void;
-  /** The page's sheet as last drawn. */
-  view(): unknown;
-  /** The form on the page: each of the cardio nodes named, and the slider, its mark, the notes and the sport in hand. */
-  form(ids: string[]): unknown;
-  slide(v: number): string[];
-  notes(text: string): string[];
-  /** Done or Skip at the foot: the toasts, and the pop-ups the tap raised. */
-  status(status: 'complete' | 'skipped', title: string): { toasts: string[]; raised: Raised[] };
-  /** The pop-up dismissed, as the athlete dismisses it before the next tap. */
-  dismissPop(): void;
-  /** The foot the page draws for the day's status. */
-  foot(): unknown;
-  /** A move's minus or its Put it back, and the redraw it asks for. */
-  edit(name: string, off: boolean): string[];
-  /** Today's add sheet for the day in hand; null where today's says "Nothing to add to here". */
-  addSheet(): unknown;
-  add(name: string): string[];
-  remove(name: string): string[];
-  /** The Angular 1RM card's save: the toasts, the line the card then shows, and the max the page's program carries. */
-  saveMax(lift: string, unit: string, weight: string, reps: string): { toasts: string[]; said: string | null; max: unknown };
-}
-/** The page's half, as these walks call it (support/native-session-sheet-page.ts; null when the walk runs from its record). */
-export interface SessionSheetPage extends DeckSwapPage {
-  pageSheets(P: any, week: number, dayKey: string): PageSheet;
-  /** Every day of every week the page's grid holds, in order, and whether it rests. */
-  sheetDays(P: any): [number, string, boolean][];
-  /** Reading every sheet: the page's state as it stood, kept and put back, and its keys the same after. */
-  readingSheets<R>(P: any, read: () => R): R;
-  /** Today's sheet and add sheet for a day, with the cardio nodes its form holds; nulls for a day that opens none. */
-  sheetDrawn(P: any, week: number, dayKey: string): { sheet: unknown; nodes: unknown; add: unknown };
-}
 
 /** What a walk compared, so a test can say each kind of tap was made and each kind of sheet drawn. */
 export interface SheetTally {
@@ -108,16 +65,14 @@ export class TwoSheets {
   protected readonly now: number;
   protected readonly X: Pop;
   protected readonly tape: Tape;
-  /** The page's sheet for the day: null from the record. */
-  protected readonly PS: PageSheet | null;
   readonly week: number;
   readonly dayKey: string;
   protected readonly T: SheetTally;
   protected readonly what: string;
   private marks = 0;
 
-  constructor(B: Two<SessionSheetPage>, week: number, dayKey: string, T: SheetTally, what: string, PS?: PageSheet | null) {
-    this.X = { T: B.T, PAGE: B.PAGE, P: B.P };
+  constructor(B: Two, week: number, dayKey: string, T: SheetTally, what: string) {
+    this.X = { T: B.T };
     this.tape = B.T;
     this.week = week;
     this.dayKey = dayKey;
@@ -125,9 +80,7 @@ export class TwoSheets {
     this.what = what;
     this.s = { store: B.store, prog: B.grid, week, dayKey };
     this.now = B.now;
-    this.tape.sameStore(what + ': both apps start from the same keys', held(B.store), () => B.P!.dump());
-    // The page's side counts the redraws an edit asks for and stands its pop-up where the toast would (PageSheets).
-    this.PS = PS !== undefined ? PS : B.PAGE ? B.PAGE.pageSheets(B.P, week, dayKey) : null;
+    this.tape.sameStore(what + ': both apps start from the same keys', held(B.store));
   }
 
   /** The dose a save derives from: the draw's, until the sport picker changes it (support/native-cardio-sheet.ts). */
@@ -142,11 +95,10 @@ export class TwoSheets {
   }
   /** The sheet the beta has just drawn again is the page's, whole. */
   protected sameSheet(when: string): void {
-    this.tape.same(this.what + ', ' + when, plain(this.view), () => this.PS!.view());
+    this.tape.same(this.what + ', ' + when, plain(this.view));
   }
   /** Both apps draw the day: the same sheet, whole, and the same form. */
   private draw(when: string): void {
-    if (this.PS) this.PS.draw();
     this.nativeDraw();
     this.T.draws++;
     this.sameSheet(when + ': the sheet as drawn');
@@ -162,19 +114,19 @@ export class TwoSheets {
     if (this.view.foot[0].undo) { if (this.view.foot[0].status === 'complete') T.drawnDone++; else T.drawnSkipped++; }
     if (removable(this.view)) T.addedDrawn++;
   }
-  /** The form as the beta holds it, in the shape the page's half builds from its fields (PageSheet.form). */
+  /** The form as the beta holds it, in the shape the page's half built from its fields. */
   protected formShown(): unknown {
     const f = this.form;
     return { nodes: f.nodes, form: { rpe: f.rpe, touched: f.touched, notes: f.notes, wrap: f.wrap } };
   }
   /** Every field of the log's form holds the same value on both, and the slider's mark is the same. */
   private sameForm(when: string): void {
-    this.tape.same(this.what + ', ' + when + ': the form', this.formShown(), () => this.PS!.form(Object.keys(this.form.nodes)));
+    this.tape.same(this.what + ', ' + when + ': the form', this.formShown());
   }
 
   /** The sheet opened on both (a tap that reaches the day's sheet). False where today's opens none. */
   open(): boolean {
-    if (!this.tape.input('today\'s opens a sheet', () => this.PS!.opens())) return false;
+    if (!this.tape.input<boolean>('today\'s opens a sheet')) return false;
     this.draw('opened');
     this.open_ = true;
     this.check('opened');
@@ -186,23 +138,21 @@ export class TwoSheets {
    * After a tap: the stores, key for key; then, as one comparison, the toasts the tap raised (where it is a tap
    * that can raise one) and, while the sheet is open, every field of the form.
    */
-  check(tap: string, toasts?: { said: string[]; raised: () => string[] | null }): void {
+  check(tap: string, toasts?: { said: string[] }): void {
     const what = this.what + ', after ' + tap;
     this.T.checks++;
-    this.tape.sameStore(what + ': the stores', held(this.s.store), () => this.X.P!.dump());
+    this.tape.sameStore(what + ': the stores', held(this.s.store));
     if (!toasts && !this.open_) return;
     const mine = this.open_ ? (this.formShown() as object) : {};
-    this.tape.same(what + ': ' + [toasts ? 'the toasts' : '', this.open_ ? 'the form' : ''].filter(Boolean).join(' and '), { ...(toasts ? { toasts: toasts.said } : {}), ...mine },
-      () => ({ ...(toasts ? { toasts: toasts.raised() } : {}), ...(this.open_ ? (this.PS!.form(Object.keys(this.form.nodes)) as object) : {}) }));
+    this.tape.same(what + ': ' + [toasts ? 'the toasts' : '', this.open_ ? 'the form' : ''].filter(Boolean).join(' and '), { ...(toasts ? { toasts: toasts.said } : {}), ...mine });
   }
-  /** A tap: made on the page, then on the beta, then checked. `page` hands back the toasts the page raised. */
-  protected tap(name: string, page: (p: PageSheet) => string[], beta: () => string[]): void {
-    const raised = this.PS ? page(this.PS) : null;
+  /** A tap: made on the beta, then checked against what the page did. `beta` hands back the toasts it raised. */
+  protected tap(name: string, beta: () => string[]): void {
     const said = beta();
     this.said = said;
     this.T.taps++;
     this.T.toasts += said.length;
-    this.check(name, { said, raised: () => raised });
+    this.check(name, { said });
   }
   protected entry(): Record<string, unknown> | undefined {
     return (JSON.parse(this.s.store.get('ia_logs_' + this.s.prog.id) || '{}') as Record<string, Record<string, unknown>>)['w' + this.week + '_' + this.dayKey];
@@ -212,14 +162,14 @@ export class TwoSheets {
   /** The effort slider moved: its words, the mark that it was moved, and the save its input raises. */
   slide(v: number): void {
     const had = this.entry();
-    this.tap('the slider to ' + v, (p) => p.slide(v), () => { this.form = moveRpe(this.form, v); persistLog(this.s, this.form, this.doseNow(), false, this.now); return []; });
+    this.tap('the slider to ' + v, () => { this.form = moveRpe(this.form, v); persistLog(this.s, this.form, this.doseNow(), false, this.now); return []; });
     this.T.slides++;
     if (had && had['sets']) this.T.carried++;
   }
   /** The notes typed: saved as they change. */
   notes(text: string): void {
     const had = this.entry();
-    this.tap('notes typed', (p) => p.notes(text), () => { this.form = typeNotes(this.form, text); persistLog(this.s, this.form, this.doseNow(), false, this.now); return []; });
+    this.tap('notes typed', () => { this.form = typeNotes(this.form, text); persistLog(this.s, this.form, this.doseNow(), false, this.now); return []; });
     this.T.notes++;
     if (had && had['sets']) this.T.carried++;
   }
@@ -232,20 +182,18 @@ export class TwoSheets {
     const random = seedBoth(this.X, ((this.T.dones + this.marks++) * 69069 + 54321) % 4294967296);
     const pop = { store: this.s.store, prog: this.s.prog } as unknown as PopSession;
     let closed = false;
-    let pageRaised: Raised[] | null = null;
-    this.tap((status === 'complete' ? 'Done' : 'Skip') + ' at the foot', (p) => { const r = p.status(status, title); pageRaised = r.raised; return r.toasts; }, () => {
+    this.tap((status === 'complete' ? 'Done' : 'Skip') + ' at the foot', () => {
       const r = tapStatus(this.s, this.form, this.doseNow(), title, status, this.now);
       closed = r.closed;
-      this.tape.same(this.what + ': a Done that sets the status raises one pop-up, anything else none', r.popup ? 1 : 0, () => pageRaised!.length);
+      this.tape.same(this.what + ': a Done that sets the status raises one pop-up, anything else none', r.popup ? 1 : 0);
       if (r.popup) {
         const now = new Date(this.now);
-        sameView(this.X, pop, fireCompletionPopup(pop, this.week, this.dayKey, now), now, random, () => pageRaised![0], this.what + ', Done');
+        sameView(this.X, pop, fireCompletionPopup(pop, this.week, this.dayKey, now), now, random, this.what + ', Done');
         this.T.popups++;
       }
       return r.toast ? [r.toast] : [];
     });
     // The pop-up is dismissed before the next tap, as the athlete dismisses it.
-    if (this.PS) this.PS.dismissPop();
     // What the tap stored, read from the Expo app's store, which the check has just held equal to the page's.
     const after = held(this.s.store);
     const fam = (k: string): boolean => Object.keys({ ...before, ...after }).some((x) => x.startsWith(k) && before[x] !== after[x]);
@@ -258,7 +206,7 @@ export class TwoSheets {
       this.T.undone++;
       // The page draws the foot again and nothing else (renderStatusFoot); so does the beta.
       this.view = { ...this.view, foot: footOf(this.s.store, this.s.prog as SheetProgram, this.week, this.dayKey) };
-      this.tape.same(this.what + ': the foot after an undo', plain(this.view.foot), () => this.PS!.foot());
+      this.tape.same(this.what + ': the foot after an undo', plain(this.view.foot));
     }
   }
   /** The sheet opened again after a status closed it (Reopen): the same sheet on both. */
@@ -271,7 +219,7 @@ export class TwoSheets {
   }
   /** A move's minus, or its Put it back: today's handler, whose redraw draws the whole sheet anew; the beta's, then its own redraw. */
   edit(name: string, off: boolean): void {
-    this.tap((off ? 'a skip of ' : 'a put back of ') + name, (p) => p.edit(name, off), () => {
+    this.tap((off ? 'a skip of ' : 'a put back of ') + name, () => {
       const t = act(this.s, { kind: 'exercise', name }, off);
       this.nativeDraw();
       this.sameSheet('the sheet drawn again after ' + (off ? 'a skip' : 'a put back'));
@@ -288,7 +236,7 @@ export class TwoSheets {
     const before = held(this.s.store);
     const beta = addSheetOf(this.s.prog, this.week, this.dayKey);
     assert.ok(beta, this.what + ': the beta opens an add sheet');
-    this.tape.same(this.what + ': the add sheet as drawn', plain(beta), () => this.PS!.addSheet());
+    this.tape.same(this.what + ': the add sheet as drawn', plain(beta));
     assert.deepStrictEqual(held(this.s.store), before, this.what + ': opening the add sheet wrote no key');
     this.T.addSheets++;
     for (const t of ['gap', 'more', 'off'] as const) this.T.addRows[t] = (this.T.addRows[t] || 0) + beta[t].length;
@@ -297,7 +245,7 @@ export class TwoSheets {
   }
   /** A row picked: today's applyAddChoice, whose redraw draws the whole sheet anew; the beta's addMove, then its own redraw. */
   add(name: string): void {
-    this.tap('an add of ' + name, (p) => p.add(name), () => {
+    this.tap('an add of ' + name, () => {
       const t = addMove(this.s, name, this.now);
       this.nativeDraw();
       this.sameSheet('the sheet drawn again after an add');
@@ -314,7 +262,7 @@ export class TwoSheets {
   }
   /** An added move's remove: today's removeAddedExercise and its redraw; the beta's removeAdded and its own. */
   remove(name: string): void {
-    this.tap('a remove of ' + name, (p) => p.remove(name), () => {
+    this.tap('a remove of ' + name, () => {
       const t = removeAdded(this.s, name);
       this.nativeDraw();
       this.sameSheet('the sheet drawn again after a remove');
@@ -339,11 +287,10 @@ export class TwoSheets {
     const card = this.maxCard();
     assert.ok(card, this.what + ': the sheet holds a 1RM card');
     const lift = card.lift;
-    let page: { said: string | null; max: unknown } | null = null, betaSaid: string | null = null;
-    this.tap('the 1RM card saved', (p) => { const r = p.saveMax(lift, card.unit, weight, reps); page = r; return r.toasts; },
-      () => { betaSaid = saveTestMax(this.s, lift, card.unit, weight, reps).saved; return []; });
-    this.tape.same(this.what + ': the line the card shows after its save', betaSaid, () => page!.said);
-    this.tape.same(this.what + ': the max the program in hand carries', (this.s.prog.cfg as Record<string, unknown>)[lift], () => page!.max);
+    let betaSaid: string | null = null;
+    this.tap('the 1RM card saved', () => { betaSaid = saveTestMax(this.s, lift, card.unit, weight, reps).saved; return []; });
+    this.tape.same(this.what + ': the line the card shows after its save', betaSaid);
+    this.tape.same(this.what + ': the max the program in hand carries', (this.s.prog.cfg as Record<string, unknown>)[lift]);
     this.T.maxSaves++;
     return betaSaid;
   }
@@ -367,7 +314,7 @@ export function skippable(v: SheetView): string | null {
  * before it (the redraw forgets the move, the store keeps it), Done, Skip, each one's undo, Done over Skipped and
  * Skip over Done, and the sheet opened again after each close. False where no sheet opens.
  */
-export function workSheet(B: Two<SessionSheetPage>, week: number, dayKey: string, n: number, T: SheetTally): boolean {
+export function workSheet(B: Two, week: number, dayKey: string, n: number, T: SheetTally): boolean {
   const S = new TwoSheets(B, week, dayKey, T, 'week ' + week + ', ' + dayKey);
   if (!S.open()) return false;
   T.days++;
@@ -438,30 +385,26 @@ export const sheetsSeen = (): SheetsSeen => ({ days: 0, rests: 0, kinds: {}, car
 /**
  * Every training day of every week the phone's program holds: the two sheets, compared whole, and the form each
  * leaves. The Expo app draws over its own launch's grid, from a store holding the phone's keys. Nothing is tapped.
- * `P` is the page's phone, null from the record: the keys, the instant and the days of the page's grid are then the
- * record's. What the sheets held is read from the Expo app's, which each comparison holds equal to the page's.
+ * The keys, the instant and the days of the page's grid are the record's. What the sheets held is read from the Expo app's, which each comparison holds equal to the page's.
  */
-export function everySheetDrawn(T: Tape, PAGE: SessionSheetPage | null, P: PagePhone | null, tally: SheetsSeen = sheetsSeen()): SheetsSeen {
-  const store = storeOf(T.inputStore('the phone\'s keys', () => P!.dump()));
-  const now = T.input('the instant', () => P!.ev('Date.now()') as number);
+export function everySheetDrawn(T: Tape, tally: SheetsSeen = sheetsSeen()): SheetsSeen {
+  const store = storeOf(T.inputStore('the phone\'s keys'));
+  const now = T.input<number>('the instant');
   const grid = gridOf(store, new Date(now)) as unknown as SheetProgram;
   const mine = held(store);
-  const days = T.input('the days of the page\'s grid', () => PAGE!.sheetDays(P));
-  const read = (): void => {
+  const days = T.input<[number, string, boolean][]>('the days of the page\'s grid');
+  {
     for (const [w, d, rest] of days) {
       const what = 'week ' + w + ', ' + d;
       const beta = sheetView(store, grid, w, d, now);
-      let drawn: { sheet: unknown; nodes: unknown; add: unknown } | null = null;
-      const page = (): { sheet: unknown; nodes: unknown; add: unknown } => (drawn ??= PAGE!.sheetDrawn(P, w, d));
       if (rest) {
-        if (PAGE) assert.equal(page().sheet, null, what);
         assert.equal(beta, null, what + ': a rest day opens no sheet');
         tally.rests++;
         continue;
       }
       assert.ok(beta, what + ': the beta draws a sheet');
-      T.same(what + ': the sheet, whole', plain(beta), () => page().sheet);
-      T.same(what + ': the form\'s cardio nodes', formOf(logOf(beta)).nodes, () => page().nodes);
+      T.same(what + ': the sheet, whole', plain(beta));
+      T.same(what + ': the form\'s cardio nodes', formOf(logOf(beta)).nodes);
       tally.days++;
       for (const b of beta.body) tally.kinds[b.kind] = (tally.kinds[b.kind] || 0) + 1;
       const c = logOf(beta).view.cardio;
@@ -472,12 +415,11 @@ export function everySheetDrawn(T: Tape, PAGE: SessionSheetPage | null, P: PageP
       // The add sheet the day's add button opens, on both: the same sheet, whole.
       const addBeta = addSheetOf(grid, w, d);
       assert.ok(addBeta, what + ': the beta opens an add sheet');
-      T.same(what + ': the add sheet', plain(addBeta), () => page().add);
+      T.same(what + ': the add sheet', plain(addBeta));
       tally.addSheets++;
       tally.addRows += addBeta.gap.length + addBeta.more.length + addBeta.off.length;
     }
-  };
-  if (PAGE) PAGE.readingSheets(P, read); else read();
+  }
   assert.deepStrictEqual(held(store), mine, 'reading every sheet wrote no key in the beta');
   return tally;
 }

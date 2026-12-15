@@ -20,29 +20,21 @@ import { test } from 'vitest';
 import type { Cfg } from '@ia/core';
 import { fixtures } from '../support/core-engine.ts';
 import { cardioTally, workCard } from '../support/native-cardio-sheet.ts';
-import { DAYS7 } from '../support/native-deck.ts';
 import { tally, workDay } from '../support/native-deck-logging.ts';
 import { both, weekInView } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { sheetTally } from '../support/native-session-sheet.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('integration/native-cardio-sheet');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-cardio-sheet-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 test('HALF_MANNY through the standard history: every run of the week in view logged by hand on both apps, the stores equal after every tap', () => {
   const S = sheetTally(), C = cardioTally(), D = tally();
   let n = 0, stages = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, () => {
-    const B = both(T, PAGE, P);
+  T.each<string>('stage', () => {
+    const B = both(T);
     const { week, days } = weekInView(B);
     for (const d of days) {
       // Every third day its lift is worked through the deck first and left unmarked: the log then opens on set
@@ -67,19 +59,8 @@ test('HALF_MANNY through the standard history: every run of the week in view log
 
 /** A phone on the first day of `cfg`'s program that `want` picks, both apps over its keys. */
 function onDay(cfg: Cfg, want: (day: { cardio?: { type?: string; dose?: { k?: string } | null } | null; sections?: { items?: unknown[] }[] }) => boolean) {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const day = T.input('the day the walk is made on', () => {
-    P!.generate(cfg);
-    const { start } = PHONE!.firstWeek(P!, CREATED);
-    for (let w = 1; w <= P!.prog.totalWeeks; w++) for (const d of DAYS7) {
-      const x = P!.day(w, d as never);
-      if (!x || x.rest || !x.cardio || !want(x)) continue;
-      P!.launch(PHONE!.at(start, 7 * (w - 1) + DAYS7.indexOf(d)));
-      return { week: w, d };
-    }
-    throw new Error('no such day');
-  });
-  return { B: both(T, PAGE, P), ...day };
+  const day = T.input<{ week: number; d: string; }>('the day the walk is made on');
+  return { B: both(T), ...day };
 }
 
 test('a day that is only its run: its sheet keeps Done and Skip, and Done over the rolled card logs the run on both', () => {

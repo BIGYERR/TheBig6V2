@@ -1,9 +1,9 @@
 // Helpers for the pace clock and mile anchor tests (tests/unit/clock-format.test.ts, tests/integration/clock-format,
 // pace-clock, easy-run-ceiling, mile-anchor, mile-pencil and pace-wizard, and their tests/sweeps lattices).
 // They hold mechanics only (a pinned boot, card readers, a DOM registry, the comment stripper). Every expected value
-// stays in the test that asserts it, typed by hand. tests/support/app.ts and tests/harness.js are not changed.
+// stays in the test that asserts it, typed by hand.
 import { loadCore } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 
 export const RealDate = Date;
 export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];

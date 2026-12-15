@@ -26,7 +26,7 @@
 import * as vm from 'node:vm';
 import { coreScript, loadCore, pinClock } from './core-engine.ts';
 import type { DayKey } from '@ia/core';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import { stripComments } from './script-text.ts';
 
 /** A weekday key, 'sun' to 'sat'. */

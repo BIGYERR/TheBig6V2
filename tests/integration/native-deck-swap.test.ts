@@ -25,29 +25,20 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { importBackup, misses } from '../../frontends/native/src/store/backup-import.ts';
-import { fixtures } from '../support/core-engine.ts';
 import { TwoDecks, held, tally } from '../support/native-deck-logging.ts';
 import { both, everySheet, nextMorning, swapDay, weekInView } from '../support/native-deck-swap.ts';
 import { launches, sameLaunch } from '../support/native-launch.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('integration/native-deck-swap');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-deck-swap-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 test('HALF_MANNY through the standard history: every swap sheet of the live grid is today\'s, at each stretch', () => {
   const C = tally();
   let stages = 0;
   const per: number[] = [];
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
-    per.push(everySheet(both(T, PAGE, P), C, stage));
+  T.each<string>('stage', (stage) => {
+    per.push(everySheet(both(T), C, stage));
     stages++;
   });
   assert.equal(stages, 5);
@@ -62,9 +53,8 @@ test('HALF_MANNY through the standard history: every swap sheet of the live grid
 test('HALF_MANNY through the standard history: every training day of the week in view worked through its deck with swaps on both apps, the stores equal after every tap', () => {
   const C = tally();
   let n = 0, stages = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
-    const B = both(T, PAGE, P);
+  T.each<string>('stage', (stage) => {
+    const B = both(T);
     const { week, days } = weekInView(B);
     for (const d of days) swapDay(B, week, d, n++, C);
     // The next morning, both launch on what the day's swaps left: the records are replayed by each launch.
@@ -85,12 +75,11 @@ test('HALF_MANNY through the standard history: every training day of the week in
 
 test('a backup loaded after a swap leaves the beta\'s store the file\'s, key for key and hash for hash', () => {
   let done = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
+  T.each<string>('stage', (stage) => {
     if (stage !== '3 third week') return;
-    const text = T.input('the backup the page saves', () => JSON.stringify(P!.ev('backupSnapshot()')));
+    const text = T.input<string>('the backup the page saves');
     const data = (JSON.parse(text) as { data: Record<string, string> }).data;
-    const B = both(T, PAGE, P);
+    const B = both(T);
     const { store } = B;
     const { week, days } = weekInView(B);
     const C = tally();
@@ -110,16 +99,8 @@ test('a backup loaded after a swap leaves the beta\'s store the file\'s, key for
 // Typed by hand from the measure (tests/measure/native-deck-swap_writes.md, section B): HALF_MANNY's first Monday
 // opens on Barbell Romanian deadlift, 3×12, and the first row of its sheet is Deadlift.
 test('HALF_MANNY\'s first Monday: Barbell Romanian deadlift swapped for Deadlift and put back, the keys by hand', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const first = T.input('the first whole week, which opens on a Monday', () => {
-    P!.generate(fixtures.HALF_MANNY);
-    const w = PHONE!.firstWeek(P!, CREATED);
-    const days = PHONE!.training(P!.launch(PHONE!.at(w.start, 7 * (w.first - 1), '06:30')), w.first);
-    assert.equal(days[0], 'mon');
-    P!.launch(PHONE!.at(w.start, 7 * (w.first - 1) + DAYS.indexOf('mon')));
-    return w.first;
-  });
-  const B = both(T, PAGE, P);
+  const first = T.input<number>('the first whole week, which opens on a Monday');
+  const B = both(T);
   const { store, grid, now } = B;
   const C = tally();
   const D = new TwoDecks(B, first, 'mon', C, 'the first Monday');
@@ -139,9 +120,8 @@ test('HALF_MANNY\'s first Monday: Barbell Romanian deadlift swapped for Deadlift
   const read = (k: string): Record<string, unknown> => JSON.parse(store.get(k + grid.id) || '{}') as Record<string, unknown>;
   assert.deepStrictEqual(read('ia_swaps_'), { [key]: [{ from: 'Barbell Romanian deadlift', to: 'Deadlift', ts: now, rx: [{ s: 0, i: 0, d: RX }] }] });
   assert.deepStrictEqual(read('ia_swapct_'), { 'Barbell Romanian deadlift': { to: 'Deadlift', n: 1, offered: false } });
-  // The toast the beta raised, which the tap held equal to the page's; and the page's own, while it is there.
+  // The toast the beta raised, which the tap held equal to the page's.
   assert.deepStrictEqual(D.said, ['Deadlift in, barbell romanian deadlift out. Same job, same numbers.']);
-  if (B.P) assert.equal(B.P.toasts[B.P.toasts.length - 1], 'Deadlift in, barbell romanian deadlift out. Same job, same numbers.');
   const after = D.cards()[0]!;
   assert.deepStrictEqual([after.key, after.title, after.swappedFrom, D.moves(after)[0]!.exKey, D.moves(after)[0]!.rxDetail], [card.key, 'Deadlift', 'Barbell Romanian deadlift', 'deadlift', RX]);
   // The snapshot took the swap in; the draft stays under the lift it was made on, and the new lift starts fresh.
@@ -154,7 +134,6 @@ test('HALF_MANNY\'s first Monday: Barbell Romanian deadlift swapped for Deadlift
   assert.deepStrictEqual(read('ia_swaps_'), {});
   assert.deepStrictEqual(read('ia_swapct_'), { 'Barbell Romanian deadlift': { to: 'Deadlift', n: 1, offered: false } }, 'put it back takes nothing off the count');
   assert.deepStrictEqual(D.said, ['Barbell Romanian deadlift is back on the card.']);
-  if (B.P) assert.equal(B.P.toasts[B.P.toasts.length - 1], 'Barbell Romanian deadlift is back on the card.');
   const back = D.cards()[0]!;
   assert.deepStrictEqual([back.title, back.swappedFrom, D.moves(back)[0]!.exKey], ['Barbell Romanian deadlift', null, 'barbell_romanian_deadlift']);
   assert.deepStrictEqual(D.fields['barbell_romanian_deadlift']!.reps.map((r) => r.value), ['13', '12', '12'], 'its draft is back with it');

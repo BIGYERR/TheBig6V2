@@ -16,7 +16,7 @@ import { coreCopy, coreScript, count, loadCore, pinClock, fixtures, weekGrid, pr
 import type { CoreCopy } from '../support/core-engine.ts';
 import { matchSnapshot } from '../support/snapshot.ts';
 import * as SB from '../support/session-budget.ts';
-import type { App } from '../support/app.ts';
+import type { App } from '../support/core-engine.ts';
 import type { Cfg } from '@ia/core';
 const { clone, DAYS } = SB;
 // The engine from core alone, and the engine with the clause taken out (the OPEN split, Post-v1.1.0). The page's swap

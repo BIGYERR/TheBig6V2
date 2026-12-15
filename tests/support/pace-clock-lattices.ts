@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Program } from '@ia/core';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import { clone, runSessions } from './pace-clock.ts';
 
 /** A test the caller registers: its name and its body. */

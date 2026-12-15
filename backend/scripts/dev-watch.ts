@@ -5,17 +5,15 @@
 //
 //   website  /         frontends/website/  ng build --watch in frontends/, a development build (a second or two)
 //   admin    /admin/   frontends/admin/    ng build --watch in frontends/ (both read frontends/common/)
-//   app      /app/     frontends/app/src/legacy/src/
-//                                          the app's source files, built into app-web/index.html on every save by
-//                                          frontends/app/scripts/build-index.mjs (the one builder, which also builds
-//                                          what GitHub Pages deploys), its inline script parsed; the repo is never written
+//   app      /app/     index.html      the old page, frozen at the delete step: copied into app-web/ at the start
+//                                          (scripts/app-bundle.ts), its inline script parsed; the repo is never written
 //   server             server/             the server restarts (under a second), then the type check beside the tests
 //   snippet  /client/  client/             served as saved
 //
 // After each change it runs the fast tests that change can break, each set stopped at 3 s, then every open page
 // reloads itself (server/dev.ts). The server runs from its TypeScript source as Node strips the types, so the type
 // check is where a type error shows; like a failing test, it never holds back the restart, which comes first. It
-// replaces none of the real checks: the pre-commit check, CI, and the build paths for devices in frontends/app/.
+// replaces none of the real checks: the pre-commit check, CI, and the Expo app's builds in frontends/native/.
 //
 // Saves arrive as file events: through Docker Desktop's mounts they reach the container in tens of milliseconds.
 // IA_DEV_POLL_MS=<ms> polls instead (ng build --poll, and a sweep of the watched folders' file times), for a machine
@@ -23,28 +21,20 @@
 // (a sync tool rewriting a file's attributes) restarts nothing, and an Angular rebuild whose output came out the same
 // reloads nothing.
 //
-// It reads PORT (the server's), APP_SOURCE_DIR (the repo root, where frontends/app/ is; the folder above
-// backend/ by default), APP_BUNDLE_DIR (where the app is served from; app-web/ by default) and IA_DEV_CONTAINER=1 (set
-// by Dockerfile.dev). In the container the app's unit tests do not run: they need frontends/app/'s own node_modules, and the only
-// ones in reach are the Mac's, which a Linux container never loads.
+// It reads PORT (the server's), APP_SOURCE_DIR (the repo root, where scripts/app-bundle.ts finds the frozen page; the
+// folder above backend/ by default), APP_BUNDLE_DIR (where the app is served from; app-web/ by default) and
+// IA_DEV_CONTAINER=1 (set by Dockerfile.dev).
 import { spawn } from 'node:child_process';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, watch, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, watch } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const BACKEND = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = resolve(process.env.APP_SOURCE_DIR || join(BACKEND, '..'));
 const APP_WEB = resolve(process.env.APP_BUNDLE_DIR || join(BACKEND, 'app-web'));
-// The app's source files, and the script that builds the page from them. In the container both sit in the read-only
-// mount of the repo root.
-const APP_SOURCES = join(REPO, 'frontends', 'app', 'src', 'legacy', 'src');
-/** The engine's TypeScript (architecture phase D), which the page is built from beside APP_SOURCES. */
-const CORE_ENGINE = join(REPO, 'core', 'src', 'engine');
-const BUILD_INDEX = join(REPO, 'frontends', 'app', 'scripts', 'build-index.mjs');
 const PORT = Number(process.env.PORT || 3000);
 const SELF = `http://127.0.0.1:${PORT}`;
 const POLL_MS = Number(process.env.IA_DEV_POLL_MS) || 0;
@@ -134,11 +124,6 @@ async function typecheck() {
   for (const line of errors.slice(0, 6)) log('', line.trim(), 'bad');
   return false;
 }
-const appUnitTests = () =>
-  !IN_CONTAINER && existsSync(join(REPO, 'frontends', 'app', 'node_modules'))
-    ? tests('app unit', ['--test', 'test/unit/**/*.test.ts'], join(REPO, 'frontends', 'app'))
-    : Promise.resolve(true);
-
 // The app is one HTML file whose inline script is the whole app: a syntax error there is a blank screen. Parsing it
 // takes about 40 ms. It parses the page /app/ serves, whichever way it got there.
 function checkAppScript() {
@@ -159,34 +144,6 @@ function checkAppScript() {
 async function bundleApp() {
   const { code, out } = await exec(process.execPath, ['scripts/app-bundle.ts']);
   log('app', code === 0 ? out.trim().replace(/^app-bundle: /, '').replace(` into ${join(BACKEND, 'app-web')}`, '') : out.trim(), code === 0 ? 'ok' : 'bad');
-}
-
-/** build-index.mjs's build function, loaded again whenever the script itself was saved since the last load. */
-async function loadBuild(): Promise<(srcDir: string) => Buffer> {
-  const { buildIndex } = (await import(`${pathToFileURL(BUILD_INDEX).href}?t=${statSync(BUILD_INDEX).mtimeMs}`)) as { buildIndex: (srcDir: string) => Buffer };
-  return buildIndex;
-}
-
-/**
- * Builds the page /app/ serves from the app's source files, with the one builder, and writes it to `out` (app-web/)
- * only: the repo is never written. Written beside itself and renamed over the old page, so the server never reads half
- * of one. False when the sources do not build.
- */
-export async function buildAppFromSources(sources = APP_SOURCES, out = APP_WEB) {
-  const started = Date.now();
-  let page: Buffer;
-  try {
-    page = (await loadBuild())(sources);
-  } catch (err) {
-    log('app', `the source files do not build: ${(err as Error).message}`, 'bad');
-    return false;
-  }
-  mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, 'index.html.tmp'), page);
-  renameSync(join(out, 'index.html.tmp'), join(out, 'index.html'));
-  const version = /<meta name="ia-version" content="([^"]*)"/.exec(page.toString('utf8'))?.[1] ?? '(no ia-version)';
-  log('app', `built app ${version} from the source files (${Date.now() - started} ms)`, 'ok');
-  return true;
 }
 
 // ── The server: a child process, restarted on a change under server/ ───────────────────────────────────────────
@@ -411,7 +368,7 @@ async function main() {
   const where = IN_CONTAINER ? 'in the dev container' : "on this Mac's Node";
   log('dev', `watching ${where}, ${POLL_MS ? `polling every ${POLL_MS} ms` : 'by file events'}`, 'info');
   mkdirSync(join(BACKEND, 'dist'), { recursive: true });
-  // The bundle builds /app/ from the source files, where the app is edited, and writes its icon beside it.
+  // The bundle copies the frozen page /app/ serves, and its icon beside it.
   await bundleApp();
   checkAppScript();
   startServer();
@@ -441,19 +398,8 @@ async function main() {
     await backendTests();
     await reloadPages();
   });
-  // The app's source files, and the engine's TypeScript in core/src/engine: a save builds the page /app/ serves from
-  // them, into app-web/ only.
-  const appChanged = async (files: string[]) => {
-    log('app', `changed: ${files.join(', ')}`);
-    if (await buildAppFromSources()) checkAppScript();
-    await appUnitTests();
-    await reloadPages();
-  };
-  if (existsSync(APP_SOURCES)) watchFolder(APP_SOURCES, { only: (f) => /\.(html|css|js|json)$/.test(f) }, appChanged);
-  if (existsSync(CORE_ENGINE)) watchFolder(CORE_ENGINE, { only: (f) => /\.ts$/.test(f) }, appChanged);
 
   if (await healthy(60_000)) log('server', `up on :${PORT}`, 'ok');
-  if (IN_CONTAINER) log('tests', "app unit tests: on the Mac only, they need frontends/app/'s own node_modules (cd frontends/app && npm run test:unit)", 'dim');
 }
 
 async function stop() {

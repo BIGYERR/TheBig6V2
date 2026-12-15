@@ -4,9 +4,8 @@
 // drew and said after every tap is on the walk's tape (support/walk-tape.ts). This file makes the Expo app's taps
 // alone.
 //
-//   the page   today's own handlers, run on the page of a test phone, its fields placed from today's own card model
-//              (support/native-deck-logging-page.ts PageDeck). Driven only under UPDATE_WALKS=page, where every
-//              comparison below is made live and recorded.
+//   the page   today's own handlers, run on the page of a test phone, its fields placed from today's own card model.
+//              Driven while the record was made (the page went at the delete step; its record stays).
 //   the beta   the Expo app's own taps (frontends/native/src/deck/deck-writes.ts over set-fields.ts), the ones its
 //              screen calls, over its own SQLite store (support/sqlite-kv.ts) and the grid its own launch handed back;
 //              its swap sheet is deck-swaps.ts swapSheetOf.
@@ -32,8 +31,8 @@ import type { PopSession } from '../../frontends/native/src/pop-up/pop-ups.ts';
 import { PLAN_CHANGE_FAILED } from '../../frontends/native/src/this-week/week-screen.ts';
 import { fieldsView, openedSets, typeLoad, typeRep, typeSetLoad } from '../../frontends/native/src/deck/set-fields.ts';
 import { nativeDay } from './native-deck.ts';
-import { type Pop, type PopUpsPage, held, markBoth, seedBoth } from './native-pop-ups.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import { type Pop, held, markBoth, seedBoth } from './native-pop-ups.ts';
+import type { Tape } from './walk-tape.ts';
 
 export { held };
 
@@ -43,52 +42,11 @@ export const POPUP_KEYS = /^ia_(pop_idx|pop_dismiss|season_shown|remind_last|rem
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
 /**
- * One day's deck on the page (support/native-deck-logging-page.ts PageDeck): each tap made by today's own handler,
- * its queued timers run, and the toasts it raised handed back.
+ * Both apps after one launch on one set of keys (support/native-deck-swap.ts both): the walk's tape and the beta's
+ * side: its SQLite store, the grid its own launch handed back (the launch's own object, as the app holds it, never a
+ * copy), and the launch's instant.
  */
-export interface PageDeck {
-  /** Start session: false where today's opens no deck; else the page's state set as deck.ts open() sets it and its fields placed. */
-  open(): boolean;
-  /** The page's cards as last drawn, and their keys. */
-  cards(): unknown;
-  keys(): string[];
-  /** What the page's elements hold for every move as last drawn: see TwoDecks.shown, which builds the Expo app's side. */
-  shown(topped: string[], reuse: string[]): unknown;
-  toggle(exKey: string): string[];
-  step(exKey: string, row: number, by: number): string[];
-  typeRep(exKey: string, row: number, text: string): string[];
-  typeSetLoad(exKey: string, row: number, text: string): string[];
-  typeLoad(exKey: string, text: string): string[];
-  leave(exKey: string): string[];
-  reuse(exKey: string, value: number): string[];
-  fill(exKey: string, value: number): string[];
-  log(x: { exKey: string; name: string; rxDetail: string }): string[];
-  done(cardKey: string): string[];
-  edit(a: CardAct, off: boolean): string[];
-  /** The Angular swap sheet's open() over the page, for one lift of the day. */
-  sheet(secIdx: number, itemIdx: number): unknown;
-  /** A pick, as the Angular sheet writes it: the toasts, and whether the nudge came due. */
-  swap(ctx: unknown, to: string): { toasts: string[]; due: boolean };
-  /** The nudge's words, as the Angular SwapNudge draws them over the page's _pattern. */
-  nudgeText(from: string, to: string): unknown;
-  answerNudge(from: string, to: string, accept: boolean): string[];
-  /** The program the page holds, as plain data. */
-  program(): unknown;
-  unswap(from: string): string[];
-  /** The day drawn again by today's deck (support/native-deck-page.ts pageDay). */
-  day(): unknown;
-}
-/** The page's half, as these walks call it (support/native-deck-logging-page.ts; null when the walk runs from its record). */
-export interface DeckLoggingPage extends PopUpsPage {
-  pageDeck(P: any, week: number, dayKey: string): PageDeck;
-}
-
-/**
- * Both apps after one launch on one set of keys (support/native-deck-swap.ts both): the walk's tape, the page's half
- * and its phone (null from the record), and the beta's side: its SQLite store, the grid its own launch handed back
- * (the launch's own object, as the app holds it, never a copy), and the launch's instant.
- */
-export interface Two<PG = DeckLoggingPage> { T: Tape; PAGE: PG | null; P: PagePhone | null; store: StateStore; grid: DeckProgram; now: number }
+export interface Two { T: Tape; store: StateStore; grid: DeckProgram; now: number }
 
 /** What a walk compared, so a test can say each kind of tap was made. */
 export interface Tally {
@@ -109,7 +67,7 @@ export function swapToastKind(t: string): string {
   return kind + (hold ? ', held' : '');
 }
 
-/** One day's deck, open on today's page (under UPDATE_WALKS=page) and in the Expo app, over the same keys. */
+/** One day's deck, open in the Expo app over the keys today's page held, held to the page's record. */
 export class TwoDecks {
   /** The beta's side: its session, the day as drawn, each move's fields, the once-per-open stale warning. */
   readonly s: Session;
@@ -129,17 +87,14 @@ export class TwoDecks {
 
   private readonly X: Pop;
   private readonly tape: Tape;
-  /** The page's deck for the day: null from the record. */
-  private readonly PD: PageDeck | null;
   readonly week: number;
   readonly dayKey: string;
   private readonly T: Tally;
   private readonly what: string;
 
   constructor(B: Two, week: number, dayKey: string, T: Tally, what: string) {
-    this.X = { T: B.T, PAGE: B.PAGE, P: B.P };
+    this.X = { T: B.T };
     this.tape = B.T;
-    this.PD = B.PAGE ? B.PAGE.pageDeck(B.P, week, dayKey) : null;
     this.week = week;
     this.dayKey = dayKey;
     this.T = T;
@@ -147,7 +102,7 @@ export class TwoDecks {
     this.s = { store: B.store, prog: B.grid, week, dayKey };
     this.now = B.now;
     this.unit = B.grid.cfg && B.grid.cfg.unit === 'kg' ? 'kg' : 'lbs';
-    this.tape.sameStore(what + ': both apps start from the same keys', held(B.store), () => B.P!.dump());
+    this.tape.sameStore(what + ': both apps start from the same keys', held(B.store));
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -165,7 +120,7 @@ export class TwoDecks {
 
   /** Start session: both decks open, or false where today's opens none. */
   open(): boolean {
-    if (!this.tape.input('today\'s opens a deck', () => this.PD!.open())) return false;
+    if (!this.tape.input<boolean>('today\'s opens a deck')) return false;
     this.placed();
     this.nativeDraw();
     this.T.days++;
@@ -176,7 +131,7 @@ export class TwoDecks {
 
   /** Right after both apps drew the day: every card whole, the once-per-open stale warning included. */
   private sameCards(when: string): void {
-    this.tape.same(this.what + ', ' + when + ': the cards as drawn', plain(this.view.cards), () => this.PD!.cards());
+    this.tape.same(this.what + ', ' + when + ': the cards as drawn', plain(this.view.cards));
   }
 
   /** The beta's cards as its screen holds them: what this open has logged laid over the day as drawn. */
@@ -214,25 +169,23 @@ export class TwoDecks {
    * After a tap: the stores, key for key; then, as one comparison, the toasts the tap raised (where it is a tap
    * that can raise one), the cards, and every field of every move with what the card says from them.
    */
-  check(tap: string, toasts?: { said: string[]; raised: () => string[] | null }): void {
+  check(tap: string, toasts?: { said: string[] }): void {
     const what = this.what + ', after ' + tap;
     this.T.checks++;
-    this.tape.sameStore(what + ': the stores', held(this.s.store), () => this.X.P!.dump());
+    this.tape.sameStore(what + ': the stores', held(this.s.store));
     const mine = this.shown();
     const said = toasts ? { toasts: toasts.said } : {};
-    this.tape.same(what + ': ' + (toasts ? 'the toasts, ' : '') + 'the cards and the fields of every move', { ...said, cards: this.view.cards.map((c) => c.key), moves: mine.moves, fields: mine.fields },
-      () => ({ ...(toasts ? { toasts: toasts.raised() } : {}), cards: this.PD!.keys(), ...(this.PD!.shown([...this.topped], mine.reuse) as object) }));
+    this.tape.same(what + ': ' + (toasts ? 'the toasts, ' : '') + 'the cards and the fields of every move', { ...said, cards: this.view.cards.map((c) => c.key), moves: mine.moves, fields: mine.fields });
   }
 
-  /** A tap: made on the page, then on the beta, then checked. `page` hands back the toasts the page raised. */
-  private tap(name: string, page: (d: PageDeck) => string[], beta: () => string[]): void {
-    const raised = this.PD ? page(this.PD) : null;
+  /** A tap: made on the beta, then checked against the page's record. */
+  private tap(name: string, beta: () => string[]): void {
     const said = beta();
     this.said = said;
     this.T.taps++;
     // The page's last toast is the one left on screen; the pop-up's own words are not toasts.
     this.T.toasts += said.length;
-    this.check(name, { said, raised: () => raised });
+    this.check(name, { said });
   }
 
   // ── The taps ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -242,63 +195,58 @@ export class TwoDecks {
     const opening = !this.setsOpen.has(exKey);
     if (opening) this.setsOpen.add(exKey); else this.setsOpen.delete(exKey);
     this.topped.add(exKey);
-    this.tap('the sets of ' + exKey + (opening ? ' opened' : ' closed'), (d) => d.toggle(exKey),
-      () => { if (opening) this.fields = { ...this.fields, [exKey]: openedSets(this.fields[exKey]!) }; return []; });
+    this.tap('the sets of ' + exKey + (opening ? ' opened' : ' closed'), () => { if (opening) this.fields = { ...this.fields, [exKey]: openedSets(this.fields[exKey]!) }; return []; });
   }
   step(exKey: string, row: number, dir: 1 | -1): void {
     const f = this.fields[exKey]!, by = dir * f.reps[row]!.step;
     const logged = f.logged;
-    this.tap('a step on ' + exKey, (d) => d.step(exKey, row, by), () => { this.fields = tapStep(this.s, this.fields, exKey, row, by, this.now); return []; });
+    this.tap('a step on ' + exKey, () => { this.fields = tapStep(this.s, this.fields, exKey, row, by, this.now); return []; });
     this.T.steps++;
     if (logged) this.T.commits++; else this.T.drafts++;
   }
   /** A rep typed into a row. Nothing is saved until the field is left. */
   typeRep(exKey: string, row: number, text: string): void {
-    this.tap('a rep typed on ' + exKey, (d) => d.typeRep(exKey, row, text), () => { this.fields = { ...this.fields, [exKey]: typeRep(this.fields[exKey]!, row, text) }; return []; });
+    this.tap('a rep typed on ' + exKey, () => { this.fields = { ...this.fields, [exKey]: typeRep(this.fields[exKey]!, row, text) }; return []; });
     this.T.typed++;
   }
   typeSetLoad(exKey: string, row: number, text: string): void {
     this.topped.add(exKey);
-    this.tap('a set\'s load typed on ' + exKey, (d) => d.typeSetLoad(exKey, row, text),
-      () => { this.fields = { ...this.fields, [exKey]: typeSetLoad(this.fields[exKey]!, row, text) }; return []; });
+    this.tap('a set\'s load typed on ' + exKey, () => { this.fields = { ...this.fields, [exKey]: typeSetLoad(this.fields[exKey]!, row, text) }; return []; });
     this.T.typed++;
   }
   typeLoad(exKey: string, text: string): void {
     this.topped.add(exKey);
-    this.tap('the load typed on ' + exKey, (d) => d.typeLoad(exKey, text),
-      () => { this.fields = { ...this.fields, [exKey]: typeLoad(this.fields[exKey]!, text) }; return []; });
+    this.tap('the load typed on ' + exKey, () => { this.fields = { ...this.fields, [exKey]: typeLoad(this.fields[exKey]!, text) }; return []; });
     this.T.typed++;
   }
   /** The field is left (the page's blur): what the move's cells hold is saved. */
   leave(exKey: string): void {
     const logged = this.fields[exKey]!.logged;
-    this.tap('a field of ' + exKey + ' left', (d) => d.leave(exKey), () => { this.fields = leftField(this.s, this.fields, exKey, this.now); return []; });
+    this.tap('a field of ' + exKey + ' left', () => { this.fields = leftField(this.s, this.fields, exKey, this.now); return []; });
     if (logged) this.T.commits++; else this.T.drafts++;
   }
   reuse(exKey: string, value: number): void {
     this.topped.add(exKey);
-    this.tap('the reuse pill of ' + exKey, (d) => d.reuse(exKey, value), () => { this.fields = tapReuse(this.s, this.fields, exKey, value, this.now); return []; });
+    this.tap('the reuse pill of ' + exKey, () => { this.fields = tapReuse(this.s, this.fields, exKey, value, this.now); return []; });
     this.T.pills++;
   }
   fill(exKey: string, value: number): void {
     this.topped.add(exKey);
-    this.tap('Fill every set on ' + exKey, (d) => d.fill(exKey, value), () => { this.fields = tapFill(this.s, this.fields, exKey, value, this.now); return []; });
+    this.tap('Fill every set on ' + exKey, () => { this.fields = tapFill(this.s, this.fields, exKey, value, this.now); return []; });
     this.T.pills++;
   }
   log(x: { exKey: string; name: string; rxDetail: string }): void {
-    this.tap('Log on ' + x.exKey, (d) => d.log({ exKey: x.exKey, name: x.name, rxDetail: x.rxDetail }),
-      () => { const r = tapLog(this.s, this.fields, x, this.now); this.fields = r.fields; return r.toast ? [r.toast] : []; });
+    this.tap('Log on ' + x.exKey, () => { const r = tapLog(this.s, this.fields, x, this.now); this.fields = r.fields; return r.toast ? [r.toast] : []; });
     this.T.logs++;
   }
   /** Done, next one on a card: today's deck logs, quietly, each of its moves the store holds no entry for today. */
   done(cardKey: string): void {
-    this.tap('Done, next one on ' + cardKey, (d) => d.done(cardKey),
-      () => { const r = tapDone(this.s, this.fields, this.card(cardKey)!.moves, this.now); this.fields = r.fields; return r.toasts; });
+    this.tap('Done, next one on ' + cardKey, () => { const r = tapDone(this.s, this.fields, this.card(cardKey)!.moves, this.now); this.fields = r.fields; return r.toasts; });
     this.T.dones++;
   }
   /** A skip or its undo (deck.ts act): today's handlers, each redrawing the cards; the beta's, then its own redraw. */
   edit(a: CardAct, off: boolean): void {
-    this.tap((off ? 'a skip' : 'a put back') + ' of ' + JSON.stringify(a), (d) => d.edit(a, off), () => {
+    this.tap((off ? 'a skip' : 'a put back') + ' of ' + JSON.stringify(a), () => {
       // The page raises a toast for each name; the beta shows the last, as the page's one toast line does.
       const said: string[] = [];
       if (a.kind === 'names') for (const n of a.names) { const t = act(this.s, { kind: 'exercise', name: n }, off); if (t) said.push(t); } else { const t = act(this.s, a, off); if (t) said.push(t); }
@@ -314,7 +262,7 @@ export class TwoDecks {
   sheet(secIdx: number, itemIdx: number): SwapOpen | null {
     const before = held(this.s.store);
     const beta = swapSheetOf(this.s.prog, this.week, this.dayKey, secIdx, itemIdx);
-    this.tape.same(this.what + ': the swap sheet of section ' + secIdx + ', item ' + itemIdx, beta ? plain(beta.view) : null, () => this.PD!.sheet(secIdx, itemIdx));
+    this.tape.same(this.what + ': the swap sheet of section ' + secIdx + ', item ' + itemIdx, beta ? plain(beta.view) : null);
     assert.deepStrictEqual(held(this.s.store), before, this.what + ': opening the sheet stored something');
     this.T.sheets++;
     if (beta) { const rows = beta.view.sameJob.length + beta.view.otherJob.length; this.T.rows += rows; if (!rows) this.T.empty++; }
@@ -326,12 +274,11 @@ export class TwoDecks {
    * pair is due on both, and is then answered on both (answerNudge).
    */
   swap(open: SwapOpen, to: string): void {
-    let pageDue: boolean | null = null;
     let due = false;
-    this.tap('a swap of ' + open.ctx.name + ' for ' + to, (d) => { const r = d.swap({ ...open.ctx }, to); pageDue = r.due; return r.toasts; }, () => {
+    this.tap('a swap of ' + open.ctx.name + ' for ' + to, () => {
       const r = swapMove(this.s, open.ctx, to, this.now);
       assert.ok(r, this.what + ': the beta swapped where today\'s did');
-      this.tape.same(this.what + ': the nudge is due on both, or on neither', r.nudge, () => pageDue);
+      this.tape.same(this.what + ': the nudge is due on both, or on neither', r.nudge);
       due = r.nudge;
       const k = swapToastKind(r.toast);
       this.T.swapToasts[k] = (this.T.swapToasts[k] || 0) + 1;
@@ -356,9 +303,9 @@ export class TwoDecks {
    * (D291).
    */
   answerNudge(from: string, to: string, accept: boolean): void {
-    this.tape.same(this.what + ': the nudge\'s words', nudgeWords(from, to), () => this.PD!.nudgeText(from, to));
+    this.tape.same(this.what + ': the nudge\'s words', nudgeWords(from, to));
     const before = accept ? JSON.stringify(this.s.prog.weeks) : '';
-    this.tap(accept ? 'Make the change' : 'Leave the plan alone', (d) => d.answerNudge(from, to, accept), () => {
+    this.tap(accept ? 'Make the change' : 'Leave the plan alone', () => {
       if (!accept) { dismissNudge(this.s, from); return []; }
       const said: string[] = [];
       const r = acceptNudge(this.s, from, to, this.now, { overlay: () => { said.push(PLAN_CHANGE_FAILED); }, freeze: () => {}, rebuild: () => {} });
@@ -372,7 +319,7 @@ export class TwoDecks {
       this.placed();
       this.nativeDraw();
       this.sameCards('drawn again after Make the change');
-      this.tape.same(this.what + ': the program in hand after Make the change', plain(this.s.prog), () => this.PD!.program());
+      this.tape.same(this.what + ': the program in hand after Make the change', plain(this.s.prog));
       return [...said, r.toast];
     });
     // The days a change moved, read from the Expo app's grid, which the line above holds equal to the page's.
@@ -380,7 +327,7 @@ export class TwoDecks {
   }
   /** Put it back: today's undoSwap, which draws the cards afresh; the beta's, then its own redraw. */
   unswap(from: string): void {
-    this.tap('a put back of ' + from, (d) => d.unswap(from), () => {
+    this.tap('a put back of ' + from, () => {
       const t = undoSwap(this.s, from);
       this.placed();
       this.nativeDraw();
@@ -392,11 +339,10 @@ export class TwoDecks {
 
   /** Mark the day done, as deck.ts markDay writes it, with the deck's close and the pop-up over This Week. */
   mark(rpe: number | null, notes: string): void {
-    const before = held(this.s.store), toasts = this.X.P ? this.X.P.toasts.length : 0;
+    const before = held(this.s.store);
     // Both apps draw the pop-up's line from the start of one pinned sequence, another one for each day marked.
     const random = seedBoth(this.X, (this.T.marks * 69069 + 12345) % 4294967296);
     markBoth(this.X, { store: this.s.store, prog: this.s.prog } as unknown as PopSession, this.week, this.dayKey, this.view.title, rpe, notes, this.now, random, null, this.what);
-    if (this.X.P) assert.equal(this.X.P.toasts.length, toasts, this.what + ': the pop-up stands where the toast would, and no toast is raised');
     this.T.taps++;
     this.check('Mark the day done');
     this.T.marks++;
@@ -406,7 +352,7 @@ export class TwoDecks {
   }
   /** The deck closed: the day drawn again by both apps is the same day, whole. */
   close(): void {
-    this.tape.same(this.what + ': the day drawn again after the deck closed', nativeDay(this.s.store, this.s.prog, this.week, this.dayKey, this.now), () => this.PD!.day());
+    this.tape.same(this.what + ': the day drawn again after the deck closed', nativeDay(this.s.store, this.s.prog, this.week, this.dayKey, this.now));
   }
 }
 

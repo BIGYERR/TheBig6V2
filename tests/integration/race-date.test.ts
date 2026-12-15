@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import * as X from '../support/test-week.ts';
 import * as R from '../support/race-date.ts';
 import { loadCore, pinClock } from '../support/core-engine.ts';
-import type { App } from '../support/app.ts';
+import type { App } from '../support/core-engine.ts';
 // ── the block open (D180), the clock on Thu 2026-09-24 12:00 ─────────────────────────────────────────────────────
 const FIX_START = '2026-08-31', FIX_WEEKS = 14;
 const AFTER = { W1pre: 'mon tue wed thu fri sat sun', W1done: '0 /0 Done', toast: 'Before your start date', W4pre: 'mon tue wed', W4taps: 4, W4done: '0 /3 Done', sched: 1, streak: 0 };

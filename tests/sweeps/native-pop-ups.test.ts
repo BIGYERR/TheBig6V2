@@ -13,27 +13,21 @@ process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import type { Cfg } from '@ia/core';
 import { held, popLife, popTally } from '../support/native-pop-ups.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { walkTape } from '../support/walk-tape.ts';
 
-const CREATED = '2026-08-29T09:00:00';
-
 const T = walkTape('sweeps/native-pop-ups', { rolled: true });
-const PAGE = T.fromPage ? await import('../support/native-pop-ups-page.ts') : null;
 
 test('the ten seeded programs, each from its first week to the day after its last: every pop-up is today\'s on every day it fires, and every ia_ key is equal after every step', () => {
   assert.equal(Object.keys(PROGRAMS).length, 10);
   const C = popTally();
   const seasons: Record<string, number> = {};
-  for (const [name, seeded] of Object.entries(PROGRAMS)) {
-    // The seeded swim goal gets the timed 500 the wizard asks for, as tests/sweeps/stored-state.test.ts gives it.
-    const cfg: Cfg = seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded;
+  for (const name of Object.keys(PROGRAMS)) {
     const before = C.tiers['season'] || 0;
-    const { P, store, id } = popLife(T, PAGE, cfg, CREATED, C);
+    const { store, id } = popLife(T, C);
     seasons[name] = (C.tiers['season'] || 0) - before;
-    T.sameStore(name + ': at the end the two stores are one', held(store), () => P!.dump());
+    T.sameStore(name + ': at the end the two stores are one', held(store));
     // The program the beta's last launch handed back, which that launch held equal to the page's, whole.
     assert.equal(store.get('ia_season_shown_' + id), '1', name + ': the season\'s mark is stored, in the beta as on the page');
   }

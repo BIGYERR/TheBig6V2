@@ -17,7 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { coreScript, loadCore, pinClock, fixtures, progDigest } from './core-engine.ts';
 import type { CoreCopy } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import { SNAPSHOT_DIR } from './snapshot.ts';
 import type { DayKey } from '@ia/core';
 

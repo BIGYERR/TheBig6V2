@@ -3,7 +3,7 @@
 // copy; nothing is read back out of the engine to become an expected value.
 import type { Cardio, Cfg, Day, DayKey, Equipment, Experience, Injury, Item, LiftingFocus, Program, Section } from '@ia/core';
 import { fixtures } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 
 const clean = (s: unknown): string => String(s || '').replace(/<svg[\s\S]*?<\/svg>\s*/g, '').trim();
 /** A host-realm copy of a value read out of the app's VM (deepStrictEqual compares prototypes across realms). */

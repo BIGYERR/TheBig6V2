@@ -36,26 +36,20 @@ import { nativeView } from '../support/native-this-week.ts';
 import { both } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
 const RUN = 'run-1764514800000';
 const FULL: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 
 type Day = { rest?: boolean; title?: string; cardio?: (CardioDay & { dose?: { k?: string; cap?: number; tgt?: number } | null }) | null };
 
 const T = walkTape('integration/native-live-bar');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-run-day-page.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
-/** A phone launched on the day of `cfg`'s program whose run `want` picks, the beta's own store and grid over its keys. */
+/** A phone launched on the day of `cfg`'s program whose run `want` picked while the record was made (the record holds it), the beta's own store and grid over its keys. */
 function onRun(cfg: Cfg, want: (c: NonNullable<Day['cardio']>, d: string, w: number) => boolean) {
   const isRun = (day: Day | null | undefined, w: number, d: string): boolean => !!day && !day.rest && !!day.cardio && String(day.cardio.type).toLowerCase() === 'run' && want(day.cardio, d, w);
-  const found = PAGE ? PAGE.firstDay(cfg, CREATED, (day: Day | null, w, d) => isRun(day, w, d)) : null;
-  const at = T.input('the run\'s day, as the page\'s program holds it', () => (found ? found.at : null));
+  const at = T.input<{ week: number; d: string; date: string } | null>('the run\'s day, as the page\'s program holds it');
   if (!at) throw new Error('no such run');
-  const { store, grid, now } = both(T, PAGE, found ? found.phone : null);
+  const { store, grid, now } = both(T);
   const prog = grid as unknown as ScreenProgram;
   const w = at.week, d = at.d;
   const day = (prog.weeks[w] as Record<string, unknown>)[d] as Day;

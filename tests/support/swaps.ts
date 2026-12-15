@@ -16,7 +16,7 @@
 // D193 hold (the cue, the held test text, the RPE 7 gloss by shape), the workaround cap table per region.
 import type { Cfg } from '@ia/core';
 import { loadCore, pinClock, fixtures } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import { auxSwapCandidates as expoAuxCandidates, swapCandidates as expoSwapCandidates } from './expo-swaps.ts';
 
 // How this module boots an app. By itself it boots the engine from core alone, so a test of the engine that reaches

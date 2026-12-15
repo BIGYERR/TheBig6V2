@@ -25,29 +25,19 @@ process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import type { Cfg } from '@ia/core';
-import { fixtures } from '../support/core-engine.ts';
-import { DAYS7 } from '../support/native-deck.ts';
 import { tally, workDay } from '../support/native-deck-logging.ts';
 import { both, weekInView } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { TwoSheets, everySheetDrawn, removable, sheetTally, sheetsSeen, workSheet } from '../support/native-session-sheet.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('integration/native-session-sheet');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-session-sheet-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 test('HALF_MANNY through the standard history: every day\'s sheet drawn by the beta is today\'s, whole, at every launch', () => {
   const seen = sheetsSeen();
   let stages = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, () => { everySheetDrawn(T, PAGE, P, seen); stages++; });
+  T.each<string>('stage', () => { everySheetDrawn(T, seen); stages++; });
   assert.equal(stages, 5);
   if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'] + '.drawn', JSON.stringify(seen));
   // Measured when this was written: 350 sheets (70 a launch), every one with its sections, its cardio card where
@@ -66,9 +56,8 @@ test('HALF_MANNY through the standard history: every day\'s sheet drawn by the b
 test('HALF_MANNY through the standard history: every training day of the week in view worked through its sheet on both apps, the stores equal after every tap', () => {
   const C = sheetTally(), D = tally();
   let n = 0, stages = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(fixtures.HALF_MANNY, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, () => {
-    const B = both(T, PAGE, P);
+  T.each<string>('stage', () => {
+    const B = both(T);
     const { week, days } = weekInView(B);
     for (const d of days) {
       // Every other day its cards are worked through the deck first, on both, and left unmarked: the sheet then
@@ -94,18 +83,8 @@ test('HALF_MANNY through the standard history: every training day of the week in
 });
 
 test('a day with a part skipped on This Week: the sheet\'s Done takes the day whole, on both', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const { first, two } = T.input('the first whole week and its day of two parts, the lift skipped on This Week', () => {
-    P!.generate(fixtures.HALF_MANNY);
-    const w = PHONE!.firstWeek(P!, CREATED);
-    const days = PHONE!.training(P!.launch(PHONE!.at(w.start, 7 * (w.first - 1), '06:30')), w.first) as string[];
-    const d = days.find((x) => (P!.ev(`dayPartsOf(${w.first},${JSON.stringify(x)})`) as string[]).length > 1);
-    assert.ok(d, 'a day of two parts in the first week');
-    P!.launch(PHONE!.at(w.start, 7 * (w.first - 1) + DAYS7.indexOf(d)));
-    P!.ev(`skipPart(${w.first},${JSON.stringify(d)},'lift');`);
-    return { first: w.first, two: d };
-  });
-  const B = both(T, PAGE, P);
+  const { first, two } = T.input<{ first: number; two: string; }>('the first whole week and its day of two parts, the lift skipped on This Week');
+  const B = both(T);
   const { store, grid } = B;
   assert.ok(store.get('ia_parts_' + grid.id), 'the part\'s skip is stored before the sheet opens');
   const C = sheetTally();
@@ -119,15 +98,8 @@ test('a day with a part skipped on This Week: the sheet\'s Done takes the day wh
 });
 
 test('the program\'s last day: Done raises the season\'s pop-up once, its undo lets it go, and Done raises it again, on both', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const fin = T.input('the program\'s last scheduled day', () => {
-    P!.generate(fixtures.HALF_MANNY);
-    const { start } = PHONE!.firstWeek(P!, CREATED);
-    const last = P!.ev('finalScheduledDay()') as { week: number; d: string };
-    P!.launch(PHONE!.at(start, 7 * (last.week - 1) + DAYS7.indexOf(last.d)));
-    return { week: last.week, d: last.d };
-  });
-  const B = both(T, PAGE, P);
+  const fin = T.input<{ week: number; d: string; }>('the program\'s last scheduled day');
+  const B = both(T);
   const { store, grid } = B;
   const C = sheetTally();
   const S = new TwoSheets(B, fin.week, fin.d, C, 'the last day');
@@ -146,26 +118,11 @@ test('the program\'s last day: Done raises the season\'s pop-up once, its undo l
 // ── The sheet's second session ─────────────────────────────────────────────────────────────────────────────────────
 // The one program of the wizard's goal and focus cross that holds a test week (tests/measure/native-sheet-add_today.md):
 // no cardio, a strength focus, six weeks. Its last week tests the bench on Monday, the deadlift on Tuesday and the
-// squat on Wednesday.
-const TEST_WEEK: Cfg = {
-  name: 'SWEEP', primaryPath: 'body', cardioTypes: [], cardioGoals: {}, eventTargeted: false, liftingFocus: 'strength', experience: 'intermediate', ageBracket: '18-35',
-  equipment: 'minimal', unit: 'lbs', restDays: ['sun'], days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], bench: 135, squat: 155, deadlift: 185, seed: 1001,
-} as unknown as Cfg;
-
+// squat on Wednesday. Its keys are the record's.
 test('a test week\'s day: the 1RM card prefilled from the logged test set, the day\'s note, and the card\'s save writing the same max on both', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  let start = '';
   // The test set is logged on today's page before the beta takes the keys: 225 for 3 on the day's first move.
-  if (T.fromPage) {
-    P!.generate(TEST_WEEK);
-    start = PHONE!.firstWeek(P!, CREATED).start;
-    assert.deepStrictEqual(['mon', 'tue', 'wed'].map((d) => P!.day(6, d as never).testLift), ['bench', 'deadlift', 'squat']);
-    P!.launch(PHONE!.at(start, 35 + DAYS7.indexOf('mon')));
-    P!.open(6, 'mon');
-    const main = P!.day(6, 'mon').sections[0].items[0];
-    P!.logLift(main.name, main.detail, [3], [225]);
-  }
-  const B = both(T, PAGE, P);
+
+  const B = both(T);
   const { store, grid } = B;
   const C = sheetTally();
   const S = new TwoSheets(B, 6, 'mon', C, 'the bench test');
@@ -183,31 +140,14 @@ test('a test week\'s day: the 1RM card prefilled from the logged test set, the d
   assert.equal(C.maxSaves, 3);
   // The next morning both launch on what was saved (support/native-launch.ts holds the two launches equal), and
   // every sheet of the program is still the same sheet.
-  if (T.fromPage) PAGE!.launchAt(B.P as never, PHONE!.at(start, 36 + DAYS7.indexOf('mon'), '06:30'));
-  const seen = everySheetDrawn(T, PAGE, B.P);
+
+  const seen = everySheetDrawn(T);
   assert.ok((seen.kinds['e1rm'] || 0) === 3 && (seen.kinds['note'] || 0) === 3, 'three test days, each with its card and its note: ' + JSON.stringify(seen.kinds));
 });
 
 test('a double day: a jog logged on a rest day, then a session moved onto it, stands above the work on both', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  const { first, rest } = T.input('the first whole week and its rest day, a walk logged on it and a session moved onto it', () => {
-    P!.generate(fixtures.HALF_MANNY);
-    const w = PHONE!.firstWeek(P!, CREATED);
-    const J = JSON.stringify;
-    const days = PHONE!.training(P!.launch(PHONE!.at(w.start, 7 * (w.first - 1), '06:30')), w.first) as string[];
-    const r = DAYS7.find((d) => { const x = P!.day(w.first, d as never); return x && x.rest && days.some((t) => DAYS7.indexOf(t) > DAYS7.indexOf(d)); });
-    assert.ok(r, 'a rest day with a session after it');
-    P!.launch(PHONE!.at(w.start, 7 * (w.first - 1) + DAYS7.indexOf(r), '10:00'));
-    // The rest sheet's own handlers, on today's page: a 25 minute walk at RPE 3, then the week's last session moved here.
-    P!.ev(`openRestSheet(${w.first},${J(r)},'cardio');_rdSet('type','walk');_restDraft.mins='25';_restDraft.rpe=3;applyRestCardio();`);
-    P!.settle();
-    const later = days.filter((t) => DAYS7.indexOf(t) > DAYS7.indexOf(r));
-    P!.ev(`openRestSheet(${w.first},${J(r)},'move');_rdSet('pick',${J(later[later.length - 1])});applyRestMove();`);
-    P!.settle();
-    assert.ok(!P!.day(w.first, r as never).rest, 'the rest day trains now');
-    return { first: w.first, rest: r };
-  });
-  const B = both(T, PAGE, P);
+  const { first, rest } = T.input<{ first: number; rest: string; }>('the first whole week and its rest day, a walk logged on it and a session moved onto it');
+  const B = both(T);
   const { store, grid } = B;
   const C = sheetTally();
   const S = new TwoSheets(B, first, rest, C, 'a double day');
@@ -225,18 +165,8 @@ test('a double day: a jog logged on a rest day, then a session moved onto it, st
 });
 
 test('an added move on a day touched in no other way: both apps hold it the next morning, and both have let it go once its week has passed', () => {
-  const P = T.fromPage ? new PHONE!.Phone().launch(CREATED) : null;
-  let start = '';
-  const { first, d } = T.input('the first whole week and its first training day', () => {
-    P!.generate(fixtures.HALF_MANNY);
-    const w = PHONE!.firstWeek(P!, CREATED);
-    start = w.start;
-    const days = PHONE!.training(P!.launch(PHONE!.at(start, 7 * (w.first - 1), '06:30')), w.first) as string[];
-    P!.launch(PHONE!.at(start, 7 * (w.first - 1) + DAYS7.indexOf(days[0]!), '06:30'));
-    return { first: w.first, d: days[0]! };
-  });
-  const at0 = 7 * (first - 1) + DAYS7.indexOf(d);
-  let B = both(T, PAGE, P);
+  const { first, d } = T.input<{ first: number; d: string; }>('the first whole week and its first training day');
+  let B = both(T);
   let { store, grid } = B;
   const C = sheetTally();
   let S = new TwoSheets(B, first, d, C, 'the day of the add');
@@ -247,16 +177,16 @@ test('an added move on a day touched in no other way: both apps hold it the next
   assert.equal(store.get('ia_hist_' + grid.id), null, 'no snapshot: the day was touched in no other way');
   assert.equal((JSON.parse(store.get('ia_edits_' + grid.id)!)['w' + first + '_' + d].add as { name: string }[])[0]!.name, name);
   // The next morning: each app launches on its own keys, and the move is on the card of both.
-  if (T.fromPage) PAGE!.launchAt(B.P as never, PHONE!.at(start, at0 + 1, '06:30'));
-  B = both(T, PAGE, B.P);
+
+  B = both(T);
   ({ store, grid } = B);
   S = new TwoSheets(B, first, d, C, 'the morning after');
   assert.ok(S.open());
   assert.equal(removable(S.view, name), name);
   // A week on: the launch has dropped the day's record, no snapshot holds the move, and it is on neither card.
   // Today's behaviour, carried as it is (docs/decisions/session-sheet.md).
-  if (T.fromPage) PAGE!.launchAt(B.P as never, PHONE!.at(start, at0 + 7, '06:30'));
-  B = both(T, PAGE, B.P);
+
+  B = both(T);
   ({ store, grid } = B);
   S = new TwoSheets(B, first, d, C, 'a week on');
   assert.ok(S.open());

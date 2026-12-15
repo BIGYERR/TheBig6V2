@@ -15,7 +15,7 @@
 // dedupe's rename writer, and a wrapper around _d18View that counts calls, mutations of its input and returned inputs.
 import type { CardioGoals, CardioType, Cfg, Day, DayKey, Equipment, Experience, Injury, LiftingFocus, Program, TrainingDay } from '@ia/core';
 import { fixtures } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 import * as D from './duplicate-movements.ts';
 const { clone } = D;
 const OFF: Record<DayKey, number> = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6 };

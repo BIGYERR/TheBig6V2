@@ -63,7 +63,7 @@ export function isReleaseTag(name) {
 const sameVersion = (a, b) => { try { return SV.cmp(SV.parse(a), SV.parse(b)) === 0; } catch { return false; } };
 const short = (sha) => String(sha).slice(0, 7);
 /**
- * Whether a release tag may be made and pushed now. `s`: { name, mainSha, mainVersion (the ia-version origin/main
+ * Whether a release tag may be made and pushed now. `s`: { name, mainSha, mainVersion (the version origin/main
  * carries, as written, or null), local (the tag in this clone: { sha, version, onMain }, or null), remoteSha (the commit
  * GitHub's tag names, or null) }. Returns { ok, action: 'create' | 'push' | 'none', sha }, or { ok: false, reason }.
  */
@@ -74,11 +74,11 @@ export function judgeTag(s) {
     return { ok: false, reason: `GitHub already holds ${s.name} at ${short(s.remoteSha)}, and ${s.local ? `the tag here names ${short(s.local.sha)}` : 'there is no such tag here'}; a pushed tag is never moved` };
   }
   if (s.local) {
-    if (!sameVersion(s.local.version, s.name)) return { ok: false, reason: `the tag ${s.name} here names ${short(s.local.sha)}, which carries ia-version ${s.local.version ?? 'none'}; a tag names a commit that carries its version` };
+    if (!sameVersion(s.local.version, s.name)) return { ok: false, reason: `the tag ${s.name} here names ${short(s.local.sha)}, which carries version ${s.local.version ?? 'none'}; a tag names a commit that carries its version` };
     if (!s.local.onMain) return { ok: false, reason: `the tag ${s.name} here names ${short(s.local.sha)}, which is not on origin/main; a release is tagged on what Mario merged` };
     return { ok: true, action: 'push', sha: s.local.sha };
   }
-  if (!sameVersion(s.mainVersion, s.name)) return { ok: false, reason: `origin/main (${short(s.mainSha)}) carries ia-version ${s.mainVersion ?? 'none'}, not ${s.name.slice(1)}; a release is tagged after Mario has merged it` };
+  if (!sameVersion(s.mainVersion, s.name)) return { ok: false, reason: `origin/main (${short(s.mainSha)}) carries version ${s.mainVersion ?? 'none'}, not ${s.name.slice(1)}; a release is tagged after Mario has merged it` };
   return { ok: true, action: 'create', sha: s.mainSha };
 }
 
@@ -86,7 +86,8 @@ export function judgeTag(s) {
 const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const messages = (range, cwd) => git(['log', '--format=%B%x00', range], cwd).split('\0').map((m) => m.trim()).filter(Boolean);
 
-const HEAD_HTML = 'frontends/app/src/legacy/src/html/head.html';
+/** Where the release version lives (core/src/version.ts; the page's head.html until the delete step). */
+const VERSION_FILE = 'core/src/version.ts';
 const quiet = (args, cwd) => { try { return git(args, cwd) || null; } catch { return null; } };
 
 /** `--tag v<version>`: tags what merged and pushes the tag from the main checkout. */
@@ -97,7 +98,7 @@ function tagRelease(name, dry) {
   const ref = `refs/tags/${name}`;
   git(['fetch', 'origin', '--quiet'], main);
   const mainSha = git(['rev-parse', 'refs/remotes/origin/main'], main);
-  const versionAt = (sha) => { const html = quiet(['show', `${sha}:${HEAD_HTML}`], main); try { return html ? SV.str(SV.fromHtml(html)) : null; } catch { return null; } };
+  const versionAt = (sha) => { const m = /export const VERSION = '([^']*)'/.exec(quiet(['show', `${sha}:${VERSION_FILE}`], main) || ''); try { return m ? SV.str(SV.parse(m[1])) : null; } catch { return null; } };
   const localSha = quiet(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], main);
   let onMain = false;
   if (localSha) { try { execFileSync('git', ['merge-base', '--is-ancestor', localSha, mainSha], { cwd: main, stdio: 'ignore' }); onMain = true; } catch { onMain = false; } }

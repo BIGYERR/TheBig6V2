@@ -1,23 +1,29 @@
-// The collage: every screen the suite covers on one large PNG, in titled bands read top to bottom (WEBSITE, ADMIN,
-// APP), with a label over each screen, so a screen can be referred to and commented on later by its number
-// ("#27 race-10k/race-shakeout", "#W02 website-phone/site-home-phone"). Each band has its own title bar with its pass
-// count, and its own tile width: the app's screens are 786×1704 (393×852 @2x), a full-height web page is 1440 wide
-// and as tall as the page. A screenshot is copied in pixel for pixel when it fits its band's box; one that does not is
-// scaled down to fit (area averaged), never cropped.
+// The collage: every screen the suite covers on one large PNG, in titled bands read top to bottom (WEBSITE, ADMIN),
+// with a label over each screen, so a screen can be referred to and commented on later by its number
+// ("#W02 website-phone/site-home-phone"). Each band has its own title bar with its pass count, and its own tile width:
+// a full-height web page is 1440 wide, or 393 for the phone, and as tall as the page. A screenshot is copied in pixel
+// for pixel when it fits its band's box; one that does not is scaled down to fit (area averaged), never cropped.
 //
-// Chrome draws only the text: the header, the band bars and the labels, three small captures. Everything else is
+// Chrome draws only the text: the header, the band bars and the labels, a few small captures. Everything else is
 // composed here (composeCollage, a pure function) on an RGB canvas, three bytes a pixel. Asking Chrome to capture the
 // whole collage at once does not scale: it is a frame of a few hundred megapixels, which the runner container (no
 // GPU) cannot rasterize inside Puppeteer's timeout.
 import { PNG } from 'pngjs';
 import type { Browser } from 'puppeteer';
-import { pngSize } from './parity.ts';
 import type { Status } from './types.ts';
 import { stepLabel } from './types.ts';
 
+/** Reads a PNG's pixel size from its IHDR header without decoding it. */
+export function pngSize(png: Uint8Array): { width: number; height: number } {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (png.length < 24 || signature.some((byte, i) => png[i] !== byte)) throw new Error('not a PNG');
+  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  return { width: view.getUint32(16), height: view.getUint32(20) };
+}
+
 export interface CollageTile {
   n: number;
-  /** The band's letter before the number ("W" for #W01); none for the app's screens. */
+  /** The band's letter before the number ("W" for #W01). */
   prefix?: string;
   id: string;
   title: string;
@@ -95,7 +101,7 @@ export const LABEL_H = 168;
 /** A band's title bar, and the space above it that separates it from what came before. */
 export const BAND_H = 150;
 export const BAND_GAP = 112;
-/** By default a label is never narrower than an app screen, so a narrow page's label still reads. */
+/** By default a label is never narrower than this, so a narrow page's label still reads. */
 export const LABEL_MIN_W = 786;
 /** The hairline around every screenshot, and the red frame around one that did not pass, both outside the shot. */
 export const EDGE = 2;

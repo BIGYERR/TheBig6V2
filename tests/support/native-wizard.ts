@@ -32,8 +32,8 @@
 // FROZEN (the walkers' freeze, MIGRATION.md section 6, decision 28). This file holds the Expo app's side alone: its
 // taps, its views printed as the page's markup, and the walks, on the walk's tape (support/walk-tape.ts). What the
 // page stored, drew and said at every tap is the record's. The page's half (its handlers, its stand-in elements, the
-// test phones a walk is made on) is support/native-wizard-page.ts, called through WizardPage only under
-// UPDATE_WALKS=page, where every comparison is made live as before. A wizard keeps the start it had: the keys its
+// test phones a walk is made on) was driven while the record was made, every comparison made live (the page went at
+// the delete step; its record stays). A wizard keeps the start it had: the keys its
 // phone held are the tape's (an inputStore), its instant and its today inputs. A tap's toast and all that stands
 // after it are one comparison, beside the store's.
 import assert from 'node:assert/strict';
@@ -54,10 +54,10 @@ import {
   offerShorterPlan, raceTargeted, setCardioGoal, setChoice, setName, setPaceUnit, setRaceDate, setStart, setSwimUnit, setUnit, startWizard, toggleCardioTypeSport, toggleRestDay, wizardBack,
   wizardNext, wizardView,
 } from '../../frontends/native/src/wizard/wizard-screen.ts';
-import { GENERATING, LENGTH_WORDS, beginGenerate, finishGenerate, lengthWarning, refusal } from '../../frontends/native/src/wizard/wizard-writes.ts';
+import { LENGTH_WORDS, beginGenerate, finishGenerate, lengthWarning, refusal } from '../../frontends/native/src/wizard/wizard-writes.ts';
 import { nativeView } from './native-this-week.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import type { Tape } from './walk-tape.ts';
 
 const J = JSON.stringify;
 const held = (s: StateStore): Record<string, string> => Object.fromEntries(s.keys().filter((k) => k.startsWith('ia_')).sort().map((k) => [k, s.get(k)!]));
@@ -331,69 +331,8 @@ function countStep(T: WizardTally, v: StepView, whole = true): void {
 }
 
 // ── The two wizards ──────────────────────────────────────────────────────────────────────────────────────────────
-/** Everything that stands on the page's wizard after a tap (support/native-wizard-page.ts PageWizards.shown). */
-export interface PageShown { step: number; draft: string; label: string; next: string; fill: string; markup?: string; paint?: CardioPaint }
-/**
- * The wizard on the page of a test phone (support/native-wizard-page.ts PageWizards): each tap made by today's own
- * handler, handing back the toasts it said; and what the page then holds, for the tape to compare and record.
- */
-export interface PageWizard {
-  shown(whole: boolean, paint: boolean): PageShown;
-  draft(): string;
-  today(): string;
-  open(): void;
-  whole(draft: unknown, step: number): void;
-  choose(key: string, id: string): string[];
-  unit(u: string): string[];
-  next(): string[];
-  back(): string[];
-  leave(): void;
-  day(d: string): string[];
-  sport(t: string): string[];
-  liftOnly(): string[];
-  name(v: string): string[];
-  start(v: string): void;
-  startLines(): { resolve: string; row: string };
-  redraw(): void;
-  goal(sport: string, id: string): string[];
-  paceUnit(u: string): string[];
-  swimUnit(u: string): string[];
-  seedUse(): string[];
-  seedFresh(): string[];
-  targeted(on: boolean): string[];
-  shorter(link: string): string[];
-  type(sport: string, key: string, v: string): void;
-  raceDay(v: string): void;
-  raceAttr(): string | undefined;
-  dayReaders(): { advisories: string[]; floor: number };
-  beforeGenerate(): void;
-  generate(): void;
-  popUp(): string;
-  goBack(): void;
-  build(): void;
-  said(): string[];
-  refused(): void;
-  settle(): void;
-  lines(): string[];
-  activeId(): string;
-  program(): string;
-  weekHoldingToday(): number;
-  weekView(): unknown;
-}
-/** The page's half, as these walks call it (support/native-wizard-page.ts; null when the walk runs from its record). */
-export interface WizardPage {
-  pageWizards(P: any): PageWizard;
-  /** A phone with nothing on it, launched at a local date and time. */
-  freshPhone(at: string): any;
-  /** A phone with one program and three weeks of the standard history. */
-  walkedPhone(cfg: unknown, createdAt: string): any;
-  /** A phone holding another's keys, launched a day after it. */
-  dayLater(P: any): any;
-  /** A phone with three weeks of runs logged with a pace, launched at `when`. */
-  runsPhone(cfg: unknown, createdAt: string, when: string): any;
-}
-/** A walk's two sides: its tape and the page's half (null from the record). */
-export interface Side { T: Tape; PAGE: WizardPage | null }
+/** A walk's tape. */
+export interface Side { T: Tape }
 
 /** What Generate left, and the Expo app's keys as the walk found them and as it left them. */
 export interface Generated { prog: ScreenProgram; id: string; popUp: boolean; refused: string | null; opened: Record<string, string>; left: Record<string, string> }
@@ -403,8 +342,6 @@ const PAINT: (keyof CardioPaint)[] = ['raceField', 'progLen', 'pace', 'feas', 'c
 
 /** The wizard open on the page and in the Expo app, over one stored state. */
 export class TwoWizards {
-  /** The page's phone (null from the record). */
-  readonly P: PagePhone | null;
   readonly store: StateStore;
   readonly T: WizardTally;
   readonly what: string;
@@ -415,18 +352,15 @@ export class TwoWizards {
   view!: StepView;
   private shell!: { fill: string; label: string; next: string };
   private readonly tape: Tape;
-  /** The wizard on the page: null from the record. */
-  private readonly PW: PageWizard | null;
   private readonly nowMs: number;
   private day0: string | null = null;
 
-  /** `P` is a phone of the page's (null from the record): the Expo app's store takes its keys, and its clock the phone's instant. */
-  constructor(S: Side, P: PagePhone | null, T: WizardTally, what: string) {
-    this.P = P; this.T = T; this.what = what; this.tape = S.T;
+  /** The Expo app's store takes the keys of a phone of the page's (the record's), and its clock the phone's instant. */
+  constructor(S: Side, T: WizardTally, what: string) {
+    this.T = T; this.what = what; this.tape = S.T;
     this.store = sqliteTestStore();
-    for (const [k, v] of Object.entries(this.tape.inputStore('the keys the wizard opens on', () => P!.dump()))) this.store.set(k, v);
-    this.PW = S.PAGE ? S.PAGE.pageWizards(P) : null;
-    this.nowMs = this.tape.input('the instant', () => P!.ev('Date.now()') as number);
+    for (const [k, v] of Object.entries(this.tape.inputStore('the keys the wizard opens on'))) this.store.set(k, v);
+    this.nowMs = this.tape.input<number>('the instant');
     this.opened = held(this.store);
   }
   get now(): Date { return new Date(this.nowMs); }
@@ -434,14 +368,14 @@ export class TwoWizards {
   /** The Expo app's keys as they stand. */
   keys(): Record<string, string> { return held(this.store); }
   /** Today, as the page reads its pinned clock: read once for a wizard. */
-  today(): string { return this.day0 ?? (this.day0 = this.tape.input('today, as the page reads its clock', () => this.PW!.today())); }
+  today(): string { return this.day0 ?? (this.day0 = this.tape.input<string>('today, as the page reads its clock')); }
 
   /**
    * Both apps held equal. As one comparison: the tap's toast (where it is a tap), the step, the draft, the bar (its
    * count, its last button, its fill), every tag, attribute and word of the step's markup after a whole draw, and on
    * the cardio goals the lines the page repaints in place. Then every ia_ key.
    */
-  same(tap: string, whole = true, toasts?: string[], pageToasts?: string[] | null): StepView {
+  same(tap: string, whole = true, toasts?: string[]): StepView {
     const what = this.what + ', ' + tap;
     // The page's draw wrote its defaults before this (a race date, a name); the Expo app's view does here.
     if (whole) { const drawn = wizardView(this.store, this.st, this.now); this.shell = drawn.shell; this.view = drawn.view; }
@@ -453,28 +387,15 @@ export class TwoWizards {
       ...(whole ? { markup: tight(stepMarkup(view)) } : {}),
       ...(goals ? { paint: Object.fromEntries(PAINT.map((k) => [k, goals[k]])) } : {}),
     };
-    this.tape.same(what + ': ' + (toasts ? 'the toast, ' : '') + 'the step, the draft, the bar' + (whole ? ', the step\'s markup' : '') + (goals ? ', the lines repainted in place' : ''), mine, () => {
-      const page = this.PW!.shown(whole, !!goals);
-      // Under the page a difference is named by what differs and where it parts, before the comparison hands both whole.
-      if (toasts) assert.deepEqual(toasts, pageToasts, what + ': the toast');
-      assert.equal(mine.step, page.step, what + ': the step');
-      sameText(mine.draft, page.draft, what + ': the draft');
-      assert.equal(mine.label, page.label, what + ': the count');
-      assert.equal(mine.next, page.next, what + ': the last button');
-      assert.equal(mine.fill, page.fill, what + ': the bar');
-      if (whole) sameText(mine.markup!, page.markup!, what + ': the step\'s markup');
-      if (goals) for (const k of PAINT) sameText(J(goals[k]), J(page.paint![k]), what + ': the line the page repaints in place, ' + k);
-      return { ...(toasts ? { toasts: pageToasts } : {}), ...page };
-    });
+    this.tape.same(what + ': ' + (toasts ? 'the toast, ' : '') + 'the step, the draft, the bar' + (whole ? ', the step\'s markup' : '') + (goals ? ', the lines repainted in place' : ''), mine);
     assert.equal(view.step, WIZARD_STEPS[this.st.step], what + ': the view\'s step');
     countStep(this.T, view, whole);
-    this.tape.sameStore(what + ': the store', held(this.store), () => this.P!.dump());
+    this.tape.sameStore(what + ': the store', held(this.store));
     return view;
   }
 
   /** Build New Program on both. */
   open(): StepView {
-    if (this.PW) this.PW.open();
     this.st = startWizard(this.now);
     bump(this.T, 'opened');
     return this.same('Build New Program');
@@ -482,65 +403,55 @@ export class TwoWizards {
   /** A draft set whole on both (the seeded configs, and drafts no walk of this session's taps makes), on a step. */
   whole(draft: unknown, step: string): StepView {
     const i = WIZARD_STEPS.indexOf(step as never);
-    if (this.PW) this.PW.whole(draft, i);
     this.st = { step: i, draft: JSON.parse(J(draft)) as Draft };
     bump(this.T, 'drafts set whole');
     return this.same('a draft set whole on ' + step);
   }
-  /** One tap: the page's handler and the Expo app's, then both held equal, the toast with them. */
-  private tap(name: string, page: (w: PageWizard) => string[], mine: () => FloorToast | null | void): StepView {
-    const said = this.PW ? page(this.PW) : null;
+  /** One tap: the Expo app's handler, then held equal to the page's, the toast with it. */
+  private tap(name: string, mine: () => FloorToast | null | void): StepView {
     const toast = mine() || null;
     bump(this.T, 'taps');
-    const view = this.same(name, true, toast ? [floorToastMarkup(toast)] : [], said);
+    const view = this.same(name, true, toast ? [floorToastMarkup(toast)] : []);
     if (toast) bump(this.T, 'toast: ' + (/^Switched to the /.test(toast.text) ? 'switched to the shorter plan' : /needs \d training days/.test(toast.text) ? 'the floor, a goal named' : 'the floor, three days'));
     return view;
   }
   choose(key: 'primaryPath' | 'experience' | 'ageBracket' | 'equipment' | 'liftingFocus', id: string): StepView {
-    return this.tap(key + ' ' + id, (w) => w.choose(key, id), () => setChoice(this.st, key, id));
+    return this.tap(key + ' ' + id, () => setChoice(this.st, key, id));
   }
-  unit(u: string): StepView { return this.tap('unit ' + u, (w) => w.unit(u), () => setUnit(this.st, u)); }
+  unit(u: string): StepView { return this.tap('unit ' + u, () => setUnit(this.st, u)); }
   next(): StepView {
     assert.notEqual(WIZARD_STEPS[this.st.step], 'name', this.what + ': Continue is not the last button');
-    return this.tap('Continue', (w) => w.next(), () => { assert.equal(wizardNext(this.st), false); });
+    return this.tap('Continue', () => { assert.equal(wizardNext(this.st), false); });
   }
   /** Back on any step but the first. */
-  back(): StepView { return this.tap('Back', (w) => w.back(), () => { assert.equal(wizardBack(this.st), false); }); }
+  back(): StepView { return this.tap('Back', () => { assert.equal(wizardBack(this.st), false); }); }
   /** Back on the first step: both leave for the Programs tab, and nothing is stored. */
   leave(): void {
-    if (this.PW) this.PW.leave();
     assert.equal(wizardBack(this.st), true, this.what + ': Back on the first step leaves');
-    this.tape.sameStore(this.what + ', Back on the first step: the store', held(this.store), () => this.P!.dump());
+    this.tape.sameStore(this.what + ', Back on the first step: the store', held(this.store));
     bump(this.T, 'left by Back');
   }
-  day(d: string): StepView { return this.tap('the day ' + d, (w) => w.day(d), () => toggleRestDay(this.st, d)); }
-  sport(t: string): StepView { return this.tap('the sport ' + t, (w) => w.sport(t), () => toggleCardioTypeSport(this.st, t)); }
-  liftOnly(): StepView { return this.tap('Lift Only', (w) => w.liftOnly(), () => liftOnly(this.st)); }
+  day(d: string): StepView { return this.tap('the day ' + d, () => toggleRestDay(this.st, d)); }
+  sport(t: string): StepView { return this.tap('the sport ' + t, () => toggleCardioTypeSport(this.st, t)); }
+  liftOnly(): StepView { return this.tap('Lift Only', () => liftOnly(this.st)); }
   /** The name typed: the page's field writes the draft and draws nothing; drawn again here so both are read whole. */
-  name(v: string): StepView { return this.tap('the name typed', (w) => w.name(v), () => setName(this.st, v)); }
+  name(v: string): StepView { return this.tap('the name typed', () => setName(this.st, v)); }
   /**
    * The start date picked (or blanked by Reset). The page repaints two lines in place, the copy under the field and
    * the summary's start row: each is read as the page left it, then the step is drawn again and held whole.
    */
   start(v: string): StepView {
     const what = this.what + ', the start date ' + (v || 'blank');
-    if (this.PW) this.PW.start(v);
     setStart(this.st, v);
     const { view } = wizardView(this.store, JSON.parse(J(this.st)) as WizardState, this.now);
     assert.equal(view.step, 'name');
     if (view.step === 'name' && !view.name.aligned) {
       const resolve = view.name.resolveCopy;
       const row = view.name.rows.find((r) => r.k === 'Start date')!.v.replace(/^<span id="sumStartDate">|<\/span>$/g, '');
-      this.tape.same(what + ': the copy under the field and the summary\'s start row, repainted in place', { resolve, row }, () => {
-        const page = this.PW!.startLines();
-        sameText(resolve, page.resolve, what + ': the copy under the field, repainted in place');
-        sameText(row, page.row, what + ': the summary\'s start row, repainted in place');
-        return page;
-      });
+      this.tape.same(what + ': the copy under the field and the summary\'s start row, repainted in place', { resolve, row });
       bump(this.T, 'start date repaints');
     }
     // A blank start is today from the next draw on (the page's draw writes it), on both.
-    if (this.PW) this.PW.redraw();
     bump(this.T, 'taps');
     return this.same('the start date ' + (v || 'blank'));
   }
@@ -552,19 +463,19 @@ export class TwoWizards {
     return this.view as Extract<StepView, { step: 'cardio_goal' }>;
   }
   // Each of these draws the cardio goals whole on the page: its own onclick, and the Expo app's tap.
-  goal(sport: string, id: string): StepView { return this.tap('the goal ' + id, (w) => w.goal(sport, id), () => setCardioGoal(this.st, sport, id)); }
-  paceUnit(u: string): StepView { return this.tap('the pace unit ' + u, (w) => w.paceUnit(u), () => setPaceUnit(this.st, u)); }
-  swimUnit(u: string): StepView { return this.tap('the swim unit ' + u, (w) => w.swimUnit(u), () => setSwimUnit(this.st, u)); }
-  seedUse(): StepView { return this.tap('Use this data', (w) => w.seedUse(), () => { assert.equal(applySeedData(this.st), true, this.what + ': a seed to apply'); }); }
-  seedFresh(): StepView { return this.tap('Start fresh', (w) => w.seedFresh(), () => dismissSeedData(this.st)); }
-  targeted(on: boolean): StepView { return this.tap(on ? 'I have a race date' : 'Just building fitness', (w) => w.targeted(on), () => raceTargeted(this.st, on, this.now)); }
+  goal(sport: string, id: string): StepView { return this.tap('the goal ' + id, () => setCardioGoal(this.st, sport, id)); }
+  paceUnit(u: string): StepView { return this.tap('the pace unit ' + u, () => setPaceUnit(this.st, u)); }
+  swimUnit(u: string): StepView { return this.tap('the swim unit ' + u, () => setSwimUnit(this.st, u)); }
+  seedUse(): StepView { return this.tap('Use this data', () => { assert.equal(applySeedData(this.st), true, this.what + ': a seed to apply'); }); }
+  seedFresh(): StepView { return this.tap('Start fresh', () => dismissSeedData(this.st)); }
+  targeted(on: boolean): StepView { return this.tap(on ? 'I have a race date' : 'Just building fitness', () => raceTargeted(this.st, on, this.now)); }
   /** The shorter plan's link, in the card under the race date or under a start set by a race date: the goal the Expo app's own line names. */
   shorter(): StepView {
     const v = this.view;
     const html = v.step === 'cardio_goal' ? v.paint.card || '' : v.step === 'name' && v.name.aligned ? v.name.aligned.copy : '';
     const link = copyRuns(html).find((r) => r.link !== null);
     assert.ok(link, this.what + ': the Expo app\'s line holds the shorter plan\'s link');
-    const view = this.tap('the shorter plan link', (w) => w.shorter(link!.link!), () => offerShorterPlan(this.st, link!.link!));
+    const view = this.tap('the shorter plan link', () => offerShorterPlan(this.st, link!.link!));
     bump(this.T, 'the shorter plan link tapped, on ' + view.step);
     return view;
   }
@@ -578,14 +489,12 @@ export class TwoWizards {
     assert.ok(form, what + ': the sport\'s form is drawn');
     const f = formFields(sport, form!).find((x) => x.key === key);
     assert.ok(f, what + ': the form draws that field');
-    if (this.PW) this.PW.type(sport, key, v);
     this.cardio.paint = editCardioField(this.st, this.cardio.paint, f!.field, sport, key, v, this.now);
     bump(this.T, 'taps'); bump(this.T, 'values typed');
     return this.same(sport + '.' + key + ' typed "' + v + '"', false);
   }
   /** A day handed back by the race date's field (a pick, or Reset's day): the field's own oninput, and the Expo app's. */
   raceDay(v: string): StepView {
-    if (this.PW) this.PW.raceDay(v);
     this.cardio.paint = setRaceDate(this.st, this.cardio.paint, v, this.now);
     bump(this.T, 'taps'); bump(this.T, 'race days handed back');
     return this.same('the race day ' + (v || 'blank'), false);
@@ -593,7 +502,7 @@ export class TwoWizards {
   /** Reset on the race date's calendar: WebKit hands back the day the field was drawn with (its value attribute), which is the Expo app's footer value. */
   raceReset(): StepView {
     const mine = this.cardio.cardio.footer!.race!.value;
-    this.tape.same(this.what + ': the day Reset goes back to is the day the field was drawn with', mine, () => this.PW!.raceAttr());
+    this.tape.same(this.what + ': the day Reset goes back to is the day the field was drawn with', mine);
     bump(this.T, 'race date Reset');
     return this.raceDay(mine);
   }
@@ -601,7 +510,7 @@ export class TwoWizards {
   /** The rest day step's readers alone, over the draft in hand, against the page's own (the advisories are drawn by no state, so they are held here). */
   dayReaders(what: string): void {
     const advisories = getDayAdvisories(this.draft);
-    this.tape.same(what + ': the advisories and the floor', { advisories, floor: getMinTrainDays(this.draft) }, () => this.PW!.dayReaders());
+    this.tape.same(what + ': the advisories and the floor', { advisories, floor: getMinTrainDays(this.draft) });
     bump(this.T, 'day readers compared');
     bump(this.T, 'advisories read', advisories.length);
   }
@@ -614,34 +523,29 @@ export class TwoWizards {
   generate(goBack = false): Generated {
     const what = this.what + ', Generate';
     assert.equal(WIZARD_STEPS[this.st.step], 'name', what + ': the last step');
-    const PW = this.PW, tape = this.tape;
-    if (PW) PW.beforeGenerate();
+    const tape = this.tape;
     for (let round = 0; ; round++) {
-      if (PW) PW.generate();
       assert.equal(wizardNext(this.st), true, what + ': the last button generates');
       const warn = lengthWarning(this.draft);
       const popped = warn ? tight(warningMarkup(warn)) : '';
-      tape.same(what + ': the pop-up', popped, () => { const page = PW!.popUp(); sameText(popped, page, what + ': the pop-up'); return page; });
+      tape.same(what + ': the pop-up', popped);
       bump(this.T, warn ? 'pop-up raised' : 'no pop-up');
       if (!warn) break;
       if (goBack && round === 0) {
         // Go Back: the page stores nothing (asserted on the page), and the wizard is as it was.
-        if (PW) PW.goBack();
         bump(this.T, 'pop-up: Go Back');
         this.same('Go Back on the pop-up');
         continue;
       }
-      if (PW) PW.build();
       bump(this.T, 'pop-up: Build');
       break;
     }
     const popUp = !!lengthWarning(this.draft);
     const no = refusal(this.draft);
-    tape.same(what + ': the refusal\'s toast, or none', no === null ? [] : [no], () => PW!.said());
+    tape.same(what + ': the refusal\'s toast, or none', no === null ? [] : [no]);
     if (no !== null) {
       // The page refused inside doGenerate, before any timer: a toast, the wizard again, nothing stored.
-      if (PW) PW.refused();
-      tape.sameStore(what + ', refused: the store', held(this.store), () => this.P!.dump());
+      tape.sameStore(what + ', refused: the store', held(this.store));
       bump(this.T, 'refused: ' + no);
       this.same('a refusal');
       return { prog: null as unknown as ScreenProgram, id: '', popUp, refused: no, opened: this.opened, left: held(this.store) };
@@ -649,27 +553,26 @@ export class TwoWizards {
     const now = this.now;
     const begun = beginGenerate(this.draft, now);
     const pinned = J(this.draft);
-    tape.same(what + ': the draft as the generating screen opens (the pins written)', pinned, () => { const page = PW!.draft(); sameText(pinned, page, what + ': the draft as the generating screen opens (the pins written)'); return page; });
-    if (PW) PW.settle();
+    tape.same(what + ': the draft as the generating screen opens (the pins written)', pinned);
     const built = atInstant(now.getTime(), () => finishGenerate(this.store, this.draft, now.getTime(), { overlay: () => assert.fail(what + ': an overlay failed'), freeze: () => assert.fail(what + ': the freeze failed'), rebuild: () => assert.fail(what + ': the rebuild failed') }));
     // The harness runs each timer once: the first of the six lines stands for the six, and the page's own list is read beside it.
-    tape.same(what + ': the generating screen\'s lines', [begun.first, begun.lines[0], built.ready], () => PW!.lines());
+    tape.same(what + ': the generating screen\'s lines', [begun.first, begun.lines[0], built.ready]);
     assert.equal(begun.lines.length, 6);
-    tape.sameStore(what + ': the store', held(this.store), () => this.P!.dump());
+    tape.sameStore(what + ': the store', held(this.store));
     const id = built.prog.id as string;
-    tape.same(what + ': the active program', id, () => PW!.activeId());
+    tape.same(what + ': the active program', id);
     const inHand = J(built.prog);
     // The page lands on week 1 (asserted on the page).
-    tape.same(what + ': the program in hand', inHand, () => { const page = PW!.program(); sameText(inHand, page, what + ': the program in hand'); return page; });
+    tape.same(what + ': the program in hand', inHand);
     // The app then shows This Week, whose first draw makes a launch (the page makes none here): it stores nothing more,
     // and hands back the program the build left.
     const mount = launch(this.store, now.getTime(), () => assert.fail(what + ': the launch after it reported a failure'));
-    tape.sameStore(what + ': the store after This Week\'s launch', held(this.store), () => this.P!.dump());
+    tape.sameStore(what + ': the store after This Week\'s launch', held(this.store));
     sameText(J(mount.prog), inHand, what + ': the program that launch hands back');
     // This Week as each then shows it: the title holding today when week 1 is today's week, else the first title.
     const land = landingTitle(built.prog, midnight(now));
-    tape.same(what + ': the week holding today', currentWeek(built.prog, midnight(now)), () => PW!.weekHoldingToday());
-    tape.same(what + ': This Week after it', nativeView(this.store, built.prog, now, land.pick, null, true), () => PW!.weekView());
+    tape.same(what + ': the week holding today', currentWeek(built.prog, midnight(now)));
+    tape.same(what + ': This Week after it', nativeView(this.store, built.prog, now, land.pick, null, true));
     assert.equal(land.own, 1);
     const left = held(this.store);
     bump(this.T, 'generated');
@@ -697,8 +600,8 @@ const todayOf = (two: TwoWizards): string => two.today();
  * the floor and a locked day, the name, and the start date on each of the next eight days and blank. Then Back to the
  * first step and out, the wizard opened again, walked by Continue alone, and Generate.
  */
-export function strengthWalk(S: Side, P: PagePhone | null, T: WizardTally, what: string): Generated {
-  const two = new TwoWizards(S, P, T, what + ', the strength path');
+export function strengthWalk(S: Side, T: WizardTally, what: string): Generated {
+  const two = new TwoWizards(S, T, what + ', the strength path');
   two.open();
   for (const id of ['event', 'both', 'body']) two.choose('primaryPath', id);
   two.next();
@@ -736,8 +639,8 @@ export function strengthWalk(S: Side, P: PagePhone | null, T: WizardTally, what:
  * The race path with no goal picked (all this session's taps reach): the cardio goals with each sport opened and
  * shut and two left open, the three support focuses, a rest day, the name step with its race date row, and Generate.
  */
-export function raceWalk(S: Side, P: PagePhone | null, T: WizardTally, what: string): Generated {
-  const two = new TwoWizards(S, P, T, what + ', the race path');
+export function raceWalk(S: Side, T: WizardTally, what: string): Generated {
+  const two = new TwoWizards(S, T, what + ', the race path');
   two.open();
   two.choose('primaryPath', 'event');
   two.next(); two.next();
@@ -755,8 +658,8 @@ export function raceWalk(S: Side, P: PagePhone | null, T: WizardTally, what: str
 }
 
 /** The hybrid path: the cardio goals without the taper goals, a sport left open, the strength path's focuses and no add-on, Generate. */
-export function hybridWalk(S: Side, P: PagePhone | null, T: WizardTally, what: string): Generated {
-  const two = new TwoWizards(S, P, T, what + ', the hybrid path');
+export function hybridWalk(S: Side, T: WizardTally, what: string): Generated {
+  const two = new TwoWizards(S, T, what + ', the hybrid path');
   two.open();
   two.choose('primaryPath', 'both');
   two.next(); two.next(); two.next();
@@ -772,8 +675,8 @@ export function hybridWalk(S: Side, P: PagePhone | null, T: WizardTally, what: s
 }
 
 /** A sport added on the strength path's add-on, then the path changed: the cardio goals open on that sport's goals. */
-export function addOnThenRaceWalk(S: Side, P: PagePhone | null, T: WizardTally, what: string): void {
-  const two = new TwoWizards(S, P, T, what + ', an add-on then another path');
+export function addOnThenRaceWalk(S: Side, T: WizardTally, what: string): void {
+  const two = new TwoWizards(S, T, what + ', an add-on then another path');
   two.open();
   two.next(); two.next(); two.next();
   two.sport('swim');
@@ -799,8 +702,8 @@ export const draftOf = (two: TwoWizards, cfg: unknown): Draft => ({ ...startWiza
  * from the first, the cardio goals among them (whose draw writes into the draft on both: the seed it read, the weeks
  * to the race date), the rest day step's readers, Back to the first step and forward again, then Generate.
  */
-export function wholeWalk(S: Side, P: PagePhone | null, cfg: unknown, T: WizardTally, what: string, goBack = false): Generated {
-  const two = new TwoWizards(S, P, T, what);
+export function wholeWalk(S: Side, cfg: unknown, T: WizardTally, what: string, goBack = false): Generated {
+  const two = new TwoWizards(S, T, what);
   two.open();
   let v = two.whole(draftOf(two, cfg), 'primary');
   while (v.step !== 'name') {
@@ -813,8 +716,8 @@ export function wholeWalk(S: Side, P: PagePhone | null, cfg: unknown, T: WizardT
 }
 
 /** A draft Generate refuses, set whole on the name step: the toast, the wizard as it was, nothing stored. */
-export function refusedWalk(S: Side, P: PagePhone | null, cfg: unknown, T: WizardTally, what: string): string {
-  const two = new TwoWizards(S, P, T, what);
+export function refusedWalk(S: Side, cfg: unknown, T: WizardTally, what: string): string {
+  const two = new TwoWizards(S, T, what);
   two.open();
   two.whole(draftOf(two, cfg), 'name');
   const g = two.generate();
@@ -838,8 +741,8 @@ const cardioOf = (v: StepView): CardioView => { assert.equal(v.step, 'cardio_goa
 const formOf = (v: StepView, sport: string): CardioForm => { const f = cardioOf(v).cardio.sports.find((s) => s.id === sport)!.form; assert.ok(f, 'the sport\'s form is drawn'); return f!; };
 
 /** Build New Program, a path (and a level, an age), then Continue to the cardio goals. */
-export function toCardioGoals(S: Side, P: PagePhone | null, T: WizardTally, what: string, path: 'event' | 'both', more: { experience?: string; age?: string } = {}): TwoWizards {
-  const two = new TwoWizards(S, P, T, what);
+export function toCardioGoals(S: Side, T: WizardTally, what: string, path: 'event' | 'both', more: { experience?: string; age?: string } = {}): TwoWizards {
+  const two = new TwoWizards(S, T, what);
   two.open();
   two.choose('primaryPath', path);
   two.next();
@@ -857,8 +760,8 @@ export function toCardioGoals(S: Side, P: PagePhone | null, T: WizardTally, what
  * today (the shorter plan's link tapped where the card offers it, and the goal picked back), Reset, both race
  * buttons, and a blank handed to the field's handler. Then two sports held at once, and Back and Continue.
  */
-export function goalsWalk(S: Side, P: PagePhone | null, T: WizardTally, what: string, path: 'event' | 'both', values: string[], days: number[], experience?: string): TwoWizards {
-  const two = toCardioGoals(S, P, T, what + ', every goal on ' + path, path, experience ? { experience } : {});
+export function goalsWalk(S: Side, T: WizardTally, what: string, path: 'event' | 'both', values: string[], days: number[], experience?: string): TwoWizards {
+  const two = toCardioGoals(S, T, what + ', every goal on ' + path, path, experience ? { experience } : {});
   const t0 = todayOf(two);
   for (const sport of ['run', 'bike', 'swim']) {
     const ids = cardioOf(two.sport(sport)).cardio.sports.find((s) => s.id === sport)!.goals.map((g) => g.id);
@@ -897,8 +800,8 @@ export function goalsWalk(S: Side, P: PagePhone | null, T: WizardTally, what: st
  * The pace goal's reach, where no race date owns the pace's words (the race path with Just building fitness, and the
  * hybrid path): each run goal picked for its mile help, then the pace goal with each of five targets and four miles.
  */
-export function reachWalk(S: Side, P: PagePhone | null, T: WizardTally, what: string, path: 'event' | 'both', experience: string, age: string): void {
-  const two = toCardioGoals(S, P, T, what + ', the pace reach on ' + path + ', ' + experience + ', ' + age, path, { experience, age });
+export function reachWalk(S: Side, T: WizardTally, what: string, path: 'event' | 'both', experience: string, age: string): void {
+  const two = toCardioGoals(S, T, what + ', the pace reach on ' + path + ', ' + experience + ', ' + age, path, { experience, age });
   const ids = cardioOf(two.sport('run')).cardio.sports[0]!.goals.map((g) => g.id);
   for (const id of ids) two.goal('run', id);
   two.goal('run', 'run_pace_goal');
@@ -917,8 +820,8 @@ export function reachWalk(S: Side, P: PagePhone | null, T: WizardTally, what: st
  * and carries the reach sentence, 13 is in reach and carries none), days rested on the rest day step, the start moved
  * on the name step, then a race day on each day from yesterday through nine days on, and three far ones.
  */
-export function testWeekWalk(S: Side, P: PagePhone | null, T: WizardTally, what: string, rest: string[], startIn: number | null, mins = '9'): void {
-  const two = toCardioGoals(S, P, T, what + ', a dated test with ' + (rest.join(' and ') || 'no day') + ' rested', 'event');
+export function testWeekWalk(S: Side, T: WizardTally, what: string, rest: string[], startIn: number | null, mins = '9'): void {
+  const two = toCardioGoals(S, T, what + ', a dated test with ' + (rest.join(' and ') || 'no day') + ' rested', 'event');
   two.sport('run'); two.goal('run', 'run_pace_goal');
   for (const [k, x] of [['targetDist', '1.5'], ['targetMins', mins], ['targetSecs', '0'], ['mileBestMins', '9'], ['mileBestSecs', '0']] as [string, string][]) two.type('run', k, x);
   two.next(); two.next();
@@ -935,8 +838,8 @@ export function testWeekWalk(S: Side, P: PagePhone | null, T: WizardTally, what:
  * Start fresh, and no banner for the rest of it. Each wizard is walked on to Generate, which stores the seed's answer.
  * Hands back the first program made, with the keys as the second wizard left them.
  */
-export function seedWalk(S: Side, P: PagePhone | null, T: WizardTally, what: string, path: 'event' | 'both'): Generated {
-  const use = toCardioGoals(S, P, T, what + ', the seed used on ' + path, path);
+export function seedWalk(S: Side, T: WizardTally, what: string, path: 'event' | 'both'): Generated {
+  const use = toCardioGoals(S, T, what + ', the seed used on ' + path, path);
   use.sport('bike'); use.goal('bike', 'bike_base');
   use.sport('run');
   let f = formOf(use.goal('run', 'run_base'), 'run');
@@ -950,7 +853,7 @@ export function seedWalk(S: Side, P: PagePhone | null, T: WizardTally, what: str
   if (path === 'event') use.raceDay(day(todayOf(use), 84));
   for (let i = 0; i < 3; i++) use.next();
   const made = use.generate();
-  const fresh = toCardioGoals(S, P, T, what + ', the seed turned down on ' + path, path);
+  const fresh = toCardioGoals(S, T, what + ', the seed turned down on ' + path, path);
   fresh.sport('run');
   f = formOf(fresh.goal('run', 'run_pace_goal'), 'run');
   assert.ok(f.kind === 'pace' && f.seed && !f.seed.applied, what + ': the offer is drawn under the pace goal');
@@ -970,8 +873,8 @@ export function seedWalk(S: Side, P: PagePhone | null, T: WizardTally, what: str
  * the pop-up, the refusal, the build. `race` is days from today, null for Just building fitness (the race path) or
  * for the hybrid path, which draws no race date.
  */
-export function goalToGenerate(S: Side, P: PagePhone | null, T: WizardTally, what: string, path: 'event' | 'both', sport: string, id: string, fill: [string, string][], race: number | null, goBack = false): Generated {
-  const two = toCardioGoals(S, P, T, what + ', ' + id + ' on ' + path + (race === null ? '' : ', a race day ' + race + ' days out'), path);
+export function goalToGenerate(S: Side, T: WizardTally, what: string, path: 'event' | 'both', sport: string, id: string, fill: [string, string][], race: number | null, goBack = false): Generated {
+  const two = toCardioGoals(S, T, what + ', ' + id + ' on ' + path + (race === null ? '' : ', a race day ' + race + ' days out'), path);
   two.sport(sport); two.goal(sport, id);
   for (const [k, x] of fill) two.type(sport, k, x);
   if (path === 'event') { if (race === null) two.targeted(false); else two.raceDay(day(todayOf(two), race)); }
@@ -993,8 +896,8 @@ export function goalToGenerate(S: Side, P: PagePhone | null, T: WizardTally, wha
  * them: the sport, the goal, the unit, each field the seeded goal holds that the form draws, the race date or Just
  * building fitness. Then Continue to the name step, and Generate.
  */
-export function seededGoalsWalk(S: Side, P: PagePhone | null, cfg: unknown, T: WizardTally, what: string): Generated {
-  const two = new TwoWizards(S, P, T, what + ', its goals by taps');
+export function seededGoalsWalk(S: Side, cfg: unknown, T: WizardTally, what: string): Generated {
+  const two = new TwoWizards(S, T, what + ', its goals by taps');
   two.open();
   const c = JSON.parse(J(cfg)) as Draft;
   const bare: Draft = { ...draftOf(two, c), cardioTypes: [], cardioGoals: {} };

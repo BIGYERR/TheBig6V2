@@ -2,8 +2,8 @@
 // sweep of that name). The walkers' freeze (MIGRATION.md section 6, decision 28): what the page drew for each day is
 // on the walk's tape (support/walk-tape.ts), and this file draws the Expo app's side alone.
 //
-//   the page   the Angular deck's own models fed by the legacy page's own functions (support/native-deck-page.ts
-//              pageDay), read only under UPDATE_WALKS=page, where every comparison below is made live and recorded.
+//   the page   the Angular deck's own models fed by the legacy page's own functions, while the record was made (the
+//              page went at the delete step; its record stays).
 //   the beta   frontends/native/src/deck/deck-screen.ts over core's store, the phone's keys in it, and over the grid
 //              its own launch hands back (support/native-this-week.ts gridOf).
 //
@@ -15,7 +15,7 @@ import type { StateStore } from '@ia/core/engine/state-store.ts';
 import type { DeckCard } from '../../frontends/native/src/deck/deck-model.ts';
 import { type DeckProgram, type DeckView, dayCards, deckView } from '../../frontends/native/src/deck/deck-screen.ts';
 import { gridOf, storeOf } from './native-this-week.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import type { Tape } from './walk-tape.ts';
 
 /** One day, drawn: its cards, and the deck Start opens, or null where it opens none. */
 export interface DayDeck { cards: DeckCard[]; view: DeckView | null }
@@ -25,12 +25,6 @@ export const DAYS7 = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 /** What a draw of today's deck made the page hold, so a test can say which readers a comparison went through. */
 export interface Went { drafts: number; cross: number; warned: number }
-
-/** The page's half, as this walk calls it (support/native-deck-page.ts; null when the walk runs from its record). */
-export interface DeckPage {
-  pageDay(P: any, week: number, dayKey: string, went?: Went): unknown;
-  deckDays(P: any): [number, string][];
-}
 
 /** The Expo app's deck for a day, over the grid and the store given. */
 export function nativeDay(store: StateStore, grid: DeckProgram, week: number, dayKey: string, nowMs: number): DayDeck {
@@ -49,35 +43,29 @@ export const seen = (): Seen => ({
 });
 
 /**
- * One launch of a test phone, as the deck's walk holds it on both sides: the page's phone (null from the record) and
- * what the Expo side starts from, the phone's keys in a store of core's and the grid its own launch hands back.
+ * One launch of a test phone, as the deck's walk holds it: what the Expo side starts from, from the record, the
+ * phone's keys in a store of core's and the grid its own launch hands back.
  */
 export class DeckLaunch {
   readonly T: Tape;
-  readonly PAGE: DeckPage | null;
-  readonly P: PagePhone | null;
   readonly keys: Record<string, string>;
   readonly now: number;
   readonly store: StateStore;
   readonly grid: DeckProgram;
-  constructor(T: Tape, PAGE: DeckPage | null, P: PagePhone | null) {
+  constructor(T: Tape) {
     this.T = T;
-    this.PAGE = PAGE;
-    this.P = P;
-    this.keys = T.inputStore('the phone\'s keys', () => P!.dump());
-    this.now = T.input('the instant', () => P!.ev('Date.now()') as number);
+    this.keys = T.inputStore('the phone\'s keys');
+    this.now = T.input<number>('the instant');
     this.store = storeOf(this.keys);
     this.grid = gridOf(this.store, new Date(this.now)) as unknown as DeckProgram;
   }
   /** The Expo app's deck for a day of this launch. */
   day(week: number, dayKey: string): DayDeck { return nativeDay(this.store, this.grid, week, dayKey, this.now); }
   /** A day's deck, compared to the page's: its cards, then the deck Start opens. Returns the Expo app's. */
-  sameDay(what: string, week: number, dayKey: string, went?: Went): DayDeck {
+  sameDay(what: string, week: number, dayKey: string): DayDeck {
     const native = this.day(week, dayKey);
-    let page: DayDeck | null = null;
-    const drawn = (): DayDeck => (page ??= this.PAGE!.pageDay(this.P, week, dayKey, went) as DayDeck);
-    this.T.same(what + ': the cards', native.cards, () => drawn().cards);
-    this.T.same(what + ': the deck Start opens', native.view, () => drawn().view);
+    this.T.same(what + ': the cards', native.cards);
+    this.T.same(what + ': the deck Start opens', native.view);
     return native;
   }
 }
@@ -89,10 +77,9 @@ export class DeckLaunch {
  * of the page's own readers (a set draft read, a load from another program, the stale warning spoken).
  */
 export function everyDeck(L: DeckLaunch, what: string, tally: Seen = seen()): Seen {
-  const days = L.T.input('the days the page\'s grid trains on', () => L.PAGE!.deckDays(L.P));
-  const went: Went = { drafts: 0, cross: 0, warned: 0 };
+  const days = L.T.input<[number, string][]>('the days the page\'s grid trains on');
   for (const [w, d] of days) {
-    const day = L.sameDay(what + ', week ' + w + ', ' + d, w, d, went);
+    const day = L.sameDay(what + ', week ' + w + ', ' + d, w, d);
     tally.days++;
     if (day.view) { tally.decks++; if (day.view.dayDone) tally.done++; if (day.view.notes) tally.noted++; } else if (day.cards.length) tally.coolOnly++;
     for (const c of day.cards) {
@@ -112,7 +99,7 @@ export function everyDeck(L: DeckLaunch, what: string, tally: Seen = seen()): Se
       }
     }
   }
-  const read = L.T.input('what the page\'s readers went through', () => went);
+  const read = L.T.input<Went>('what the page\'s readers went through');
   tally.drafts += read.drafts; tally.cross += read.cross; tally.warned += read.warned;
   return tally;
 }

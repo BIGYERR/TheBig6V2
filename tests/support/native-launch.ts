@@ -12,16 +12,15 @@
 //    old keys folded, an older program repaired, the day edits of frozen weeks dropped).
 // 3. The seam reported an overlay that failed as often as the page showed its toast.
 //
-// Under the page (UPDATE_WALKS=page) the page half marks each launch on the walk's tape and this compares live and
-// records; from the record, the tape replays each launch where it fell (a walk file says
-// `T.on('launch', (what) => sameLaunch(T, null, null, what))`). The keys before the launch, the instant, the zone,
+// The page marked each launch on the walk's tape while its record was made; from the record, the tape replays each
+// launch where it fell (a walk file says `T.on('launch', (what) => sameLaunch(T, what))`). The keys before the launch, the instant, the zone,
 // whether the page held a program and how often it showed its toast are what the seam starts from, so the record
 // holds them whole. `launches` counts what was compared, so a test can say the check fired.
 import assert from 'node:assert/strict';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 import * as screen from '../../frontends/native/src/this-week/week-screen.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import type { Tape } from './walk-tape.ts';
 
 /** The page's toast for an overlay that did not apply (program-manage.ts), typed here by hand. */
 export const TOAST = 'A plan change failed to apply. Flag it in Bugs.';
@@ -33,18 +32,15 @@ const held = (s: StateStore): Record<string, string> => Object.fromEntries(s.key
 const filled = (keys: Record<string, string>): StateStore => { const s = sqliteTestStore(); for (const [k, v] of Object.entries(keys)) s.set(k, v); return s; };
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
-/**
- * One launch: the seam over the keys the page held before it launched, against the page `P` as that launch left it.
- * `P` and `pre` are the page's and are null from the record.
- */
-export function sameLaunch(T: Tape, P: PagePhone | null, pre: Record<string, string> | null, what: string): void {
+/** One launch: the seam over the keys the page held before it launched, against the page as that launch left it. */
+export function sameLaunch(T: Tape, what: string): void {
   // A history may move the zone between launches (the stored-state sweep walks three); the seam reads local time.
-  const zone = T.input('the zone', () => process.env['TZ'] ?? null);
+  const zone = T.input<string | null>('the zone');
   const zoneWas = process.env['TZ'];
   if (zone !== null) process.env['TZ'] = zone;
   try {
-    const before = T.inputStore('the keys before the launch', () => pre!);
-    const now = T.input('the instant', () => P!.ev('Date.now()') as number);
+    const before = T.inputStore('the keys before the launch');
+    const now = T.input<number>('the instant');
     const told = { overlay: 0, freeze: 0, rebuild: 0 };
     const report = { overlay: () => { told.overlay++; }, freeze: () => { told.freeze++; }, rebuild: () => { told.rebuild++; } };
 
@@ -52,22 +48,22 @@ export function sameLaunch(T: Tape, P: PagePhone | null, pre: Record<string, str
     const grid = screen.liveProgram(store, now, report);
     const after = held(store);
     // 2: every key, as the page's own launch left it.
-    T.sameStore(what + ': the launch left the store other than the page\'s own launch left it', after, () => P!.dump());
+    T.sameStore(what + ': the launch left the store other than the page\'s own launch left it', after);
     const wrote = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => before[k] !== after[k]);
     if (wrote.length) {
       launches.wrote++;
       launches.wroteKeys += wrote.length;
       for (const k of wrote) { const f = k.replace(/_prog_.*$/, '_'); launches.families[f] = (launches.families[f] || 0) + 1; }
     }
-    const has = T.input('the page holds a program', () => !!P!.prog);
+    const has = T.input<boolean>('the page holds a program');
     if (!has) {
       assert.equal(grid, null, what + ': the page holds no program, and the seam hands one back');
       launches.none++;
       return;
     }
     assert.ok(grid, what + ': the page holds a program, and the seam hands back none');
-    T.same(what + ': the program the seam hands back is not the one the page holds', plain(grid), () => plain(P!.prog));
-    const toasts = T.input('the page\'s toasts for an overlay that failed', () => P!.toasts.filter((t) => t === TOAST).length);
+    T.same(what + ': the program the seam hands back is not the one the page holds', plain(grid));
+    const toasts = T.input<number>('the page\'s toasts for an overlay that failed');
     assert.equal(told.overlay, toasts, what + ': the seam reported ' + told.overlay + ' overlays that failed, the page showed its toast ' + toasts + ' times');
     launches.compared++;
     launches.overlayFailed += told.overlay;

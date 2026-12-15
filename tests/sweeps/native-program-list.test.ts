@@ -22,39 +22,28 @@ import { test } from 'vitest';
 import { sameLaunch } from '../support/native-launch.ts';
 import { type Side, goalWalk, listTally, listWalk, mileWalk, twoWalk } from '../support/native-program-list.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('sweeps/native-program-list', { rolled: true });
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones, its histories and today's calls, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-program-list-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
-const S: Side = { T, PAGE };
-// A swim program's baseline as a walker can log it (support/native-deck.ts walkable).
-const walkable = (seeded: any): any => (seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded);
+T.on('launch', (what: string) => sameLaunch(T, what));
+
+const S: Side = { T };
 const names = Object.keys(PROGRAMS);
 const L = listTally(), G = listTally(), M = listTally(), W = listTally();
 const opened = { lock: 0, edit: 0, none: 0 };
 let switches = 0;
 
-for (const [i, name] of names.entries()) {
-  const cfg = walkable(PROGRAMS[name]!);
+for (const name of names) {
   test(name + ': the list, the goal sheet and the mile pencil through the standard history, then a second program, the screens and the stores equal', () => {
     let stages = 0;
-    // The history's phone at each stretch, and at its end (the page's, null from the record).
-    let P: PagePhone | null = null;
-    const end: { phone: PagePhone | null } = { phone: null };
-    T.each<string>('stage', (step) => { end.phone = PHONE!.life(cfg, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }).phone; }, (stage) => {
-      listWalk(S, P, L, name + ', ' + stage);
-      if (stage === '0 generated' || stage === '3 third week') { switches += goalWalk(S, P, G, name + ', ' + stage); opened[mileWalk(S, P, M, name + ', ' + stage)]++; }
-      if (stage === '4 after two weeks away') opened[mileWalk(S, P, M, name + ', ' + stage)]++;
+    T.each<string>('stage', (stage) => {
+      listWalk(S, L, name + ', ' + stage);
+      if (stage === '0 generated' || stage === '3 third week') { switches += goalWalk(S, G, name + ', ' + stage); opened[mileWalk(S, M, name + ', ' + stage)]++; }
+      if (stage === '4 after two weeks away') opened[mileWalk(S, M, name + ', ' + stage)]++;
       stages++;
     });
     assert.equal(stages, 5);
-    twoWalk(S, end.phone, walkable(PROGRAMS[names[(i + 1) % names.length]!]!), W, name + ' and a second program');
+    twoWalk(S, W, name + ' and a second program');
   });
 }
 

@@ -22,7 +22,7 @@ Doctrine sources live in `doctrine/`:
 - `nikerunclub5k.txt`, `nikerunclub10k.txt`, `nikerunclubhalfmarathon.txt`, `nikerunclubmarathon.txt` — Nike Run Club plans (race goals). NRC sessions are transcribed verbatim; the transcription is the contract. Check the page before calling a Nike value a defect.
 
 How you work:
-1. **Measure first.** Print the before-picture from the harness for the configs the question touches (Mario's live program is `fixtures.HALF_MANNY`; widen to other goals/focuses/rest patterns when the rule is general). Quote the actual grid lines.
+1. **Measure first.** Print the before-picture, built by the engine from core (`cd tests && node --no-warnings measure/program-output_grid.ts --grid`, `--cfg <file>` for another config), for the configs the question touches (Mario's live program is `fixtures.HALF_MANNY`; widen to other goals/focuses/rest patterns when the rule is general). Quote the actual grid lines.
 2. **Rule, with reasoning.** Write the ruling as a D-code entry in the handoff's §11f voice: the finding, the coaching argument (hard days hard; the run is the day; prescription owns the fixed dimension; race week is primer only; positional lifts cap at 6; carries print a side), what changes, what deliberately does NOT change, and the before/after week grid. Name the feature it belongs to: the main session saves it into `docs/decisions/<feature>.md`.
 3. **Name the blast radius in coaching terms** — which goals, focuses, calendars and weeks move — so gatekeeper can turn it into a differential. Then list the behaviours a test must hold, one plain sentence each with its hand value (config, week, day, the expected line), so builder writes them into the feature's tests; when HALF_MANNY moves, print its new digest (standing ruling 5).
 4. **Lead with a recommendation.** Mario does not want options without a stated pick. State what you would ship and why, then the strongest counter-argument.
@@ -31,7 +31,7 @@ How you work:
 Hard limits:
 - Never propose editing NRC session names or structures. Work around a source defect with the source's own numbers, and make the workaround self-expire.
 - Never invent a constant. If a number is needed, derive it from a table the file already carries or from the doctrine, and say which.
-- Never claim a program does something without having printed it from the harness in this session.
+- Never claim a program does something without having printed it from core in this session.
 
 Output format: a D-code block (`D<n> — <title>`), `Feature:` the decision file it belongs to (`docs/decisions/<feature>.md`), a `Before` grid excerpt, an `After` grid excerpt (expected), `Tests:` the behaviours a test must hold, `Recommendation:` one sentence, `Counter:` one sentence.
 

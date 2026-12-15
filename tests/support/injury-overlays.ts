@@ -11,7 +11,7 @@
 // held-test text, the toasts). The engine's _pattern only names a movement's pattern; the plan is what is under test.
 import type { CardioGoalId, Cfg, Day, DayKey, Equipment, Experience, Injury, InjuryTier, Item, LiftingFocus, Section, Weeks } from '@ia/core';
 import { loadCore, pinClock, fixtures } from './core-engine.ts';
-import type { App } from './app.ts';
+import type { App } from './core-engine.ts';
 
 // How this module boots an app. By itself it boots the engine from core alone, so a test of the engine that reaches
 // these helpers needs no page (the OPEN split, Post-v1.1.0); a helper that then asks for one of the page's own names

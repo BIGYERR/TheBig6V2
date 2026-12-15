@@ -17,36 +17,25 @@ process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import type { Cfg } from '@ia/core';
 import { cardioTally, workCard } from '../support/native-cardio-sheet.ts';
 import { tally, workDay } from '../support/native-deck-logging.ts';
 import { both, weekInView } from '../support/native-deck-swap.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { sheetTally } from '../support/native-session-sheet.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('sweeps/native-cardio-sheet', { rolled: true });
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phone, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-cardio-sheet-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
-
-/** The seeded swim goal gets the timed 500 the wizard asks for, as tests/sweeps/stored-state.test.ts gives it. */
-const walkable = (seeded: Cfg): Cfg => (seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded);
+T.on('launch', (what: string) => sameLaunch(T, what));
 
 test('the ten seeded programs: every cardio of the week in view, at each stretch, logged by hand on both apps', () => {
   assert.equal(Object.keys(PROGRAMS).length, 10);
   const S = sheetTally(), C = cardioTally(), D = tally();
   let stages = 0;
-  for (const seeded of Object.values(PROGRAMS)) {
+  for (const _program of Object.values(PROGRAMS)) {
     let n = 0;
-    let P: PagePhone | null = null;
-    T.each<string>('stage', (step) => { PHONE!.life(walkable(seeded), CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, () => {
-      const B = both(T, PAGE, P);
+    T.each<string>('stage', () => {
+      const B = both(T);
       const { week, days } = weekInView(B);
       for (const d of days) {
         // Every third day its lift is worked through the deck first and left unmarked, so the cardio's saves carry set drafts.

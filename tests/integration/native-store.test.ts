@@ -33,17 +33,13 @@ import {
 } from '@ia/core/engine/state-programs.ts';
 import { seedFromStoredPrograms } from '@ia/core/engine/state-progress.ts';
 import { importBackup } from '../../frontends/native/src/store/backup-import.ts';
-import { fixtures } from '../support/core-engine.ts';
 import { SNAPSHOT_DIR } from '../support/snapshot.ts';
 import { sqliteTestStore } from '../support/sqlite-kv.ts';
 import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('integration/native-store');
-// The page's half: its test phone, kept in the SQLite store as before, and its standard history.
-if (T.fromPage) await import('../support/sqlite-phone.ts');
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
 /** The keys HALF_MANNY's standard history leaves, as the page stored them. */
-const history = (): Record<string, string> => T.inputStore('the keys the standard history left', () => PHONE!.life(fixtures.HALF_MANNY, '2026-08-29T09:00:00').phone.dump());
+const history = (): Record<string, string> => T.inputStore('the keys the standard history left');
 
 const sha256 = (s: string): string => createHash('sha256').update(s, 'utf8').digest('hex');
 const CORPUS = join(SNAPSHOT_DIR, 'backups');

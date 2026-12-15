@@ -1,5 +1,5 @@
 // SHARED LATTICE — V193. The config axes every V193 gate sweeps.
-// Lives at tests/ root next to harness.js, NOT in tests/gates/, because tests/gate.sh
+// Lives at tests/ root, NOT in tests/gates/, because tests/gate.sh
 // globs gates/*.js and runs every file it finds as a gate. A module that prints no
 // 'PASS n FAIL n' summary would fail the runner's 'a gate that prints nothing has failed'
 // rule, and the right answer to that is to keep the helper out of the glob, not to teach

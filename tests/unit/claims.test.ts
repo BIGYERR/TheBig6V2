@@ -17,12 +17,12 @@ type Verdict = {
 };
 interface Claims {
   highestDCode(handoff: string): number | null;
-  metaVersion(head: string): string | null;
+  fileVersion(text: string): string | null;
   judgeClaims(rows: Row[], base?: string): Verdict;
   claimLines(v: Verdict, base?: string): string[];
   readClaims(repo: string): Row[];
   REGISTRY_FILE: string;
-  META_FILE: string;
+  VERSION_FILE: string;
   WORKING_TREE: string;
 }
 interface WorktreeDeps { gitFreeEnv(): NodeJS.ProcessEnv }
@@ -32,15 +32,16 @@ const W = (await import(pathToFileURL(join(TOOLS, 'worktree-deps.mjs')).href)) a
 
 const registry = (d: number) =>
   `## Current state\n- **D-CODE REGISTRY (read before issuing any D-code): highest assigned = D${d}. Next free = D${d + 1}.** (D${d} …)\n`;
-const head = (v: string) => `<meta charset="utf-8">\n<meta name="ia-version" content="${v}">\n`;
+const versionFile = (v: string) => `/** The release version. */\nexport const VERSION = '${v}';\n`;
 
-test('the registry line and the meta are read as written', () => {
+test('the registry line and core\'s version are read as written', () => {
   assert.equal(C.highestDCode(registry(280)), 280);
   assert.equal(C.highestDCode('- **D-CODE REGISTRY** nothing here\nhighest assigned = D999.'), null, 'only the registry line counts');
   assert.equal(C.highestDCode(''), null);
-  assert.equal(C.metaVersion(head('0.259.3')), '0.259.3');
-  assert.equal(C.metaVersion(head('239')), '0.239.0', 'a pre-semver build reads as 0.N.0');
-  assert.equal(C.metaVersion('<meta name="viewport">'), null);
+  assert.equal(C.fileVersion(versionFile('0.259.3')), '0.259.3');
+  assert.equal(C.fileVersion(versionFile('239')), '0.239.0', 'a pre-semver build reads as 0.N.0');
+  assert.equal(C.fileVersion('export const OTHER = \'1.0.0\';'), null);
+  assert.equal(C.fileVersion(versionFile('1.2')), null, 'a version that is not one reads as none');
 });
 
 test('the case that collided: a chat branch held D281 and 0.259.3 while dev read D280 and 0.259.2', () => {
@@ -76,20 +77,20 @@ test('landed branches hold nothing ahead, and versions compare as versions, neve
   assert.equal(v.version, '0.259.10', '0.259.10 is above 0.259.9');
   assert.deepEqual(v.ahead, []);
   assert.equal(C.claimLines(v)[2], 'claims: nothing is held ahead of origin/dev');
-  assert.throws(() => C.judgeClaims([{ ref: 'origin/dev', dcode: null, version: null }]), /no registry line or no ia-version/);
+  assert.throws(() => C.judgeClaims([{ ref: 'origin/dev', dcode: null, version: null }]), /no registry line or no version was read/);
 });
 
 test('a real repository: dev, a chat branch ahead of it, and the working tree are all read', () => {
   const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'ia-claims-')));
   try {
     const repo = join(tmp, 'repo');
-    mkdirSync(join(repo, dirname(C.META_FILE)), { recursive: true });
+    mkdirSync(join(repo, dirname(C.VERSION_FILE)), { recursive: true });
     // The pre-commit hook runs this with git's GIT_* variables set (its index file); the temp repository is its own.
     const git = (...a: string[]) => execFileSync('git', ['-C', repo, ...a], { stdio: 'pipe', env: W.gitFreeEnv() });
     const commit = (d: number, v: string) => {
       // Over 1 MB, as the real handoff is: a read with Node's default 1 MB buffer would lose the registry line.
       writeFileSync(join(repo, C.REGISTRY_FILE), registry(d) + 'x'.repeat(1_500_000) + '\n');
-      writeFileSync(join(repo, C.META_FILE), head(v));
+      writeFileSync(join(repo, C.VERSION_FILE), versionFile(v));
       git('add', '-A');
       git('-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', v);
     };

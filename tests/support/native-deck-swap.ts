@@ -13,37 +13,23 @@
 //                one pick at a time or all the way, a lift left swapped, the same pair picked three times running
 //                (the nudge comes due on both, and is answered on both), then Call it.
 //
-// The page's half is support/native-deck-swap-page.ts, driven only under UPDATE_WALKS=page. The hand-typed values
-// are in tests/unit/native-deck-swap.test.ts.
+// The page's half went at the delete step; its record stays. The hand-typed values are in
+// tests/unit/native-deck-swap.test.ts.
 import assert from 'node:assert/strict';
 import { type DeckProgram, dayCards, movesOf } from '../../frontends/native/src/deck/deck-screen.ts';
 import { type SwapOpen, swapSheetOf } from '../../frontends/native/src/deck/deck-swaps.ts';
 import type { PopSession } from '../../frontends/native/src/pop-up/pop-ups.ts';
 import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
 import { DAYS7 } from './native-deck.ts';
-import { type DeckLoggingPage, type Tally, type Two, TwoDecks, held } from './native-deck-logging.ts';
+import { type Tally, type Two, TwoDecks, held } from './native-deck-logging.ts';
 import { sameReminder, seedBoth } from './native-pop-ups.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import type { Tape } from './walk-tape.ts';
 
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const pad = (n: number): string => String(n).padStart(2, '0');
 export const iso = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 
-/** The page's half, as these walks call it (support/native-deck-swap-page.ts; null when the walk runs from its record). */
-export interface DeckSwapPage extends DeckLoggingPage {
-  /** A second phone launched on the first one's keys at its instant (today's page), its pop-ups recorded from here on. */
-  secondPhone(P: any): any;
-  /** That phone launched again at another instant, on what the walk left. */
-  relaunch(Q: any, atMs: number): void;
-  /** The week the page has in view, and its training days. */
-  weekInView(Q: any): number;
-  trainingDays(Q: any, week: number): string[];
-  /** Today's swap sheet for one lift of a day (the Angular sheet's open() over the page). */
-  swapSheetOnPage(Q: any, week: number, dayKey: string, secIdx: number, itemIdx: number): unknown;
-}
-
-let launched = 0;
 /**
  * Both apps on one set of keys: a second phone launched on them at the first one's instant (today's page), and the
  * beta launched on the same keys into its own SQLite store. After the two launches the stores are equal. The grid
@@ -52,40 +38,38 @@ let launched = 0;
  * launch's reminder, which today's raises 600 ms in: the same pop-up on both, or none, left unanswered, and the
  * stores equal after it (support/native-pop-ups.ts answers one, over whole programs).
  *
- * `P` is the page's first phone, null from the record: the keys, the instant and the launch's place among the file's
- * launches (which seeds the pop-up's line) are then the record's.
+ * The keys, the instant and the launch's place among the file's launches (which seeds the pop-up's line) are the
+ * record's.
  */
-export function both<PG extends DeckSwapPage>(T: Tape, PAGE: PG | null, P: PagePhone | null): Two<PG> {
-  const pre = T.inputStore('the keys both apps launch on', () => P!.dump());
-  const Q: PagePhone | null = PAGE ? PAGE.secondPhone(P) : null;
-  const now = T.input('the instant both apps launch at', () => Q!.ev('Date.now()') as number);
+export function both(T: Tape): Two {
+  const pre = T.inputStore('the keys both apps launch on');
+  const now = T.input<number>('the instant both apps launch at');
   const store = sqliteTestStore();
   for (const [k, v] of Object.entries(pre)) store.set(k, v);
   const grid = liveProgram(store, now, { overlay: () => {}, freeze: () => {}, rebuild: () => {} }) as unknown as DeckProgram;
   assert.ok(grid, 'the store holds an active program');
-  T.sameStore('after its own launch the beta holds the keys today\'s launch left', held(store), () => Q!.dump());
-  const X = { T, PAGE, P: Q };
-  const nth = T.input('the launch\'s place among the file\'s', () => ++launched);
+  T.sameStore('after its own launch the beta holds the keys today\'s launch left', held(store));
+  const X = { T };
+  const nth = T.input<number>('the launch\'s place among the file\'s');
   sameReminder(X, { store, prog: grid } as unknown as PopSession, new Date(now), seedBoth(X, (nth * 69069 + 1) % 4294967296), null, 'the launch both apps made');
-  return { T, PAGE, P: Q, store, grid, now };
+  return { T, store, grid, now };
 }
 
 /** The week the page has in view after the launch both apps made, and its training days. */
-export function weekInView(B: Two<DeckSwapPage>): { week: number; days: string[] } {
-  return B.T.input('the week in view and its training days', () => { const week = B.PAGE!.weekInView(B.P); return { week, days: B.PAGE!.trainingDays(B.P, week) }; });
+export function weekInView(B: Two): { week: number; days: string[] } {
+  return B.T.input<{ week: number; days: string[]; }>('the week in view and its training days');
 }
 /**
- * The next morning, both launch on what the day's work left. Under the page the phone is launched, and its launch is
- * compared as every launch is (support/native-launch.ts); from the record that launch is replayed here.
+ * The next morning, both launch on what the day's work left: the page's launch, compared as every launch is
+ * (support/native-launch.ts), is replayed here from the record.
  */
-export function nextMorning(B: Two<DeckSwapPage>): void {
-  if (B.PAGE) B.PAGE.relaunch(B.P, B.now + 86400000);
+export function nextMorning(B: Two): void {
   // That one launch alone: the launches the page's history makes next follow it on the tape.
   B.T.pump(1);
 }
 
 /** Every swap sheet of every day of the live grid, the beta's against today's. Returns how many it compared. */
-export function everySheet(B: Two<DeckSwapPage>, T: Tally, what: string): number {
+export function everySheet(B: Two, T: Tally, what: string): number {
   const { store, grid, now } = B;
   const before = held(store);
   let seen = 0;
@@ -96,7 +80,7 @@ export function everySheet(B: Two<DeckSwapPage>, T: Tally, what: string): number
       if (!x.swap) continue;
       const sw = x.swap;
       const beta = swapSheetOf(grid, w, d, sw.secIdx, sw.itemIdx);
-      B.T.same(what + ', week ' + w + ', ' + d + ': the swap sheet of ' + x.name, beta ? plain(beta.view) : null, () => B.PAGE!.swapSheetOnPage(B.P, w, d, sw.secIdx, sw.itemIdx));
+      B.T.same(what + ', week ' + w + ', ' + d + ': the swap sheet of ' + x.name, beta ? plain(beta.view) : null);
       assert.ok(beta, what + ', week ' + w + ', ' + d + ': a move that offers a swap has a sheet');
       seen++;
       T.sheets++;

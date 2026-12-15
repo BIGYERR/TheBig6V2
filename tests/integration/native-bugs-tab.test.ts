@@ -23,32 +23,26 @@ import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { fixtures } from '../support/core-engine.ts';
 import { type Keys, type Side, bugsTally, keysOn, todaysBackup, walkBugs, walkEmpty } from '../support/native-bugs-tab.ts';
-import { PROGRAMS } from '../support/programs.ts';
 import { walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
 const J = JSON.stringify;
 
 const T = walkTape('integration/native-bugs-tab');
-// The page's half: its test phones, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-bugs-tab-page.ts') : null;
-const S: Side = { T, PAGE };
+const S: Side = { T };
 
 /**
  * Each stretch of a program's standard history, as keys a walk is handed: the page's, walked once for the file
  * (support/native-bugs-tab-page.ts stretches), and whole on the tape of each test that starts from them.
  */
 function stretches(cfg: unknown, whose: string): Record<string, Keys> {
-  const names = T.input('the stretches of ' + whose + '\'s standard history', () => Object.keys(PAGE!.stretches(cfg, CREATED)));
+  const names = T.input<string[]>('the stretches of ' + whose + '\'s standard history');
   const out: Record<string, Keys> = {};
-  for (const n of names) out[n] = keysOn(T, whose + ' at ' + n, () => PAGE!.stretches(cfg, CREATED)[n]!);
+  for (const n of names) out[n] = keysOn(T, whose + ' at ' + n);
   return out;
 }
 /** Another phone's backup, saved by today's page under the Day look: a second seeded program on its third week. */
 function another(): { text: string; from: Keys } {
-  const cfg = Object.values(PROGRAMS).find((c) => J(c) !== J(fixtures.HALF_MANNY))!;
-  const from = keysOn(T, 'another phone, a second program on its third week', () => PAGE!.stretches(cfg, CREATED)['3 third week']!);
-  return { text: todaysBackup(S, from, 'day'), from };
+  const from = keysOn(T, 'another phone, a second program on its third week');
+  return { text: todaysBackup(S, 'day'), from };
 }
 
 test('HALF_MANNY: the Bugs tab worked through on both apps at each stretch, every load followed by its start afresh', async () => {

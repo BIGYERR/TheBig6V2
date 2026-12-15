@@ -900,10 +900,25 @@ app's Docker journeys and the parity collage, and the Engine row on the Bugs scr
 CI's Hermes job proves the engine on every push, so the athlete never needs the button. The root `index.html` and Pages go only if Mario retires the web app
 (section 6).
 
+**Done at v1.3.0 (2026-12-14, `chat/delete-step`), but for the Engine row.** All of `frontends/app` went (the
+Cordova project, the Angular app, the legacy source and its builder), with `tests/harness.js`, the 141 REPLACE and
+RETIRE files of the ledger and the support files only they reached, the old app's Docker journeys, its parity and
+its band of the collage (the e2e is the website and the admin, as the backend serves them), the tools that read the
+page (`app-at`, `same-script`, `engine-move`, `ts-expect`, `ts-narrow`, `deploy-check`), and from the pipeline the
+Cordova compile proof, the Pages build, the deploy proof and today's TestFlight lane. The ledger's check reads 181
+files, every one agreeing, and 141 rows of files that went, none still there. The release signing moved to
+`frontends/native/scripts/signing.mjs`; the version lives in `core/src/version.ts` alone; the backend's `/app/` copies
+the root `index.html`, frozen at 1.1.2. **The Engine row stays on The Asylum's Profile** (Mario, 2026-12-14, "Keep
+it for now", `docs/decisions/engine-check.md`): no CI job runs the check under Hermes (the Expo job compiles the
+engine to bytecode and does not run it), so the row is the one run where the phone runs the engine. It goes once a
+CI step runs the check on the simulator.
+
 **Brought back down, at the same time:** the tests job's time limit in `.github/workflows/pipeline.yml`. It was raised
 from 25 to 40 minutes on 2026-11-17 for the migration only (Mario: "i dont think it needs to be that long after"):
 the files that hold the Expo app equal to the page were 494 s of the job's 2,148 s of test time then, and go with the
-page. Measure the job on a slow and a fast runner once they are gone, and set the limit from the slowest.
+page. Measure the job on a slow and a fast runner once they are gone, and set the limit from the slowest. **Set to 25
+at v1.3.0:** the whole suite ran 236 s on Mario's Mac with the page gone; the first CI runs of `dev` are the slow and
+fast runners' numbers, read before it moves again.
 
 ### Between 5 and 6: the race plans (D270), its own ruled release
 

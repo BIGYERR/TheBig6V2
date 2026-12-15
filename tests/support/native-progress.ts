@@ -5,11 +5,11 @@
 // equal: every word and number of the screen (the chips and the bar, each chart and card, the Lift Ledger, the
 // journal), the four values the page keeps between draws, each toast, and every ia_ key, value for value.
 //
-// The page's half is support/native-progress-page.ts (the Angular screen's own models handed the page's readers),
-// driven only under UPDATE_WALKS=page, where every comparison below is made live and recorded. A walk starts from a
-// phone of the page's just launched: what the Expo side starts from (the phone's keys as that launch left them, and
-// its instant) is on the tape whole. What the program list does (archiving, a second program) is not Progress's: the
-// walker makes it on the page and carries the keys over, and says so where it does (carry).
+// The page's half (the Angular screen's own models handed the page's readers) was driven while the record was made,
+// every comparison below made live (the page went at the delete step; its record stays). A walk started from a phone
+// of the page's just launched: what the Expo side starts from (the phone's keys as that launch left them, and its
+// instant) is on the tape whole. What the program list does (archiving, a second program) is not Progress's: the
+// walker made it on the page and carries the keys over, and says so where it does (carry).
 import assert from 'node:assert/strict';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { blockType, markupBlocks } from '../../frontends/native/src/progress/card-markup.ts';
@@ -23,38 +23,13 @@ import { deleteProgram, restoreProgram } from '../../frontends/native/src/progre
 import { DAY, NIGHT } from '../../frontends/native/src/theme.ts';
 import { held } from './native-pop-ups.ts';
 import { sqliteTestStore } from './sqlite-kv.ts';
-import type { PagePhone, Tape } from './walk-tape.ts';
+import type { Tape } from './walk-tape.ts';
 
 const J = JSON.stringify;
 const plain = <T>(x: T): T => JSON.parse(J(x)) as T;
 
-/** Progress on the page of a test phone (support/native-progress-page.ts PageProgresses): each tap hands back the toasts the page raised. */
-export interface PageProgress {
-  /** What stands after a tap: the screen, and the four values the page keeps between draws. */
-  shown(): unknown;
-  open(): string[];
-  chip(id: string): string[];
-  trash(id: string): string[];
-  cancel(): string[];
-  restore(id: string): string[];
-  deleteForever(id: string): string[];
-  calcLift(lift: string): string[];
-  /** The estimator's line for two typed numbers, as the page's own runCalc writes it. */
-  estimate(weight: string, reps: string): string;
-  /** The program list's Archive, made on the page. */
-  archive(id: string): void;
-}
-/** The page's half, as these walks call it (support/native-progress-page.ts; null when the walk runs from its record). */
-export interface ProgressPage {
-  pageProgresses(P: any): PageProgress;
-  /** A second phone on the first one's keys, launched at its instant. */
-  twin(P: any): any;
-  /** A second program beside the phone's own, its first day logged: the phone and the two ids. */
-  secondLogged(P: any, second: unknown, what: string): { phone: any; first: string; other: string };
-}
-/** A walk's two sides: its tape and the page's half (null from the record). */
-export interface Side { T: Tape; PAGE: ProgressPage | null }
-type Ph = PagePhone | null;
+/** A walk's tape. */
+export interface Side { T: Tape }
 
 /** What the walks compared so far. */
 export interface ProgressTally {
@@ -166,8 +141,6 @@ export function readCard(spec: CardSpec, T: ProgressTally, what: string): void {
 
 /** Both apps on Progress over one stored state. */
 export class TwoProgress {
-  /** The page's phone: null from the record. */
-  readonly P: Ph;
   readonly store: StateStore;
   readonly st: ProgressState = newProgressState();
   readonly T: ProgressTally;
@@ -177,46 +150,40 @@ export class TwoProgress {
   wrote: string[] = [];
   private readonly now: number;
   private readonly tape: Tape;
-  /** Progress on the page: null from the record. */
-  private readonly PP: PageProgress | null;
 
-  /** `P` is a phone of the page's just launched (null from the record); the beta's store takes its keys as that launch left them. */
-  constructor(S: Side, P: Ph, T: ProgressTally, what: string) {
-    this.P = P; this.T = T; this.what = what;
+  /** The beta's store takes the keys a phone of the page's launch left (the record's). */
+  constructor(S: Side, T: ProgressTally, what: string) {
+    this.T = T; this.what = what;
     this.tape = S.T;
-    this.PP = S.PAGE ? S.PAGE.pageProgresses(P) : null;
     this.store = sqliteTestStore();
     this.carry();
-    this.now = this.tape.input('the instant', () => P!.ev('Date.now()') as number);
+    this.now = this.tape.input<number>('the instant');
   }
 
   /** The page's keys carried into the beta's store, whole: at the start, and for what Progress does not do (a program archived). */
   carry(): void {
-    const keys = this.tape.inputStore('the page\'s keys, carried whole', () => this.P!.dump());
+    const keys = this.tape.inputStore('the page\'s keys, carried whole');
     for (const k of this.store.keys()) this.store.remove(k);
     for (const [k, v] of Object.entries(keys)) this.store.set(k, v);
   }
-  /** The program list's Archive: not Progress's, so it is made on the page and its keys carried over. */
-  archiveOnPage(id: string): void {
-    if (this.PP) this.PP.archive(id);
+  /** The program list's Archive: not Progress's, so it was made on the page; its keys are carried over. */
+  archiveOnPage(): void {
     this.carry();
   }
 
   /**
-   * One tap on both, then everything equal. `page` is today's call; `native` makes the same tap and hands back its
+   * One tap on the beta, then everything equal to what the page's did. `native` makes the tap and hands back its
    * toast. After it, as one comparison: the toast, the screen, and what is kept between draws; then the stores.
    */
-  private tap(name: string, page: (d: PageProgress) => string[], native: () => string | null): ProgressView | null {
+  private tap(name: string, native: () => string | null): ProgressView | null {
     const what = this.what + ', ' + name;
     const pre = held(this.store);
-    const raised = this.PP ? page(this.PP) : null;
     const toast = native();
     const mine = progressView(this.store, this.st, this.now);
     const view = mine ? plain(mine) : null;
-    this.tape.same(what + ': the toast, the screen and what is kept between draws', { toasts: toast ? [toast] : [], view, kept: [this.st.viewId, this.st.confirmId, this.st.confirmTier, this.st.calcLift] },
-      () => ({ toasts: raised, ...(this.PP!.shown() as object) }));
+    this.tape.same(what + ': the toast, the screen and what is kept between draws', { toasts: toast ? [toast] : [], view, kept: [this.st.viewId, this.st.confirmId, this.st.confirmTier, this.st.calcLift] });
     const mineKeys = held(this.store);
-    this.tape.sameStore(what + ': the store is not today\'s, key for key', mineKeys, () => this.P!.dump());
+    this.tape.sameStore(what + ': the store is not today\'s, key for key', mineKeys);
     this.wrote = [...new Set([...Object.keys(pre), ...Object.keys(mineKeys)])].filter((k) => pre[k] !== mineKeys[k]).sort();
     if (!toast && this.wrote.length) this.T.folds++;   // a draw that wrote: the lift log's cleanup
     this.T.taps++; this.T.keys += Object.keys(mineKeys).length;
@@ -250,34 +217,34 @@ export class TwoProgress {
   }
 
   /** The Progress tab. */
-  open(): ProgressView | null { return this.tap('the Progress tab', (d) => d.open(), () => { openProgress(this.st); return null; }); }
-  chip(id: string): ProgressView | null { return this.tap('a chip', (d) => d.chip(id), () => { showProgram(this.st, id); return null; }); }
-  trash(id: string): ProgressView | null { return this.tap('the trash', (d) => d.trash(id), () => { askPurge(this.st, id); return null; }); }
-  cancel(): ProgressView | null { return this.tap('Cancel', (d) => d.cancel(), () => { cancelConfirm(this.st); return null; }); }
+  open(): ProgressView | null { return this.tap('the Progress tab', () => { openProgress(this.st); return null; }); }
+  chip(id: string): ProgressView | null { return this.tap('a chip', () => { showProgram(this.st, id); return null; }); }
+  trash(id: string): ProgressView | null { return this.tap('the trash', () => { askPurge(this.st, id); return null; }); }
+  cancel(): ProgressView | null { return this.tap('Cancel', () => { cancelConfirm(this.st); return null; }); }
   restore(id: string): ProgressView | null {
     this.T.restores++;
-    return this.tap('Restore', (d) => d.restore(id), () => restoreProgram(this.store, id));
+    return this.tap('Restore', () => restoreProgram(this.store, id));
   }
   deleteForever(id: string): ProgressView | null {
     const before = Object.keys(held(this.store)).length;
-    const v = this.tap('Delete Forever', (d) => d.deleteForever(id), () => { const toast = deleteProgram(this.store, id); afterDelete(this.st, id); return toast; });
+    const v = this.tap('Delete Forever', () => { const toast = deleteProgram(this.store, id); afterDelete(this.st, id); return toast; });
     this.T.deletes++; this.T.removed += before - Object.keys(held(this.store)).length;
     return v;
   }
   /** One lift of the estimator, then the line for two typed numbers, on both. */
   estimate(lift: string, weight: string, reps: string): string {
-    this.tap('the estimator\'s ' + lift, (d) => d.calcLift(lift), () => { setCalcLift(this.st, lift); return null; });
+    this.tap('the estimator\'s ' + lift, () => { setCalcLift(this.st, lift); return null; });
     const line = estimateLine(this.st, weight, reps, estimatorUnit(this.store));
     const mine = line ? line.bold + line.rest : '';
-    this.tape.same(this.what + ': the estimate for ' + weight + ' and ' + reps + ' on ' + lift + ' is not today\'s', mine, () => this.PP!.estimate(weight, reps));
+    this.tape.same(this.what + ': the estimate for ' + weight + ' and ' + reps + ' on ' + lift + ' is not today\'s', mine);
     if (mine) this.T.estimates++; else this.T.estimatesEmpty++;
     return mine;
   }
 }
 
 /** The screen opened on both, and the estimator worked: three lifts, a single, a set of five, and no numbers. */
-export function openBoth(S: Side, P: Ph, T: ProgressTally, what: string): TwoProgress {
-  const two = new TwoProgress(S, S.PAGE ? S.PAGE.twin(P) : null, T, what);
+export function openBoth(S: Side, T: ProgressTally, what: string): TwoProgress {
+  const two = new TwoProgress(S, T, what);
   two.open();
   two.estimate('Squat', '185', '5');
   two.estimate('Bench', '225', '1');
@@ -289,13 +256,12 @@ export function openBoth(S: Side, P: Ph, T: ProgressTally, what: string): TwoPro
 /**
  * The chips and the archived bar, with a second program beside the phone's own: both chips, the first program
  * archived (the program list's tap, made on the page and carried over), its bar, the trash and Cancel, Restore,
- * archived again, then the trash and Delete Forever. `P` is a phone of the page's with one program and its history
- * (null from the record); `second` is the config of the program made beside it, a week after the phone's last launch.
+ * archived again, then the trash and Delete Forever. The second program was made a week after the phone's last
+ * launch; the record holds both.
  */
-export function chipsWalk(S: Side, P: Ph, second: unknown, T: ProgressTally, what: string): TwoProgress {
-  const made = S.PAGE ? S.PAGE.secondLogged(P, second, what) : null;
-  const { first, other } = S.T.input('the two programs, the phone\'s own and the one made beside it', () => ({ first: made!.first, other: made!.other }));
-  const two = new TwoProgress(S, made ? made.phone : null, T, what);
+export function chipsWalk(S: Side, T: ProgressTally, what: string): TwoProgress {
+  const { first, other } = S.T.input<{ first: string; other: string; }>('the two programs, the phone\'s own and the one made beside it');
+  const two = new TwoProgress(S, T, what);
   let v = two.open();
   assert.equal(v && v.vid, other, what + ': Progress opens on the active program');
   assert.equal(v && v.chips.chips && v.chips.chips.length, 2, what + ': two chips');
@@ -303,8 +269,8 @@ export function chipsWalk(S: Side, P: Ph, second: unknown, T: ProgressTally, wha
   assert.equal(v && v.vid, first);
   assert.equal(v && v.chips.bar, null, what + ': a live program has no bar');
   two.chip(other);
-  // The program list's Archive: not built in the beta, so it is made on the page and its keys carried over.
-  two.archiveOnPage(first);
+  // The program list's Archive: not built in the beta, so it was made on the page and its keys are carried over.
+  two.archiveOnPage();
   v = two.open();
   v = two.chip(first);
   assert.deepEqual(v && v.chips.bar, { kind: 'archived', id: first }, what + ': the archived program\'s bar');
@@ -314,7 +280,7 @@ export function chipsWalk(S: Side, P: Ph, second: unknown, T: ProgressTally, wha
   assert.deepEqual(v && v.chips.bar, { kind: 'archived', id: first });
   v = two.restore(first);
   assert.equal(v && v.chips.bar, null, what + ': restored, it has no bar');
-  two.archiveOnPage(first);
+  two.archiveOnPage();
   two.open();
   two.chip(first);
   two.trash(first);

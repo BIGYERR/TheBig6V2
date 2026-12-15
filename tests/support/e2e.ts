@@ -1,7 +1,7 @@
 // Fixtures shared by the unit and integration tests: tiny PNGs built pixel by pixel, and e2e results shaped like a
 // real run's, so report and collage code is tested without a browser run.
 import { PNG } from 'pngjs';
-import type { PageBand, PageStepResult, RunReport, StepResult, TargetResult } from '../e2e/types.ts';
+import type { PageBand, PageStepResult, RunReport, TargetResult } from '../e2e/types.ts';
 
 export type Rgb = [number, number, number];
 
@@ -34,22 +34,6 @@ export function passTarget(png?: Uint8Array): TargetResult {
   return { status: 'pass', png, ms: 120, problems: [], warnings: [] };
 }
 
-export function fakeStep(n: number, over: Partial<StepResult> = {}): StepResult {
-  const png = solidPng(4, 8, [n * 10, 100, 200]);
-  return {
-    n,
-    journeyId: 'journey-a',
-    journey: 'Journey A',
-    id: `step-${n}`,
-    page: `Page ${n}`,
-    angular: passTarget(png),
-    reference: passTarget(png),
-    parity: { pixels: 0, pct: 0, diffPng: solidPng(4, 8, [240, 240, 240]) },
-    ok: true,
-    ...over,
-  };
-}
-
 /** A website or admin step shaped like a real run's: one target, one full-page screenshot. */
 export function fakePage(band: PageBand, n: number, over: Partial<PageStepResult> = {}): PageStepResult {
   return {
@@ -67,26 +51,18 @@ export function fakePage(band: PageBand, n: number, over: Partial<PageStepResult
   };
 }
 
-export function fakeRun(steps: StepResult[], over: Partial<RunReport> = {}): RunReport {
-  const pages = over.pages ?? [];
+export function fakeRun(pages: PageStepResult[], over: Partial<RunReport> = {}): RunReport {
   return {
-    ok: steps.every((s) => s.ok) && pages.every((s) => s.ok),
-    steps,
+    ok: pages.every((s) => s.ok),
     pages,
     version: '239',
-    sourceSha256: 'a'.repeat(64),
-    baseUrl: 'http://127.0.0.1',
     backendUrl: 'http://127.0.0.1:3000',
     browserVersion: 'Chrome/155.0.8059.39',
-    viewport: { width: 393, height: 852, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
-    frozenNow: '2026-10-07T07:30:00-04:00',
     timezone: 'America/New_York',
-    parityMaxPct: 0,
-    worstParityPct: 0,
     blocked: [],
     ranAt: '2026-10-11T12:00:00.000Z',
     durationMs: 1234,
-    collage: { file: 'collage.png', width: 5000, height: 4000, screens: steps.length },
+    collage: { file: 'collage.png', width: 5000, height: 4000, screens: pages.length },
     ...over,
   };
 }

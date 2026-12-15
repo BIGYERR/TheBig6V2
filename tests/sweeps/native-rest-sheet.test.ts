@@ -26,39 +26,30 @@ import { test } from 'vitest';
 import { sameLaunch } from '../support/native-launch.ts';
 import { type Side, bothNeighboursWalk, cardioWalk, doorWalk, moveWalk, nudgeWalk, restTally } from '../support/native-rest-sheet.ts';
 import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('sweeps/native-rest-sheet', { rolled: true });
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones, its histories and today's calls, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-rest-sheet-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
-const S: Side = { T, PAGE };
-// A swim program's baseline as a walker can log it (support/native-deck.ts walkable).
-const walkable = (seeded: any): any => (seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded);
+T.on('launch', (what: string) => sameLaunch(T, what));
+
+const S: Side = { T };
 const names = Object.keys(PROGRAMS);
 const D = restTally(), M = restTally(), C = restTally(), N = restTally();
 const seen = { moves: 0, cardioWeeks: 0, both: 0, nudged: 0, tooFewEasy: 0 };
 
 for (const name of names) {
-  const cfg = walkable(PROGRAMS[name]!);
   test(name + ': the doors, Move, Log cardio and the nudge through the standard history, the sheets and the stores equal', () => {
     let stages = 0;
-    let P: PagePhone | null = null;
-    T.each<string>('stage', (step) => { PHONE!.life(cfg, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
-      const first = T.input('the program\'s first whole week', () => PAGE!.firstWholeWeek(P as never, CREATED));
-      doorWalk(S, P, D, name + ', ' + stage + ', the doors');
+    T.each<string>('stage', (stage) => {
+      const first = T.input<number>('the program\'s first whole week');
+      doorWalk(S, D, name + ', ' + stage + ', the doors');
       const w = stage === '0 generated' ? first : stage === '2 second week' ? first + 1 : stage === '3 third week' ? first + 2 : 0;
       if (w) {
-        seen.moves += moveWalk(S, P, w, M, name + ', ' + stage + ', move');
-        if (cardioWalk(S, P, w, C, name + ', ' + stage + ', cardio')) seen.cardioWeeks++;
+        seen.moves += moveWalk(S, w, M, name + ', ' + stage + ', move');
+        if (cardioWalk(S, w, C, name + ', ' + stage + ', cardio')) seen.cardioWeeks++;
       }
       if (stage === '0 generated') {
-        for (let k = first, drew = false; k < first + 4 && !drew; k++) { drew = bothNeighboursWalk(S, P, k, M, name + ', both neighbours'); if (drew) seen.both++; }
-        if (nudgeWalk(S, P, first, N, name + ', the nudge') >= 2) seen.nudged++; else seen.tooFewEasy++;
+        for (let k = first, drew = false; k < first + 4 && !drew; k++) { drew = bothNeighboursWalk(S, k, M, name + ', both neighbours'); if (drew) seen.both++; }
+        if (nudgeWalk(S, first, N, name + ', the nudge') >= 2) seen.nudged++; else seen.tooFewEasy++;
       }
       stages++;
     });

@@ -21,30 +21,16 @@ process.env['TZ'] = 'America/New_York';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import { fixtures } from '../support/core-engine.ts';
 import { sameLaunch } from '../support/native-launch.ts';
 import { type Side, TwoProgress, cardKind, chipsWalk, openBoth, progressTally } from '../support/native-progress.ts';
-import { PROGRAMS } from '../support/programs.ts';
-import { type PagePhone, walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
-const HALF = fixtures.HALF_MANNY;
-const SECOND = Object.values(PROGRAMS)[5]!;
+import { walkTape } from '../support/walk-tape.ts';
 
 const T = walkTape('integration/native-progress');
-T.on('launch', (what: string) => sameLaunch(T, null, null, what));
-// The page's half: its test phones, its histories and today's calls, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-progress-page.ts') : null;
-const PHONE = T.fromPage ? await import('../support/stored-state.ts') : null;
-if (T.fromPage) (await import('../support/native-launch-page.ts')).tapeLaunches(T);
-const S: Side = { T, PAGE };
-/** Runs logged with a pace on a phone of the page's (support/native-progress-page.ts runsLife): the phone (null from the record), and how many it logged. */
-function runsLife(cfg: unknown, weeks = 3, short = false): { phone: PagePhone | null; runs: number; shortRuns: number } {
-  const made = PAGE ? PAGE.runsLife(cfg, CREATED, weeks, short) : null;
-  return { phone: made ? made.phone : null, ...T.input('the runs logged, and those of the short first week', () => ({ runs: made!.runs, shortRuns: made!.shortRuns })) };
-}
-/** A phone of the page's at the end of a program's standard history; null from the record. */
-const atEnd = (cfg: unknown): PagePhone | null => (PAGE ? PAGE.lifePhoneAtEnd(cfg, CREATED) : null);
+T.on('launch', (what: string) => sameLaunch(T, what));
+
+const S: Side = { T };
+/** Runs logged with a pace on a phone of the page's while the record was made: how many it logged. */
+const runsLife = (): { runs: number; shortRuns: number } => T.input<{ runs: number; shortRuns: number; }>('the runs logged, and those of the short first week');
 
 const C0 = progressTally();
 /** The run cards the walks drew, and what the drawer read off them. */
@@ -56,9 +42,8 @@ const fold = (R: typeof C0): void => {
 
 test('HALF_MANNY through the standard history: Progress opened at each stretch and the estimator worked, the screens and the stores equal', () => {
   let stages = 0;
-  let P: PagePhone | null = null;
-  T.each<string>('stage', (step) => { PHONE!.life(HALF, CREATED, undefined, (stage, phone) => { P = phone; step(stage); }); }, (stage) => {
-    const two = openBoth(S, P, C0, 'HALF_MANNY, ' + stage);
+  T.each<string>('stage', (stage) => {
+    const two = openBoth(S, C0, 'HALF_MANNY, ' + stage);
     if (stage === '0 generated') assert.equal(two.view && two.view.empty, 'none', 'nothing logged: No data yet');
     else assert.equal(two.view && two.view.empty, null);
     stages++;
@@ -72,7 +57,7 @@ test('HALF_MANNY through the standard history: Progress opened at each stretch a
 
 test('HALF_MANNY in kilograms: the ledger\'s loads and the estimate are said in kg, as today\'s', () => {
   const K = progressTally();
-  const two = openBoth(S, atEnd({ ...HALF, unit: 'kg' }), K, 'HALF_MANNY in kg');
+  const two = openBoth(S, K, 'HALF_MANNY in kg');
   const led = two.view!.charts.find((c) => c.kind === 'ledger');
   assert.ok(led && led.kind === 'ledger' && led.view.ladder && led.view.ladder.rows.every((r) => / kg$/.test(r.weight)), 'every ladder row reads kg');
   assert.match(two.estimate('Squat', '100', '5'), /^Estimated Squat 1RM: 115 kg /);
@@ -80,9 +65,9 @@ test('HALF_MANNY in kilograms: the ledger\'s loads and the estimate are said in 
 
 test('three weeks of runs logged with a pace: every run card, the swap line and the jog line equal to today\'s', () => {
   const R = progressTally();
-  const { phone, runs } = runsLife(HALF);
+  const { runs } = runsLife();
   assert.ok(runs >= 10, 'runs logged: ' + runs);
-  const two = openBoth(S, phone, R, 'HALF_MANNY, three weeks of runs');
+  const two = openBoth(S, R, 'HALF_MANNY, three weeks of runs');
   const titles = two.view!.charts.flatMap((c) => (c.kind === 'card' ? [cardKind(c.spec)] : []));
   // Typed from the measure (tests/measure/native-progress_today.md, section A2), in today's order.
   assert.deepEqual(titles, ['Long Run Ladder', 'Is Your Easy Actually Easy?', 'Recovery Pace — Easy-Effort Trend', 'Mileage — Drift From Plan']);
@@ -94,14 +79,14 @@ test('three weeks of runs logged with a pace: every run card, the swap line and 
 
 test('one and two weeks of runs are too few for the trend and the zone chart: the easy effort\'s empty state, then the easy bands, equal to today\'s', () => {
   const R = progressTally();
-  const one = runsLife(HALF, 1);
+  const one = runsLife();
   assert.equal(one.runs, 4);
-  let two = openBoth(S, one.phone, R, 'HALF_MANNY, one week of runs');
+  let two = openBoth(S, R, 'HALF_MANNY, one week of runs');
   // Typed from the measure of today's page: one card, the easy effort chart's empty state.
   assert.deepEqual(two.view!.charts.flatMap((c) => (c.kind === 'card' ? [cardKind(c.spec)] : [])), ['Same Effort, More Speed (its empty state)']);
-  const twoWeeks = runsLife(HALF, 2);
+  const twoWeeks = runsLife();
   assert.equal(twoWeeks.runs, 8);
-  two = openBoth(S, twoWeeks.phone, R, 'HALF_MANNY, two weeks of runs');
+  two = openBoth(S, R, 'HALF_MANNY, two weeks of runs');
   assert.deepEqual(two.view!.charts.flatMap((c) => (c.kind === 'card' ? [cardKind(c.spec)] : [])),
     ['Long Run Ladder', 'Is Your Easy Actually Easy? (the easy bands)', 'Recovery Pace — Easy-Effort Trend', 'Mileage — Drift From Plan']);
   fold(R);
@@ -109,7 +94,8 @@ test('one and two weeks of runs are too few for the trend and the zone chart: th
 
 test('a run base program after three weeks draws the easy effort chart and where it is heading; with them each of the eight run cards was read as this app draws it, part by part', () => {
   const R = progressTally();
-  const two = openBoth(S, runsLife(PROGRAMS['run base, bodyweight, balanced']!).phone, R, 'the run base program, three weeks of runs');
+  runsLife();
+  const two = openBoth(S, R, 'the run base program, three weeks of runs');
   const titles = two.view!.charts.flatMap((c) => (c.kind === 'card' ? [cardKind(c.spec)] : []));
   assert.ok(titles.includes('Same Effort, More Speed') && titles.includes('Where This Is Heading'), 'the run base program\'s cards: ' + titles.join(', '));
   fold(R);
@@ -129,9 +115,9 @@ test('a run logged in the short first week is left out of the weekly sums, the l
   const R = progressTally();
   // A test goal program starts the day it is made, a Saturday here, so its first week is two days long and holds a
   // run (a race program is counted back from its race and starts on a Monday).
-  const { phone, shortRuns } = runsLife(Object.values(PROGRAMS)[4]!, 3, true);
+  const { shortRuns } = runsLife();
   assert.equal(shortRuns, 1, 'the Saturday run of the short week was logged');
-  const two = openBoth(S, phone, R, 'the 1.5 mile program, a run in its short first week');
+  const two = openBoth(S, R, 'the 1.5 mile program, a run in its short first week');
   assert.ok(two.view!.charts.some((c) => c.kind === 'card' && cardKind(c.spec) === 'Mileage — Drift From Plan'), 'the drift is drawn');
   const dot = two.view!.charts.find((c) => c.kind === 'dot');
   assert.ok(dot && dot.kind === 'dot' && dot.spec.points.length === 3, 'three whole weeks on the mileage chart, the short one left out');
@@ -141,7 +127,7 @@ test('a second program beside it: both chips, the archived bar, the trash and Ca
   const C = progressTally();
   // The standard history's phone: its lifts are logged, and the second program's lifts start from those loads, so
   // the delete's confirmation carries its warning.
-  const two = chipsWalk(S, atEnd(HALF), SECOND, C, 'HALF_MANNY and a second program');
+  const two = chipsWalk(S, C, 'HALF_MANNY and a second program');
   assert.ok(C.chips >= 20 && C.bars >= 5 && C.confirms === 2 && C.warned === 2 && C.restores === 1 && C.deletes === 1, 'chips, bars and the two writes: ' + JSON.stringify(C));
   assert.ok(C.removed >= 10, 'Delete Forever removed the program\'s own keys: ' + C.removed);
   assert.deepEqual(two.wrote.filter((k) => k === 'ia_programs'), ['ia_programs'], 'and its row in ia_programs');
@@ -154,9 +140,8 @@ test('the open cleans the viewed program\'s lift log once: an old exercise key f
   // the first one's log the old key and today's key each hold an entry of one day: folding makes a same day pair,
   // which the cleanup then drops (the fold runs first for that reason); and another row holds a same day pair
   // (support/native-progress-page.ts logToClean lays both in, on the page's phone).
-  const made = PAGE ? PAGE.logToClean(HALF, SECOND, CREATED) : null;
-  const { first, old, now, rowName, pairs } = T.input('the first program, the old key and today\'s for it, the row with a pair and its entries', () => ({ first: made!.first, old: made!.old, now: made!.now, rowName: made!.rowName, pairs: made!.pairs }));
-  const two = new TwoProgress(S, made ? made.phone : null, F, 'a lift log to clean');
+  const { first, old, now, rowName, pairs } = T.input<{ first: string; old: string; now: string; rowName: string; pairs: number; }>('the first program, the old key and today\'s for it, the row with a pair and its entries');
+  const two = new TwoProgress(S, F, 'a lift log to clean');
   two.open();
   assert.deepEqual(two.wrote, [], 'the active program\'s log needs nothing');
   two.chip(first);

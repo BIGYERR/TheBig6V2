@@ -16,25 +16,19 @@ import { test } from 'vitest';
 import { type Keys, type Side, bugsTally, keysOn, todaysBackup, walkBugs } from '../support/native-bugs-tab.ts';
 import { PROGRAMS } from '../support/programs.ts';
 import { walkTape } from '../support/walk-tape.ts';
-
-const CREATED = '2026-08-29T09:00:00';
 const J = JSON.stringify;
 
 const T = walkTape('sweeps/native-bugs-tab', { rolled: true });
-// The page's half: its test phones, its histories and today's handlers, only while the record is made.
-const PAGE = T.fromPage ? await import('../support/native-bugs-tab-page.ts') : null;
-const S: Side = { T, PAGE };
-// The swim goals of the seeded programs carry no base time, which the standard history's walk needs (as the other sweeps).
-const walkable = (seeded: any): any => (seeded.cardioGoals && seeded.cardioGoals.swim ? { ...seeded, cardioGoals: { ...seeded.cardioGoals, swim: { ...seeded.cardioGoals.swim, baseMins: '10', baseSecs: '30' } } } : seeded);
+const S: Side = { T };
 
 test('the ten seeded programs: the Bugs tab worked through on both apps, each loading the next one\'s backup', async () => {
   const names = Object.keys(PROGRAMS);
   assert.equal(names.length, 10);
   // Each program's phone on its third week, as keys: the page's, whole on the tape.
-  const thirds: Keys[] = Object.values(PROGRAMS).map((cfg, i) => keysOn(T, names[i] + ' on its third week', () => PAGE!.stretches(walkable(cfg), CREATED)['3 third week']!));
+  const thirds: Keys[] = names.map((name) => keysOn(T, name + ' on its third week'));
   assert.equal(thirds.length, 10);
   const C = bugsTally();
-  for (const [i, from] of thirds.entries()) await walkBugs(S, from, todaysBackup(S, thirds[(i + 1) % 10]!, 'day'), C, names[i]!);
+  for (const [i, from] of thirds.entries()) await walkBugs(S, from, todaysBackup(S, 'day'), C, names[i]!);
   // A program's walk, typed in the integration file: 11 looks, 5 launch reads, 9 reports, 3 saves, 22 picks, 21 taps
   // of Load it, 5 starts afresh.
   assert.deepStrictEqual([C.looks, C.launches, C.sends, C.saves, C.shareFails, C.picks, C.cancels, C.loads, C.refused, C.restarts, C.crossed],
