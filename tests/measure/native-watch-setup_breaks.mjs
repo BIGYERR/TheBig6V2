@@ -59,7 +59,7 @@ const S_SEND_OK = "  const send: CheckRow = found ? { id: 'send', state: 'ok', t
 const S_SEND_NO = "    : { id: 'send', state: 'no', title: L.send.title, line: L.send.no, pill: watch.send.rows ? 'how' : null };";
 const S_FILL_OK = "  const fill: CheckRow = found ? { id: 'fill', state: 'ok', title: L.fill.title, line: L.fill.ok, pill: null }";
 const S_FILL_NO = "    : { id: 'fill', state: 'no', title: L.fill.title, line: L.fill.no, pill: null };";
-const S_LIST = "  return { title: L.title, line: L.line, rows: [read, send, fill], foot: asked ? L.checked : L.start, again: asked && !found ? C.again : null, done: L.done };";
+const S_LIST = "  return { title: L.title, line: L.line, rows: [read, send, fill], again: asked && !found ? C.again : null, done: L.done };";
 const S_SHOWS = "  return health && !setUp(since, asked) && !hidden;";
 
 const C_FROM = "  from.setDate(from.getDate() - WATCH_WINDOW_DAYS);";
@@ -114,7 +114,10 @@ const V_ROOT = "    <View testID={'watch-setup-' + from} accessibilityViewIsModa
 const V_TILE = "              <Pressable key={w.name} testID={'watch-setup-watch-' + w.name} accessibilityRole=\"button\" accessibilityState={{ selected: on }} onPress={() => setPicked(w)}";
 // Every watch on the pick (Amendment 3, 2026-12-13).
 const V_PICKED = "  const [picked, setPicked] = useState<SetupWatch | null>(() => (store.get(WATCH_KEY) !== null ? pickedWatch(readWatch(store).source) : null));";
-const V_PICK = "    if (!picked) return;\n    pickWatch(store, picked.name);\n    setScreen(1);";
+const V_PICK = "    if (!picked) return;\n    pickWatch(store, picked.name);\n    if (!changing) { setScreen(1); return; }";
+const V_CHANGE_NEXT = "    setChanging(false);\n    setHow(false);\n    recheck(() => setScreen('list'));";
+const V_UNCHANGE = "    setChanging(false);\n    setPicked(pickedWatch(readWatch(store).source));\n    setScreen('list');";
+const V_CHANGE_TAP = "onPress={() => { setChanging(true); setScreen('pick'); }}";
 const V_ON = "            const on = !!picked && picked.name === w.name;";
 const V_TILE_INK = "                style={({ pressed }) => [s.tile, { backgroundColor: on ? p.accent : p.surface, width: (width - 2 * PAD - 8) / 2 }, pressed && s.sunk]}>";
 const V_W = "  const W = picked || SETUP_WATCH;\n  const C = setupCopy(W);";
@@ -187,8 +190,8 @@ const BREAKS = [
   word('How reads Show', "      how: 'How',", "      how: 'Show',"),
   word('Hide reads Close', "      hide: 'Hide',", "      hide: 'Close',"),
   word('the third row\'s tick says another line', "      ok: 'Your next run lands on its run card.',", "      ok: 'Your next run fills its run card by itself.',"),
-  word('the foot says checked a while ago', "    checked: 'Checked just now. We check each time you open the app.',", "    checked: 'Checked. We check each time you open the app.',"),
-  word('the foot before iOS has asked says another line', "    start: 'Start with the first one.',", "    start: 'Start here.',"),
+  word('the Checklist says what it does', "    title: 'Your watch',", "    title: 'Your watch',\n    checked: 'Checked just now. We check each time you open the app.',"),
+  word('the Checklist\'s Change watch reads Switch watch', "    change: 'Change watch',", "    change: 'Switch watch',"),
   [SM, 'a step is one of four', S_STEP, S_STEP.replace("' of 3'", "' of 4'")],
   [SM, 'a step is named one on', S_STEP, S_STEP.replace("'Step ' + n +", "'Step ' + (n + 1) +")],
   [SM, 'set up needs no word from iOS', S_SETUP, S_SETUP.replace("!!since && asked", "!!since")],
@@ -254,8 +257,8 @@ const BREAKS = [
   [SM, 'the third row waiting says it lands', S_FILL_NO, S_FILL_NO.replace("line: L.fill.no", "line: L.fill.ok")],
   [SM, 'the third row waiting offers How', S_FILL_NO, S_FILL_NO.replace("pill: null", "pill: 'how'")],
   [SM, 'the rows stand in another order', S_LIST, S_LIST.replace("rows: [read, send, fill]", "rows: [send, read, fill]")],
-  [SM, 'the foot says checked before iOS has asked', S_LIST, S_LIST.replace("foot: asked ? L.checked : L.start", "foot: L.checked")],
-  [SM, 'the foot says start once iOS has asked', S_LIST, S_LIST.replace("foot: asked ? L.checked : L.start", "foot: asked ? L.start : L.checked")],
+  [SM, 'the Checklist carries a line under its card', S_LIST, S_LIST.replace("rows: [read, send, fill],", "rows: [read, send, fill], foot: L.line,")],
+  [SM, 'the Checklist\'s Done reads its title', S_LIST, S_LIST.replace("done: L.done", "done: L.title")],
   [SM, 'Check again stands before iOS has asked', S_LIST, S_LIST.replace("again: asked && !found ?", "again: !found ?")],
   [SM, 'Check again stands with runs found', S_LIST, S_LIST.replace("again: asked && !found ?", "again: asked ?")],
   [SM, 'Check again never stands', S_LIST, S_LIST.replace("again: asked && !found ? C.again : null", "again: null")],
@@ -378,7 +381,7 @@ const BREAKS = [
   [CV, 'the taps are drawn in another order', "        {C.send.rows.map((row, i) => (", "        {[...C.send.rows].reverse().map((row, i) => ("],
   [CV, 'the taps card turns on step 1\'s types', "      {chips(C.send.chips, inner)}", "      {chips(C.allow.chips, inner)}"],
   [CV, 'the taps card does not say to come back', "      {hint(C.send.hint)}", "      {hint(C.allow.hint)}"],
-  [CV, 'Back on the pick goes to step 1', "        {top(onClose, 0)}\n        {title(C.pick.title)}", "        {top(() => setScreen(1), 0)}\n        {title(C.pick.title)}"],
+  [CV, 'Back on the pick goes to step 1', "        {top(changing ? unchange : onClose, 0)}\n        {title(C.pick.title)}", "        {top(changing ? unchange : () => setScreen(1), 0)}\n        {title(C.pick.title)}"],
   [CV, 'Next skips step 1', V_PICK, V_PICK.replace("setScreen(1)", "setScreen(2)")],
   [CV, 'Next closes the cover', V_NEXT, V_NEXT.replace("true, pick,", "true, onClose,")],
   [CV, 'Next reads Allow', V_NEXT, V_NEXT.replace("C.pick.next", "C.allow.go")],
@@ -411,7 +414,7 @@ const BREAKS = [
   [CV, 'the Checklist is told iOS has asked', V_LIST, V_LIST.replace("checklist(asked, check, W)", "checklist(true, check, W)")],
   [CV, 'the Checklist is told no check', V_LIST, V_LIST.replace("checklist(asked, check, W)", "checklist(asked, null, W)")],
   [CV, 'Back on the Checklist goes to the pick', "        {top(onClose, 0)}\n        {title(l.title)}", "        {top(() => setScreen('pick'), 0)}\n        {title(l.title)}"],
-  [CV, 'the Checklist draws no foot', "        <Text testID=\"watch-setup-foot\" style={[s.foot, { color: p.muted }]}>{l.foot}</Text>", "        <Text testID=\"watch-setup-foot\" style={[s.foot, { color: p.muted }]}>{''}</Text>"],
+  [CV, 'a line is drawn under the Checklist', "        <Pressable testID=\"watch-setup-change\"", "        <Text testID=\"watch-setup-foot\">{l.title}</Text>\n        <Pressable testID=\"watch-setup-change\""],
   [CV, 'the Checklist draws its first row three times', "{l.rows.map(row)}</View>", "{l.rows.map((_r, i) => row(l.rows[0], i))}</View>"],
   [CV, 'a row\'s line is drawn as its title', "          <Text style={[s.itemLine, { color: p.muted }]}>{r.line}</Text>", "          <Text style={[s.itemLine, { color: p.muted }]}>{r.title}</Text>"],
   [CV, 'a ticked row is drawn as a warning', V_STATE, V_STATE.replace("r.state === 'ok' ? p.run : r.state === 'warn' ?", "r.state === 'warn' ? p.run : r.state === 'ok' ?")],
@@ -526,6 +529,23 @@ const BREAKS = [
   [WS, 'a pick writes nothing', W_PICK, W_PICK.replace("  writeWatch(store, { ...state, source: watch });\n", "")],
   [WS, 'a pick clears what was read', W_PICK, W_PICK.replace("{ ...state, source: watch }", "{ ...state, source: watch, ids: [], runs: [] }")],
   [WS, 'a pick clears the day connected', W_PICK, W_PICK.replace("{ ...state, source: watch }", "{ ...state, source: watch, since: null }")],
+  [CV, 'Change watch opens the pick as a first setup', V_CHANGE_TAP, "onPress={() => { setScreen('pick'); }}"],
+  [CV, 'Change watch opens step 1', V_CHANGE_TAP, "onPress={() => { setChanging(true); setScreen(1); }}"],
+  [CV, 'Change watch does nothing', V_CHANGE_TAP, "onPress={() => {}}"],
+  [CV, 'Change watch is not drawn', '        <Pressable testID="watch-setup-change"', '        {null}<Pressable testID="watch-setup-off"'],
+  [CV, 'Change watch reads another word', "<Text style={[s.pillText, { color: p.text }]}>{C.list.change}</Text>", "<Text style={[s.pillText, { color: p.text }]}>{C.list.send.how}</Text>"],
+  [CV, 'Change watch taps while a check runs', 'accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { setChanging(true)', 'accessibilityState={{ disabled: false }} disabled={false} onPress={() => { setChanging(true)'],
+  [CV, 'Next from Change watch walks the steps again', V_PICK, V_PICK.replace("if (!changing) { setScreen(1); return; }", "{ setScreen(1); return; }")],
+  [CV, 'Next from Change watch runs no check', V_CHANGE_NEXT, "    setChanging(false);\n    setHow(false);\n    setScreen('list');"],
+  [CV, 'Next from Change watch stays on the pick', V_CHANGE_NEXT, "    setChanging(false);\n    setHow(false);\n    recheck(() => {});"],
+  [CV, 'Next from Change watch keeps the pick in change', V_CHANGE_NEXT, "    setHow(false);\n    recheck(() => setScreen('list'));"],
+  [CV, 'Next from Change watch keeps How open', V_CHANGE_NEXT, "    setChanging(false);\n    recheck(() => setScreen('list'));"],
+  [CV, 'Back from Change watch closes the setup', V_UNCHANGE, "    onClose();"],
+  [CV, 'Back from Change watch keeps the tile tapped', V_UNCHANGE, "    setChanging(false);\n    setScreen('list');"],
+  [CV, 'Back from Change watch keeps the pick in change', V_UNCHANGE, "    setPicked(pickedWatch(readWatch(store).source));\n    setScreen('list');"],
+  [CV, 'Back from Change watch goes to step 1', V_UNCHANGE, "    setChanging(false);\n    setPicked(pickedWatch(readWatch(store).source));\n    setScreen(1);"],
+  [CV, 'the pick opens in change', "  const [changing, setChanging] = useState(false);", "  const [changing, setChanging] = useState(true);"],
+  [SM, 'Change watch reads Change', "    change: 'Change watch',", "    change: 'Change',"],
 ];
 
 /** The files run in the copy: per file, how many tests failed (a file that could not load counts as failed whole). */

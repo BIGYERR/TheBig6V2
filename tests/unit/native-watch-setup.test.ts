@@ -81,6 +81,7 @@ describe('native watch setup: the words (D292 Amendment 3, its corrections, ever
       list: {
         title: 'Your watch',
         line: 'Three things, once. Each one ticks itself.',
+        change: 'Change watch',
         read: {
           title: 'The Asylum can read Health',
           ask: 'iOS asks you once.',
@@ -90,8 +91,6 @@ describe('native watch setup: the words (D292 Amendment 3, its corrections, ever
         },
         send: { title: 'COROS sends runs to Health', no: 'Not yet. It takes a minute in the COROS app.', how: 'How', hide: 'Hide' },
         fill: { title: 'Runs fill their cards', ok: 'Your next run lands on its run card.', no: 'Once the two above are done.' },
-        checked: 'Checked just now. We check each time you open the app.',
-        start: 'Start with the first one.',
         done: 'Done',
       },
     });
@@ -190,15 +189,15 @@ describe('native watch setup: the words (D292 Amendment 3, its corrections, ever
     };
     walk(SETUP_COPY);
     // Counted on the typed object above: 5 on the card, Back, 4 on the pick, 7 and 13 on the first two steps, 4, 3
-    // and 3 on the answers, 3 shared, and 21 on the Checklist.
-    assert.equal(lines.length, 61);
+    // and 3 on the answers, 3 shared, and 20 on the Checklist (Change watch in, the line under the card out, 1.4.1).
+    assert.equal(lines.length, 60);
     // Garmin has one tap fewer (12 on step 2); an Apple Watch none (7 on step 2: title, line, on, two chips, hint, go).
     const garmin = lines.length;
     walk(setupCopy(SETUP_WATCHES.Garmin));
-    assert.equal(lines.length - garmin, 60);
+    assert.equal(lines.length - garmin, 59);
     const apple = lines.length;
     walk(setupCopy(SETUP_WATCHES['Apple Watch']));
-    assert.equal(lines.length - apple, 55);
+    assert.equal(lines.length - apple, 54);
     for (const w of PICK) lines.push(w.name, w.via);
     for (const l of lines) assert.doesNotMatch(l, / [-–—] |—|–/, l);
   });
@@ -266,7 +265,7 @@ describe('native watch setup: the Checklist (Amendment 3 item 3)', () => {
     assert.deepStrictEqual(l, {
       title: 'Your watch', line: 'Three things, once. Each one ticks itself.',
       rows: [{ id: 'read', state: 'no', title: READ, line: 'iOS asks you once.', pill: 'allow' }, NOT_YET, WAITS],
-      foot: 'Start with the first one.', again: null, done: 'Done',
+      again: null, done: 'Done',
     });
     // Nothing counts as found before iOS has asked, whatever a check held from before.
     assert.deepStrictEqual(checklist(false, { found: 6, any: true }), l);
@@ -277,7 +276,7 @@ describe('native watch setup: the Checklist (Amendment 3 item 3)', () => {
     assert.deepStrictEqual(l, {
       title: 'Your watch', line: 'Three things, once. Each one ticks itself.',
       rows: [{ id: 'read', state: 'warn', title: READ, line: 'We asked. We see no runs at all. ' + ACCESS_OFF, pill: null }, NOT_YET, WAITS],
-      foot: 'Checked just now. We check each time you open the app.', again: 'Check again', done: 'Done',
+      again: 'Check again', done: 'Done',
     });
     assert.deepStrictEqual(checklist(true, null), l, 'a check not yet made reads as nothing at all');
   });
@@ -286,7 +285,7 @@ describe('native watch setup: the Checklist (Amendment 3 item 3)', () => {
     assert.deepStrictEqual(checklist(true, { found: 0, any: true }), {
       title: 'Your watch', line: 'Three things, once. Each one ticks itself.',
       rows: [{ id: 'read', state: 'ok', title: READ, line: 'Runs from your phone and your watch.', pill: null }, NOT_YET, WAITS],
-      foot: 'Checked just now. We check each time you open the app.', again: 'Check again', done: 'Done',
+      again: 'Check again', done: 'Done',
     });
   });
 
@@ -298,7 +297,7 @@ describe('native watch setup: the Checklist (Amendment 3 item 3)', () => {
         { id: 'send', state: 'ok', title: SEND, line: '6 runs found in the last 30 days.', pill: null },
         { id: 'fill', state: 'ok', title: FILL, line: 'Your next run lands on its run card.', pill: null },
       ],
-      foot: 'Checked just now. We check each time you open the app.', again: null, done: 'Done',
+      again: null, done: 'Done',
     });
     assert.equal(checklist(true, { found: 1, any: true }).rows[1].line, '1 run found in the last 30 days.');
     // Runs found say Health is open, whatever the second word says.
@@ -533,9 +532,9 @@ describe('native watch setup: the wiring (Amendment 3)', () => {
   });
 
   test('the steps go in order, and Back goes one back', () => {
-    assert.match(cover, /\{top\(onClose, 0\)\}\s*\{title\(C\.pick\.title\)\}/);
+    assert.match(cover, /\{top\(changing \? unchange : onClose, 0\)\}\s*\{title\(C\.pick\.title\)\}/);
     assert.match(cover, /foot = button\('watch-setup-next', C\.pick\.next, true, pick, !picked\);/);
-    assert.match(cover, /const pick = \(\): void => \{\s*if \(!picked\) return;\s*pickWatch\(store, picked\.name\);\s*setScreen\(1\);\s*\};/);
+    assert.match(cover, /const pick = \(\): void => \{\s*if \(!picked\) return;\s*pickWatch\(store, picked\.name\);\s*if \(!changing\) \{ setScreen\(1\); return; \}/);
     assert.match(cover, /\{top\(\(\) => setScreen\('pick'\), 1\)\}\s*\{title\(C\.allow\.title\)\}/);
     assert.match(cover, /\{top\(\(\) => setScreen\(1\), 2\)\}\s*\{title\(C\.send\.title\)\}/);
     assert.match(cover, /\{top\(\(\) => setScreen\(2\), 3\)\}/);
@@ -543,6 +542,27 @@ describe('native watch setup: the wiring (Amendment 3)', () => {
     // The step's bars: its own and those before it filled.
     assert.match(cover, /\{\[1, 2, 3\]\.map\(\(i\) => <View key=\{i\} testID=\{'watch-setup-bar-' \+ i\} style=\{\[s\.barOne, \{ backgroundColor: i <= step \? p\.accent : p\.border2 \}\]\} \/>\)\}/);
     assert.match(cover, /\{step !== 0 && <Text testID="watch-setup-step" style=\{\[s\.stepOf, \{ color: p\.muted \}\]\}>\{stepOf\(step\)\}<\/Text>\}/);
+  });
+
+  test('Change watch on the Checklist opens the pick; its Next checks the watch picked and comes back to the Checklist, its Back keeps the watch held', () => {
+    // A phone set up before 1.4.0 holds COROS and opens on the Checklist: this is its one way to the pick (1.4.1).
+    assert.match(cover, /const \[changing, setChanging\] = useState\(false\);/);
+    const button = /<Pressable testID="watch-setup-change" accessibilityRole="button" accessibilityState=\{\{ disabled: busy \}\} disabled=\{busy\} onPress=\{\(\) => \{ setChanging\(true\); setScreen\('pick'\); \}\} hitSlop=\{6\}\s*style=\{\(\{ pressed \}\) => \[s\.pill, s\.change, \{ backgroundColor: p\.surface \}, pressed && s\.sunk\]\}>\s*<Text style=\{\[s\.pillText, \{ color: p\.text \}\]\}>\{C\.list\.change\}<\/Text>\s*<\/Pressable>/;
+    assert.match(cover, button);
+    // It stands on the Checklist, under the line under the card, and nowhere else.
+    const list = cover.slice(cover.indexOf('const l = checklist(asked, check, W);'));
+    assert.ok(list.indexOf('testID="watch-setup-list"') < list.indexOf('testID="watch-setup-change"'), 'under the card');
+    // No line under the card says when the check runs (Mario, 2026-12-15: the UI explains itself).
+    assert.ok(!cover.includes('watch-setup-foot') && !/\bs\.foot\b/.test(cover), 'no line under the Checklist');
+    assert.equal(cover.split('testID="watch-setup-change"').length, 2, 'drawn once');
+    assert.equal(cover.split('setChanging(true)').length, 2, 'only Change watch opens the pick this way');
+    // Next from Change watch: the watch kept, then one check for it, then the Checklist; How folded.
+    assert.match(cover, /if \(!changing\) \{ setScreen\(1\); return; \}\s*setChanging\(false\);\s*setHow\(false\);\s*recheck\(\(\) => setScreen\('list'\)\);\s*\};/);
+    // Back from Change watch: the watch held picked again, and the Checklist.
+    assert.match(cover, /const unchange = \(\): void => \{\s*setChanging\(false\);\s*setPicked\(pickedWatch\(readWatch\(store\)\.source\)\);\s*setScreen\('list'\);\s*\};/);
+    // The check the Checklist reads names the watch the store holds, so the one run after the pick reads the new one.
+    assert.match(app, /checkWatch\(HEALTH, readWatch\(phoneStore\)\.source, Date\.now\(\)\)/);
+    assert.equal(SETUP_COPY.list.change, 'Change watch');
   });
 
   test('Allow is one ask at a time; refused, it says so and stays', () => {
@@ -567,7 +587,7 @@ describe('native watch setup: the wiring (Amendment 3)', () => {
   });
 
   test('the Checklist draws each row\'s state, its words and its own button; How shows Step 2\'s taps and reads Hide', () => {
-    assert.match(cover, /<View testID="watch-setup-list" style=\{\[s\.list, \{ backgroundColor: p\.surface \}\]\}>\{l\.rows\.map\(row\)\}<\/View>\s*<Text testID="watch-setup-foot" style=\{\[s\.foot, \{ color: p\.muted \}\]\}>\{l\.foot\}<\/Text>/);
+    assert.match(cover, /<View testID="watch-setup-list" style=\{\[s\.list, \{ backgroundColor: p\.surface \}\]\}>\{l\.rows\.map\(row\)\}<\/View>\s*<Pressable testID="watch-setup-change"/);
     assert.match(cover, /backgroundColor: r\.state === 'ok' \? p\.run : r\.state === 'warn' \? 'rgba\(' \+ p\.signalRgb \+ ',0\.16\)' : p\.surface2/);
     assert.match(cover, /<Mark kind=\{r\.state === 'ok' \? 'ok' : r\.state === 'warn' \? 'warn' : 'dot'\} size=\{15\} color=\{r\.state === 'ok' \? '#fff' : r\.state === 'warn' \? p\.signal : p\.muted\} \/>/);
     assert.match(cover, /<Text style=\{\[s\.itemTitle, \{ color: p\.text \}\]\}>\{r\.title\}<\/Text>\s*<Text style=\{\[s\.itemLine, \{ color: p\.muted \}\]\}>\{r\.line\}<\/Text>\s*\{r\.pill === 'how' && how && <View style=\{s\.more\}>\{taps\(p\.surface2, p\.surface\)\}<\/View>\}/);

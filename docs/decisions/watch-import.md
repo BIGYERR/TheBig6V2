@@ -931,3 +931,29 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   published ids, not from a phone. If either is wrong, the check says **Almost there.** with runs in Health, and that
   watch reads nothing until the rule is fixed. The first Apple Watch tester's phone is the check.
 - **Release:** 1.4.0 (MINOR, Mario, 2026-12-13; picked as 1.2.0, landed after 1.3.0 as the next MINOR), `chat/all-watches`. Proof: 209 files, 3,505 tests; 25 of 26 new or changed red on 1.1.0; 380 breaks of the five changed files, 0 let through; seen on the simulator (iPhone 17, a signed local build).
+
+## D292 Amendment 3, every watch on the pick: the watch changed on a phone set up before (Mario, 2026-12-15)
+
+- **Finding:** on 1.4.0 (149) an Apple Watch tester could not pick his watch. His phone had run the setup before
+  1.4.0, when COROS was the one tile, so the import's key held `COROS` and the setup opened on the Checklist
+  (`setUp` true). The Checklist's Back closes the setup, and only step 1's Back reaches the pick, so a phone set up
+  once had no way to the pick: every tester set up before 1.4.0 stayed on COROS. A fresh phone opens on the pick and
+  was never stuck. 1.4.0's entry above said such a phone "sees no change", and that was the gap.
+- **Asked, with the session's recommendation:** a Change watch button on the Checklist that opens the pick and
+  comes back to the Checklist; or the same, then the three steps again; or the pick once after the update. The
+  session recommended the first: Health is already allowed, the Checklist's How opens the new watch's step 2, and a
+  switch costs no steps. **Mario: "Change watch on Checklist", PATCH 1.4.1.**
+- **What changes.** Under the line under the Checklist's card, centred, a pill: **Change watch**. It opens the pick
+  with the watch held already picked. **Next** keeps the watch tapped (a pick equal to the one held writes nothing,
+  as before), runs one check for it, folds How, and comes back to the Checklist, whose words and rule are then the
+  new watch's. **Back** keeps the watch held and comes back to the Checklist. While a check runs the pill does not
+  tap.
+- **And the line under the Checklist goes** (Mario, 2026-12-15, on the build's screenshots: "take the words out from
+  above the change watch, you do alot of overexplaining in the app ... the UI/UX should be intuitive enough to not
+  need so much explaining"). **Checked just now. We check each time you open the app.** and, before iOS has asked,
+  **Start with the first one.** are no longer drawn; Change watch stands right under the card. The check still runs
+  each time the app opens; only the sentence saying so is gone. Other lines that explain what the screen already
+  shows wait for the copy review after the migration.
+- **Does not change:** the pick, Next and Back on a first setup; the three steps; the rules each watch is read by;
+  the key's shape; `since` (the day connected stays, so runs from that day on are read for the new watch).
+- **Release:** 1.4.1 (PATCH, Mario, 2026-12-15), `chat/all-watches`. Proof: `tests/unit/native-watch-setup.test.ts` 53, one new and three changed, all four red on 1.4.0; 275 breaks of the two changed files, 0 let through; seen on the simulator as a phone set up on COROS, one that changes its mind, a fresh one and a switch to Garmin.

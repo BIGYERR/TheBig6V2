@@ -129,6 +129,7 @@ export const setupCopy = (W: SetupWatch) => ({
   list: {
     title: 'Your watch',
     line: 'Three things, once. Each one ticks itself.',
+    change: 'Change watch',
     read: {
       title: 'The Asylum can read Health',
       ask: 'iOS asks you once.',
@@ -148,8 +149,6 @@ export const setupCopy = (W: SetupWatch) => ({
       ok: 'Your next run lands on its run card.',
       no: 'Once the two above are done.',
     },
-    checked: 'Checked just now. We check each time you open the app.',
-    start: 'Start with the first one.',
     done: 'Done',
   },
 });
@@ -202,12 +201,11 @@ export interface CheckRow {
   pill: 'allow' | 'how' | null;
 }
 
-/** The Checklist: three rows that tick themselves, the line under them, and whether Check again stands. */
+/** The Checklist: three rows that tick themselves, and whether Check again stands. */
 export interface Checklist {
   title: string;
   line: string;
   rows: [CheckRow, CheckRow, CheckRow];
-  foot: string;
   again: string | null;
   done: string;
 }
@@ -223,7 +221,7 @@ export function checklist(asked: boolean, check: WatchCheck | null, watch: Setup
     : { id: 'send', state: 'no', title: L.send.title, line: L.send.no, pill: watch.send.rows ? 'how' : null };
   const fill: CheckRow = found ? { id: 'fill', state: 'ok', title: L.fill.title, line: L.fill.ok, pill: null }
     : { id: 'fill', state: 'no', title: L.fill.title, line: L.fill.no, pill: null };
-  return { title: L.title, line: L.line, rows: [read, send, fill], foot: asked ? L.checked : L.start, again: asked && !found ? C.again : null, done: L.done };
+  return { title: L.title, line: L.line, rows: [read, send, fill], again: asked && !found ? C.again : null, done: L.done };
 }
 
 /**

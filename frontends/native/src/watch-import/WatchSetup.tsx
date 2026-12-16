@@ -70,11 +70,23 @@ export function WatchSetup({ palette: p, store, from, asked, check, onAllow, onC
   const [picked, setPicked] = useState<SetupWatch | null>(() => (store.get(WATCH_KEY) !== null ? pickedWatch(readWatch(store).source) : null));
   const W = picked || SETUP_WATCH;
   const C = setupCopy(W);
-  /** Next on the pick: the watch is kept in the import's key where it differs from the one held, then Step 1. */
+  // The pick opened from the Checklist's Change watch (D292 Amendment 3, the watch changed on a phone set up before):
+  // its Back and its Next go back to the Checklist, not through the three steps.
+  const [changing, setChanging] = useState(false);
+  /** Next on the pick: the watch is kept in the import's key where it differs from the one held, then Step 1; from Change watch, a check for the watch picked, then the Checklist. */
   const pick = (): void => {
     if (!picked) return;
     pickWatch(store, picked.name);
-    setScreen(1);
+    if (!changing) { setScreen(1); return; }
+    setChanging(false);
+    setHow(false);
+    recheck(() => setScreen('list'));
+  };
+  /** Back on the pick opened from the Checklist: the watch held stays, and the Checklist comes back. */
+  const unchange = (): void => {
+    setChanging(false);
+    setPicked(pickedWatch(readWatch(store).source));
+    setScreen('list');
   };
   const [busy, setBusy] = useState(false);
   const [how, setHow] = useState(false);
@@ -145,7 +157,7 @@ export function WatchSetup({ palette: p, store, from, asked, check, onAllow, onC
   if (screen === 'pick') {
     body = (
       <>
-        {top(onClose, 0)}
+        {top(changing ? unchange : onClose, 0)}
         {title(C.pick.title)}
         {line(C.pick.line)}
         <Text style={[s.label, { color: p.muted }]}>{C.pick.which}</Text>
@@ -237,7 +249,10 @@ export function WatchSetup({ palette: p, store, from, asked, check, onAllow, onC
         {title(l.title)}
         {quiet(l.line)}
         <View testID="watch-setup-list" style={[s.list, { backgroundColor: p.surface }]}>{l.rows.map(row)}</View>
-        <Text testID="watch-setup-foot" style={[s.foot, { color: p.muted }]}>{l.foot}</Text>
+        <Pressable testID="watch-setup-change" accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { setChanging(true); setScreen('pick'); }} hitSlop={6}
+          style={({ pressed }) => [s.pill, s.change, { backgroundColor: p.surface }, pressed && s.sunk]}>
+          <Text style={[s.pillText, { color: p.text }]}>{C.list.change}</Text>
+        </Pressable>
       </>
     );
     foot = (
@@ -318,8 +333,8 @@ const styles = StyleSheet.create({
   // .pill: 13, 7 by 12 inside.
   pill: { borderRadius: 999, paddingTop: 7, paddingBottom: 8.5, paddingHorizontal: 12 },
   pillText: { fontFamily: DISPLAY, fontSize: 13, fontWeight: '700' },
-  // .foot: 12, muted, centred.
-  foot: { fontFamily: TEXT, fontSize: 12, textAlign: 'center' },
+  // Change watch: a pill of its own, centred under the Checklist's card.
+  change: { alignSelf: 'center' },
   // .btns: full width pills 8 apart; .btn: 15 by 18 inside, 16.
   btns: { gap: 8 },
   btn: { borderRadius: 999, paddingTop: 15.3, paddingBottom: 16.4, paddingHorizontal: 18, alignItems: 'center' },
