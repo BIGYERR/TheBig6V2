@@ -232,7 +232,12 @@ issued D265 before the ruling was written, and it shipped as D266.
   `tests/sweeps`), the app and backend tests and lint, the Docker e2e (the website and the admin), and `native (Expo)`
   (The Asylum built for the iOS simulator on a macOS runner, unsigned, and its Maestro flows; Native, below). The
   checks GitHub's settings require must pass to merge, and each job uploads its run log (`temp/`) as an artifact. After a
-  merge The Asylum's `next TestFlight` jobs run.
+  merge The Asylum's `next TestFlight` jobs run. The tests and the Maestro flows each run on two machines at once and
+  report through a verdict job that carries the required name. A run takes as proved only what it can name
+  (`tools/ci-proof.mjs`, the pipeline file's head): the pull request reuses the green push run of the very same
+  tree, a push that changes nothing `native (Expo)` reads passes it at once, and a commit that changes no native
+  input bundles its JavaScript into the app CI kept (`ios.mjs bundle`). To prove everything from nothing, raise
+  `CACHE_EPOCH` in the pipeline file or run it by hand with "fresh" ticked.
 
 ## Test layout (Mario, Post-v0.239.1): a test is named for the feature it covers
 - **Folders.** `tests/unit/<feature>.test.ts`: pure logic, one function lifted out of core's engine and run alone

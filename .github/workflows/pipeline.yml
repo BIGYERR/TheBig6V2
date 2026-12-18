@@ -1,19 +1,38 @@
 # The pipeline. main is what GitHub Pages serves and what Heroku deploys. Work is committed and pushed to dev, and every
 # push to dev runs the full suite here; nothing waits for it. Mario reviews the results, then opens a pull request from
 # dev into main by hand to release (no agent ever opens one). Branch protection lets main change only through that pull
-# request, and only when every check below passes on it.
+# request, and only when every required check below passes on it.
 #
 #   push to dev                every check: the type check and the unit, integration and sweep tests (tests/unit,
-#                              tests/integration, tests/sweeps), the frontends' and the backend's tests, type checks
-#                              and lint, the Docker e2e, and the Expo app's build and Maestro flows. A newer push
-#                              cancels the running one.
-#   pull request dev -> main   the same checks again, plus "PR source is dev". All must pass to merge.
+#                              tests/integration, tests/sweeps, on two machines at once), the frontends' and the
+#                              backend's tests, type checks and lint, the Docker e2e, and the Expo app's build and
+#                              Maestro flows (on two Macs at once). A newer push cancels the running one.
+#   pull request dev -> main   the same checks, plus "PR source is dev". All must pass to merge. When the push run on
+#                              dev is green for this very tree, each check passes on that run's proof and names it
+#                              (tools/ci-proof.mjs pull-request); otherwise every check runs again here.
 #   push to main (the merge)   TestFlight: The Asylum (the Expo app) signed and uploaded, so the phone's TestFlight app
 #                              offers it (skipped while Mario's secrets are unset, or when the merge changed no file of
 #                              the app). Pages serves the branch main's root index.html, the old page frozen at its last
 #                              build since the delete step (MIGRATION.md section 6), with no job of its own here.
 #   workflow_dispatch          run the checks by hand on any branch; on main, TestFlight runs too (the first upload
-#                              needs no merge).
+#                              needs no merge). Tick "fresh" to prove everything from nothing: no kept app, no earlier
+#                              proof.
+#
+# The five required checks keep their names (GitHub's settings hold them): "PR source is dev", "unit and integration
+# tests", "app and backend", "e2e" and "native (Expo)". The two that fan out over machines ("tests (1 of 2)",
+# "native flows (1 of 2)" and their twins) report through a verdict job that carries the required name and is green
+# only on a proof it can name (tools/ci-proof.mjs verdict): a skipped or cancelled job never passes a check.
+#
+# What is kept between runs, and how to clear it (tests/measure/ci-speed_before.md and ci-speed_after.md):
+#   the built app      native flows keeps the simulator app Xcode built, under the key of everything it is compiled from
+#                      and the Mac's Xcode (frontends/native/scripts/ios.mjs cache-key). A commit that changes none of
+#                      that bundles its JavaScript into the kept app (ios.mjs bundle) instead of compiling for 16
+#                      minutes. Every full build first proves that bundle gives Xcode's own bytes (--prove-bundle).
+#   the native proof   a green native (Expo) on dev is kept under the key of every file the job reads and the week
+#                      (tools/ci-proof.mjs native-key). A push that changes none of them passes at once.
+#   to clear both      raise CACHE_EPOCH below by one, or run the workflow by hand with "fresh" ticked, or delete the
+#                      entries (gh cache list, gh cache delete). A stale entry can only come from an input missing from
+#                      one of the two keys: add the path there too.
 #
 # Every job keeps its run log (temp/, tools/runlog.mjs) as an artifact, so a red check can be read the same way as a
 # local one: summary.txt, events.log, output.log and artifacts/ per run.
@@ -25,6 +44,11 @@ on:
   push:
     branches: [dev, main]
   workflow_dispatch:
+    inputs:
+      fresh:
+        description: Prove everything from nothing (no kept app, no earlier proof)
+        type: boolean
+        default: false
 
 concurrency:
   group: pipeline-${{ github.event.pull_request.number || github.ref }}
@@ -37,6 +61,8 @@ env:
   # The feature tests' hand tables and golden files were computed on Mario's Mac, in New York time.
   TZ: America/New_York
   NODE_VERSION: '26'
+  # Part of both kept keys (the built app, the native proof). Raise it by one to start both from nothing.
+  CACHE_EPOCH: '1'
 
 jobs:
   source:
@@ -54,9 +80,58 @@ jobs:
           fi
           echo "from dev: ok"
 
-  tests:
-    name: unit and integration tests
+  # What this run may take as proved already (tools/ci-proof.mjs). It never fails a run: any doubt means "prove it".
+  #   reuse          on a pull request, the green push run on dev for this same tree
+  #   native-proved  on dev, an earlier green native (Expo) for the same inputs, this week
+  proof:
+    name: proof
     if: github.event_name != 'push' || github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      reuse: ${{ steps.pr.outputs.reuse }}
+      reuse-run: ${{ steps.pr.outputs.run }}
+      native-key: ${{ steps.native.outputs.key }}
+      native-proved: ${{ steps.marker.outputs.cache-hit }}
+      native-proved-by: ${{ steps.by.outputs.by }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The merge commit and its two parents: the pull request's tree is compared with dev's.
+          fetch-depth: 2
+      - name: On a pull request, the push run on dev that proved this same tree
+        id: pr
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: node tools/ci-proof.mjs pull-request
+      - name: The key of everything native (Expo) reads
+        id: native
+        run: node tools/ci-proof.mjs native-key
+      - name: An earlier green native (Expo) for the same inputs
+        id: marker
+        if: steps.pr.outputs.reuse != 'true' && inputs.fresh != true
+        uses: actions/cache/restore@v4
+        with:
+          path: temp/native-proved.txt
+          key: ${{ steps.native.outputs.key }}
+      - name: Name the run that proved them
+        id: by
+        if: steps.marker.outputs.cache-hit == 'true'
+        run: |
+          cat temp/native-proved.txt
+          echo "by=$(head -1 temp/native-proved.txt)" >> "$GITHUB_OUTPUT"
+
+  tests-run:
+    name: tests (${{ matrix.shard }} of 2)
+    needs: proof
+    if: ${{ !cancelled() && (github.event_name != 'push' || github.ref == 'refs/heads/dev') && needs.proof.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     # 25, not 15 (Mario, Post-v0.245.0): the suite runs about 8 minutes, and a slow runner took every file 1.7 to 2.2
     # times longer and cut a run with no failing test at 15 (run 40200902811, attempt 1).
@@ -69,7 +144,14 @@ jobs:
     # in 236 s on Mario's Mac (170 files, 2,799 tests), and nothing in the job builds or boots a page now. The slowest
     # run above (1,250 s, with the page's tests still in it) fits under 25; read the push's run, and change this only on
     # a measured number.
+    # Two machines from Post-v1.4.1 (tests/measure/ci-speed_before.md): the one job ran 7.1 to 14.1 minutes over seven
+    # runs, 91% of it sweeps. Vitest deals the files out itself (--shard), every file to exactly one machine: 85 files
+    # and 499 s of file time to the first, 85 and 417 s to the second, measured on Mario's Mac. 25 stays, for one half.
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -90,30 +172,61 @@ jobs:
       - name: Type check (core, tests)
         working-directory: tests
         run: npm run typecheck
-      - name: Vitest over tests/unit tests/integration tests/sweeps (the engine and the Expo app against tests/snapshots)
+      - name: Vitest over tests/unit tests/integration tests/sweeps, this machine's half (the engine and the Expo app against tests/snapshots)
         working-directory: tests
-        run: node ../tools/run.mjs tests -- npx vitest run unit integration sweeps
+        run: node ../tools/run.mjs tests -- npx vitest run unit integration sweeps --shard=${{ matrix.shard }}/2
       - name: Keep the run log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tests-run-log
+          name: tests-run-log-${{ matrix.shard }}
           path: temp/
           retention-days: 30
+
+  tests:
+    name: unit and integration tests
+    needs: [proof, tests-run]
+    # always(): this is the required check, and it must be red, never skipped, when the run was cancelled or a job
+    # before it failed (GitHub counts a skipped required check as passed).
+    if: ${{ always() && (github.event_name != 'push' || github.ref == 'refs/heads/dev') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Green on the push run's proof of this tree, or on both halves passing here
+        env:
+          REUSE: ${{ needs.proof.outputs.reuse }}
+          REUSE_RUN: ${{ needs.proof.outputs.reuse-run }}
+          RESULT: ${{ needs.tests-run.result }}
+        run: node tools/ci-proof.mjs verdict "unit and integration tests"
 
   app-backend:
     name: app and backend
     if: github.event_name != 'push' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: On a pull request, the push run on dev that proved this same tree
+        id: proof
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: node tools/ci-proof.mjs pull-request
       - uses: actions/setup-node@v4
+        if: steps.proof.outputs.reuse != 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: frontends (the website and the admin; type check, lint, build)
+        if: steps.proof.outputs.reuse != 'true'
         working-directory: frontends
         run: |
           npm ci --no-audit --no-fund
@@ -121,13 +234,14 @@ jobs:
           npm run lint
           npm run build
       - name: backend (tests, lint)
+        if: steps.proof.outputs.reuse != 'true'
         working-directory: backend
         run: |
           npm ci --no-audit --no-fund
           npm test
           npm run lint
       - name: Keep the run log
-        if: always()
+        if: always() && steps.proof.outputs.reuse != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: app-backend-run-log
@@ -139,29 +253,55 @@ jobs:
     if: github.event_name != 'push' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: On a pull request, the push run on dev that proved this same tree
+        id: proof
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: node tools/ci-proof.mjs pull-request
       - uses: actions/setup-node@v4
+        if: steps.proof.outputs.reuse != 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Docker e2e (the website and the admin, as the backend serves them)
+        if: steps.proof.outputs.reuse != 'true'
         working-directory: tests
         run: |
           npm ci --no-audit --no-fund
           npm run e2e
       - name: Keep the report, the collage and the run log
-        if: always()
+        if: always() && steps.proof.outputs.reuse != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: e2e-report
           path: temp/
           retention-days: 30
 
-  native-expo:
-    name: native (Expo)
-    if: github.event_name != 'push' || github.ref == 'refs/heads/dev'
+  # The Expo app on the simulator, on two Macs at once: each builds the app (or takes the kept one) and runs its half
+  # of the Maestro flows (tests/maestro/shard.mjs deals them out, every flow to exactly one Mac). Before Post-v1.4.1
+  # this was one job of 37 to 46 minutes on six of seven runs (tests/measure/ci-speed_before.md): 16 minutes of Xcode
+  # for a commit that changed no native file, then a simulator and a driver that started only after it, then four
+  # flows in a row.
+  native-flows:
+    name: native flows (${{ matrix.shard }} of 2)
+    needs: proof
+    if: ${{ !cancelled() && (github.event_name != 'push' || github.ref == 'refs/heads/dev') && needs.proof.outputs.reuse != 'true' && needs.proof.outputs.native-proved != 'true' }}
     runs-on: macos-latest
     timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -172,15 +312,6 @@ jobs:
           xcodebuild -version
           pod --version
           xcrun simctl list runtimes | grep iOS
-      - name: Install (frontends/native, its lockfile; core is linked from ../../core)
-        working-directory: frontends/native
-        run: npm ci --no-audit --no-fund
-      - name: Type check
-        working-directory: frontends/native
-        run: npm run typecheck
-      - name: The Expo app builds for the iOS simulator (scripts/ios.mjs build; prebuild, CocoaPods, Xcode, unsigned)
-        working-directory: frontends/native
-        run: npm run build-ios
       - name: Java 17 for Maestro
         uses: actions/setup-java@v4
         with:
@@ -195,22 +326,87 @@ jobs:
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: The simulator boots and Maestro's driver starts, beside the build (tests/maestro/run.mjs --warm, in the background)
+        working-directory: tests
+        run: |
+          mkdir -p ../temp/maestro
+          nohup node maestro/run.mjs --warm --out ../temp/maestro > ../temp/maestro/warm.log 2>&1 &
+      - name: Install (frontends/native, its lockfile; core is linked from ../../core)
+        working-directory: frontends/native
+        run: npm ci --no-audit --no-fund
+      - name: Type check
+        working-directory: frontends/native
+        run: npm run typecheck
+      - name: The key of the built app (everything it is compiled from, and this Mac's Xcode)
+        id: key
+        working-directory: frontends/native
+        run: echo "key=native-app-e${CACHE_EPOCH}-$(node scripts/ios.mjs cache-key)" >> "$GITHUB_OUTPUT"
+      - name: The kept app, when a build with this key has been made
+        id: app
+        if: inputs.fresh != true
+        uses: actions/cache/restore@v4
+        with:
+          path: frontends/native/ios/build/Build/Products/Release-iphonesimulator/TheAsylum.app
+          key: ${{ steps.key.outputs.key }}
+      - name: Kept app, this commit's JavaScript and version bundled into it (scripts/ios.mjs bundle; no Xcode)
+        if: steps.app.outputs.cache-hit == 'true'
+        working-directory: frontends/native
+        run: node scripts/ios.mjs bundle
+      - name: With no kept app, the Expo app builds for the iOS simulator (scripts/ios.mjs build; prebuild, CocoaPods, Xcode, unsigned) and bundle is proved on it
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: frontends/native
+        run: npm run build-ios -- --prove-bundle
+      - name: Keep the app Xcode built
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: frontends/native/ios/build/Build/Products/Release-iphonesimulator/TheAsylum.app
+          key: ${{ steps.key.outputs.key }}
       - name: Install (tests, for the flows' seed)
         working-directory: tests
         run: npm ci --no-audit --no-fund
-      - name: The Maestro flows (tests/maestro; the app driven end to end on a booted iPhone simulator)
+      - name: This Mac's half of the Maestro flows (tests/maestro; the app driven end to end on the booted iPhone simulator)
         working-directory: tests
-        run: node maestro/run.mjs --boot --app ../frontends/native/ios/build/Build/Products/Release-iphonesimulator/TheAsylum.app --out ../temp/maestro
+        run: node maestro/run.mjs --boot --await-warm --shard ${{ matrix.shard }}/2 --app ../frontends/native/ios/build/Build/Products/Release-iphonesimulator/TheAsylum.app --out ../temp/maestro
       - name: Keep the Xcode log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: native-expo-run-log
+          name: native-expo-run-log-${{ matrix.shard }}
           path: temp/
           retention-days: 30
           # Maestro keeps each flow's screenshots and commands under a hidden .maestro folder, which the upload skips
           # unless told (pipeline run 49206564295: lift-day failed a step and its pictures were not in the artifact).
           include-hidden-files: true
+
+  native-expo:
+    name: native (Expo)
+    needs: [proof, native-flows]
+    # always(): the required check, red and never skipped when the run was cancelled or a job before it failed.
+    if: ${{ always() && (github.event_name != 'push' || github.ref == 'refs/heads/dev') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Green on the push run's proof of this tree, on an earlier proof of the same inputs, or on both Macs passing here
+        env:
+          REUSE: ${{ needs.proof.outputs.reuse }}
+          REUSE_RUN: ${{ needs.proof.outputs.reuse-run }}
+          PROVED: ${{ needs.proof.outputs.native-proved }}
+          PROVED_BY: ${{ needs.proof.outputs.native-proved-by }}
+          RESULT: ${{ needs.native-flows.result }}
+        run: node tools/ci-proof.mjs verdict "native (Expo)"
+      - name: Write down what this run proved
+        if: needs.native-flows.result == 'success' && github.ref == 'refs/heads/dev' && needs.proof.outputs.native-key != ''
+        run: |
+          mkdir -p temp
+          echo "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} (${{ github.sha }})" > temp/native-proved.txt
+      - name: Keep the proof for pushes that change nothing native (Expo) reads
+        if: needs.native-flows.result == 'success' && github.ref == 'refs/heads/dev' && needs.proof.outputs.native-key != ''
+        uses: actions/cache/save@v4
+        with:
+          path: temp/native-proved.txt
+          key: ${{ needs.proof.outputs.native-key }}
 
   # The Expo app's TestFlight lane (D288; from the cutover D347, docs/decisions/testflight.md): the Expo app in
   # frontends/native is The Asylum, com.bigyerr.ironasylum, with its RestTimerWidget extension, and this lane uploads it

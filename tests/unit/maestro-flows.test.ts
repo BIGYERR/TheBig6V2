@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { driverFault } from '../maestro/driver-fault.mjs';
 import { startOf } from '../maestro/flow-start.mjs';
+import { shardOf } from '../maestro/shard.mjs';
 import { SEED_DRAFT, madeAt, seedStore } from '../maestro/seed.ts';
 import { sqliteTestStore } from '../support/sqlite-kv.ts';
 
@@ -84,6 +85,38 @@ describe('the flows', () => {
     assert.deepEqual(files, ['first-program.yaml', 'life-happens.yaml', 'lift-day.yaml', 'run-day.yaml']);
     const starts = Object.fromEntries(files.map((f) => [f, startOf(readFileSync(join(FLOWS, f), 'utf8'))]));
     assert.deepEqual(starts, { 'first-program.yaml': 'empty', 'life-happens.yaml': 'seeded', 'lift-day.yaml': 'seeded', 'run-day.yaml': 'seeded' });
+  });
+});
+
+describe('the flows on two Macs', () => {
+  const FOUR = ['first-program', 'life-happens', 'lift-day', 'run-day'];
+
+  test('CI\'s two halves, typed by hand: the wizard with the lift day, the injury with the run day', () => {
+    assert.deepEqual(shardOf(FOUR, '1/2'), ['first-program', 'lift-day']);
+    assert.deepEqual(shardOf(FOUR, '2/2'), ['life-happens', 'run-day']);
+    assert.deepEqual(shardOf(['run-day', 'lift-day', 'first-program', 'life-happens'], '1/2'), ['first-program', 'lift-day'], 'whatever order they are listed in');
+  });
+
+  test('however many Macs, every flow on disk runs on exactly one of them', () => {
+    const files = readdirSync(FLOWS).filter((f) => f.endsWith('.yaml')).map((f) => f.slice(0, -5));
+    for (const n of [1, 2, 3, 4]) {
+      const dealt = Array.from({ length: n }, (_, i) => shardOf(files, (i + 1) + '/' + n)).flat();
+      assert.deepEqual([...dealt].sort(), [...files].sort(), n + ' Macs');
+    }
+    assert.deepEqual(shardOf([...FOUR, 'a-fifth'], '1/2'), ['a-fifth', 'life-happens', 'run-day'], 'a flow added later lands on one Mac with no list to edit');
+    assert.deepEqual(shardOf([...FOUR, 'a-fifth'], '2/2'), ['first-program', 'lift-day']);
+  });
+
+  test('a shard that does not exist, or that would run nothing, is refused', () => {
+    for (const spec of ['0/2', '3/2', '1', 'one/two', '1/0', '-1/2', '1/2/3', '']) assert.throws(() => shardOf(FOUR, spec), /shard/, spec);
+    assert.throws(() => shardOf(FOUR, '5/5'), /holds no flow/);
+  });
+
+  test('the runner deals the flows out with it, and waits for the warm run before it starts the driver itself', () => {
+    const run = readFileSync(join(import.meta.dirname, '..', 'maestro', 'run.mjs'), 'utf8');
+    assert.ok(run.includes("const names = args.length ? args : shard ? shardOf(all, shard) : all;"));
+    assert.ok(run.includes('if (!(awaitWarm && awaitWarmRun())) warmDriver();'));
+    assert.ok(run.includes("return w.driver === true && w.device === device;"), 'a warm run on another device, or one whose driver did not start, counts as none');
   });
 });
 

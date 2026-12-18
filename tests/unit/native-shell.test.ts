@@ -275,6 +275,8 @@ interface Stamp {
   STAMP: string;
   NATIVE_INPUTS: string[];
   nativeInputsDigest(appDir: string, build?: string): string;
+  APP_KEY_INPUTS: string[];
+  nativeAppKey(appDir: string, toolchain: string): string;
   prebuildDecision(q: { fast: boolean; hasIos: boolean; stamp: string | null; digest: string }): { run: boolean; why: string };
 }
 const P = (await import(pathToFileURL(join(NATIVE, 'scripts', 'prebuild-stamp.mjs')).href)) as Stamp;
@@ -330,6 +332,68 @@ describe('native shell: a fast simulator build skips prebuild only while ios/ is
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  // CI keeps the app Xcode built and bundles each commit's JavaScript into it (the pipeline's native flows job;
+  // tests/measure/ci-speed_before.md). The key is the rule: everything the compiled app is made from, and the Xcode
+  // that compiled it. What `bundle` writes itself (the JavaScript, core's version) is not in it.
+  test('the kept app\'s key moves with each thing the app is compiled from and with Xcode, and with nothing bundle writes', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ia-appkey-'));
+    const app = join(root, 'frontends', 'native');
+    const put = (path: string, text: string): void => {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+    };
+    const XCODE = 'Xcode 26.6\nBuild version 17F113\n';
+    try {
+      const inputs = [
+        join(app, 'app.config.js'), join(app, 'package.json'), join(app, 'package-lock.json'), join(app, 'assets', 'icon.png'),
+        join(app, 'targets', 'RestTimerWidget', 'RestTimerWidget.swift'), join(app, 'modules', 'ia-gps', 'ios', 'IAGps.swift'),
+        join(app, 'scripts', 'ios.mjs'), join(app, 'scripts', 'prebuild-stamp.mjs'),
+      ];
+      for (const path of inputs) put(path, 'one');
+      const written = [join(root, 'core', 'src', 'version.ts'), join(app, 'src', 'Bugs.tsx'), join(app, 'index.ts'), join(root, 'core', 'src', 'engine', 'engine-c.ts')];
+      for (const path of written) put(path, 'one');
+      const start = P.nativeAppKey(app, XCODE);
+      assert.match(start, /^[0-9a-f]{64}$/);
+      assert.equal(P.nativeAppKey(app, XCODE), start, 'the same files and Xcode, the same key');
+      assert.equal(P.nativeAppKey(app, 'Xcode 26.6\nBuild version 17F113'), start, 'a trailing line break is not another Xcode');
+
+      for (const path of written) put(path, 'two');
+      put(join(app, 'ios', 'Podfile'), 'one');
+      assert.equal(P.nativeAppKey(app, XCODE), start, 'the version, the JavaScript and the generated folder: bundle writes them, the key ignores them');
+
+      let last = start;
+      for (const path of inputs) {
+        put(path, 'two');
+        const now = P.nativeAppKey(app, XCODE);
+        assert.notEqual(now, last, `${path} changed and the key did not`);
+        last = now;
+      }
+      assert.notEqual(P.nativeAppKey(app, 'Xcode 26.7\nBuild version 17G20\n'), last, 'another Xcode');
+      assert.throws(() => P.nativeAppKey(app, ''), /toolchain/);
+      assert.throws(() => P.nativeAppKey(app, '  \n'), /toolchain/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+    // The key holds every native input but the version, and the two scripts that build the app.
+    assert.deepEqual([...P.APP_KEY_INPUTS].sort(),
+      [...P.NATIVE_INPUTS.filter((i) => !i.endsWith('version.ts')), join('scripts', 'ios.mjs'), join('scripts', 'prebuild-stamp.mjs')].sort());
+  });
+
+  test('bundle writes where Xcode writes, checks what a build checks, and a build proves it only when asked', () => {
+    const ios = readFileSync(join(NATIVE, 'scripts', 'ios.mjs'), 'utf8');
+    // The bytecode names the file it was compiled from: the same path gives Xcode's own bytes (ci-speed_before.md).
+    assert.ok(ios.includes("const PRODUCTS = join(DERIVED, 'Build', 'Products', 'Release-iphonesimulator');"));
+    assert.ok(ios.includes("const PLAIN_JS = join(PRODUCTS, 'main.jsbundle');"));
+    assert.match(ios, /function bundle\(\) \{\s+const t0 = performance\.now\(\);\s+const appPath = builtApp\(\);\s+exportJs\(PLAIN_JS, appPath\);\s+hermes\(PLAIN_JS, join\(appPath, 'main\.jsbundle'\)\);\s+stampVersion\(appPath\);[^}]+checkApp\(appPath, t0\);\s+\}/);
+    assert.match(ios, /const appPath = builtApp\(\);\s+const facts = checkApp\(appPath, t0\);\s+if \(has\('prove-bundle'\)\) proveBundle\(appPath\);/);
+    // Xcode's own arguments (react-native-xcode.sh), typed from that script.
+    assert.ok(ios.includes("'export:embed', '--platform', 'ios', '--dev', 'false', '--reset-cache', '--entry-file', join(APP, 'index.ts'),"));
+    assert.ok(ios.includes("'--minify', 'false']"));
+    assert.ok(ios.includes("['-emit-binary', '-max-diagnostic-width=80', '-O', '-out', to, from]"));
+    // A kept app with another checkout's version is refused by the check both paths share.
+    assert.ok(ios.includes("if (facts.version !== config.version || facts.build !== config.ios.buildNumber) {"));
   });
 
   test('a simulator build asks before it prebuilds, an archive always starts clean, and CI never asks for fast', () => {

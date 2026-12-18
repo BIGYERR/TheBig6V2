@@ -58,7 +58,9 @@ const FEATURE_TEST_DIRS = ['unit', 'integration'];
 const TESTS = join(REPO, 'tests');
 const want = {
   // frontends/native: tests/unit/native-shell.test.ts reads its config, package and screens.
-  tests: touches(/^(core\/|frontends\/native\/|tools\/|tests\/semver\.js$|tests\/lattice193\.js$|tests\/program-print\.js$)/) || touches(FEATURE_TESTS),
+  // .github/: tests/unit/ci-proof.test.ts, native-testflight.test.ts and native-shell.test.ts read the pipeline file.
+  // tests/maestro/: tests/unit/maestro-flows.test.ts reads the flows, their runner and their seed.
+  tests: touches(/^(core\/|frontends\/native\/|tools\/|\.github\/|tests\/maestro\/|tests\/semver\.js$|tests\/lattice193\.js$|tests\/program-print\.js$)/) || touches(FEATURE_TESTS),
   frontends: touches(/^frontends\/(?!native\/)/),
   native: touches(/^(frontends\/native\/|core\/)/),
   // The deploy tree serves the root index.html at /app/ (backend/test/deploy.test.ts), so a change to it is a backend change too.

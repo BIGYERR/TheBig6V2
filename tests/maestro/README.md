@@ -26,8 +26,16 @@ node maestro/run.mjs --device <udid>
 ```
 
 One flow: add its name. Each run writes a JUnit file and Maestro's own logs and screenshots under `temp/maestro/`.
-CI runs them in the Expo job, on the simulator build it has just made (`--boot --app <TheAsylum.app>`), and uploads
-them with the job's run log.
+
+CI runs them on two Macs at once, the `native flows (1 of 2)` and `(2 of 2)` jobs, and the required check
+`native (Expo)` is green when both are (`.github/workflows/pipeline.yml`). `shard.mjs` deals the flows out from their
+sorted names, every flow to exactly one Mac: today `first-program` and `lift-day` on the first, `life-happens` and
+`run-day` on the second. A flow added here lands on one of them with no list to edit. Each Mac starts
+`run.mjs --warm` in the background before the app is built, so the simulator boots and the driver starts beside the
+build; the run that follows (`--boot --await-warm --shard <i>/2 --app <TheAsylum.app>`) installs the app, waits for
+the warm run, and starts the driver itself only when the warm run did not. Each Mac uploads its flows' results with
+its run log. Before this the flows ran in a row on one Mac, after the build: 20 minutes of a 41 minute job
+(`tests/measure/ci-speed_before.md`).
 
 The runner starts Maestro's iOS driver before the first flow and gives it five minutes to start
 (`MAESTRO_DRIVER_STARTUP_TIMEOUT`, unless set). A flow that fails in the driver, not in the app (no result written,
@@ -39,6 +47,10 @@ A flow types through `subflows/type.yaml`, which clears the field, types, and re
 most twice more until it holds the text: on CI's Mac the keyboard can still be rising when the first key is sent, and
 that key is lost (pipeline run 49213734984: lift-day typed 135 and the deck logged 35). A wait in a flow is 15 seconds,
 not 5: a broken app still fails, later (pipeline run 49206564295: the deck opened after its 5 second wait).
+
+The first tap after a first launch can be lost the same way: `first-program` taps Build New Program, gives the wizard
+8 seconds, and taps once more when it has not opened (pipeline run 49953498952: the tap took 22 seconds to return on a
+Mac whose driver had taken 235 to start, and Your Programs stood as it was). A button that opens nothing still fails.
 
 A flow closes a pop-up it raised through `subflows/close-pop.yaml`: the card's first button when iOS shows it, else a
 tap on the scrim. The workout pop-up's card is sometimes missing from iOS's screen tree (the overlay and its confetti
