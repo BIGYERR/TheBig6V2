@@ -279,7 +279,7 @@ Setup prints the app's URL. Then make two settings by hand:
 | A commit guard: secrets, version names, the record, the commit message | `tools/guard.mjs`, `.githooks/pre-commit` and `commit-msg`, `tests/unit/guard.test.ts`. No switch turns it off; a line it reads wrongly is fixed in its judges. |
 | The previous-release proof as one command | `tools/prove-red.mjs` over `tools/tree-at.mjs`: each changed test run on the commit before, and named by case. |
 | Session start and the deploy picture as one command | `tools/session-start.mjs`, `tests/unit/handoff-record.test.ts`. |
-| A faster iOS pipeline: the built app kept, each commit's JavaScript bundled into it, flows on two Macs, a pull request that reuses its push run | `pipeline.yml` jobs `proof`, `native flows` and `native (Expo)`; `tools/ci-proof.mjs`; `frontends/native/scripts/ios.mjs bundle`; `tests/measure/ci-speed_after.md`. |
+| A faster iOS pipeline: the built app kept, each commit's JavaScript bundled into it, flows on two Macs, a pull request that reuses its push run, and waits for one that is still going | `pipeline.yml` jobs `proof`, `native flows` and `native (Expo)`; `tools/ci-proof.mjs`; `frontends/native/scripts/ios.mjs bundle`; `tests/measure/ci-speed_after.md`. |
 | End-to-end tests in Docker (Puppeteer, nothing on the host) | `tests/e2e/` and its README, the pipeline's `e2e` job. |
 | The run log (every run in `temp/runs/`, one history file) | `tools/runlog.mjs`, `run.mjs`, `logs.mjs`, `agent-hook.mjs`, and the hooks in `.claude/settings.json`. |
 | Admin login and allowed origins as config vars | `backend/server/config.ts`; `heroku.sh setup` asks for the admin login and never prints it. |

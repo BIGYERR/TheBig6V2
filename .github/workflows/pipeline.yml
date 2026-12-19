@@ -9,7 +9,9 @@
 #                              Maestro flows (on two Macs at once). A newer push cancels the running one.
 #   pull request dev -> main   the same checks, plus "PR source is dev". All must pass to merge. When the push run on
 #                              dev is green for this very tree, each check passes on that run's proof and names it
-#                              (tools/ci-proof.mjs pull-request); otherwise every check runs again here.
+#                              (tools/ci-proof.mjs pull-request); otherwise every check runs again here. A push run
+#                              that is still going is waited for, up to 45 minutes, so a pull request opened right
+#                              after its push does not repeat it; the three jobs that ask carry that wait in their limit.
 #   push to main (the merge)   TestFlight: The Asylum (the Expo app) signed and uploaded, so the phone's TestFlight app
 #                              offers it (skipped while Mario's secrets are unset, or when the merge changed no file of
 #                              the app). Pages serves the branch main's root index.html, the old page frozen at its last
@@ -87,7 +89,8 @@ jobs:
     name: proof
     if: github.event_name != 'push' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 5 minutes of its own, and the 45 a pull request may wait for its push run (WAIT_MINUTES).
+    timeout-minutes: 50
     permissions:
       contents: read
       actions: read
@@ -204,7 +207,8 @@ jobs:
     name: app and backend
     if: github.event_name != 'push' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 30 minutes of its own, and the 45 a pull request may wait for its push run (WAIT_MINUTES).
+    timeout-minutes: 75
     permissions:
       contents: read
       actions: read
@@ -252,7 +256,8 @@ jobs:
     name: e2e
     if: github.event_name != 'push' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 45 minutes of its own, and the 45 a pull request may wait for its push run (WAIT_MINUTES).
+    timeout-minutes: 90
     permissions:
       contents: read
       actions: read
