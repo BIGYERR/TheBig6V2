@@ -10,7 +10,6 @@
 appId: com.bigyerr.ironasylum
 ---
 - runFlow: ../subflows/settle.yaml
-- assertVisible: "A line no screen of the app draws (the second deliberate break of Post-v1.4.1, reverted in the next commit)"
 - tapOn:
     id: week-day-2
 - scrollUntilVisible:
