@@ -14,4 +14,10 @@ if [ "$(git branch --show-current)" = "dev" ] && [ "$git_dir" = "$common_dir" ] 
   exit 1
 fi
 command -v node >/dev/null 2>&1 || { echo "pre-commit: node is not on PATH; skipping the check" >&2; exit 0; }
+# The commit guard reads the staged files first (tools/guard.mjs): a secret, a future V<N>, a feature file named for a
+# version, a change to the frozen index.html, a D-code with no decision file, a number another branch holds.
+# The hooks folder git runs may be another checkout's (core.hooksPath set to a full path runs the main checkout's
+# hooks in every worktree), so a worktree on a branch from before the guard has no tools/guard.mjs: it is let through
+# until it is on top of dev, never refused for a file it does not have.
+if [ -f "$root/tools/guard.mjs" ]; then node "$root/tools/guard.mjs" --staged || exit 1; fi
 exec node "$root/tools/check.mjs" --staged

@@ -112,3 +112,33 @@ test('a landing names every folder whose lockfile it changed, and no other', () 
   assert.deepEqual(L.installsAfter(['frontends/native/package.json', 'docs/package-lock.json.md', 'tools/my-package-lock.json', 'IRON_ASYLUM_HANDOFF_1_1.md']), []);
   assert.deepEqual(L.installsAfter([]), []);
 });
+
+// After a landing, and at a chat's end (Mario, Post-v1.4.1: a lesson becomes a check).
+interface Closing {
+  pullRequestLines(commits: { hash: string; subject: string }[]): string[];
+  judgeClose(s: { inWorktree: boolean; branch: string; dirty: string[]; unlanded: number }): { ok: boolean; reason?: string };
+}
+const C2 = L as unknown as Closing;
+
+test('a landing prints every commit the pull request will carry, not this chat\'s alone', () => {
+  assert.deepEqual(C2.pullRequestLines([
+    { hash: 'b78548a', subject: 'tests: Post-v1.4.1 CI speed, the after-picture' },
+    { hash: '75a62e6', subject: 'docs: Post-v1.4.1 the running engine review folded into the queue' },
+  ]), [
+    'land: the pull request into main will carry 2 commit(s) (origin/main..origin/dev). Its summary covers all of them, one section a version or pass:',
+    '  b78548a tests: Post-v1.4.1 CI speed, the after-picture',
+    '  75a62e6 docs: Post-v1.4.1 the running engine review folded into the queue',
+  ]);
+  const long = C2.pullRequestLines([{ hash: 'a1b2c3d', subject: 'x'.repeat(300) }]);
+  assert.equal(long[1]!.length, 2 + 7 + 1 + 110, 'a long subject is cut to one line');
+  assert.deepEqual(C2.pullRequestLines([]), ['land: origin/dev holds nothing origin/main does not: there is no pull request to write']);
+});
+
+test('a finished chat closes its worktree only when it is clean and nothing in it is unlanded', () => {
+  const done = { inWorktree: true, branch: 'chat/ci-and-rules', dirty: [], unlanded: 0 };
+  assert.deepEqual(C2.judgeClose(done), { ok: true });
+  assert.match(String(C2.judgeClose({ ...done, dirty: [' M tools/land.mjs', '?? notes.md'] }).reason), /^2 file\(s\) here are not committed \(tools\/land\.mjs, notes\.md\)/);
+  assert.match(String(C2.judgeClose({ ...done, unlanded: 3 }).reason), /^3 commit\(s\) here are not on origin\/dev: this branch is the only copy of that work/);
+  assert.match(String(C2.judgeClose({ ...done, inWorktree: false, branch: 'dev' }).reason), /the main checkout, which holds dev and is never closed/);
+  assert.match(String(C2.judgeClose({ ...done, branch: 'worktree-x' }).reason), /not a chat's/);
+});

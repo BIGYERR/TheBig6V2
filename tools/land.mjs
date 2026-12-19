@@ -16,12 +16,22 @@
 //                                  there; Mario, Post-v0.261.5). Makes the tag on origin/main when there is none, and
 //                                  refuses unless the commit it names carries that version and is on main. A tag GitHub
 //                                  already holds is never moved. --dry-run checks and moves nothing.
+//   node tools/land.mjs --close    when the chat is finished (its release merged and tagged, or its pass pushed, and
+//                                  Mario's word on the build where the merge put one on his phone): refuses unless
+//                                  the worktree is clean and holds nothing that is not on origin/dev, then removes
+//                                  the chat's iOS build folder and names the last step, which removes the folder the
+//                                  session stands in and so is the session's own (ExitWorktree, remove).
+//
+// After every landing it prints the commits the pull request into main will carry (origin/main..origin/dev): the
+// summary Mario pastes is written from that list, one section a version or pass, never from this chat's commits alone.
 //
 // A chat is named by its branch: chat/<work> writes the trailer `Chat: <work>` on every commit (.githooks/prepare-commit-msg).
 // The judges below are pure and tested by hand tables in tests/unit/landing.test.ts; the git calls are at the bottom.
 import { execFileSync } from 'node:child_process';
+import { existsSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
 
 // The version rule (CLAUDE.md PRIORITY 1): a version is read and compared only through tests/semver.js.
 const SV = createRequire(import.meta.url)('../tests/semver.js');
@@ -127,8 +137,55 @@ export function installsAfter(files) {
   return [...new Set(files.filter((f) => /(^|\/)package-lock\.json$/.test(f)).map((f) => (f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '.')))].sort();
 }
 
+/**
+ * The lines a landing prints about the pull request: every commit on origin/dev that origin/main does not have.
+ * @param {{ hash: string, subject: string }[]} commits newest first
+ */
+export function pullRequestLines(commits) {
+  if (!commits.length) return ['land: origin/dev holds nothing origin/main does not: there is no pull request to write'];
+  return [
+    `land: the pull request into main will carry ${commits.length} commit(s) (origin/main..origin/dev). Its summary covers all of them, one section a version or pass:`,
+    ...commits.map((c) => `  ${c.hash} ${c.subject.length > 110 ? c.subject.slice(0, 109) + '\u2026' : c.subject}`),
+  ];
+}
+
+/**
+ * Whether a finished chat's worktree may be closed.
+ * @param {{ inWorktree: boolean, branch: string, dirty: string[], unlanded: number }} s `dirty` is `git status
+ *   --porcelain`'s lines; `unlanded` is how many commits HEAD holds that origin/dev does not
+ */
+export function judgeClose(s) {
+  if (!s.inWorktree) return { ok: false, reason: 'this is the main checkout, which holds dev and is never closed' };
+  if (!/^chat\//.test(s.branch)) return { ok: false, reason: `the branch is ${s.branch || '(none)'}, not a chat's (chat/<work>)` };
+  if (s.dirty.length) return { ok: false, reason: `${s.dirty.length} file(s) here are not committed (${s.dirty.slice(0, 3).map((l) => l.slice(3)).join(', ')}${s.dirty.length > 3 ? ', \u2026' : ''}): commit them or say why they go` };
+  if (s.unlanded > 0) return { ok: false, reason: `${s.unlanded} commit(s) here are not on origin/dev: this branch is the only copy of that work. Land it, or keep the worktree and say why` };
+  return { ok: true };
+}
+
+function close(dry) {
+  const here = git(['rev-parse', '--show-toplevel']);
+  const main = dirname(resolve(here, git(['rev-parse', '--git-common-dir'])));
+  git(['fetch', 'origin', '--quiet'], main);
+  const branch = git(['branch', '--show-current']);
+  const status = git(['status', '--porcelain']);
+  const v = judgeClose({
+    inWorktree: resolve(main) !== resolve(here), branch, dirty: status ? status.split('\n') : [],
+    unlanded: Number(git(['rev-list', '--count', 'HEAD', '--not', 'refs/remotes/origin/dev'])),
+  });
+  if (!v.ok) { console.error(`land: not closed. ${v.reason}`); return 1; }
+  const ios = join(homedir(), 'Library', 'Caches', 'iron-asylum-ios', 'worktrees', basename(here));
+  if (existsSync(ios)) {
+    if (!dry) rmSync(ios, { recursive: true, force: true });
+    console.log(`land: iOS build folder ${dry ? 'would be removed' : 'removed'}: ${ios}`);
+  }
+  console.log(`land: ${basename(here)} is clean and everything on ${branch} is on origin/dev${dry ? ' (dry run, nothing removed)' : ''}.`);
+  console.log(`land: last step, the session's own: ExitWorktree with remove (or, for a worktree no session stands in: git -C ${main} worktree remove ${here}, then git -C ${main} branch -D ${branch}).`);
+  return 0;
+}
+
 function main(argv) {
   const all = process.env.IA_PUSH_ALL === '1';
+  if (argv.includes('--close')) return close(argv.includes('--dry-run'));
   const t = argv.indexOf('--tag');
   if (t !== -1) return tagRelease(argv[t + 1], argv.includes('--dry-run'));
   if (argv[0] === '--guard') {
@@ -158,6 +215,9 @@ function main(argv) {
   execFileSync('git', ['push', 'origin', 'dev'], { cwd: main, stdio: 'inherit', env: { ...process.env } });
   console.log(`land: dev is ${git(['rev-parse', '--short', 'dev'], main)}, pushed. Mario reviews CI and opens the pull request himself.`);
   installNotes();
+  git(['fetch', 'origin', '--quiet'], main);
+  const log = git(['log', '--format=%h%x09%s', 'refs/remotes/origin/main..refs/remotes/origin/dev'], main);
+  for (const l of pullRequestLines(log ? log.split('\n').map((x) => ({ hash: x.split('\t')[0], subject: x.split('\t').slice(1).join('\t') })) : [])) console.log(l);
   return 0;
 }
 

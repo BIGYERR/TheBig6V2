@@ -275,6 +275,11 @@ interface Stamp {
   STAMP: string;
   NATIVE_INPUTS: string[];
   nativeInputsDigest(appDir: string, build?: string): string;
+  APP_KEY_INPUTS: string[];
+  nativeAppKey(appDir: string, toolchain: string): string;
+  BUILD_SOURCES: string[];
+  buildSourcesDigest(appDir: string): string;
+  editedUnderBuild(before: string, after: string): string | null;
   prebuildDecision(q: { fast: boolean; hasIos: boolean; stamp: string | null; digest: string }): { run: boolean; why: string };
 }
 const P = (await import(pathToFileURL(join(NATIVE, 'scripts', 'prebuild-stamp.mjs')).href)) as Stamp;
@@ -332,6 +337,68 @@ describe('native shell: a fast simulator build skips prebuild only while ios/ is
     }
   });
 
+  // CI keeps the app Xcode built and bundles each commit's JavaScript into it (the pipeline's native flows job;
+  // tests/measure/ci-speed_before.md). The key is the rule: everything the compiled app is made from, and the Xcode
+  // that compiled it. What `bundle` writes itself (the JavaScript, core's version) is not in it.
+  test('the kept app\'s key moves with each thing the app is compiled from and with Xcode, and with nothing bundle writes', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ia-appkey-'));
+    const app = join(root, 'frontends', 'native');
+    const put = (path: string, text: string): void => {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+    };
+    const XCODE = 'Xcode 26.6\nBuild version 17F113\n';
+    try {
+      const inputs = [
+        join(app, 'app.config.js'), join(app, 'package.json'), join(app, 'package-lock.json'), join(app, 'assets', 'icon.png'),
+        join(app, 'targets', 'RestTimerWidget', 'RestTimerWidget.swift'), join(app, 'modules', 'ia-gps', 'ios', 'IAGps.swift'),
+        join(app, 'scripts', 'ios.mjs'), join(app, 'scripts', 'prebuild-stamp.mjs'),
+      ];
+      for (const path of inputs) put(path, 'one');
+      const written = [join(root, 'core', 'src', 'version.ts'), join(app, 'src', 'Bugs.tsx'), join(app, 'index.ts'), join(root, 'core', 'src', 'engine', 'engine-c.ts')];
+      for (const path of written) put(path, 'one');
+      const start = P.nativeAppKey(app, XCODE);
+      assert.match(start, /^[0-9a-f]{64}$/);
+      assert.equal(P.nativeAppKey(app, XCODE), start, 'the same files and Xcode, the same key');
+      assert.equal(P.nativeAppKey(app, 'Xcode 26.6\nBuild version 17F113'), start, 'a trailing line break is not another Xcode');
+
+      for (const path of written) put(path, 'two');
+      put(join(app, 'ios', 'Podfile'), 'one');
+      assert.equal(P.nativeAppKey(app, XCODE), start, 'the version, the JavaScript and the generated folder: bundle writes them, the key ignores them');
+
+      let last = start;
+      for (const path of inputs) {
+        put(path, 'two');
+        const now = P.nativeAppKey(app, XCODE);
+        assert.notEqual(now, last, `${path} changed and the key did not`);
+        last = now;
+      }
+      assert.notEqual(P.nativeAppKey(app, 'Xcode 26.7\nBuild version 17G20\n'), last, 'another Xcode');
+      assert.throws(() => P.nativeAppKey(app, ''), /toolchain/);
+      assert.throws(() => P.nativeAppKey(app, '  \n'), /toolchain/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+    // The key holds every native input but the version, and the two scripts that build the app.
+    assert.deepEqual([...P.APP_KEY_INPUTS].sort(),
+      [...P.NATIVE_INPUTS.filter((i) => !i.endsWith('version.ts')), join('scripts', 'ios.mjs'), join('scripts', 'prebuild-stamp.mjs')].sort());
+  });
+
+  test('bundle writes where Xcode writes, checks what a build checks, and a build proves it only when asked', () => {
+    const ios = readFileSync(join(NATIVE, 'scripts', 'ios.mjs'), 'utf8');
+    // The bytecode names the file it was compiled from: the same path gives Xcode's own bytes (ci-speed_before.md).
+    assert.ok(ios.includes("const PRODUCTS = join(DERIVED, 'Build', 'Products', 'Release-iphonesimulator');"));
+    assert.ok(ios.includes("const PLAIN_JS = join(PRODUCTS, 'main.jsbundle');"));
+    assert.match(ios, /function bundle\(\) \{\s+const t0 = performance\.now\(\);\s+const appPath = builtApp\(\);\s+exportJs\(PLAIN_JS, appPath\);\s+hermes\(PLAIN_JS, join\(appPath, 'main\.jsbundle'\)\);\s+stampVersion\(appPath\);[^}]+checkApp\(appPath, t0\);\s+\}/);
+    assert.match(ios, /const appPath = builtApp\(\);\s+const facts = checkApp\(appPath, t0\);\s+if \(has\('prove-bundle'\)\) proveBundle\(appPath\);/);
+    // Xcode's own arguments (react-native-xcode.sh), typed from that script.
+    assert.ok(ios.includes("'export:embed', '--platform', 'ios', '--dev', 'false', '--reset-cache', '--entry-file', join(APP, 'index.ts'),"));
+    assert.ok(ios.includes("'--minify', 'false']"));
+    assert.ok(ios.includes("['-emit-binary', '-max-diagnostic-width=80', '-O', '-out', to, from]"));
+    // A kept app with another checkout's version is refused by the check both paths share.
+    assert.ok(ios.includes("if (facts.version !== config.version || facts.build !== config.ios.buildNumber) {"));
+  });
+
   test('a simulator build asks before it prebuilds, an archive always starts clean, and CI never asks for fast', () => {
     const ios = readFileSync(join(NATIVE, 'scripts', 'ios.mjs'), 'utf8');
     assert.match(ios, /function build\(\) \{\s+const t0 = performance\.now\(\);\s+const \{ workspace, scheme \} = prebuildUnlessCurrent\(\);/);
@@ -343,5 +410,64 @@ describe('native shell: a fast simulator build skips prebuild only while ios/ is
     assert.equal(scripts['archive-ios'], 'node scripts/ios.mjs archive');
     assert.equal(scripts['release-ios'], 'node scripts/ios.mjs release');
     assert.doesNotMatch(readFileSync(join(REPO, '.github', 'workflows', 'pipeline.yml'), 'utf8'), /--fast|sim-ios/);
+  });
+});
+
+describe('native shell: a simulator build refuses an edit made while it ran', () => {
+  // Post-v0.262.2: two helpers moved between files during a build, the bundle could hold either side, and the deck
+  // was built and looked at once more. The rule asked a session to remember not to edit; the build now reads it.
+  test('the digest of the build\'s sources moves with the JavaScript, core and the native inputs, and with nothing else', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ia-sources-'));
+    const app = join(root, 'frontends', 'native');
+    const put = (path: string, text: string): void => {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+    };
+    try {
+      const sources = [
+        join(app, 'src', 'deck', 'Deck.tsx'), join(app, 'index.ts'), join(app, 'metro.config.js'), join(app, 'tsconfig.json'), join(app, 'app.config.js'),
+        join(app, 'package.json'), join(app, 'package-lock.json'), join(app, 'assets', 'icon.png'), join(app, 'targets', 'RestTimerWidget', 'W.swift'),
+        join(app, 'modules', 'ia-gps', 'ios', 'IAGps.swift'), join(root, 'core', 'src', 'engine', 'engine-c.ts'), join(root, 'core', 'src', 'version.ts'),
+        join(root, 'tests', 'semver.js'),
+      ];
+      for (const path of sources) put(path, 'one');
+      const others = [join(app, 'README.md'), join(app, 'ios', 'Podfile'), join(app, 'node_modules', 'expo', 'index.js'), join(app, 'scripts', 'ios.mjs'),
+        join(root, 'tests', 'unit', 'x.test.ts'), join(root, 'core', 'README.md')];
+      for (const path of others) put(path, 'one');
+      const start = P.buildSourcesDigest(app);
+      assert.match(start, /^[0-9a-f]{64}$/);
+      assert.equal(P.buildSourcesDigest(app), start, 'read twice with nothing edited, the same digest');
+      for (const path of sources) {
+        put(path, 'two');
+        assert.notEqual(P.buildSourcesDigest(app), start, path + ' is edited: the digest moves');
+        put(path, 'one');
+        assert.equal(P.buildSourcesDigest(app), start, path + ' is put back: the digest is back');
+      }
+      for (const path of others) {
+        put(path, 'two');
+        assert.equal(P.buildSourcesDigest(app), start, path + ' is not a source of the build');
+      }
+      put(join(app, 'src', 'deck', 'New.tsx'), 'a file added under the build');
+      assert.notEqual(P.buildSourcesDigest(app), start, 'a file added is an edit too');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('the same digest twice says nothing; a moved one refuses the install and says to build again', () => {
+    assert.equal(P.editedUnderBuild('a', 'a'), null);
+    assert.equal(P.editedUnderBuild('a', 'b'),
+      'a file under frontends/native or core changed while the build ran: the bundle may hold either side of the edit, so what the simulator would show is not known to be the code. Nothing was installed. Build again (npm run sim-ios:fast)');
+  });
+
+  test('sim reads the sources before the build and again before it installs', () => {
+    const ios = readFileSync(join(NATIVE, 'scripts', 'ios.mjs'), 'utf8');
+    const sim = ios.slice(ios.indexOf('function sim() {'));
+    const before = sim.indexOf('const before = buildSourcesDigest(APP);');
+    const build = sim.indexOf('const { appPath, id } = build();');
+    const after = sim.indexOf('const edited = editedUnderBuild(before, buildSourcesDigest(APP));');
+    const install = sim.indexOf("run('xcrun', ['simctl', 'install', 'booted', appPath]);");
+    assert.ok(before > 0 && before < build && build < after && after < install, 'read, build, read again, refuse, and only then install');
+    assert.ok(sim.includes('if (edited) fail(edited);'));
   });
 });

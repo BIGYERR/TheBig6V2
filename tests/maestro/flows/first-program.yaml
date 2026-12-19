@@ -9,6 +9,19 @@ appId: com.bigyerr.ironasylum
 - assertVisible: "No programs yet.*"
 - tapOn:
     id: build-new
+# The first tap after a first launch can be lost on CI's Mac while the app still loads (pipeline run 49953498952: the
+# tap was sent, took 22 seconds to return, and Your Programs stood as it was). The wizard is given 8 seconds; when it
+# has not opened, the button is tapped once more. A button that opens nothing still fails, on the assertion below.
+- extendedWaitUntil:
+    visible: "What are you training for?"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      notVisible: "What are you training for?"
+    commands:
+      - tapOn:
+          id: build-new
 # 1/6, the goal: Strength / Physique.
 - assertVisible: "What are you training for?"
 - tapOn: "Strength / Physique.*"

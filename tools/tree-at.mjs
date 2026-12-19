@@ -2,7 +2,8 @@
 // The tree a past commit had, for running a new or changed test against the previous release (CLAUDE.md, Proof for new
 // work). A copy needs the Expo app (whose sources tests/unit/native-shell.test.ts reads; Post-v0.262.0), core, the tests
 // and the tools, the pipeline file (that test reads it too; Post-v0.262.2: without it one of its tests read red in every
-// past commit's copy), and the main checkout's node_modules; assembled by hand at v0.260.0 the copy took four tries. Up
+// past commit's copy), the hooks, the handoff and the rules (the commit guard's, the record's and the rules' tests read them, Post-v1.4.1),
+// and the main checkout's node_modules; assembled by hand at v0.260.0 the copy took four tries. Up
 // to v1.1.2 the tests' global setup built the old page from its sources, so a copy of such a commit also needs the old
 // app (frontends/app), the page and its icon: each is archived when the commit has it, and the old app's packages are
 // linked only then (the delete step took the old app from the tree after v1.1.2). The plan is pure
@@ -23,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { gitFreeEnv, mainCheckout } from './worktree-deps.mjs';
 
 /** What a copy holds: the paths archived from the commit, when the commit has them. */
-export const TREE = ['frontends/app', 'frontends/native', 'core', 'tests', 'tools', 'index.html', 'apple-touch-icon.png', '.github/workflows'];
+export const TREE = ['frontends/app', 'frontends/native', 'core', 'tests', 'tools', 'index.html', 'apple-touch-icon.png', '.github/workflows', '.githooks', 'IRON_ASYLUM_HANDOFF_1_1.md', 'CLAUDE.md', '.claude/agents', '.claude/skills'];
 /** The packages whose node_modules the copy borrows. */
 export const DEPS = ['tests', 'frontends/app'];
 

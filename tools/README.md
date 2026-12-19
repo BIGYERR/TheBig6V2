@@ -99,9 +99,11 @@ Anything else can be logged by wrapping it: `node tools/run.mjs <type> -- <comma
 ## In GitHub Actions
 
 Every pipeline job (`.github/workflows/pipeline.yml`) writes the same run log in its workspace and uploads `temp/` as an
-artifact (`tests-run-log`, `app-backend-run-log`, `e2e-report`),
-so a red check reads like a local one: `gh run download <run id> -n tests-run-log`, then `summary.txt`, `events.log` and
-`output.log` in its run folder. Runs started there say `ci` in the "who" column.
+artifact (`tests-run-log-1` and `-2`, one per half of the tests; `app-backend-run-log`; `e2e-report`;
+`native-expo-run-log-1` and `-2`, one per Mac),
+so a red check reads like a local one: `gh run download <run id> -n tests-run-log-1`, then `summary.txt`, `events.log` and
+`output.log` in its run folder. A check that passed on an earlier run's proof (`tools/ci-proof.mjs`) uploads nothing:
+its notice names the run that holds the log. Runs started there say `ci` in the "who" column.
 
 ## Deployed servers
 

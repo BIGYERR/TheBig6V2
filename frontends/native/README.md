@@ -109,8 +109,26 @@ npm run archive-ios   # the release path without a signature: an unsigned Releas
 ```
 
 `build-ios` needs Xcode and CocoaPods (`brew install cocoapods`). Its Xcode log is `temp/native-expo/xcodebuild.log`
-at the repo root. CI's `native (Expo)` job runs the type check and `build-ios` on every push to `dev` and every pull
-request. The build fails unless the app holds its widget extension and its Swift module.
+at the repo root. The build fails unless the app holds its widget extension and its Swift module.
+
+CI's `native (Expo)` check runs the type check, then gets a simulator app one of two ways on each of its two Macs
+(`.github/workflows/pipeline.yml`, the `native flows` jobs; `tests/measure/ci-speed_before.md` has the numbers):
+
+- **No app is kept for this key**: `npm run build-ios -- --prove-bundle`, the full build, 16 minutes of Xcode. The
+  proof then holds `bundle` (below) to Xcode on the app it has just made: the JavaScript bundled by hand is the file
+  Xcode's phase wrote, `hermesc` compiles it to the bytes in the app, and the Expo config written by hand is the one
+  in the app. A build that fails the proof is red and is not kept. `node scripts/ios.mjs prove-bundle` runs the proof
+  alone on a build already made.
+- **An app is kept**: `node scripts/ios.mjs bundle`, about ten seconds. It bundles this checkout's JavaScript into the
+  kept app as Hermes bytecode, at the path Xcode uses, and writes this checkout's version into the app's and the
+  widget's `Info.plist` and into the Expo config the app carries. No prebuild, no CocoaPods, no Xcode. Measured on
+  a fresh local build: after `bundle`, every one of the app's 158 files is the same to the byte.
+
+The key an app is kept under is `node scripts/ios.mjs cache-key`: every file the compiled app is made from
+(`scripts/prebuild-stamp.mjs`, `APP_KEY_INPUTS`: the config, the packages and their lockfile, the icon, the widget
+target, the Swift modules, and the two scripts that build it) and the Mac's Xcode. Core's version and the JavaScript
+are not in it, since `bundle` writes both. A new native input that the build reads goes into `APP_KEY_INPUTS`, or a
+kept app goes stale. To drop every kept app, raise `CACHE_EPOCH` in the pipeline file.
 
 **The fast build** (`--fast` on `build` or `sim`; `scripts/prebuild-stamp.mjs`). Every prebuild leaves the digest of
 what it read in `ios/.ia-prebuild`: the config, the packages and their lockfile, the icon, `targets/`, `modules/` and
