@@ -57,6 +57,35 @@ export function nativeAppKey(appDir, toolchain) {
   return hash.update(`toolchain=${toolchain.trim()}`).digest('hex');
 }
 
+/**
+ * Everything a simulator build compiles or bundles, from the app's folder: the JavaScript (src/, the entry, core,
+ * the version rule), and the native inputs. `node scripts/ios.mjs sim` reads their digest before it builds and again
+ * before it installs: a file edited while the build ran may be in the bundle or not, so what the simulator would
+ * show is not known to be the code (Post-v0.262.2: two helpers moved between files during a build, and the deck was
+ * built and looked at once more).
+ */
+export const BUILD_SOURCES = [
+  'src', 'index.ts', 'metro.config.js', 'tsconfig.json', 'app.config.js', 'package.json', 'package-lock.json', 'assets', 'targets', 'modules',
+  join('..', '..', 'core', 'src'), join('..', '..', 'tests', 'semver.js'),
+];
+
+/** The digest of the build's sources as they stand: each file's place and bytes. */
+export function buildSourcesDigest(appDir) {
+  const hash = createHash('sha256');
+  for (const input of BUILD_SOURCES) {
+    for (const file of filesUnder(join(appDir, input))) {
+      hash.update(relative(appDir, file)).update('\0').update(readFileSync(file)).update('\0');
+    }
+  }
+  return hash.digest('hex');
+}
+
+/** What `sim` says when the sources changed under its build, or null when they did not. */
+export function editedUnderBuild(before, after) {
+  if (before === after) return null;
+  return 'a file under frontends/native or core changed while the build ran: the bundle may hold either side of the edit, so what the simulator would show is not known to be the code. Nothing was installed. Build again (npm run sim-ios:fast)';
+}
+
 /** Whether this build runs prebuild, and the sentence it prints. `stamp` is the kept digest, or null when none is kept. */
 export function prebuildDecision({ fast, hasIos, stamp, digest }) {
   if (!fast) return { run: true, why: 'a full build' };

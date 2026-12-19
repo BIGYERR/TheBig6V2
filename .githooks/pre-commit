@@ -14,4 +14,7 @@ if [ "$(git branch --show-current)" = "dev" ] && [ "$git_dir" = "$common_dir" ] 
   exit 1
 fi
 command -v node >/dev/null 2>&1 || { echo "pre-commit: node is not on PATH; skipping the check" >&2; exit 0; }
+# The commit guard reads the staged files first (tools/guard.mjs): a secret, a future V<N>, a feature file named for a
+# version, a change to the frozen index.html, a D-code with no decision file, a number another branch holds.
+node "$root/tools/guard.mjs" --staged || exit 1
 exec node "$root/tools/check.mjs" --staged

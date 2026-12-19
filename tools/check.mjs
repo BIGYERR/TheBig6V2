@@ -32,6 +32,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { REPO, attachRun, duration, startRun } from './runlog.mjs';
 import { linkDeps } from './worktree-deps.mjs';
+import { besideLines, readBeside } from './beside.mjs';
 
 const LIMIT_S = Math.min(60, Number(process.env.IA_CHECK_SECONDS) || 60);
 const args = process.argv.slice(2);
@@ -60,7 +61,8 @@ const want = {
   // frontends/native: tests/unit/native-shell.test.ts reads its config, package and screens.
   // .github/: tests/unit/ci-proof.test.ts, native-testflight.test.ts and native-shell.test.ts read the pipeline file.
   // tests/maestro/: tests/unit/maestro-flows.test.ts reads the flows, their runner and their seed.
-  tests: touches(/^(core\/|frontends\/native\/|tools\/|\.github\/|tests\/maestro\/|tests\/semver\.js$|tests\/lattice193\.js$|tests\/program-print\.js$)/) || touches(FEATURE_TESTS),
+  // .githooks/: tests/unit/guard.test.ts reads the hooks that run the commit guard.
+  tests: touches(/^(core\/|frontends\/native\/|tools\/|\.github\/|\.githooks\/|tests\/maestro\/|tests\/semver\.js$|tests\/lattice193\.js$|tests\/program-print\.js$)/) || touches(FEATURE_TESTS),
   frontends: touches(/^frontends\/(?!native\/)/),
   native: touches(/^(frontends\/native\/|core\/)/),
   // The deploy tree serves the root index.html at /app/ (backend/test/deploy.test.ts), so a change to it is a backend change too.
@@ -88,6 +90,8 @@ if (!run) {
 }
 const note = (subject, text, global = false) => run?.event(subject, text, { global });
 const failures = [];
+/** Whether any step was stopped by the limit, or never started for it. */
+let hitLimit = false;
 
 /**
  * Runs one command until it ends or `stopAt` (epoch ms). Resolves { code, out, ms, stopped }.
@@ -98,12 +102,19 @@ function exec(cmd, cmdArgs, cwd, stopAt, env = {}) {
     const started = Date.now();
     let out = '';
     let stopped = false;
-    const child = spawn(cmd, cmdArgs, { cwd, env: { ...process.env, ...env, FORCE_COLOR: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    // The step leads a process group of its own, and the limit ends the whole group: killed alone, a step left its
+    // test processes running, and the next check shared the processors with them (Post-v0.263.0).
+    const child = spawn(cmd, cmdArgs, { cwd, env: { ...process.env, ...env, FORCE_COLOR: '0' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (out += d));
     const timer = setTimeout(() => {
       stopped = true;
-      child.kill('SIGKILL');
+      hitLimit = true;
+      try {
+        process.kill(-child.pid, 'SIGKILL');
+      } catch {
+        child.kill('SIGKILL');
+      }
     }, Math.max(0, stopAt - Date.now()));
     child.on('error', (err) => {
       out += `\n${err.message}`;
@@ -120,6 +131,7 @@ const tail = (out, n = 15) => out.trimEnd().split('\n').slice(-n).join('\n');
 /** One step that must finish: fails on a nonzero exit or on reaching the deadline. */
 async function step(lane, name, cmd, cmdArgs, cwd, env = {}) {
   if (left() <= 0) {
+    hitLimit = true;
     failures.push(`${lane}: ${name} did not start: the ${LIMIT_S} s limit was reached`);
     return false;
   }
@@ -224,6 +236,8 @@ if (want.backend) lanes.push(backendLane());
 if (want.native) lanes.push(nativeLane());
 const what = [want.tests && 'tests', want.frontends && 'frontends', want.backend && 'backend', want.native && 'native'].filter(Boolean).join(', ') || 'nothing (no staged file needs a check)';
 console.log(`check: ${what}; hard limit ${LIMIT_S} s`);
+// A booted simulator can hold a core by itself: said at the start, while there is still time to shut it down.
+if (lanes.length) for (const l of besideLines(readBeside(), 'start')) console.log(`check: note: ${l}`);
 await Promise.all(lanes);
 
 const took = Date.now() - t0;
@@ -232,5 +246,7 @@ const summary = failures.length
   : `passed in ${duration(took)}`;
 console.log(`check: ${summary}`);
 for (const f of failures) console.log(`  - ${f}`);
+// A check that hit its limit says what shared the Mac with it, so the next run is made on a quiet one.
+if (hitLimit) for (const l of besideLines(readBeside(), 'limit')) console.log(`check: at the limit: ${l}`);
 if (run && !attached) run.finish({ exitCode: failures.length ? 1 : 0, details: [summary] });
 process.exitCode = failures.length ? 1 : 0;

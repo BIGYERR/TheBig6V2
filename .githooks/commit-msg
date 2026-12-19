@@ -1,0 +1,8 @@
+#!/bin/sh
+# Every commit's message is read by the commit guard (tools/guard.mjs --message): a subject that names a version
+# when core's version did not move, or not the one it moved to; a future V<N>; a golden file changed with no ruling
+# named (a D-code, or a line "Golden: <why>").
+# Enabled per clone with: git config core.hooksPath .githooks
+root="$(git rev-parse --show-toplevel)" || exit 1
+command -v node >/dev/null 2>&1 || { echo "commit-msg: node is not on PATH; skipping the guard" >&2; exit 0; }
+exec node "$root/tools/guard.mjs" --message "$1"

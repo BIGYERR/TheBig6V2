@@ -277,6 +277,9 @@ interface Stamp {
   nativeInputsDigest(appDir: string, build?: string): string;
   APP_KEY_INPUTS: string[];
   nativeAppKey(appDir: string, toolchain: string): string;
+  BUILD_SOURCES: string[];
+  buildSourcesDigest(appDir: string): string;
+  editedUnderBuild(before: string, after: string): string | null;
   prebuildDecision(q: { fast: boolean; hasIos: boolean; stamp: string | null; digest: string }): { run: boolean; why: string };
 }
 const P = (await import(pathToFileURL(join(NATIVE, 'scripts', 'prebuild-stamp.mjs')).href)) as Stamp;
@@ -407,5 +410,64 @@ describe('native shell: a fast simulator build skips prebuild only while ios/ is
     assert.equal(scripts['archive-ios'], 'node scripts/ios.mjs archive');
     assert.equal(scripts['release-ios'], 'node scripts/ios.mjs release');
     assert.doesNotMatch(readFileSync(join(REPO, '.github', 'workflows', 'pipeline.yml'), 'utf8'), /--fast|sim-ios/);
+  });
+});
+
+describe('native shell: a simulator build refuses an edit made while it ran', () => {
+  // Post-v0.262.2: two helpers moved between files during a build, the bundle could hold either side, and the deck
+  // was built and looked at once more. The rule asked a session to remember not to edit; the build now reads it.
+  test('the digest of the build\'s sources moves with the JavaScript, core and the native inputs, and with nothing else', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ia-sources-'));
+    const app = join(root, 'frontends', 'native');
+    const put = (path: string, text: string): void => {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+    };
+    try {
+      const sources = [
+        join(app, 'src', 'deck', 'Deck.tsx'), join(app, 'index.ts'), join(app, 'metro.config.js'), join(app, 'tsconfig.json'), join(app, 'app.config.js'),
+        join(app, 'package.json'), join(app, 'package-lock.json'), join(app, 'assets', 'icon.png'), join(app, 'targets', 'RestTimerWidget', 'W.swift'),
+        join(app, 'modules', 'ia-gps', 'ios', 'IAGps.swift'), join(root, 'core', 'src', 'engine', 'engine-c.ts'), join(root, 'core', 'src', 'version.ts'),
+        join(root, 'tests', 'semver.js'),
+      ];
+      for (const path of sources) put(path, 'one');
+      const others = [join(app, 'README.md'), join(app, 'ios', 'Podfile'), join(app, 'node_modules', 'expo', 'index.js'), join(app, 'scripts', 'ios.mjs'),
+        join(root, 'tests', 'unit', 'x.test.ts'), join(root, 'core', 'README.md')];
+      for (const path of others) put(path, 'one');
+      const start = P.buildSourcesDigest(app);
+      assert.match(start, /^[0-9a-f]{64}$/);
+      assert.equal(P.buildSourcesDigest(app), start, 'read twice with nothing edited, the same digest');
+      for (const path of sources) {
+        put(path, 'two');
+        assert.notEqual(P.buildSourcesDigest(app), start, path + ' is edited: the digest moves');
+        put(path, 'one');
+        assert.equal(P.buildSourcesDigest(app), start, path + ' is put back: the digest is back');
+      }
+      for (const path of others) {
+        put(path, 'two');
+        assert.equal(P.buildSourcesDigest(app), start, path + ' is not a source of the build');
+      }
+      put(join(app, 'src', 'deck', 'New.tsx'), 'a file added under the build');
+      assert.notEqual(P.buildSourcesDigest(app), start, 'a file added is an edit too');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('the same digest twice says nothing; a moved one refuses the install and says to build again', () => {
+    assert.equal(P.editedUnderBuild('a', 'a'), null);
+    assert.equal(P.editedUnderBuild('a', 'b'),
+      'a file under frontends/native or core changed while the build ran: the bundle may hold either side of the edit, so what the simulator would show is not known to be the code. Nothing was installed. Build again (npm run sim-ios:fast)');
+  });
+
+  test('sim reads the sources before the build and again before it installs', () => {
+    const ios = readFileSync(join(NATIVE, 'scripts', 'ios.mjs'), 'utf8');
+    const sim = ios.slice(ios.indexOf('function sim() {'));
+    const before = sim.indexOf('const before = buildSourcesDigest(APP);');
+    const build = sim.indexOf('const { appPath, id } = build();');
+    const after = sim.indexOf('const edited = editedUnderBuild(before, buildSourcesDigest(APP));');
+    const install = sim.indexOf("run('xcrun', ['simctl', 'install', 'booted', appPath]);");
+    assert.ok(before > 0 && before < build && build < after && after < install, 'read, build, read again, refuse, and only then install');
+    assert.ok(sim.includes('if (edited) fail(edited);'));
   });
 });

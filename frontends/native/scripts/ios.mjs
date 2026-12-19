@@ -42,7 +42,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exportOptions, profileProblems, readProfile, signForRelease } from './signing.mjs';
-import { STAMP, nativeAppKey, nativeInputsDigest, prebuildDecision } from './prebuild-stamp.mjs';
+import { STAMP, buildSourcesDigest, editedUnderBuild, nativeAppKey, nativeInputsDigest, prebuildDecision } from './prebuild-stamp.mjs';
 import { NOTICE_TITLE, archiveProblems, buildLabel, currentBuild, healthkitProblem, nextRelease } from './testflight.mjs';
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -274,7 +274,11 @@ function proveBundle(appPath) {
 const SIM_ID = 'com.bigyerr.ironasylum';
 
 function sim() {
+  // The sources are read before the build and again before the install: an edit made between the two is refused.
+  const before = buildSourcesDigest(APP);
   const { appPath, id } = build();
+  const edited = editedUnderBuild(before, buildSourcesDigest(APP));
+  if (edited) fail(edited);
   if (id !== SIM_ID) fail('refusing to install a bundle id that is not the Expo app\'s');
   run('xcrun', ['simctl', 'install', 'booted', appPath]);
   run('xcrun', ['simctl', 'launch', 'booted', id]);
