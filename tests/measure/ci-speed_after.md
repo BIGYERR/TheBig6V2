@@ -136,7 +136,11 @@ given 2 minutes to appear. A run that ends red, or the limit, is "run everything
 (`proof`, `app and backend`, `e2e`) carry the 45 minutes in their limits. The rules are a hand table on a clock no
 test waits on (`tests/unit/ci-proof.test.ts`, 12 tests red on 660c49b).
 
-Not yet seen in CI: a pull request that waits. It is first seen on a pull request opened while its push run is going.
+Seen in CI on pull request 125 (run 50518141859, tree d6d7008), opened 7 minutes into its push run, 50517400961:
+`proof` printed "waiting: the push run on dev for d6d7008 is still going (50517400961: in_progress)" 16 times, then
+"reusing the proof", and the pull request was green 46 seconds after the push run, 8.9 minutes after it was opened.
+The push run took 15.1 minutes. The flows and the test shards were skipped. The tool run on Mario's Mac against the
+same push run waited 14.6 minutes and reused it too.
 
 ## The tests job
 
