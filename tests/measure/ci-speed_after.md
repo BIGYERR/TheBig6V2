@@ -83,13 +83,34 @@ the first three here), two went red on it, both on `first-program`, the flow tha
 
 Mario ruled a second try (2026-12-18): a flow that fails runs once more from its own fresh start, a flow that fails
 both tries is red, and one that needed its second try prints a warning on the run with its first failure
-(`tests/maestro/second-try.mjs`, `tests/maestro/README.md`). It is built after these four runs and has not run in CI.
+(`tests/maestro/second-try.mjs`, `tests/maestro/README.md`). It is built after these four runs; its own three runs are
+under "The second try, on `dev`", below.
 
 ## The reverted run, 50435134640
 
 The tree is d896b8d's, which run 50431426194 proved. `proof` found `native-proved-e1-58dd8815…-2026-W51`, both
 `native flows` jobs were skipped, and `native (Expo)` was green 0.4 minutes after the push. GitHub lists the skipped
 pair as one line, `native flows (${{ matrix.shard }} of 2)`: it does not fill in a matrix job it never starts.
+
+## The second try, on `dev`
+
+Three more runs, 2026-12-19, with the second try and the checks of this pass in place.
+
+| run | commit | what it is | tests | native (Expo) | wall | result |
+|---|---|---|---|---|---|---|
+| 50440742124 | 63f8088 | the build script changed, so the kept app's key did: both Macs build | 5.8 | 38.0 | 38.0 | green |
+| 50444452755 | 8060c55 | `run-day` broken on purpose again | 6.1 | 17.8 | 17.8 | red, as it must |
+| 50446140138 | 0902764 | the break reverted: 63f8088's tree | 8.0 | 0.5 | 8.0 | green |
+
+On the broken run `run-day` failed in 93 s, the runner printed "run-day failed (Assertion is false: … is visible);
+running it once more", and it failed again in 124 s: `1 of 2 flows passed`, exit 1, `native flows (2 of 2)` and
+`native (Expo)` red. A flow that is broken is red on both tries. `life-happens` passed before it in 123 s, and the
+other Mac passed `first-program` in 315 s and `lift-day` in 159 s, each on its first try. No run here needed a
+second try that then passed, so the warning GitHub shows for one has been seen in its unit test alone.
+
+On the cold run both Macs' warm runs ended with the driver not ready (at 1631 s and 1582 s, three tries each beside
+the Xcode build), and the runner started the driver itself after the build, as it is written to: the flows passed in
+156, 104, 156 and 140 s. The build step took 1471 s and 1473 s against 18.7 minutes before this pass.
 
 ## The tests job
 
@@ -107,6 +128,10 @@ The halves swing from 247 to 418 s on the same files, so the machines differ mor
 
 - **Four Macs, one flow each.** It would take the second flow off each Mac, 2.5 to 4 minutes, for about 11 minutes
   warm. It doubles the Macs a push waits for, and the before-picture has a Mac queued for 26.6 minutes. Left at two.
+- **The driver started after the build on a cold run.** Beside Xcode the driver's start fails or takes 26 minutes
+  and more (runs 50426662892 and 50440742124), and the build step runs 22 to 25 minutes against 18.7. Starting only
+  the simulator beside a build from nothing, and the driver once it ends, would give those minutes back on a cold
+  run and change nothing on a warm one. Not built: a cold run is the rare one.
 - **One Maestro session for the four flows.** Not measured: the session could not run on this Mac's simulator, and
   two Macs gave the time without touching each flow's fresh store.
 - **Keeping CocoaPods or Xcode's build folder.** The build folder is 4.8 GB for an 86 MB app. The kept app replaces
