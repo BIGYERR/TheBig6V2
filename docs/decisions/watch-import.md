@@ -957,3 +957,196 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
 - **Does not change:** the pick, Next and Back on a first setup; the three steps; the rules each watch is read by;
   the key's shape; `since` (the day connected stays, so runs from that day on are read for the new watch).
 - **Release:** 1.4.1 (PATCH, Mario, 2026-12-15), `chat/all-watches`. Proof: `tests/unit/native-watch-setup.test.ts` 53, one new and three changed, all four red on 1.4.0; 275 breaks of the two changed files, 0 let through; seen on the simulator as a phone set up on COROS, one that changes its mind, a fresh one and a switch to Garmin.
+
+## D353 P-MOVINGTIME: a run from the watch is timed with its pauses out (proposed 2026-12-15, awaiting Mario)
+
+- **Date:** 2026-12-15, Post-v1.3.0, `chat/paused-run`. **Ruled by:** coach, on the measure; awaiting Mario's concur.
+  **Amends** D292 Amendment 1, The numbers ("its time is the workout's duration"). **Measure:**
+  `tests/measure/watch-import_paused-run.md`.
+- **Finding.** A watch app that saves its pauses as events gets a duration with the pauses out, and the import is
+  already right for it (an Apple Watch's way; the simulator, runs A and B: 1,200 s read of 1,380 s elapsed). COROS
+  saves none: Health's duration is the run's whole span, and the import writes it (Mario's phone, 2026-12-05; run C on
+  the simulator: 1,380 s read). Where a workout carries no events, the pause still shows in its route, as a gap
+  between two points, and between its distance entries, as a stretch none of them covers (run C: both give 1,200 s).
+  Every reader of the time takes the error: the card's minutes and pace, the rest day's minutes, Your watch's line,
+  Progress's four pace readers, the mile nudge and the wizard's seed. The nudge is the one that can move a program:
+  a pause of p seconds over d miles slows the pace by p ÷ d a mile, and two minutes over two miles is twice the
+  nudge's 30 s row. Of Mario's 16 runs over six weeks by COROS's own record, 1 held a pause over a minute, 6 differ
+  by 1 to 4 s and 9 are equal.
+- **The coaching argument.** The log is the athlete's record of the work, and the work is the moving time. The
+  watch itself says so: COROS's workout time is the moving time, and that is the number he sees on his wrist and in
+  COROS's app. A pace slowed by a red light or a shoelace is not how he ran, and the app must not offer him a slower
+  mile, or seed a new program's paces, from time he spent standing still. Where the app cannot see the pause, it says
+  nothing new and keeps the time Health holds: a guess at a pause is worse than the long time he can edit.
+- **What changes (the Expo app; core's watch rule).**
+  1. **The run's time is its moving time:** the time Health holds for the workout less every pause it can be shown to
+     hold. Read in this order, the first that answers:
+     - **(a) Health has already taken pauses out:** the workout's duration is a second or more under its end less its
+       start. The duration, as today.
+     - **(b) The workout's route:** the steps between its points, each in order, added up, leaving out every pause.
+       A pause is a step of more than 10 s whose two points lie less than 1 m apart for each second of it (a runner
+       standing or walking slowly). A longer step that covers ground at a run's speed is a lost signal, not a pause,
+       and counts.
+     - **(c) The watch app's own walking and running distance entries inside the workout:** the time their spans
+       cover, overlaps counted once, when their metres add up to the workout's distance within 2%. A stretch none of
+       them covers is a pause only when it is more than 10 s long.
+     - **(d) Otherwise the duration, as today.**
+     A moving time under half the duration, or of no whole second, is not trusted: the duration stands.
+  2. **Every place the import uses the time takes the moving time:** the run card's fields (`runLogFields`, whose
+     parameter is already named `movingS`), the rest day's record, two runs of one date added (`watchSum`), and the
+     import's `seconds` in `ia_watch`, which Your watch's line shows. No field is added and none changes shape: the
+     number is the moving one.
+  3. **The distance entries are read with their edges in** (the measure's finding 4): an entry that starts at the
+     workout's start or ends at its end is one of the workout's own. The window that (c) reads is the one the third
+     source of a distance reads (`distanceOf`), so both take it.
+- **What deliberately does not change.** Which runs are read and where they go; the distance, but for an entry at
+  an edge in the third source; the ids; every word on the screen; the hand log, the recorder and its Save; every
+  stored key's shape. **No stored entry is rewritten:** a run already imported keeps its time, the athlete's edit
+  being the way to change it, as for every logged run (one paused import in Mario's record, made in IA Next, whose
+  store nothing reads now). What any program prescribes.
+- **Expected values, typed from the arithmetic** (for the build's tests). One run of 1,380 s end to end, 3,200 m, a
+  180 s pause from +600 s to +780 s; METRES_PER_MILE = 1,609.344.
+  - With pause events and a duration of 1,200 s: 1,200 s (a). On a time dose: `run_dist` "1.99", `run_mins` "20.00",
+    `run_pace` "10:03/mi"; on a rest day `{ mins: 20, dist: 1.99 }`.
+  - No events, duration 1,380 s, a route a point every 5 s with no point between +600 and +780 s, standing still
+    across the gap: 1,200 s (b), and the same fields.
+  - The same route with the athlete running across the gap (the two points 480 m apart, 2.67 m a second): 1,380 s,
+    a lost signal.
+  - No events, no route, 20 entries of 160 m a minute over [0, 600] and [780, 1,380] s: 1,200 s (c).
+  - No events, no route, one entry of 3,200 m over the whole run: 1,380 s (d). Today's fields, `run_mins` "23.00",
+    `run_pace` "11:33/mi".
+  - Entries adding to 3,000 m against the workout's 3,200 m (6% short): 1,380 s (d).
+  - A route whose pauses leave 600 s of a 1,380 s duration: 1,380 s (under half).
+  - Two such runs on one date, each 1,200 s moving: 2,400 s.
+- **The case against.** (1) It may fix nothing for COROS: whether COROS writes a route, or distance entries finer
+  than the whole run, is not measured (the measure, section D). If it writes neither, (d) answers every COROS run and
+  the card reads as today. That is why the build starts by reading it, and why the rule falls back to today's time
+  rather than guessing. (2) A step rule can be fooled: a runner who walks at over 1 m a second through a pause has
+  the walk counted as moving time, as COROS's own auto pause would. (3) The other way out is COROS's own workout
+  time, which only COROS's API holds (D292's first route: a sign in, a token, COROS's terms); this ruling keeps to
+  Health.
+- **The build's first step, before any edit (standing ruling 7).** Read what COROS writes, from Mario's Health
+  export (Health, his picture, Export All Health Data), in the scratchpad, counts only into the repo: for each COROS
+  run, its events, whether it has a route and the route's gaps, and how many distance entries it has and how long
+  each lasts; for the paused run, whether (b) or (c) finds its pause. If neither does, the build stops and the
+  ruling goes back to coach before anything is written.
+- **Who builds it:** Opus. It changes no stored key's shape and rewrites nothing stored (Mario's model rule,
+  2026-12-13).
+- **Release:**
+
+## D353: its first step read on Mario's Health export, and refuted for COROS (2026-12-16)
+
+- **Date:** 2026-12-16, Post-v1.3.0, `chat/paused-run`. Mario: "do that first step then see if you can work a
+  viable fix after those results". **Measure:** `tests/measure/watch-import_paused-run.md`, section D2.
+- **Finding.** In Mario's Health export every COROS run (14 of 14) has no events, no route, one distance entry from
+  its start to its end, and a duration equal to its span. COROS's heart rate runs once a minute straight through
+  the pause. Health holds no trace of a COROS pause, so none of D353's three sources answers for COROS, and D353 as
+  ruled would change no COROS run. **Its premise is refuted for COROS (standing ruling 7): nothing is built, and the
+  ruling is back with coach.**
+- **What stays true of D353:** a watch app that saves its pauses as events is already right (the simulator, runs A
+  and B), and a route or fine distance entries would carry a pause (run C). Those hold for any other watch; none
+  of them is Mario's.
+- **Coach's reading: the one place COROS's moving time lives is COROS's own record.** COROS keeps a workout time
+  with the pause out and a total time with it in, and its API hands both back per activity (read through the
+  connector for every one of his 16 runs). D292 ruled that route first and measured it: the athlete signs in to
+  COROS from the app (a public client with PKCE, no client secret), the token stays in the phone's Keychain, no
+  server; its open point is COROS's self serve terms (D292 call 4). Read for this bug alone, it would be: Health
+  still finds the run and fills the card, and where the athlete has signed in to COROS, the app asks COROS for the
+  activity that started at the same second and takes its workout time.
+- **The case against:** a sign in to a second service, and a build of its own, for 1 run in 16; COROS's terms not
+  yet confirmed; and the card's time is already one edit away.
+- **Awaiting Mario:** whether to measure that COROS sign in route next (recommended), or to leave a paused COROS run
+  for the athlete to edit. No new D-code is issued until he picks.
+- **Release:** none.
+
+## D354 P-COROSTIME: signed in to COROS, a run from the watch takes COROS's own workout time (proposed 2026-12-16, awaiting Mario)
+
+- **Date:** 2026-12-16, Post-v1.3.0, `chat/paused-run`. **Ruled by:** coach, on the measure; awaiting Mario's concur.
+  **Replaces** D353 for the build (D353's Health sources answer no COROS run; nothing of D353 is built). **Amends**
+  D292 Amendment 2 (Health is the route) by one read beside it. **Measure:** `tests/measure/watch-import_paused-run.md`,
+  sections D2, G and H.
+- **Finding.** Health holds no trace of a COROS pause (D2). COROS's own record holds the run's workout time, the pause
+  out, beside its start and end (G), and COROS lets an app read it once the athlete signs in, with no application
+  (G). Tried at COROS's servers (H): a new app registers at once as a public client, with the browser sign in and
+  refresh only; COROS takes a web address back to the app and refuses an app's own scheme; its sign in page opens.
+- **The coaching argument.** D353's: the log is the work, and the work is the moving time, which COROS shows him on
+  his wrist. Health cannot give it, so the app asks the one place that has it, once he has said it may.
+- **What changes (the Expo app).**
+  1. **Your watch on Profile, with COROS picked, carries one more row: Sign in to COROS.** It opens COROS's own sign
+     in page in iOS's sign in sheet. Signed in, the row reads as signed in and offers Sign out. No line explains it.
+  2. **The sign in:** the browser sign in with PKCE as a public client (no client secret exists), registered once at
+     COROS under the app's name with one return address: a small web page of ours that hands the sign in back to the
+     app. The tokens (30 days, refresh 180, rolling) stay in the phone's Keychain: never in the app's store, a
+     backup or the repo. Sign out revokes them at COROS and deletes them.
+  3. **The read:** as today, Health finds the run and places it. When signed in, the app asks COROS for that date's
+     runs (`querySportRecords`, through COROS's MCP endpoint) and takes the run whose start lies within 2 minutes of
+     Health's and whose total time equals Health's duration within 2 s. Its workout time is the run's time: the
+     card's minutes and pace, the rest day's minutes, two runs of one date added, and the import's `seconds`.
+  4. **When COROS does not answer** (no signal, a token run out, no match): the run goes in with Health's time, as
+     today. At the next read COROS answers, the time is put right while the card or the rest day still holds exactly
+     what the import wrote (the rule two runs of one date already follow). Once the athlete has edited the run, it is
+     left alone.
+  5. **A token COROS refuses** signs the app out: the row offers Sign in to COROS again. Nothing else on the screen.
+- **What deliberately does not change.** Health stays the route: which runs are read, where they go, their
+  distance, the ids. Not signed in, every run reads as today. No stored key changes shape and nothing stored is
+  rewritten but an import's own untouched entry (item 4). Every word on the screen but the row. What any program
+  prescribes.
+- **Mario's call on security (CLAUDE.md, Security).** "The page and the iOS app cannot keep a secret" is about what
+  is built into the bundle. A token his own sign in grants at run time, kept in the Keychain, is not that, but the
+  section does not say so (D292 call 1, never settled). Recommended, one line added to the section: "A token the
+  athlete's own sign in grants at run time lives in the iOS Keychain, never in the bundle, the store, a backup or
+  the repo."
+- **Expected values (for the build's tests; the simulator's made up run, METRES_PER_MILE = 1,609.344).** Health:
+  1,380 s from start to end, 3,200 m, one entry; COROS: the same start, total 1,380 s, workout 1,200 s. Signed in:
+  1,200 s; on a time dose `run_dist` "1.99", `run_mins` "20.00", `run_pace` "10:03/mi"; on a rest day
+  `{ mins: 20, dist: 1.99 }`. Signed out: 1,380 s, "23.00", "11:33/mi". COROS's start 3 minutes off Health's, or
+  its total 5 s off: no match, 1,380 s. COROS not answering, then answering at the next read with the card
+  untouched: 1,200 s. The card edited in between: left as edited.
+- **The case against.** A second sign in, a new package (the Keychain), a return page of ours, and a read from
+  COROS beside Health, for 1 run in 16; text answers from COROS's tools that the build must read with care (whether
+  its answer carries structured data beside the text is the build's first thing to read); COROS's self serve terms
+  not confirmed with COROS (D292 call 4: ask before any athlete but Mario). And the card's time is one edit away
+  today.
+- **The build's first steps.** Register the app's client at COROS once, with the return page's address. Build the
+  return page. Then sign in on the simulator with Mario's own hands on COROS's page (never typed by a session), read
+  one date, and confirm the paused run comes back at its workout time, before any of items 3 to 5 is written.
+- **Who builds it:** Opus. A token in the Keychain is not a stored key of the app's store and is not in the backup;
+  nothing stored changes shape.
+- **Release:**
+
+## D354 Amendment 1: two layers, so every watch on the pick is timed with its pauses out (Mario, 2026-12-19)
+
+- **Date:** 2026-12-19, Post-v1.4.1, `chat/paused-run`. **Asked by Mario:** "we have to make solutions for all or
+  most of the main watches people have ... let's make sure the solution is broad". **Concurred:** "yes", to the two
+  layers below. **Amends** D354 (COROS alone) and **brings D353 back** as its first layer; together they are the
+  ruling the build follows. **Measure:** `tests/measure/watch-import_paused-run.md`, sections A, D2, G, H and I.
+- **Finding (section I).** The pick offers COROS, Garmin and Apple Watch (D292 Amendment 3, every watch on the pick).
+  An Apple Watch run carries its pauses as events, and Health's duration already leaves them out (the simulator,
+  run A). A COROS run carries no trace of a pause in Health (Mario's export), and COROS lets an app read its own
+  record by the athlete's sign in, with no application. What Garmin Connect writes to Health is not measured (no
+  Garmin here), and Garmin's API is open to approved businesses only. Polar's API is self serve and Suunto's is for
+  partners; neither is on the pick.
+- **The rule, in two layers, the first that answers.**
+  1. **Health, for every watch (D353 item 1, unchanged):** (a) the duration when Health has taken pauses out; (b)
+     the route's pauses; (c) the gaps between the watch app's own distance entries; else (d) the duration. A run
+     needs no sign in for this layer. Apple Watch is right by (a) today; Garmin is right by (a), (b) or (c) if
+     Garmin Connect writes any of them.
+  2. **The watch's own account, where Health holds nothing and the maker lets an app read it:** COROS, by D354's
+     sign in and read, unchanged. The row Sign in to COROS shows only while COROS is the watch picked. A layer 2
+     answer replaces a layer 1 answer of (d) and nothing else.
+  Neither layer answers: the duration, as today; the athlete edits the card.
+- **The order of the build.** Layer 1 first, as one release, built and proved on its own (no sign in, no new
+  package, no Keychain). Layer 2 second, as the next, with D354's first steps (the client registered, the return
+  page, Mario's own sign in on the simulator) before its read is written.
+- **Garmin, carried open:** read a Garmin Connect run's Health record when a tester with a Garmin sends a Health
+  export; if Health holds its pauses by none of (a) to (c), Garmin's line here is reopened. Nothing is built for
+  Garmin's account (its API is not open to this app).
+- **Security (D354, Mario's call):** the line D354 recommends for CLAUDE.md, Security, is asked of him with layer 2's
+  build, before any token is kept. Layer 1 keeps nothing new.
+- **What deliberately does not change.** D353's and D354's own lists. No stored key changes shape; no stored entry
+  is rewritten but an import's own untouched entry (D354 item 4). What any program prescribes.
+- **Expected values:** D353's for layer 1, D354's for layer 2, both typed on the simulator's made up run (1,380 s
+  end to end, 3,200 m, a 180 s pause). An Apple Watch run with its two events and a duration of 1,200 s: 1,200 s,
+  signed in to COROS or not. A Garmin run with no events, no route and one entry: 1,380 s, and no COROS read.
+- **Who builds it:** Opus, both layers (nothing stored changes shape).
+- **Release:**
