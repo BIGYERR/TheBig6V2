@@ -35,7 +35,10 @@ sorted names, every flow to exactly one Mac: today `first-program` and `lift-day
 build; the run that follows (`--boot --await-warm --shard <i>/2 --app <TheAsylum.app>`) installs the app, waits for
 the warm run, and starts the driver itself only when the warm run did not. Each Mac uploads its flows' results with
 its run log. Before this the flows ran in a row on one Mac, after the build: 20 minutes of a 41 minute job
-(`tests/measure/ci-speed_before.md`).
+(`tests/measure/ci-speed_before.md`). On the first run after it (50426662892, the app built from nothing) the flows
+took 7.3 and 5.5 minutes on their Macs and waited 66 s and 0 s for the driver. Started beside the Xcode build, the
+driver was ready at 1766 s and 1580 s, against about 7 minutes with nothing beside it, and the package install it
+ran beside took 5 minutes against under one.
 
 The runner starts Maestro's iOS driver before the first flow and gives it five minutes to start
 (`MAESTRO_DRIVER_STARTUP_TIMEOUT`, unless set). A flow that fails in the driver, not in the app (no result written,
