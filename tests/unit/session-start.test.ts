@@ -16,6 +16,7 @@ interface SessionStart {
   queueOf(handoff: string, width?: number): string[];
   judgeWorktree(w: Tree): 'removable' | 'stale' | 'held';
   mergedBranches(merged: string[], held: string[]): string[];
+  hooksNote(value: string | null): string | null;
   deployLine(d: { local: string | null; branch: string; head: string; ahead: number | null; behind: number | null; dev: string | null; main: string | null; next: string | null }): string;
 }
 interface WorktreeDeps { gitFreeEnv(): NodeJS.ProcessEnv }
@@ -40,6 +41,16 @@ describe("another chat's worktree", () => {
     assert.equal(S.judgeWorktree(tree({ unlanded: 1, ageDays: 8 })), 'stale');
     assert.equal(S.judgeWorktree(tree({ unlanded: 1, ageDays: 13 })), 'stale', 'native-this-week, 2026-11-27: one commit, 13 days');
     assert.equal(S.judgeWorktree(tree({ dirty: true, ageDays: 9 })), 'stale');
+  });
+});
+
+describe('the hooks folder', () => {
+  test('the relative .githooks says nothing; a full path or none is named, with the command that puts it right', () => {
+    assert.equal(S.hooksNote('.githooks'), null);
+    assert.equal(S.hooksNote('/Users/x/TheBig6V2/.githooks'),
+      "core.hooksPath is /Users/x/TheBig6V2/.githooks: every worktree runs that folder's hooks, not its own commit's. The rule is the relative path: git config core.hooksPath .githooks");
+    assert.equal(S.hooksNote(null), 'core.hooksPath is not set: no hook runs here. Set it once per clone: git config core.hooksPath .githooks');
+    assert.equal(S.hooksNote(''), S.hooksNote(null));
   });
 });
 

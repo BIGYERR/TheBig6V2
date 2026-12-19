@@ -366,7 +366,7 @@ describe('the hooks that run it', () => {
 
   test('pre-commit reads the staged files with the guard before the 60-second check', () => {
     const h = hook('pre-commit');
-    const guard = h.indexOf('node "$root/tools/guard.mjs" --staged || exit 1');
+    const guard = h.indexOf('if [ -f "$root/tools/guard.mjs" ]; then node "$root/tools/guard.mjs" --staged || exit 1; fi');
     const check = h.indexOf('exec node "$root/tools/check.mjs" --staged');
     assert.ok(guard > 0 && check > guard, 'the guard runs first, and a refusal ends the commit');
   });
@@ -374,6 +374,14 @@ describe('the hooks that run it', () => {
   test('commit-msg hands the message to the guard, and git can run it', () => {
     assert.ok(hook('commit-msg').includes('exec node "$root/tools/guard.mjs" --message "$1"'));
     assert.notEqual(statSync(join(REPO, '.githooks', 'commit-msg')).mode & 0o111, 0, 'the hook is executable');
+  });
+
+  test('a worktree from before the guard is let through, not refused for a file it does not have', () => {
+    // core.hooksPath set to a full path runs the main checkout's hooks in every worktree: found when this pass's own
+    // commit went unread by a hook that was not yet on dev.
+    assert.ok(hook('pre-commit').includes('if [ -f "$root/tools/guard.mjs" ]; then'));
+    const m = hook('commit-msg');
+    assert.ok(m.indexOf('[ -f "$root/tools/guard.mjs" ] || exit 0') > 0 && m.indexOf('[ -f "$root/tools/guard.mjs" ] || exit 0') < m.indexOf('exec node'));
   });
 
   test('nothing turns the guard off', () => {

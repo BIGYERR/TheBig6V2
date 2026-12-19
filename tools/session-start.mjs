@@ -110,6 +110,17 @@ export function judgeWorktree(w) {
   return w.ageDays > STALE_DAYS ? 'stale' : 'held';
 }
 
+/**
+ * What to say of the folder git runs hooks from, or null. The rule is the relative `.githooks`: each worktree then
+ * runs the hooks of the commit it has checked out. A full path runs one checkout's hooks in every worktree, so a
+ * hook a chat adds does nothing until that checkout has it (Post-v1.4.1: the commit guard's own commit went unread).
+ */
+export function hooksNote(value) {
+  if (value === '.githooks') return null;
+  if (!value) return 'core.hooksPath is not set: no hook runs here. Set it once per clone: git config core.hooksPath .githooks';
+  return `core.hooksPath is ${value}: every worktree runs that folder's hooks, not its own commit's. The rule is the relative path: git config core.hooksPath .githooks`;
+}
+
 /** The chat branches merged into origin/dev that no worktree holds: safe to delete, their work is on dev. */
 export function mergedBranches(merged, held) {
   const h = new Set(held);
@@ -155,6 +166,8 @@ function main() {
   const dirty = (tryGit('status', '--porcelain') || '') !== '';
   const tag = tryGit('tag', '--list', 'v*', 'V*', '--sort=-creatordate');
   console.log(`GIT      ${dirty ? 'dirty' : 'clean'}, HEAD ${tryGit('log', '-1', '--format=%h %s')?.slice(0, 100)}, last tag ${tag ? tag.split('\n')[0] : 'none'}`);
+  const hooks = hooksNote(tryGit('config', 'core.hooksPath'));
+  if (hooks) console.log('         ! ' + hooks);
   const here = tryGit('rev-parse', '--show-toplevel');
   const trees = [];
   let cur = null;
