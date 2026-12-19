@@ -114,6 +114,34 @@ On the cold run both Macs' warm runs ended with the driver not ready (at 1631 s 
 the Xcode build), and the runner started the driver itself after the build, as it is written to: the flows passed in
 156, 104, 156 and 140 s. The build step took 1471 s and 1473 s against 18.7 minutes before this pass.
 
+## The pull request that did not wait, 50500983561
+
+Pull request 124 (tree 660c49b, two record files) was opened 42 seconds after its push. The push run, 50500915938,
+was still going, so `ci-proof` printed "running every check: the push run on dev for 660c49b is not green
+(50500915938: in_progress)" and the pull request ran everything.
+
+| run | what | time |
+|---|---|---|
+| 50500915938 | the push to `dev` | 6.7 minutes, green |
+| 50500983561 | its pull request | 42.6 minutes, green |
+
+- **Both Macs built the app from nothing** ("Cache not found" for the app's key on each): GitHub lets a pull request's
+  run read what `main` and the pull request itself kept, not what a push to `dev` kept. So a pull request that
+  runs everything is always a build from nothing, twice over.
+- **The pull request was 36 minutes behind a run that was 6 minutes from green.**
+
+What changed: `ci-proof pull-request` now waits for a push run of the same tree that is still going, a look every
+30 seconds for up to 45 minutes, and reuses its proof when it turns green. A push run GitHub has not listed yet is
+given 2 minutes to appear. A run that ends red, or the limit, is "run everything", as before. The three jobs that ask
+(`proof`, `app and backend`, `e2e`) carry the 45 minutes in their limits. The rules are a hand table on a clock no
+test waits on (`tests/unit/ci-proof.test.ts`, 12 tests red on 660c49b).
+
+Seen in CI on pull request 125 (run 50518141859, tree d6d7008), opened 7 minutes into its push run, 50517400961:
+`proof` printed "waiting: the push run on dev for d6d7008 is still going (50517400961: in_progress)" 16 times, then
+"reusing the proof", and the pull request was green 46 seconds after the push run, 8.9 minutes after it was opened.
+The push run took 15.1 minutes. The flows and the test shards were skipped. The tool run on Mario's Mac against the
+same push run waited 14.6 minutes and reused it too.
+
 ## The tests job
 
 | run | half 1 | half 2 | the required check |

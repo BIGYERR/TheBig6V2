@@ -8,6 +8,10 @@
 //                                          one the push to dev has just run every check on. Writes `reuse` and `run`
 //                                          to GITHUB_OUTPUT. Any doubt (another branch, a fork, a different tree, a
 //                                          push run that is not green, an error) is `reuse=false`: everything runs.
+//                                          A push run that is still going is waited for (WAIT_MINUTES), and one
+//                                          GitHub has not listed yet is given MISSING_MINUTES to appear: a pull
+//                                          request opened right after its push took 42.6 minutes to repeat a run
+//                                          that was 6 minutes from green (pull request 124, 2026-12-19).
 //   node tools/ci-proof.mjs native-key     The key of everything the native (Expo) job reads (NATIVE_INPUTS, from
 //                                          git's own record of each file's bytes) and of this week. A push to dev
 //                                          whose key a green run already holds passes that job at once: a docs commit
@@ -70,8 +74,37 @@ export function judgeReuse(q) {
   const mine = (q.runs || []).filter((r) => r.head_sha === q.headSha && r.event === 'push' && r.head_branch === 'dev');
   const green = mine.find((r) => r.status === 'completed' && r.conclusion === 'success');
   if (green) return { reuse: true, why: `push run ${green.id} proved this tree on dev (${q.headSha.slice(0, 7)})`, run: green.html_url };
-  if (!mine.length) return { reuse: false, why: `no push run on dev for ${q.headSha.slice(0, 7)}` };
-  return { reuse: false, why: `the push run on dev for ${q.headSha.slice(0, 7)} is not green (${mine.map((r) => `${r.id}: ${r.conclusion || r.status}`).join(', ')})` };
+  if (!mine.length) return { reuse: false, wait: 'missing', why: `no push run on dev for ${q.headSha.slice(0, 7)}` };
+  const state = `(${mine.map((r) => `${r.id}: ${r.conclusion || r.status}`).join(', ')})`;
+  // Not completed is queued, in_progress, waiting, requested or pending: a run that can still turn green.
+  if (mine.some((r) => r.status !== 'completed')) return { reuse: false, wait: 'running', why: `the push run on dev for ${q.headSha.slice(0, 7)} is still going ${state}` };
+  return { reuse: false, why: `the push run on dev for ${q.headSha.slice(0, 7)} is not green ${state}` };
+}
+
+/** How long a pull request waits for a push run of its own tree that is still going: longer than a build from nothing (38.0 minutes). */
+export const WAIT_MINUTES = 45;
+/** How long it waits for GitHub to list that push run at all: a push to dev starts both runs in the same second. */
+export const MISSING_MINUTES = 2;
+/** Seconds between two looks. */
+export const EVERY_SECONDS = 30;
+
+/**
+ * Judge, and judge again while the push run can still turn green. `look()` gives judgeReuse's answer as GitHub
+ * stands now; `sleep(ms)` and `now()` are the clock's. A run that is going is waited for up to WAIT_MINUTES, a run
+ * that is not listed up to MISSING_MINUTES, both counted from the first look. At the limit the answer is "run
+ * everything", never a guess, and an error from `look` ends the wait the same way.
+ */
+export async function awaitProof({ look, sleep, now, say = () => {} }) {
+  const start = now();
+  for (;;) {
+    const judged = await look();
+    if (!judged.wait) return judged;
+    const waited = now() - start;
+    const limit = (judged.wait === 'running' ? WAIT_MINUTES : MISSING_MINUTES) * 60_000;
+    if (waited >= limit) return { reuse: false, why: `${judged.why}, after ${Math.round(waited / 60_000)} minutes of waiting` };
+    say(`waiting: ${judged.why}; ${(waited / 60_000).toFixed(1)} of ${limit / 60_000} minutes`);
+    await sleep(EVERY_SECONDS * 1000);
+  }
 }
 
 /** A required check's result. `q`: { reuse, reuseRun, proved, provedBy, result }, each as the pipeline hands it over. */
@@ -94,15 +127,18 @@ function output(pairs) {
 
 async function pullRequest() {
   const { GITHUB_REPOSITORY: repo, HEAD_SHA: headSha, HEAD_REF: headRef, HEAD_REPO: headRepo, GH_TOKEN: token } = process.env;
-  let judged;
-  try {
-    const tree = (rev) => { try { return git('rev-parse', `${rev}^{tree}`); } catch { return ''; } };
+  const tree = (rev) => { try { return git('rev-parse', `${rev}^{tree}`); } catch { return ''; } };
+  const look = async () => {
     const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/pipeline.yml/runs?head_sha=${headSha}&event=push&branch=dev&per_page=30`, {
       headers: { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
     });
     if (!res.ok) throw new Error(`GitHub answered ${res.status} for the push runs`);
     const runs = (await res.json()).workflow_runs;
-    judged = judgeReuse({ headRef, sameRepo: headRepo === repo, headSha, mergeTree: tree('HEAD'), headTree: tree(headSha), runs });
+    return judgeReuse({ headRef, sameRepo: headRepo === repo, headSha, mergeTree: tree('HEAD'), headTree: tree(headSha), runs });
+  };
+  let judged;
+  try {
+    judged = await awaitProof({ look, sleep: (ms) => new Promise((done) => setTimeout(done, ms)), now: () => Date.now(), say: (line) => console.log(`ci-proof: ${line}`) });
   } catch (err) {
     judged = { reuse: false, why: `could not be judged (${err.message})` };
   }

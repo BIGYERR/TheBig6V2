@@ -12,11 +12,16 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 interface Run { id: number; head_sha: string; event: string; head_branch: string; status: string; conclusion: string | null; html_url: string }
 interface Reuse { headRef: string; sameRepo: boolean; headSha: string; mergeTree: string; headTree: string; runs: Run[] }
+interface Judged { reuse: boolean; why: string; run?: string; wait?: 'running' | 'missing' }
 interface Proof {
   NATIVE_INPUTS: string[];
   isoWeek(date: Date): string;
   nativeKey(lsFiles: string, date: Date, epoch: string | number): string;
-  judgeReuse(q: Reuse): { reuse: boolean; why: string; run?: string };
+  judgeReuse(q: Reuse): Judged;
+  WAIT_MINUTES: number;
+  MISSING_MINUTES: number;
+  EVERY_SECONDS: number;
+  awaitProof(q: { look: () => Promise<Judged> | Judged; sleep: (ms: number) => Promise<void>; now: () => number; say?: (line: string) => void }): Promise<Judged>;
   verdict(q: { reuse?: string; reuseRun?: string; proved?: string; provedBy?: string; result?: string }): { ok: boolean; why: string };
 }
 const P = (await import(pathToFileURL(join(REPO, 'tools', 'ci-proof.mjs')).href)) as Proof;
@@ -51,10 +56,35 @@ describe('a pull request reuses the push run\'s proof only for the very same tre
   });
 
   test('a push run that is red, cancelled or still going is no proof', () => {
-    for (const over of [{ conclusion: 'failure' }, { conclusion: 'cancelled' }, { status: 'in_progress', conclusion: null }, { status: 'queued', conclusion: null }]) {
+    for (const over of [{ conclusion: 'failure' }, { conclusion: 'cancelled' }, { conclusion: 'timed_out' }]) {
       const r = P.judgeReuse(ask({ runs: [run(over)] }));
       assert.equal(r.reuse, false, JSON.stringify(over));
+      assert.equal(r.wait, undefined, JSON.stringify(over) + ': a run that has ended is not waited for');
       assert.match(r.why, /not green/);
+    }
+    for (const over of [{ status: 'in_progress', conclusion: null }, { status: 'queued', conclusion: null }]) {
+      assert.equal(P.judgeReuse(ask({ runs: [run(over)] })).reuse, false, JSON.stringify(over));
+    }
+  });
+
+  test('a push run that is still going is no proof yet, and is worth waiting for', () => {
+    for (const status of ['in_progress', 'queued', 'waiting', 'requested', 'pending']) {
+      const r = P.judgeReuse(ask({ runs: [run({ status, conclusion: null })] }));
+      assert.equal(r.reuse, false, status);
+      assert.equal(r.wait, 'running', status);
+      assert.match(r.why, /still going \(49689988448: /, status);
+    }
+    // A red first attempt beside a second one that is running: the second can still turn green.
+    assert.equal(P.judgeReuse(ask({ runs: [run({ id: 1, conclusion: 'failure' }), run({ id: 2, status: 'in_progress', conclusion: null })] })).wait, 'running');
+  });
+
+  test('a push run GitHub has not listed yet is waited for, but only for this tree from dev', () => {
+    assert.equal(P.judgeReuse(ask({ runs: [] })).wait, 'missing');
+    assert.equal(P.judgeReuse(ask({ runs: [run({ head_sha: 'f'.repeat(40) })] })).wait, 'missing');
+    // What could never be reused is never waited for.
+    for (const over of [{ sameRepo: false }, { headRef: 'chat/x' }, { mergeTree: 'tree-b' }, { headTree: '' }] as Partial<Reuse>[]) {
+      assert.equal(P.judgeReuse(ask({ ...over, runs: [run({ status: 'in_progress', conclusion: null })] })).wait, undefined, JSON.stringify(over));
+      assert.equal(P.judgeReuse(ask({ ...over, runs: [] })).wait, undefined, JSON.stringify(over));
     }
   });
 
@@ -148,6 +178,102 @@ describe('the key a green native (Expo) is kept under', () => {
   });
 });
 
+describe('a pull request opened while its push run is going waits for that run instead of repeating it', () => {
+  // A clock no test waits on: each sleep moves it, and each look is counted. The answers are given in order, the
+  // last one repeating.
+  const clock = (answers: Judged[]) => {
+    let t = 1_000_000;
+    const looks: number[] = [];
+    const said: string[] = [];
+    return {
+      looks, said,
+      at: () => t,
+      q: {
+        look: () => { looks.push(t); return answers[Math.min(looks.length - 1, answers.length - 1)]!; },
+        sleep: async (ms: number) => { t += ms; },
+        now: () => t,
+        say: (line: string) => { said.push(line); },
+      },
+    };
+  };
+  const going: Judged = { reuse: false, wait: 'running', why: 'the push run on dev for d40ac9b is still going (1: in_progress)' };
+  const missing: Judged = { reuse: false, wait: 'missing', why: 'no push run on dev for d40ac9b' };
+  const green: Judged = { reuse: true, why: 'push run 1 proved this tree on dev (d40ac9b)', run: 'https://github.com/o/r/actions/runs/1' };
+  const red: Judged = { reuse: false, why: 'the push run on dev for d40ac9b is not green (1: failure)' };
+
+  test('the limits: 45 minutes for a run that is going, 2 for one not listed, a look every 30 seconds', () => {
+    assert.equal(P.WAIT_MINUTES, 45);
+    assert.equal(P.MISSING_MINUTES, 2);
+    assert.equal(P.EVERY_SECONDS, 30);
+  });
+
+  test('a green run at the first look is taken at once: one look, no wait', async () => {
+    const c = clock([green]);
+    assert.deepEqual(await P.awaitProof(c.q), green);
+    assert.equal(c.looks.length, 1);
+    assert.equal(c.at(), 1_000_000);
+  });
+
+  test('pull request 124: the push run was going and turned green 6 minutes later, so the proof is reused then', async () => {
+    // 12 looks 30 seconds apart find it going (0:00 to 5:30), the 13th at 6:00 finds it green.
+    const c = clock([...Array.from({ length: 12 }, () => going), green]);
+    assert.deepEqual(await P.awaitProof(c.q), green);
+    assert.equal(c.looks.length, 13);
+    assert.equal(c.at() - 1_000_000, 6 * 60_000);
+    assert.equal(c.said.length, 12);
+    assert.match(c.said[0]!, /^waiting: the push run on dev for d40ac9b is still going \(1: in_progress\); 0\.0 of 45 minutes$/);
+    assert.match(c.said[11]!, /; 5\.5 of 45 minutes$/);
+  });
+
+  test('a push run that goes red while it is waited for: everything runs, with the run\'s own reason', async () => {
+    const c = clock([going, going, red]);
+    assert.deepEqual(await P.awaitProof(c.q), red);
+    assert.equal(c.at() - 1_000_000, 60_000);
+  });
+
+  test('a push run still going after 45 minutes: everything runs, and the wait is said', async () => {
+    const c = clock([going]);
+    const r = await P.awaitProof(c.q);
+    assert.equal(r.reuse, false);
+    assert.equal(r.wait, undefined);
+    assert.equal(r.why, 'the push run on dev for d40ac9b is still going (1: in_progress), after 45 minutes of waiting');
+    // 45 minutes is 90 sleeps of 30 seconds: looks at 0:00, 0:30 ... 45:00, the last one giving up.
+    assert.equal(c.looks.length, 91);
+    assert.equal(c.at() - 1_000_000, 45 * 60_000);
+  });
+
+  test('a push run not listed is given 2 minutes to appear, then everything runs', async () => {
+    const c = clock([missing]);
+    const r = await P.awaitProof(c.q);
+    assert.equal(r.reuse, false);
+    assert.equal(r.why, 'no push run on dev for d40ac9b, after 2 minutes of waiting');
+    assert.equal(c.looks.length, 5);
+    assert.equal(c.at() - 1_000_000, 2 * 60_000);
+  });
+
+  test('a push run that appears a minute late and is then going gets the long wait, counted from the first look', async () => {
+    // Missing at 0:00 and 0:30, going from 1:00, green at 10:00: past the 2 minutes, inside the 45.
+    const c = clock([missing, missing, ...Array.from({ length: 18 }, () => going), green]);
+    assert.deepEqual(await P.awaitProof(c.q), green);
+    assert.equal(c.at() - 1_000_000, 10 * 60_000);
+  });
+
+  test('a look that throws ends the wait: the caller runs everything', async () => {
+    const c = clock([going]);
+    let n = 0;
+    await assert.rejects(P.awaitProof({ ...c.q, look: () => { if (++n === 3) throw new Error('GitHub answered 502 for the push runs'); return going; } }), /502/);
+    assert.equal(n, 3);
+  });
+
+  test('the tool waits through awaitProof, and a failure there is "run everything"', () => {
+    const src = readFileSync(join(REPO, 'tools', 'ci-proof.mjs'), 'utf8');
+    const fn = src.slice(src.indexOf('async function pullRequest()'), src.indexOf('if (process.argv[1]'));
+    assert.match(fn, /judged = await awaitProof\(\{ look, /);
+    assert.match(fn, /catch \(err\) \{\n {4}judged = \{ reuse: false, why: `could not be judged/);
+    assert.equal((fn.match(/judgeReuse\(/g) || []).length, 1, 'judged in one place, inside look');
+  });
+});
+
 describe('the pipeline: the required checks keep their names, and pass only through a verdict', () => {
   const code = (text: string): string => text.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n');
   const pipeline = code(readFileSync(join(REPO, '.github', 'workflows', 'pipeline.yml'), 'utf8'));
@@ -216,6 +342,17 @@ describe('the pipeline: the required checks keep their names, and pass only thro
       assert.match(job, /\n {4}if: github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/dev'\n/, id);
       assert.doesNotMatch(job, /\n {4}needs:/, id);
       assert.ok(job.includes('run: node tools/ci-proof.mjs pull-request'), id);
+    }
+  });
+
+  test('each job that asks for the push run\'s proof has the wait inside its limit, on top of its own work', () => {
+    // Its own work, typed from the pipeline as it stood before the wait: proof 5, app and backend 30, e2e 45.
+    const own: Record<string, number> = { proof: 5, 'app-backend': 30, e2e: 45 };
+    const asking = jobs.map((j) => j.id).filter((id) => body(id).includes('run: node tools/ci-proof.mjs pull-request'));
+    assert.deepEqual(asking, ['proof', 'app-backend', 'e2e']);
+    for (const id of asking) {
+      const limit = Number(/\n {4}timeout-minutes: (\d+)\n/.exec(body(id))?.[1]);
+      assert.equal(limit, own[id]! + P.WAIT_MINUTES, id);
     }
   });
 
