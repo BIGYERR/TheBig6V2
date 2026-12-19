@@ -20,8 +20,10 @@ Before, on run 49689988448: tests 7.5, `native (Expo)` 40.7, wall 40.8.
   in 0.4. The before-picture's docs commit paid 42.9 minutes of it.
 - **A commit that changes a native input, a new Xcode, or a raised `CACHE_EPOCH`: 37.6 minutes**, against 40.7. Xcode
   is still 16 to 19 minutes of it and nothing here shortens that.
-- **A pull request for a tree its push already proved** is not in these runs: it is first seen on the next pull
-  request from `dev` into `main`.
+- **A pull request for a tree its push already proved: 27 seconds**, against 37.4 minutes. Seen on pull request 123
+  (run 50500266933, 2026-12-19, tree 8bf3fbc): `ci-proof` printed "reusing the proof: push run 50446996284 proved
+  this tree on dev", every required check passed, and the flows and the test shards were skipped. The pull request
+  before it (run 49696906438, 2026-12-16) ran the whole suite again in 37.4 minutes.
 
 ## The cold run, 50426662892
 
