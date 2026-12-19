@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>The Asylum</title>
+<!--
+  COROS's sign in comes back here (D354 P-COROSTIME, docs/decisions/watch-import.md): COROS sends a sign in back to a
+  web address only, never to an app's own scheme. This page hands what COROS put after the "?" to The Asylum, as it
+  is, and keeps nothing: no script but this one, no request, no storage. The code it carries is of no use without the
+  key that never leaves the phone (PKCE).
+-->
+<script>
+  location.replace('com.bigyerr.ironasylum://oauth/coros' + location.search);
+</script>
+</head>
+<body style="font: 17px -apple-system, system-ui, sans-serif; text-align: center; padding: 48px 24px;">
+<p><a id="back" href="com.bigyerr.ironasylum://oauth/coros">Back to The Asylum</a></p>
+<script>document.getElementById('back').href = 'com.bigyerr.ironasylum://oauth/coros' + location.search;</script>
+</body>
+</html>
