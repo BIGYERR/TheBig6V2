@@ -192,11 +192,15 @@ releases. Dotted versions made patch, feature and break visible at a glance.
 
 ### 11. CLAUDE.md: the rules the agent works by
 
-**What:** `CLAUDE.md` holds the standing rules: the pipeline, the session rhythm (measure, decide, ask for the bump,
-build, prove, record, report the deploy picture), proof for new work, the engineering invariants, how to put a question
-to you, and the friction report. `.claude/settings.json` makes every subagent launch ask first.
+**What:** `CLAUDE.md` holds the standing rules a tool cannot hold: the session rhythm (measure, decide, ask for the
+bump, build, prove, record, report the deploy picture), proof for new work, how to put a question to you, and a
+table of the checks that hold the rest. `.claude/settings.json` makes every subagent launch ask first.
 
-**Why:** each rule cost a session to learn. Writing it down once is cheaper than paying again.
+**Why:** each rule cost a session to learn, and a written rule is paid for again by every session that has to read
+it. By v1.4.1 Iron Asylum's file had grown to 90 KB of incident notes. The rule that replaced them: when something
+goes wrong, the first question is what check would have caught it; build that check, and write prose only for a
+judgement no tool can make, in one line. The incidents live in a log no session loads (`docs/lessons/log.md`), and a
+test holds the rules file under 20 KB (`tests/unit/rules.test.ts`). Start the next project that way.
 
 ## Day one: a new project, start to deploy
 
@@ -272,6 +276,10 @@ Setup prints the app's URL. Then make two settings by hand:
 | Angular frontends served by the same server (`/`, `/admin/`) | `frontends/`, stage one of `backend/Dockerfile`, the root `package.json` build. Add a lane to `tools/check.mjs` and a read-only mount to `docker-compose.dev.yml`. |
 | A static site on GitHub Pages, with its deploy proof | `pipeline.yml` jobs `pages` and `deployed`, `tools/deploy-check.mjs`. Set the Pages source to "GitHub Actions" from the start. |
 | An iOS app shipped to TestFlight from CI | `pipeline.yml` jobs `native`, `testflight-gate`, `testflight` and `testflight-processed`; `frontends/app/scripts/ios.mjs`, `signing.mjs`, `testflight.mjs`; `frontends/app/README.md` ("TestFlight from CI"). Seven repo secrets that only you enter. The gate skips and stays green while any secret is unset. App Store Connect accepts a version once, so a fix ships as the next PATCH. |
+| A commit guard: secrets, version names, the record, the commit message | `tools/guard.mjs`, `.githooks/pre-commit` and `commit-msg`, `tests/unit/guard.test.ts`. No switch turns it off; a line it reads wrongly is fixed in its judges. |
+| The previous-release proof as one command | `tools/prove-red.mjs` over `tools/tree-at.mjs`: each changed test run on the commit before, and named by case. |
+| Session start and the deploy picture as one command | `tools/session-start.mjs`, `tests/unit/handoff-record.test.ts`. |
+| A faster iOS pipeline: the built app kept, each commit's JavaScript bundled into it, flows on two Macs, a pull request that reuses its push run | `pipeline.yml` jobs `proof`, `native flows` and `native (Expo)`; `tools/ci-proof.mjs`; `frontends/native/scripts/ios.mjs bundle`; `tests/measure/ci-speed_after.md`. |
 | End-to-end tests in Docker (Puppeteer, nothing on the host) | `tests/e2e/` and its README, the pipeline's `e2e` job. |
 | The run log (every run in `temp/runs/`, one history file) | `tools/runlog.mjs`, `run.mjs`, `logs.mjs`, `agent-hook.mjs`, and the hooks in `.claude/settings.json`. |
 | Admin login and allowed origins as config vars | `backend/server/config.ts`; `heroku.sh setup` asks for the admin login and never prints it. |
@@ -286,5 +294,6 @@ feature, in `docs/decisions/`) without the machinery.
 
 ## Keeping this true
 
-The kit is a snapshot of Iron Asylum at v0.254.0, taken 2026-10-31. When Iron Asylum's delivery setup changes in a way
+The kit is a snapshot of Iron Asylum at v0.254.0, taken 2026-10-31; the four add-ons above it in the table were
+added at Post-v1.4.1 as pointers, and the kit's own files were not changed for them. When Iron Asylum's delivery setup changes in a way
 the next project should have, update the kit in the same commit, then run the smoke test in `starter-kit/README.md`.

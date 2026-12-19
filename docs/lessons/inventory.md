@@ -1,7 +1,27 @@
 # The rules inventory (Post-v1.4.1, 2026-12-17)
 
 Every rule and incident note in `CLAUDE.md`, `.claude/agents/*.md` and `.claude/skills/*/SKILL.md`, each in one
-class. Nothing has been cut: this is the list Mario says yes or no to. Sizes as `wc -c` printed them on 75a62e6:
+class. This is the list Mario said yes or no to.
+
+**He said yes to every class, and to merging Versioning into PRIORITY 1 with its kept sentences, on 2026-12-18.**
+The checks were built first and the prose cut after. What was built differs from the plan below in six places:
+
+- **C2** asks a golden file that changes or is removed for a D-code or a line `Golden: <why>`, and asks nothing of
+  one a commit adds: of the last 40 commits that touched `tests/snapshots/`, 14 named no D-code, and 8 of those
+  only added files.
+- **C4** also runs in the commit guard, on any commit that touches the handoff, core's version or a page in the
+  repo root, so a docs commit is read too.
+- **C7** also ends each step's whole process group at the limit, so nothing of a stopped check runs on.
+- **C11** `--close` checks, removes the iOS build folder and names the last step: removing the folder the session
+  stands in stays the session's own (`ExitWorktree`).
+- **A thirteenth check**, not in the plan: `tests/unit/rules.test.ts` holds `CLAUDE.md` under 20 KB, PRIORITY 1 and
+  Security to their bytes, every pointer to a file that is there, and PRIORITY 1 at the top of every hat and skill.
+- **To fit 20 KB**, the lines that belong to one hat moved to that hat's checklist, which is read when the hat is
+  put on: coaching doctrine to `coach.md`, break lists to `gatekeeper.md`, the simulator's look to `measure.md`, the
+  engineering lines to `builder.md`. Sizes as `wc -c` printed them after the cut: `CLAUDE.md` 19,894; the agent
+  files 10,580, 7,157, 8,961 and 10,137; the skills 4,197, 3,559 and 4,365; `docs/lessons/log.md` 29,524.
+
+The tables below are as he read them. Sizes as `wc -c` printed them on 75a62e6:
 `CLAUDE.md` 89,964 bytes; the agent files 10,118 (builder), 6,061 (coach), 8,249 (gatekeeper) and 8,721 (measure);
 the skills 4,299 (handoff-update), 7,300 (session-start) and 5,176 (ship). The row counts below are counted by a
 script from this file's own tables.

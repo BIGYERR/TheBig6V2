@@ -95,7 +95,8 @@ describe('the check itself', () => {
     assert.equal(check.split('hitLimit = true;').length - 1, 2, 'a step stopped at the limit, and a step that never started for it');
   });
 
-  test('a change to the hooks or to the pipeline runs the tests that read them', () => {
-    assert.match(check, /tests: touches\(\/\^\(core\\\/\|frontends\\\/native\\\/\|tools\\\/\|\\\.github\\\/\|\\\.githooks\\\/\|tests\\\/maestro\\\//);
+  test('a change to the hooks, the pipeline or the rules runs the tests that read them', () => {
+    const lane = check.slice(check.indexOf('  tests: touches('), check.indexOf('  frontends: touches('));
+    for (const part of ['\\.github\\/', '\\.githooks\\/', '\\.claude\\/', 'CLAUDE\\.md$', 'tests\\/maestro\\/', 'tools\\/']) assert.ok(lane.includes(part), part);
   });
 });
