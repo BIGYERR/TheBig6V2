@@ -41,10 +41,15 @@ driver was ready at 1766 s and 1580 s, against about 7 minutes with nothing besi
 ran beside took 5 minutes against under one.
 
 The runner starts Maestro's iOS driver before the first flow and gives it five minutes to start
-(`MAESTRO_DRIVER_STARTUP_TIMEOUT`, unless set). A flow that fails in the driver, not in the app (no result written,
-or a result naming one of the driver's errors, `driver-fault.mjs`), is run once more from its start, and the log says
-so. A flow that fails a step is never run again. On CI's first run (pipeline run 49206424893) the driver's first
-start outlasted Maestro's own wait, and the next flow found it gone; neither flow had run a step.
+(`MAESTRO_DRIVER_STARTUP_TIMEOUT`, unless set). A flow that fails is run once more from its own fresh start
+(`second-try.mjs`; Mario, Post-v1.4.1), and a flow that fails both tries is red. CI's simulator can freeze past a
+step's wait on a slow Mac (pipeline run 50433117955: one fetch of the screen took 24.4 s and `first-program` failed
+on "Name your program" with that screen drawn). A flow that needed its second try prints a warning GitHub shows on
+the run, naming the flow and why its first try failed, and the first try's result stays as `<flow>.first-try.xml`
+beside Maestro's logs of both tries. When the first failure was the driver's (no result written, or a result naming
+one of the driver's errors, `driver-fault.mjs`), the driver is started again before the second try. On CI's first
+run (pipeline run 49206424893) the driver's first start outlasted Maestro's own wait, and the next flow found it
+gone; neither flow had run a step.
 
 A flow types through `subflows/type.yaml`, which clears the field, types, and reads the field back, typing again at
 most twice more until it holds the text: on CI's Mac the keyboard can still be rising when the first key is sent, and

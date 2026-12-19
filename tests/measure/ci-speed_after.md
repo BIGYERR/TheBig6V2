@@ -79,8 +79,11 @@ driver 431 s.
 
 This is the freeze of run 49953498952 (a tap that took 22 s, before this pass) at another step. The second tap on
 Build New Program covers the first tap alone. Of the ten runs that ran the flows (the before-picture's seven and
-the first three here), two went red on it, both on `first-program`, the flow that runs first on its Mac. It is open: a fix is a ruling on what a green flow means
-(a second try, or longer waits), and is Mario's.
+the first three here), two went red on it, both on `first-program`, the flow that runs first on its Mac.
+
+Mario ruled a second try (2026-12-18): a flow that fails runs once more from its own fresh start, a flow that fails
+both tries is red, and one that needed its second try prints a warning on the run with its first failure
+(`tests/maestro/second-try.mjs`, `tests/maestro/README.md`). It is built after these four runs and has not run in CI.
 
 ## The reverted run, 50435134640
 

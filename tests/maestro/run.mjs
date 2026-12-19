@@ -15,8 +15,10 @@
 //
 // Maestro's iOS driver is started once before the first flow (`maestro hierarchy`, up to three tries) and given five
 // minutes to start (MAESTRO_DRIVER_STARTUP_TIMEOUT, unless set): its first start on CI's fresh Mac outlasts
-// Maestro's own wait. A flow that fails in the driver, not in the app (maestro/driver-fault.mjs), is run once more
-// from its start, and the log says so; a flow that fails a step is never run again.
+// Maestro's own wait. A flow that fails is run once more from its own fresh start (maestro/second-try.mjs: CI's
+// simulator can freeze past a step's wait), after the driver is started again when the failure was the driver's
+// (maestro/driver-fault.mjs). A flow that fails both tries is red. One that needed its second try prints a warning
+// GitHub shows on the run, and its first try's result is kept as `<flow>.first-try.xml`.
 //
 // CI runs the flows on two Macs at once (`--shard 1/2`, `--shard 2/2`; maestro/shard.mjs): every flow runs on exactly
 // one of them. Each Mac boots its simulator and starts the driver beside the app's build, not after it: `--warm`,
@@ -27,12 +29,13 @@
 // Each flow's result is a JUnit file and Maestro's own log in `--out` (default ../temp/maestro). Exit 0 when every
 // flow passes, 1 when any fails.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startOf } from './flow-start.mjs';
 import { driverFault } from './driver-fault.mjs';
 import { shardOf } from './shard.mjs';
+import { reasonOf, twice, warningOf } from './second-try.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TESTS = resolve(HERE, '..');
@@ -136,17 +139,27 @@ if (shard) console.log('maestro: shard ' + shard + ': ' + names.join(', ') + ' (
 if (app) execFileSync('xcrun', ['simctl', 'install', device, app], { stdio: 'inherit' });
 if (!(awaitWarm && awaitWarmRun())) warmDriver();
 let failed = 0;
+const secondTries = [];
 for (const name of names) {
   const file = name.endsWith('.yaml') ? resolve(name) : join(HERE, 'flows', name + '.yaml');
   const start = startOf(readFileSync(file, 'utf8'));
   const tag = basename(file, '.yaml');
-  let ok = runFlow(file, tag, start);
-  if (!ok && driverFault(junitOf(tag))) {
-    console.log('maestro: ' + tag + ' failed in the driver, not in the app; running it once more');
-    warmDriver();
-    ok = runFlow(file, tag, start);
-  }
-  if (!ok) failed++;
+  const r = twice(
+    () => { const ok = runFlow(file, tag, start); return { ok, reason: ok ? '' : reasonOf(junitOf(tag)) }; },
+    (first) => {
+      const driver = driverFault(junitOf(tag));
+      if (existsSync(join(out, tag + '.xml'))) renameSync(join(out, tag + '.xml'), join(out, tag + '.first-try.xml'));
+      console.log('maestro: ' + tag + ' failed (' + first.reason + '); running it once more' + (driver ? ', the driver started again first' : ''));
+      if (driver) warmDriver();
+    },
+  );
+  if (!r.ok) failed++;
+  else if (r.tries === 2) secondTries.push(warningOf(tag, r.first));
+}
+// A flow that passed only on its second try is said aloud: a warning on the run's page, and a line in its summary.
+for (const w of secondTries) {
+  console.log(w);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + w.slice(w.indexOf('::', 2) + 2) + '\n');
 }
 
 /** One run of a flow from its start: the store set, Maestro run, its result in `out`. */
@@ -177,5 +190,5 @@ function warmDriver(on = device) {
   }
   return false;
 }
-console.log('maestro: ' + (names.length - failed) + ' of ' + names.length + ' flows passed');
+console.log('maestro: ' + (names.length - failed) + ' of ' + names.length + ' flows passed' + (secondTries.length ? ', ' + secondTries.length + ' of them on a second try' : ''));
 process.exit(failed ? 1 : 0);

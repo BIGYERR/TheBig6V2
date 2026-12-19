@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
 import { driverFault } from '../maestro/driver-fault.mjs';
+import { reasonOf, twice, warningOf } from '../maestro/second-try.mjs';
 import { startOf } from '../maestro/flow-start.mjs';
 import { shardOf } from '../maestro/shard.mjs';
 import { SEED_DRAFT, madeAt, seedStore } from '../maestro/seed.ts';
@@ -125,12 +126,66 @@ describe('a flow run again', () => {
   // driver's two errors on CI's fresh Mac (pipeline run 49206424893), cut to the lines that name them.
   const result = (failure: string): string => '<testsuites><testsuite tests="1" failures="1"><testcase id="f" status="ERROR"><failure>' + failure + '</failure></testcase></testsuite></testsuites>';
 
-  test('a flow that failed a step is never run again', () => {
+  test('a step that failed is not the driver: the driver is not started again for it', () => {
     assert.equal(driverFault(result('Assertion is false: "Card 1, Logged", id: deck-dot-0 is visible')), false);
     assert.equal(driverFault(result('Element not found: Text matching regex: Logged ✓')), false);
   });
 
-  test('a flow whose driver did not start, or went away under it, runs once more', () => {
+  // The second try (Mario, Post-v1.4.1). The failure line is run 50433117955's, where the simulator froze for 24.4 s
+  // with "Name your program" drawn.
+  const FROZEN = 'Assertion is false: "Name your program" is visible';
+  const tries = (answers: boolean[]): { run: (n: number) => { ok: boolean; reason: string }; ran: number[] } => {
+    const ran: number[] = [];
+    return { ran, run: (n) => { ran.push(n); const ok = answers[n - 1] as boolean; return { ok, reason: ok ? '' : FROZEN }; } };
+  };
+
+  test('a flow that passes runs once, with nothing said', () => {
+    const t = tries([true]);
+    let between = 0;
+    assert.deepEqual(twice(t.run, () => { between++; }), { ok: true, tries: 1, first: null });
+    assert.deepEqual(t.ran, [1]);
+    assert.equal(between, 0);
+  });
+
+  test('a flow that fails once and passes its second try is green, and its first failure is kept to be said', () => {
+    const t = tries([false, true]);
+    const seen: string[] = [];
+    assert.deepEqual(twice(t.run, (first) => { seen.push(first.reason); }), { ok: true, tries: 2, first: FROZEN });
+    assert.deepEqual(t.ran, [1, 2]);
+    assert.deepEqual(seen, [FROZEN], 'the step between the tries runs once, after the first and before the second');
+  });
+
+  test('a flow that fails both tries is red, and there is no third', () => {
+    const t = tries([false, false, true]);
+    assert.deepEqual(twice(t.run), { ok: false, tries: 2, first: FROZEN });
+    assert.deepEqual(t.ran, [1, 2]);
+  });
+
+  test("why a try failed is read from Maestro's result, on one line", () => {
+    assert.equal(reasonOf(result(FROZEN)), FROZEN);
+    assert.equal(reasonOf(result('Assertion is false: &quot;Su · We&quot; is visible\n  at step 31')), 'Assertion is false: "Su · We" is visible at step 31');
+    assert.equal(reasonOf(null), 'Maestro wrote no result');
+    assert.equal(reasonOf('<testsuites><testsuite tests="1" failures="0"/></testsuites>'), 'the result names no failure');
+  });
+
+  test('a second try is said aloud: one warning line GitHub puts on the run', () => {
+    assert.equal(warningOf('first-program', FROZEN),
+      '::warning title=A Maestro flow needed its second try::first-program failed its first try and passed its second. First try: ' + FROZEN);
+    assert.equal(warningOf('a', '100%\nnext').includes('\n'), false, 'a workflow command ends at its line');
+    assert.ok(warningOf('a', '100%\nnext').endsWith('First try: 100%25%0Anext'));
+  });
+
+  test('the runner gives every failed flow that one try, keeps the first result and prints the warning', () => {
+    const run = readFileSync(join(import.meta.dirname, '..', 'maestro', 'run.mjs'), 'utf8');
+    assert.equal(run.split('= runFlow(file, tag, start);').length - 1, 1, 'the flow is run from one place, inside the two tries');
+    assert.ok(run.includes('const r = twice('));
+    assert.ok(run.includes("renameSync(join(out, tag + '.xml'), join(out, tag + '.first-try.xml'))"));
+    assert.ok(run.includes('if (driver) warmDriver();'), 'the driver is started again only when the failure was its own');
+    assert.ok(run.includes('else if (r.tries === 2) secondTries.push(warningOf(tag, r.first));'));
+    assert.ok(run.includes('for (const w of secondTries) {\n  console.log(w);'));
+  });
+
+  test('a flow whose driver did not start, or went away under it, has the driver started again before its second try', () => {
     assert.equal(driverFault(null), true);
     assert.equal(driverFault(result('maestro.DeviceUnreachableException: Device became unreachable during deviceInfo')), true);
     assert.equal(driverFault(result('xcuitest.installer.LocalXCTestInstaller$IOSDriverTimeoutException: iOS driver not ready in time')), true);
