@@ -35,11 +35,11 @@ const only = arg('--only');
 const onlyFile = arg('--file');
 const part = arg('--part') ? arg('--part').split('/').map(Number) : null;
 const TESTS = tree ? join(tree, 'tests') : '';
-const FAST = ['unit/watch-import.test.ts', 'unit/native-watch-import.test.ts', 'integration/native-watch-import.test.ts', 'unit/native-shell.test.ts', 'unit/native-run-recorder.test.ts', 'unit/native-testflight.test.ts'];
+const FAST = ['unit/coros-sign-in.test.ts', 'unit/watch-import.test.ts', 'unit/native-watch-import.test.ts', 'integration/native-watch-import.test.ts', 'unit/native-shell.test.ts', 'unit/native-run-recorder.test.ts', 'unit/native-testflight.test.ts'];
 const N = 'frontends/native/src/';
-const CI = 'core/src/watch/import.ts';
+const CI = 'core/src/watch/import.ts', CC = 'core/src/watch/coros.ts';
 const WS = N + 'watch-import/watch-store.ts', WR = N + 'watch-import/watch-rules.ts', WW = N + 'watch-import/watch-writes.ts';
-const RD = N + 'watch-import/watch-read.ts', HB = N + 'watch-import/health-bridge.ts', HF = N + 'watch-import/health.ts';
+const CA = N + 'watch-import/coros-account.ts', RD = N + 'watch-import/watch-read.ts', HB = N + 'watch-import/health-bridge.ts', HF = N + 'watch-import/health.ts';
 const YM = N + 'watch-import/your-watch-model.ts', YW = N + 'watch-import/YourWatch.tsx', FW = N + 'watch-import/FromWatch.tsx';
 const SAVE = N + 'run-recorder/record-writes.ts', CFG = 'frontends/native/app.config.js';
 const APP = N + 'App.tsx', BUGS = N + 'bugs/Bugs.tsx', WEEK = N + 'this-week/ThisWeek.tsx';
@@ -107,7 +107,7 @@ const W_MADE = "    made.push({ ...base([...added, ...ids], date, put.seconds, p
 const W_KEPT = "  writeWatch(store, { ...state, last: today, ids: [...state.ids, ...fresh.map((r) => r.id)], runs: [...made, ...kept] });";
 
 const D_BACK = "  return back > from ? back : from;";
-const D_READ = "  const runs: WatchRun[] | null = await d.health.runs(readFrom(state.since, d.now()), new Date(d.now()));";
+const D_READ = "  const read: WatchRun[] | null = await d.health.runs(readFrom(state.since, d.now()), new Date(d.now()));";
 const D_LOOK = "    if (d.covered()) { d.later(look, WATCH_TELL_MS); return; }";
 const D_PHONE = "  if (d.gps) for (const id of phoneIdsFor(d.store, prog, runs)) phone[id] = await phoneRun(d.gps, id);";
 const D_AGAIN = "    if (busy) { again = true; return; }";
@@ -133,7 +133,7 @@ const A_ASKED = "  useEffect(() => { if (HEALTH) HEALTH.asked().then(setHealthAs
 const A_BUGS = "          onWatch={HEALTH ? allowHealth : null} watchAsked={healthAsked !== false}";
 const B_BLOCK = "        {onWatch && <YourWatch palette={p} store={store} asked={watchAsked} />}\n";
 const K_LINE = "        {k.done && k.kind === 'run' && <FromWatch week={k.week} dayKey={k.key} palette={p} />}";
-const Y_READ = "  const b = watchBlock(readWatch(store), asked, setup.check);";
+const Y_READ = "  const b = watchBlock(state, asked, setup.check);";
 // The block is a card on the Profile page since D298 (docs/decisions/profile-page.md): its button is an ink pill, its word a line of its own.
 const Y_OPEN = "      <Pressable testID=\"watch-open\" accessibilityRole=\"button\" onPress={() => setup.open('bugs')} style={({ pressed }) => [s.go, { backgroundColor: p.accent }, pressed && s.sunk]}>";
 const Y_WORD = "        <Text style={[s.goText, { color: p.onInk }]}>{b.button}</Text>";
@@ -385,9 +385,9 @@ const BREAKS = [
   [RD, 'the active program is taken to be the one in hand', "  const active = readActiveProgramId(store);", "  const active = inHand ? inHand.id : readActiveProgramId(store);"],
   [RD, 'a program in hand that is not the active one is used', "  if (inHand && inHand.id === active) return inHand as unknown as ImportProgram;", "  if (inHand) return inHand as unknown as ImportProgram;"],
   [RD, 'the program in hand is never used', "  if (inHand && inHand.id === active) return inHand as unknown as ImportProgram;", "  if (false) return inHand as unknown as ImportProgram;"],
-  [RD, 'a read before the connect asks Health', "  if (!state.since) return null;\n  const runs", "  if (!state.since) state.since = '2000-01-01';\n  const runs"],
+  [RD, 'a read before the connect asks Health', "  if (!state.since) return null;\n  const read", "  if (!state.since) state.since = '2000-01-01';\n  const read"],
   [RD, 'a read asks Health from another instant\'s window', D_READ, D_READ.replace("readFrom(state.since, d.now())", "readFrom(state.since, 0)")],
-  [RD, 'a read Health does not answer still writes', "  if (!runs) return null;", "  if (!runs) return importRuns(d.store, d.program(), [], {}, d.now());"],
+  [RD, 'a read Health does not answer still writes', "  if (!read) return null;", "  if (!read) return importRuns(d.store, d.program(), [], {}, d.now());"],
   [RD, 'a read asks Health up to no instant', D_READ, D_READ.replace("new Date(d.now())", "new Date(0)")],
   [RD, 'a read never reads the phone\'s files', D_PHONE, "  if (false) for (const id of phoneIdsFor(d.store, prog, runs)) phone[id] = null;"],
   [RD, 'a read stamps its writes with no time', "  return importRuns(d.store, prog, runs, phone, d.now());", "  return importRuns(d.store, prog, runs, phone, 0);"],
@@ -505,7 +505,7 @@ const BREAKS = [
   [YM, 'the block lists nothing', M_BLOCK, M_BLOCK.replace("button: WATCH_COPY.open, runs }", "button: WATCH_COPY.open, runs: [] }")],
 
   // ── the block's drawing (YourWatch.tsx) ──
-  [YW, 'the block reads another store', Y_READ, Y_READ.replace('readWatch(store)', 'readWatch({ get: () => null } as never)')],
+  [YW, 'the block reads another store', "  const state = readWatch(store);", "  const state = readWatch({ get: () => null } as never);"],
   [YW, 'the block does not hear that iOS has not asked', Y_READ, Y_READ.replace('asked, setup.check', 'true, setup.check')],
   [YW, 'the block is not told what the check found', Y_READ, Y_READ.replace('setup.check', 'null')],
   [YW, 'the block opens the setup as the card does', Y_OPEN, Y_OPEN.replace("setup.open('bugs')", "setup.open('week')")],
@@ -623,6 +623,47 @@ const BREAKS = [
   [HB, 'a run carries empty ids where Health hands none', H_RUN, "    app,\n    device,"],
   [HB, 'the bundle id is the app\'s name', "s.sourceRevision.source.bundleIdentifier) || '');", "s.sourceRevision.source.name) || '');"],
   [HB, 'the model id is not read', "const deviceOf = (s: Sourced): string => String((s.sourceRevision && s.sourceRevision.productType) || '');", "const deviceOf = (s: Sourced): string => String((s.sourceRevision && '') || '');"],
+  // ── Sign in to COROS (D354 with Amendment 2): core's reading of COROS's answer, the account, the read, the row ──
+  [CC, 'a start 3 minutes off is the same run', "export const COROS_START_MS = 2 * 60 * 1000;", "export const COROS_START_MS = 3 * 60 * 1000;"],
+  [CC, 'a span 5 s off is the same run', "export const COROS_SPAN_S = 2;", "export const COROS_SPAN_S = 5;"],
+  [CC, 'hours are not read', "  return (m[1] ? +m[1] * 3600 : 0) + +m[2]! * 60 + +m[3]!;", "  return +m[2]! * 60 + +m[3]!;"],
+  [CC, 'a quoted answer is read as it came', "  if (/^\\s*\"/.test(text)) {", "  if (false) {"],
+  [CC, 'a block with no time is read as 0', "    if (!w || !d) continue;", "    if (!w) continue;"],
+  [CC, 'a window of nothing is a record', "    if (seconds === null || !(seconds > 0) || !(endMs > startMs)) continue;", "    if (seconds === null || !(seconds > 0)) continue;"],
+  [CC, 'the window is read in seconds as ms', "    const startMs = +w[1]! * 1000, endMs = +w[2]! * 1000;", "    const startMs = +w[1]!, endMs = +w[2]!;"],
+  [CC, 'any start is the same run', "    if (Math.abs(r.startMs - run.startMs) > COROS_START_MS) continue;", "    if (false) continue;"],
+  [CC, 'any span is the same run', "    if (Math.abs((r.endMs - r.startMs) / 1000 - run.seconds) > COROS_SPAN_S) continue;", "    if (false) continue;"],
+  [CC, 'the last record near the start is taken', "    if (!best || Math.abs(r.startMs - run.startMs) < Math.abs(best.startMs - run.startMs)) best = r;", "    best = r;"],
+  [CC, 'a time over the window is trusted', "  if (!best || best.seconds > (best.endMs - best.startMs) / 1000) return null;", "  if (!best) return null;"],
+  [CC, 'COROS is asked from the run\'s own day', "  return { startDate: day(lo - 86400000), endDate: day(hi + 86400000) };", "  return { startDate: day(lo), endDate: day(hi + 86400000) };"],
+  [CC, 'COROS is asked up to the first run', "  return { startDate: day(lo - 86400000), endDate: day(hi + 86400000) };", "  return { startDate: day(lo - 86400000), endDate: day(lo + 86400000) };"],
+  [CA, 'another client signs in', "  client: '2bf6fa00-75f7-42e2-8052-147b8a16fbb0',", "  client: 'iron-asylum',"],
+  [CA, 'the sign in returns to the app\'s scheme', "  returnPage: 'https://bigyerr.github.io/TheBig6V2/oauth/coros',", "  returnPage: 'com.bigyerr.ironasylum://oauth/coros',"],
+  [CA, 'every sport is read', "export const COROS_RUNS = [100, 101, 102, 103] as const;", "export const COROS_RUNS = [] as const;"],
+  [CA, 'a token is refreshed only once it has ended', "export const COROS_SLACK_MS = 60 * 1000;", "export const COROS_SLACK_MS = 0;"],
+  [CA, 'the challenge is the verifier itself', "    code_challenge: b64url(await d.sha256(verifier)), code_challenge_method: 'S256', state,", "    code_challenge: verifier, code_challenge_method: 'S256', state,"],
+  [CA, 'the state is not checked', "  if (q.get('state') !== state || !code) return false;", "  if (!code) return false;"],
+  [CA, 'the verifier is not sent', "code, redirect_uri: COROS.returnPage, client_id: COROS.client, code_verifier: verifier, resource: COROS.issuer,", "code, redirect_uri: COROS.returnPage, client_id: COROS.client, resource: COROS.issuer,"],
+  [CA, 'a token answer without a refresh is kept', "    if (!t.access_token || !t.refresh_token) return null;", "    if (!t.access_token) return null;"],
+  [CA, 'sign out revokes nothing', "      try { await d.fetch(COROS.issuer + '/oauth2/revoke',", "      try { if (0) await d.fetch(COROS.issuer + '/oauth2/revoke',"],
+  [CA, 'sign out keeps the tokens', "  try { await d.keys.del(COROS_ITEM); } catch { /* nothing kept */ }", "  try { /* kept */ } catch { /* nothing kept */ }"],
+  [CA, 'a refused refresh keeps the tokens', "    if (r.status === 400 || r.status === 401) { await d.keys.del(COROS_ITEM); return 'out'; }", "    if (r.status === 400 || r.status === 401) return 'out';"],
+  [CA, 'a refreshed token is not kept', "    await d.keys.set(COROS_ITEM, JSON.stringify(n));\n    return n.access;", "    return n.access;"],
+  [CA, 'a 401 keeps the tokens', "    if (init.status === 401) { await d.keys.del(COROS_ITEM); return 'out'; }", "    if (init.status === 401) return null;"],
+  [CA, 'the session is not carried', "    if (session) headers['mcp-session-id'] = session;", "    if (session) headers['x-session'] = session;"],
+  [CA, 'the read is told of no dates', "arguments: { ...dates, sportTypeCodes: [...COROS_RUNS], limit: 100 } } });", "arguments: { sportTypeCodes: [...COROS_RUNS], limit: 100 } } });"],
+  [RD, 'COROS is asked for every watch', "  if (!ask || state.source.trim().toLowerCase() !== 'coros') return runs;", "  if (!ask) return runs;"],
+  [RD, 'COROS is asked for indoor runs', "  const fresh = freshRuns(state, runs).filter((r) => !r.indoor);", "  const fresh = freshRuns(state, runs);"],
+  [RD, 'not signed in drops every run', "  if (got === 'out') return runs;", "  if (got === 'out') return [];"],
+  [RD, 'a run waits for COROS forever', "    const held = new Set(fresh.filter((r) => now - r.startMs < COROS_WAIT_MS).map((r) => r.id));", "    const held = new Set(fresh.map((r) => r.id));"],
+  [RD, 'no run waits for COROS', "    return runs.filter((r) => !held.has(r.id));", "    return runs;"],
+  [RD, 'a run already handled takes COROS\'s time', "    if (!ids.has(r.id)) return r;", "    if (false) return r;"],
+  [RD, 'COROS\'s time is not taken', "    return t === null ? r : { ...r, seconds: t };", "    return r;"],
+  [RD, 'the pass is handed Health\'s times', "  const runs = await withCorosTimes(state, read, d.coros, d.now());", "  const runs = read;"],
+  [YM, 'the row shows for every watch', "  if (!can || signedIn === null || !setUp(state.since, asked) || state.source.trim().toLowerCase() !== 'coros') return null;", "  if (!can || signedIn === null || !setUp(state.since, asked)) return null;"],
+  [YM, 'the row shows before the Keychain answers', "  if (!can || signedIn === null || !setUp(state.since, asked) ||", "  if (!can || !setUp(state.since, asked) ||"],
+  [YM, 'a failed sign in is not said', "  return { note: failed ? WATCH_COPY.corosFailed : '', button: WATCH_COPY.coros, does: 'in' };", "  return { note: '', button: WATCH_COPY.coros, does: 'in' };"],
+  [YM, 'signed in offers Sign in', "  if (signedIn) return { note: WATCH_COPY.corosIn, button: WATCH_COPY.corosOut, does: 'out' };", "  if (signedIn) return { note: WATCH_COPY.corosIn, button: WATCH_COPY.coros, does: 'in' };"],
 ];
 
 /** The files run in the copy: per file, how many tests failed (a file that could not load counts as failed whole). */

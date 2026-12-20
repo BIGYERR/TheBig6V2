@@ -36,7 +36,7 @@ describe('CLAUDE.md', () => {
   test('what Mario said is not up for cutting is held to its bytes', () => {
     // A change to either section changes its digest here, in the same commit, where the diff shows both.
     assert.equal(sha(section('## PRIORITY 1: semantic versioning', '### Versioning (hard)')), 'b94028fc2a89332793f070f92b6f8eed6b243fa26db1acc7d6f7a4bdd4ee3632');
-    assert.equal(sha(section('## Security (Mario', '## When something goes wrong')), 'e603213779cfa6ae3774be55daab8c108ba5ba905963af50d46b1532d79c6d02');
+    assert.equal(sha(section('## Security (Mario', '## When something goes wrong')), '9896bc217aa5a55e23337df0a765b8bceb659d0d8fc97b2e2fd563f077bb60a4');
     for (const line of [
       'we do NOT spin up agents like that ever again (unless I explicitly ask for it)',
       'never ask to launch one on your own initiative.',

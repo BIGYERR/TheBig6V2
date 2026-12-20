@@ -13,7 +13,10 @@
 // recorder's module, so the pass can tell a phone's Save from a hand log (Amendment 4).
 // WHAT THE ATHLETE IS TOLD. Your run is in., once, the first time the app is in front after a run was placed, and
 // once nothing stands over the screen: a pop-up or another toast is waited out (the launch's reminder rises 600 ms in).
-import { type GpsLine, type WatchRun, gpsSummary, localDay } from '@ia/core';
+// COROS'S OWN TIME (D354 with Amendment 2). With COROS the watch and the athlete signed in to COROS, each new run is
+// asked of COROS's record and takes its workout time, the pause out (core's corosTimeOf). COROS not answering, a run
+// of the last day waits for the next read; an older one, or one COROS does not hold, goes in with Health's time.
+import { type CorosRecord, type GpsLine, type WatchRun, corosDates, corosTimeOf, gpsSummary, localDay } from '@ia/core';
 import { readActiveProgramId } from '@ia/core/engine/state-programs.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
@@ -21,7 +24,8 @@ import { type GpsBridge, parseRecording } from '../run-recorder/run-recorder-mod
 import { launch } from '../this-week/week-screen';
 import type { HealthBridge } from './health-bridge';
 import { connectWatch, markTold, readWatch, untold } from './watch-store';
-import { type ImportProgram, type ImportResult, type PhoneRuns, importRuns, phoneIdsFor } from './watch-writes';
+import { type ImportProgram, type ImportResult, type PhoneRuns, freshRuns, importRuns, phoneIdsFor } from './watch-writes';
+import type { WatchState } from './watch-store';
 
 /** The import's words to the athlete. */
 export const WATCH_TOAST = 'Your run is in.';
@@ -74,14 +78,46 @@ export interface ReadDeps {
   /** The active program as a launch hands it back, or null with none. */
   program: () => ImportProgram | null;
   now: () => number;
+  /** COROS's runs over two dates, or 'out' when not signed in, or null when COROS did not answer (coros-account.ts corosRuns). Absent in a build with no sign in. */
+  coros?: ((dates: { startDate: string; endDate: string }) => Promise<CorosRecord[] | 'out' | null>) | null;
+}
+
+/** A run COROS does not answer for waits this long from its start for a read COROS answers (Amendment 2). */
+export const COROS_WAIT_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The runs a pass is handed, COROS's time put on each new one where the watch is COROS and the athlete is signed in.
+ * Nothing is asked of COROS with no new outdoor run. COROS not answering: a new run of the last day is held back
+ * from this pass, so the next read asks again.
+ */
+export async function withCorosTimes(state: WatchState, runs: WatchRun[], ask: ReadDeps['coros'], now: number): Promise<WatchRun[]> {
+  if (!ask || state.source.trim().toLowerCase() !== 'coros') return runs;
+  const fresh = freshRuns(state, runs).filter((r) => !r.indoor);
+  const dates = corosDates(fresh.map((r) => r.startMs));
+  if (!dates) return runs;
+  let got: CorosRecord[] | 'out' | null;
+  try { got = await ask(dates); } catch { got = null; }
+  if (got === 'out') return runs;
+  if (got === null) {
+    const held = new Set(fresh.filter((r) => now - r.startMs < COROS_WAIT_MS).map((r) => r.id));
+    return runs.filter((r) => !held.has(r.id));
+  }
+  const records = got;
+  const ids = new Set(fresh.map((r) => r.id));
+  return runs.map((r) => {
+    if (!ids.has(r.id)) return r;
+    const t = corosTimeOf(r, records);
+    return t === null ? r : { ...r, seconds: t };
+  });
 }
 
 /** One read: Health asked, the phone's recordings read back, one pass written. Null before the athlete has connected, and when Health does not answer: then nothing is written. */
 export async function readOnce(d: ReadDeps): Promise<ImportResult | null> {
   const state = readWatch(d.store);
   if (!state.since) return null;
-  const runs: WatchRun[] | null = await d.health.runs(readFrom(state.since, d.now()), new Date(d.now()));
-  if (!runs) return null;
+  const read: WatchRun[] | null = await d.health.runs(readFrom(state.since, d.now()), new Date(d.now()));
+  if (!read) return null;
+  const runs = await withCorosTimes(state, read, d.coros, d.now());
   const prog = d.program();
   const phone: PhoneRuns = {};
   if (d.gps) for (const id of phoneIdsFor(d.store, prog, runs)) phone[id] = await phoneRun(d.gps, id);

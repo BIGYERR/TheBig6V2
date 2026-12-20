@@ -265,7 +265,9 @@ describe('native Profile: Your watch, the card (D298 item 2, the card keeps toda
       '<Text testID="watch-note" accessibilityLiveRegion="polite" style={[s.note, { color: p.muted }]}>{b.note}</Text>',
       '{b.runs.map((r) => (', '<View key={r.id} testID="watch-run" style={s.run}>', '{r.head}</Text>', '{r.where}</Text>',
       "<Pressable testID=\"watch-open\" accessibilityRole=\"button\" onPress={() => setup.open('bugs')} style={({ pressed }) => [s.go, { backgroundColor: p.accent }, pressed && s.sunk]}>",
-      '<Text style={[s.goText, { color: p.onInk }]}>{b.button}</Text>', '</Pressable>\n    </View>\n  );'], 'the card');
+      '<Text style={[s.goText, { color: p.onInk }]}>{b.button}</Text>', '</Pressable>\n      {row && (',
+      // D354: with COROS the watch, its row under the pill, then the card ends.
+      '<View testID="coros-row" style={s.coros}>', '{row.note}</Text>}', '{row.button}</Text>', '</Pressable>\n        </View>\n      )}\n    </View>\n  );'], 'the card');
     assert.ok(card.includes('  card: { borderRadius: 22, padding: 16, gap: 8 },'));
     assert.ok(card.includes("  over: { fontFamily: DISPLAY, fontSize: 11, fontWeight: '700', letterSpacing: 0.77, textTransform: 'uppercase', paddingBottom: 1.7 },"));
     assert.ok(read('watch-import', 'WatchInvite.tsx').includes("  over: { fontFamily: DISPLAY, fontSize: 11, fontWeight: '700', letterSpacing: 0.77, textTransform: 'uppercase', paddingBottom: 1.7 },"), 'as the card on This Week draws its label');
@@ -282,9 +284,10 @@ describe('native Profile: Your watch, the card (D298 item 2, the card keeps toda
     assert.equal(WATCH_COPY.label, 'Your watch');
     assert.equal(WATCH_COPY.setUp, 'Set it up');
     assert.equal(WATCH_COPY.open, 'Open');
-    assert.equal(card.split('<Text ').length - 1, 5, 'the label, the line, a run\'s two lines and the button\'s word');
+    assert.equal(card.split('<Text ').length - 1, 7, 'the label, the line, a run\'s two lines and the button\'s word; COROS\'s line and its button\'s word (D354)');
     assert.doesNotMatch(card, /Run with your watch|dot|p\.green|p\.run/);
-    assert.ok(card.includes('  const b = watchBlock(readWatch(store), asked, setup.check);'));
+    assert.ok(card.includes('  const b = watchBlock(state, asked, setup.check);'));
+    assert.ok(card.includes('  const state = readWatch(store);'));
     assert.ok(card.includes('  const setup = useContext(SetupContext);'));
   });
 });

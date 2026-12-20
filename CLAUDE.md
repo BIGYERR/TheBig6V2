@@ -71,7 +71,8 @@ a file does not take it out of history, and a secret that reached GitHub once is
   with `user:pass@`, a `BEGIN … PRIVATE KEY` block. If one is there, stop: unstage it, commit nothing, and tell Mario the
   file and line. Never commit it "to fix in the next commit".
 - **The page and the iOS app cannot keep a secret.** Everything in `index.html` or the app bundle is public, whatever
-  environment variable it was built from. A key that must stay secret lives behind the backend.
+  environment variable it was built from. A key that must stay secret lives behind the backend. A token the athlete's
+  own sign in grants lives in the Keychain alone (D354).
 - **Known non-secrets, so no session churns on them:** the local dev login admin / asylum (local only: production refuses
   `/admin` until `ADMIN_USER` and `ADMIN_PASSWORD` are Heroku config vars, and production's password is never that one);
   the bug report's Web3Forms access key (a client key Web3Forms publishes for use in page source); the scratch-path UUIDs

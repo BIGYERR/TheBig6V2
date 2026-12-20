@@ -1112,7 +1112,7 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   one date, and confirm the paused run comes back at its workout time, before any of items 3 to 5 is written.
 - **Who builds it:** Opus. A token in the Keychain is not a stored key of the app's store and is not in the backup;
   nothing stored changes shape.
-- **Release:**
+- **Release:** v1.5.0 (Minor, Mario 2026-12-19, "MINOR 1.5.0"), with Amendment 2.
 
 ## D354 Amendment 1: two layers, so every watch on the pick is timed with its pauses out (Mario, 2026-12-19)
 
@@ -1149,4 +1149,32 @@ D292's Does not change, whole. The Expo app is still where it is built (D292 cal
   end to end, 3,200 m, a 180 s pause). An Apple Watch run with its two events and a duration of 1,200 s: 1,200 s,
   signed in to COROS or not. A Garmin run with no events, no route and one entry: 1,380 s, and no COROS read.
 - **Who builds it:** Opus, both layers (nothing stored changes shape).
-- **Release:**
+- **Release:** layer 2 (D354) in v1.5.0 (Minor, Mario 2026-12-19). Layer 1 (D353) built and held unlanded on `hold/moving-time` (Mario, 2026-12-19, "yes hold it"): its route and entry gaps may read a long stop at a light as a pause on a watch that records sparsely, unmeasured; Garmin's Health export first.
+
+## D354 Amendment 2: a run waits for COROS instead of being put right later; the client registered; the security line (Mario, 2026-12-19)
+
+- **Date:** 2026-12-19, Post-v1.4.1, `chat/paused-run`. **Ruled by:** the session, on the build's form (CLAUDE.md, What
+  is Mario's: form is the session's to decide and record); Mario's own calls named where they are his.
+- **Layer 1 held.** Mario asked what the import shows for a stop at a light with the watch left running. Answer: the
+  full time, on a route recorded each second. But a watch that records points sparsely when still (Garmin's smart
+  recording), or a run with no route whose distance entries stop while standing, could read a long stop as a pause:
+  unmeasured. Mario: "yes hold it, build the COROS sign in". D353 is built (`hold/moving-time`, eee0db6) and not landed.
+- **Item 4 changed.** D354 put a run that came in with Health's time right at a later read while its entry was
+  untouched. That needs a mark on the import's record of where its time came from: a new field in `ia_watch`, which
+  D354 says does not change shape. In its place: **signed in, a new COROS run COROS does not answer for waits for the
+  next read, up to 24 hours from its start; after that it goes in with Health's time.** A run COROS answers for but
+  does not hold goes in with Health's time at once. Nothing stored changes shape and nothing is rewritten.
+- **The first steps, done.** The return page `oauth/coros.html`, live from main (pull request 126). The Asylum
+  registered at COROS on Mario's "yes go ahead": a public client, client id `2bf6fa00-75f7-42e2-8052-147b8a16fbb0`
+  (public by design: no secret exists), the return page its one address, code and refresh grants. Mario signed in
+  with his own hands in the browser pane; the code came back through the page with its state; one read of a past
+  date found his paused run and its workout time; both tokens were revoked at once and none was written to disk.
+  COROS's page says the app may read "previous workouts within 24 hours"; the read of a run two weeks old answered.
+- **Security (Mario's call, "yes go ahead").** CLAUDE.md, Security: "A token the athlete's own sign in grants lives in
+  the Keychain alone (D354)." The item is this phone only, never synced or in a backup, readable after the first
+  unlock (a read Health wakes the app for may run locked).
+- **The packages.** expo-secure-store 58.0.4 (the Keychain), expo-web-browser 58.1.0 (iOS's sign in sheet,
+  ASWebAuthenticationSession), expo-crypto 58.0.9 (PKCE's random bytes and SHA-256).
+- **Seen on the simulator (2026-12-19):** the sign in from the app, end to end, by Mario's own hands, and Sign out. iOS's
+  sheet names the app "TheAsylum", its bundle name: not ruled, raised to Mario.
+- **Release:** v1.5.0.

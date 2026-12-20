@@ -23,8 +23,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gitFreeEnv, mainCheckout } from './worktree-deps.mjs';
 
-/** What a copy holds: the paths archived from the commit, when the commit has them. */
-export const TREE = ['frontends/app', 'frontends/native', 'core', 'tests', 'tools', 'index.html', 'apple-touch-icon.png', '.github/workflows', '.githooks', 'IRON_ASYLUM_HANDOFF_1_1.md', 'CLAUDE.md', '.claude/agents', '.claude/skills'];
+/** What a copy holds: the paths archived from the commit, when the commit has them. `oauth` is COROS's return page, which tests/unit/coros-sign-in.test.ts reads (D354). */
+export const TREE = ['frontends/app', 'frontends/native', 'core', 'tests', 'tools', 'index.html', 'apple-touch-icon.png', 'oauth', '.github/workflows', '.githooks', 'IRON_ASYLUM_HANDOFF_1_1.md', 'CLAUDE.md', '.claude/agents', '.claude/skills'];
 /** The packages whose node_modules the copy borrows. */
 export const DEPS = ['tests', 'frontends/app'];
 

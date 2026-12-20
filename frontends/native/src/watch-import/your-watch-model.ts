@@ -21,6 +21,10 @@ export const WATCH_COPY = {
   card: 'On your run card.',
   rest: 'On your rest day.',
   none: 'Not placed.',
+  coros: 'Sign in to COROS',
+  corosIn: 'Signed in to COROS.',
+  corosOut: 'Sign out',
+  corosFailed: 'COROS did not sign you in. Try again.',
 } as const;
 
 /** The quiet line under a run card's done row while its numbers are a watch's (FromWatch.tsx). */
@@ -86,4 +90,24 @@ export function watchBlock(state: WatchState, asked = true, check: WatchCheck | 
   const runs = state.runs.slice(0, WATCH_LISTED).map((r) => ({ id: r.ids.join('+'), head: watchHead(r), where: watchWhere(r) }));
   const found = check && check.found > 0 ? WATCH_COPY.found(check.found) : runs.length ? '' : WATCH_COPY.waiting;
   return { note: state.source + WATCH_COPY.via + found, button: WATCH_COPY.open, runs };
+}
+
+/** The COROS row under the block (D354): Sign in to COROS, or signed in with Sign out. */
+export interface CorosRow {
+  /** The line beside the button: signed in, or the last sign in failed. Empty with neither. */
+  note: string;
+  /** The button's word. */
+  button: string;
+  /** What the button does. */
+  does: 'in' | 'out';
+}
+
+/**
+ * The row, only while COROS is the watch and the watch is set up, on a build that can sign in. `signedIn` is null
+ * until the Keychain has answered: no row until then. `failed` is the last sign in's word.
+ */
+export function corosRow(state: WatchState, asked: boolean, can: boolean, signedIn: boolean | null, failed = false): CorosRow | null {
+  if (!can || signedIn === null || !setUp(state.since, asked) || state.source.trim().toLowerCase() !== 'coros') return null;
+  if (signedIn) return { note: WATCH_COPY.corosIn, button: WATCH_COPY.corosOut, does: 'out' };
+  return { note: failed ? WATCH_COPY.corosFailed : '', button: WATCH_COPY.coros, does: 'in' };
 }
