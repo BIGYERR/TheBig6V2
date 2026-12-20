@@ -461,6 +461,11 @@ describe('native watch import: the Your watch block and the run card\'s line (D2
       card: 'On your run card.',
       rest: 'On your rest day.',
       none: 'Not placed.',
+      // D354: the COROS row.
+      coros: 'Sign in to COROS',
+      corosIn: 'Signed in to COROS.',
+      corosOut: 'Sign out',
+      corosFailed: 'COROS did not sign you in. Try again.',
     });
     assert.deepStrictEqual(WATCH_WHY, {
       logged: 'You logged this run already.',
@@ -475,7 +480,7 @@ describe('native watch import: the Your watch block and the run card\'s line (D2
 
   test('no line the athlete reads holds a dash between words', () => {
     const lines = Object.values(WATCH_COPY).map((v) => (typeof v === 'function' ? v(6) : v));
-    assert.equal(lines.length, 11);
+    assert.equal(lines.length, 15);
     for (const line of [...lines, ...Object.values(WATCH_WHY), FROM_WATCH]) assert.doesNotMatch(line, / [-–—] |—|–/, line);
   });
 
@@ -571,7 +576,7 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
   test('Health is read as the shell is built, on each return to the front and on Health\'s wake, once connected', () => {
     assert.match(app, /const \[watchOn, setWatchOn\] = useState\(\(\) => !!readWatch\(phoneStore\)\.since\);/);
     assert.match(app, /useEffect\(\(\) => \{\s*if \(!HEALTH \|\| !readHealth \|\| !watchOn \|\| healthAsked !== true\) return;\s*readHealth\(\);\s*tellWatch\(\);\s*const stop = HEALTH\.watch\(readHealth\);\s*const front = AppState\.addEventListener\('change', \(s\) => \{ if \(s === 'active'\) \{ readHealth\(\); tellWatch\(\); \} \}\);\s*return \(\) => \{ front\.remove\(\); stop\(\); \};\s*\}, \[readHealth, tellWatch, watchOn, healthAsked\]\);/);
-    assert.match(app, /watchReader\(\s*\{ store: phoneStore, health: HEALTH, gps: GPS, program: \(\) => programFor\(phoneStore, hand\.prog, Date\.now\(\)\), now: \(\) => Date\.now\(\) \},\s*\(\) => \{ setWrites\(\(n\) => n \+ 1\); tellWatch\(\); \},\s*\)/);
+    assert.match(app, /watchReader\(\s*\{ store: phoneStore, health: HEALTH, gps: GPS, program: \(\) => programFor\(phoneStore, hand\.prog, Date\.now\(\)\), now: \(\) => Date\.now\(\),\s*coros: COROS_PHONE \? \(dates\) => corosRuns\(COROS_PHONE!, dates\) : null \},\s*\(\) => \{ setWrites\(\(n\) => n \+ 1\); tellWatch\(\); \},\s*\)/);
   });
 
   test('nothing is read and nothing listens until iOS has shown its sheet to this app on this phone', () => {
@@ -580,7 +585,7 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
     assert.match(app, /onWatch=\{HEALTH \? allowHealth : null\} watchAsked=\{healthAsked !== false\}/);
     const bugs = src('bugs', 'Bugs.tsx');
     assert.match(bugs, /<YourWatch palette=\{p\} store=\{store\} asked=\{watchAsked\} \/>/);
-    assert.match(src('watch-import', 'YourWatch.tsx'), /const b = watchBlock\(readWatch\(store\), asked, setup\.check\);/);
+    assert.match(src('watch-import', 'YourWatch.tsx'), /const state = readWatch\(store\);\n  const b = watchBlock\(state, asked, setup\.check\);/);
   });
 
   test('the athlete is told only with the app in front, and once no pop-up and no toast stands over the screen', () => {
@@ -612,13 +617,14 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
     // D298 P-PROFILE item 2: first on the page, above the report and its label.
     assert.match(bugs, /\{state\.page === 'profile' \? \(<>\s*\{\/\*[^\n]*\*\/\}\s*\{onWatch && <YourWatch palette=\{p\} store=\{store\} asked=\{watchAsked\} \/>\}\s*<Text testID="bug-label"[^\n]*\{PW\.report\}<\/Text>\s*<Text style=\{\[s\.intro, /);
     const block = src('watch-import', 'YourWatch.tsx');
-    assert.match(block, /const b = watchBlock\(readWatch\(store\), asked, setup\.check\);/);
+    assert.match(block, /const state = readWatch\(store\);\n  const b = watchBlock\(state, asked, setup\.check\);/);
     // The card (D298, the card keeps today's words): the surface ground, the label, the one state line.
     assert.match(block, /<View testID="watch-row" accessibilityLabel=\{W\.label\} style=\{\[s\.card, \{ backgroundColor: p\.surface \}\]\}>\s*<Text style=\{\[s\.over, \{ color: p\.muted \}\]\}>\{W\.label\}<\/Text>\s*<Text testID="watch-note" accessibilityLiveRegion="polite" style=\{\[s\.note, \{ color: p\.muted \}\]\}>\{b\.note\}<\/Text>/);
     // One button, always there: Set it up until the watch is set up, Open after. Both open the guided setup, which
     // holds Allow (tests/unit/native-watch-setup.test.ts); the block asks iOS for nothing itself.
-    assert.match(block, /<\/View>\s*\)\)\}\s*<Pressable testID="watch-open" accessibilityRole="button" onPress=\{\(\) => setup\.open\('bugs'\)\} style=\{\(\{ pressed \}\) => \[s\.go, \{ backgroundColor: p\.accent \}, pressed && s\.sunk\]\}>\s*<Text style=\{\[s\.goText, \{ color: p\.onInk \}\]\}>\{b\.button\}<\/Text>\s*<\/Pressable>\s*<\/View>/);
-    assert.equal(block.split('<Pressable').length, 2, 'one button');
+    assert.match(block, /<\/View>\s*\)\)\}\s*<Pressable testID="watch-open" accessibilityRole="button" onPress=\{\(\) => setup\.open\('bugs'\)\} style=\{\(\{ pressed \}\) => \[s\.go, \{ backgroundColor: p\.accent \}, pressed && s\.sunk\]\}>\s*<Text style=\{\[s\.goText, \{ color: p\.onInk \}\]\}>\{b\.button\}<\/Text>\s*<\/Pressable>\s*\{row && \(/);
+    assert.equal(block.split('<Pressable').length, 3, 'one button that opens the setup, and COROS\'s row\'s (D354)');
+    assert.equal(block.split('testID="watch-open"').length, 2);
     assert.match(block, /const setup = useContext\(SetupContext\);/);
     assert.doesNotMatch(block, /onAllow|busy|requestAuthorization|W\.refused/, 'Allow is the setup\'s, not the block\'s');
     assert.match(block, /<Text style=\{\[s\.head, \{ color: p\.text \}\]\}>\{r\.head\}<\/Text>\s*<Text style=\{\[s\.where, \{ color: p\.muted \}\]\}>\{r\.where\}<\/Text>/);

@@ -29,8 +29,8 @@ const base = { dirEmpty: true, has: () => true, files: [] as string[], depsRoot:
 
 // The pipeline file is in a past commit's copy too (Post-v0.262.2): tests/unit/native-shell.test.ts reads it, and
 // without it one of that file's tests read red in every copy, whatever the commit held.
-test('a copy holds the app, the Expo app, core, the tests, the tools, the page, its icon and the pipeline file, and borrows two packages', () => {
-  assert.deepEqual(T.TREE, ['frontends/app', 'frontends/native', 'core', 'tests', 'tools', 'index.html', 'apple-touch-icon.png', '.github/workflows', '.githooks', 'IRON_ASYLUM_HANDOFF_1_1.md', 'CLAUDE.md', '.claude/agents', '.claude/skills']);
+test('a copy holds the app, the Expo app, core, the tests, the tools, the page, its icon, COROS\'s return page and the pipeline file, and borrows two packages', () => {
+  assert.deepEqual(T.TREE, ['frontends/app', 'frontends/native', 'core', 'tests', 'tools', 'index.html', 'apple-touch-icon.png', 'oauth', '.github/workflows', '.githooks', 'IRON_ASYLUM_HANDOFF_1_1.md', 'CLAUDE.md', '.claude/agents', '.claude/skills']);
   const plan = T.treePlan({ ...base, files: ['tests/unit/swipe-deck.test.ts', 'frontends/app/test/unit/deck.test.ts'] });
   assert.ok(plan.ok);
   assert.deepEqual(plan.archive, T.TREE);
@@ -93,7 +93,7 @@ test('writes the commit\'s files, links the packages and copies the new test ove
 const work = { dirEmpty: true, listed: [] as string[], onDisk: () => true, depsRoot: '/main', dir: '/scratch/ci', repo: '/wt', doctrine: null as string | null };
 
 test('a working copy holds the same paths, and borrows the tests\' packages alone', () => {
-  assert.deepEqual(T.WORKING_TREE, ['frontends/app', 'frontends/native', 'core', 'tests', 'tools', 'index.html', 'apple-touch-icon.png', '.github/workflows', '.githooks', 'IRON_ASYLUM_HANDOFF_1_1.md', 'CLAUDE.md', '.claude/agents', '.claude/skills']);
+  assert.deepEqual(T.WORKING_TREE, ['frontends/app', 'frontends/native', 'core', 'tests', 'tools', 'index.html', 'apple-touch-icon.png', 'oauth', '.github/workflows', '.githooks', 'IRON_ASYLUM_HANDOFF_1_1.md', 'CLAUDE.md', '.claude/agents', '.claude/skills']);
   assert.deepEqual(T.WORKING_DEPS, ['tests']);
   const plan = T.workingPlan({ ...work, listed: ['core/v.ts', 'frontends/native/modules/ia-spike/ios/M.swift', ''] });
   assert.ok(plan.ok);

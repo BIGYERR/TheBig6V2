@@ -77,6 +77,8 @@ import { Bars, Calendar, Home, User } from './this-week/marks';
 import { type DeckFrom, ThisWeek, type WeekAsk, type WeekHand } from './this-week/ThisWeek';
 import { type DatedProgram, setProgRace, setProgStart, titleAfterDate } from './week-dates/week-dates';
 import { WatchContext, type WatchShell } from './watch-import/FromWatch';
+import { corosRuns } from './watch-import/coros-account';
+import { COROS_PHONE } from './watch-import/coros-phone';
 import { HEALTH } from './watch-import/health';
 import { type SetupFrom, SetupContext, type SetupShell } from './watch-import/setup-context';
 import { checkWatch } from './watch-import/watch-check';
@@ -299,7 +301,8 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
     later: (run, ms) => { timers.current.push(setTimeout(run, ms)); },
   }), []);
   const readHealth = useMemo(() => (HEALTH ? watchReader(
-    { store: phoneStore, health: HEALTH, gps: GPS, program: () => programFor(phoneStore, hand.prog, Date.now()), now: () => Date.now() },
+    { store: phoneStore, health: HEALTH, gps: GPS, program: () => programFor(phoneStore, hand.prog, Date.now()), now: () => Date.now(),
+      coros: COROS_PHONE ? (dates) => corosRuns(COROS_PHONE!, dates) : null },
     () => { setWrites((n) => n + 1); tellWatch(); },
   ) : null), [hand, tellWatch]);
   useEffect(() => {

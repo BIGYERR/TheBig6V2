@@ -9,3 +9,4 @@ export * as semver from './semver.ts';
 export * from './domain/index.ts';
 export * from './gps/index.ts';
 export * from './watch/import.ts';
+export * from './watch/coros.ts';
