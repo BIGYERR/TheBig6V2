@@ -9,9 +9,10 @@
 //
 //   node tools/claims.mjs        prints the next free D-code, the highest version and who holds each
 //
+// A place's D-code is the higher of its registry line and the highest ruling heading under docs/decisions/.
 // The judge is pure (tests/unit/claims.test.ts); readClaims does the git reads. Versions go through tests/semver.js.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -29,6 +30,23 @@ export function highestDCode(handoff) {
   const m = /D-CODE REGISTRY[^\n]*?highest assigned = D(\d+)\./.exec(handoff);
   return m ? Number(m[1]) : null;
 }
+
+/** Where every ruling lives, under a heading `## D<n> …` (CLAUDE.md, Test layout and proof). */
+export const DECISIONS_DIR = 'docs/decisions';
+
+/**
+ * The highest D-code a heading in decision files' text names, or null. The registry line can lag the files: Post-v1.4.1
+ * chat/paused-run issued D353 and D354 with the line held at D349 (chat/iron-blue's D350 to D352 were not landed), and
+ * the registry alone handed D353 out again.
+ */
+export function highestRuling(decisions) {
+  let top = null;
+  for (const m of decisions.matchAll(/^## D(\d+)\b/gm)) top = Math.max(top ?? 0, Number(m[1]));
+  return top;
+}
+
+/** The higher of two D-codes, either of which may be missing. */
+const higher = (a, b) => (a === null ? b : b === null ? a : Math.max(a, b));
 
 /** The version a core/src/version.ts carries, as written, or null. */
 export function fileVersion(text) {
@@ -95,9 +113,20 @@ export function readClaims(repo) {
   };
   const refs = git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/dev', 'refs/heads/dev', 'refs/heads/chat/')
     .split('\n').filter(Boolean);
-  const rows = refs.map((ref) => ({ ref, dcode: highestDCode(show(ref, REGISTRY_FILE)), version: fileVersion(show(ref, VERSION_FILE)) }));
+  const headings = (ref) => {
+    try {
+      return git('grep', '-h', '-E', '^## D[0-9]+', ref, '--', DECISIONS_DIR);
+    } catch {
+      return ''; // git grep exits 1 when nothing matches
+    }
+  };
+  const rows = refs.map((ref) => ({
+    ref, dcode: higher(highestDCode(show(ref, REGISTRY_FILE)), highestRuling(headings(ref))), version: fileVersion(show(ref, VERSION_FILE)),
+  }));
   const read = (file) => (existsSync(join(repo, file)) ? readFileSync(join(repo, file), 'utf8') : '');
-  rows.push({ ref: WORKING_TREE, dcode: highestDCode(read(REGISTRY_FILE)), version: fileVersion(read(VERSION_FILE)) });
+  const dir = join(repo, DECISIONS_DIR);
+  const tree = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => read(join(DECISIONS_DIR, f))).join('\n') : '';
+  rows.push({ ref: WORKING_TREE, dcode: higher(highestDCode(read(REGISTRY_FILE)), highestRuling(tree)), version: fileVersion(read(VERSION_FILE)) });
   return rows;
 }
 

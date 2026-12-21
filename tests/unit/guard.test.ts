@@ -28,6 +28,7 @@ interface Guard {
     files: Staged[];
     registry?: { before: number | null; after: number | null; held: (d: number) => boolean };
     claims?: { version: { before: string | null; after: string | null }; others: Row[] };
+    rulings?: { held: (d: number) => boolean };
   }): string[];
   judgeMessage(q: { message: string; version: { before: string | null; after: string | null }; headSubject?: string; golden: string[] }): string[];
   readStaged(nameStatus: string, patch: string): Staged[];
@@ -209,6 +210,22 @@ describe('what a commit may stage', () => {
     assert.deepEqual(d, ['IRON_ASYLUM_HANDOFF_1_1.md: D350 to D350 overlap chat/swipe-deck, which holds up to D350; read the next free D-code (node tools/claims.mjs)']);
     assert.deepEqual(G.judgeStaged({ files: clean, registry: { before: 349, after: 350, held: () => true }, claims: { version: { before: '1.4.1', after: '1.4.1' }, others: [others[0]!] } }), []);
     assert.deepEqual(G.judgeStaged({ files: clean, claims: { version: { before: '1.4.1', after: '1.4.1' }, others } }), [], 'a commit that moves neither is not asked');
+  });
+  test('a new ruling under a D-code a decision file already holds, or another branch holds, is refused', () => {
+    // Post-v1.4.1: the registry stayed at D349 while chat/paused-run issued D353 and D354, so claims handed out D353 again.
+    const ruling = (code: number) => [file('docs/decisions/this-week.md', ['## D' + code + ' P-PHASEPLAN: the pill reads the plan'])];
+    const held = { held: (d: number) => d === 353 || d === 354 };
+    assert.deepEqual(G.judgeStaged({ files: ruling(353), rulings: held }), [
+      'docs/decisions/this-week.md:1: D353 is taken: a decision file already holds its ruling; read the next free D-code (node tools/claims.mjs)',
+    ]);
+    assert.deepEqual(G.judgeStaged({ files: ruling(355), rulings: held }), []);
+    const amend = [file('docs/decisions/watch-import.md', ['## D354 Amendment 3: a third layer'])];
+    assert.deepEqual(G.judgeStaged({ files: amend, rulings: held }), [], 'an amendment heading names a ruling, it issues none');
+    const others: Row[] = [{ ref: 'chat/iron-blue', dcode: 356, version: '1.4.1' }];
+    assert.deepEqual(G.judgeStaged({ files: ruling(355), rulings: held, claims: { version: { before: '1.5.0', after: '1.5.0' }, others } }), [
+      'docs/decisions/this-week.md:1: D355 overlaps chat/iron-blue, which holds up to D356; read the next free D-code (node tools/claims.mjs)',
+    ]);
+    assert.deepEqual(G.judgeStaged({ files: ruling(357), rulings: held, claims: { version: { before: '1.5.0', after: '1.5.0' }, others } }), []);
   });
 });
 
