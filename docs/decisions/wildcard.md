@@ -216,3 +216,21 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
 - **Proof:** `tests/integration/wildcard-tracker.test.ts` (the ten seeded programs and HALF_MANNY in kilograms, a day
   opened first or none: 22 cases), `tests/integration/wildcard-before-start.test.ts` (D299),
   `tests/integration/wildcard-undo.test.ts` (D300), the Random Workout walk repinned under D301.
+
+## D356 P-WILDALONE: a Wildcard's cards read nothing of the program's log (Mario, 2026-12-21)
+
+- **Ruled by:** Mario, asked whether a Wildcard card should keep showing "logged" for a move logged on the day last
+  opened: "no a wildcard should be its own thing, a stadnalone workout not counted by anything else". He took the
+  recommendation (the cards read their own tracker alone) over leaving 1.5.0's read as it was.
+- **Finding:** D301 moved what a Wildcard card writes, not what it reads. `random-screen.ts wildSections` still takes
+  the deck's reads (`deckReads`) of the day last opened: the program's lift log (the "logged" check and its sets), the
+  day's set draft, and the last load, another program's included. Seen on the simulator: Kettlebell swing logged in a
+  week 1 lift read "logged" on a Wildcard that never logged it.
+- **Changes, in the Expo app:** a Wildcard card reads the Wildcard tracker (`ia_wildlog_`) alone. "Logged" means this
+  Wildcard's own Log; no sets, draft or load come from a program day. "Last time" stays as D301 item 4 rules it.
+- **Does not change:** what a Log writes (D301), Undo (D300), Reset, the counter, no program output.
+- **Open, for Mario:** his words reach further than the cards. A Wildcard on a training day not done still counts one
+  day of the streak (`week-readers.ts computeStreak`, V195 D71, "a Wildcard rescuing a skip"). Nothing here changes
+  D71 until he says so.
+- **To settle in the build's measure:** when a card stops reading "logged" (the same date, or the same sheet).
+- **Released:** not built. The build asks for its bump.

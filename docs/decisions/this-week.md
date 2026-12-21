@@ -990,7 +990,8 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 
 - **D302:** the mark is `ia_partdone_<program>`, `{ "w<N>_<day>": {lift: 1} }`, keyed like `ia_comp_`; it joins the
   purge families. When the deck's finish leaves the day open, no completion pop-up fires (the day did not close); the
-  run logged or skipped later closes it through the parts, as a part skip does today, with no pop-up.
+  run logged or skipped later closes it through the parts, as a part skip does today, with no pop-up. Mario concurred
+  that this stays (2026-12-21): the late close raises no pop-up.
 - **D355:** a test goal is a run pace goal (`run_pace_goal`, `run_mile_time`, `run_15_under10`), the plans whose last
   day the engine calls "Test Day"; it keeps today's pill. Any other cardio goal (race, base, bike, swim) reads by
   Mario's change 1. A program with no cardio goal keeps its lifting deload's "↓ Recovery Week". A named cutback inside
