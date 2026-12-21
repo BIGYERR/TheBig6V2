@@ -172,7 +172,7 @@ const BREAKS = [
   [WRITES, "Delete Forever leaves the day logs", "['ia_logs_', 'ia_comp_',", "['ia_comp_',"],
   [WRITES, "Delete Forever leaves the lift log", "'ia_wild_', 'ia_exw_', 'ia_moves_',", "'ia_wild_', 'ia_moves_',"],
   [WRITES, "Delete Forever leaves the frozen days", "'ia_parts_', 'ia_hist_', 'ia_wild_',", "'ia_parts_', 'ia_wild_',"],
-  [WRITES, "Delete Forever leaves the last reminder", "'ia_reminded_', 'ia_remind_last_'] as const;", "'ia_reminded_'] as const;"],
+  [WRITES, "Delete Forever leaves the last reminder", "'ia_reminded_', 'ia_remind_last_', 'ia_partdone_', 'ia_wildlog_'] as const;", "'ia_reminded_', 'ia_partdone_', 'ia_wildlog_'] as const;"],
   [WRITES, "Delete Forever removes the done days before the logs", "['ia_logs_', 'ia_comp_', 'ia_parts_',", "['ia_comp_', 'ia_logs_', 'ia_parts_',"],
   [WRITES, "Delete Forever removes every program's keys of a family", "PURGE_FAMILIES.forEach((p) => store.remove(p + id));", "PURGE_FAMILIES.forEach((p) => store.keys().filter((k) => k.startsWith(p)).forEach((k) => store.remove(k)));"],
   [WRITES, "a pointer on the deleted program is left dangling", "  if (readActiveProgramId(store) === id) pickActive(store);\n", ""],

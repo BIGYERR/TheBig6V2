@@ -158,7 +158,7 @@ every sheet takes touches only while it is open. Tests: `tests/integration/rest-
 - **Both apps:** today's rest sheet and the beta's, held equal. Today's app changes no stored format (a fix).
 - **Expected:** HALF_MANNY week 1, one lift logged on Monday and no status: on Wednesday's rest sheet Move offers
   tue, thu, fri, sat, not mon. With nothing logged anywhere it offers mon, tue, thu, fri, sat, as today.
-- **Release:** not built (queued for Fable).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
 
 ## D309 P-MOVEWARN: the spacing warning leaves out the day the session leaves (Mario, 2026-11-29)
 
@@ -176,4 +176,14 @@ every sheet takes touches only while it is open. Tests: `tests/integration/rest-
   (a Sunday's next Monday, a Monday's Sunday before).
 - **Both apps:** today's rest sheet and the beta's, held equal.
 - **Expected:** on the measure's walk, 45 warnings of 703 moves, none naming the leaving day.
-- **Release:** not built (queued for Fable).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
+
+## D303 and D309 as built (1.6.0, 2026-12-20)
+
+- **D303:** a set draft is a day log's `sets` holding any move; a lift logged against a day is an `ia_exw_` entry of
+  that week whose day (`entryDay`: its stamped day, else its time's weekday) is that day. The rest sheet reads them
+  through `touchedDays` (`rest-writes.ts`), reads only.
+- **D309:** on the Expo app's own walk the ten programs offer 719 moves, not the page's 703; 204 warned before, 45 after,
+  none naming the leaving day.
+- **Proof:** `tests/integration/rest-move.test.ts` and the rest sheet's unit tests; the rest sheet walk repinned (Tuesday
+  moved onto Wednesday no longer warns about Tuesday).

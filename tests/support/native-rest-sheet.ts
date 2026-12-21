@@ -30,8 +30,8 @@ import {
   type CardioView, type MoveView, type RestDraft, type RestLogs, type RestProgram, type RestView, faceInput, openRest, pickSession, pickType,
   restHeld, restMoveCollisions, restView, tapRpe, toCardio,
 } from '../../frontends/native/src/rest-sheet/rest-sheet-model.ts';
-import { type RestTap, applyRestCardio, applyRestMove, clearRestCardio } from '../../frontends/native/src/rest-sheet/rest-writes.ts';
-import { currentWeek } from '../../frontends/native/src/this-week/week-readers.ts';
+import { type RestTap, applyRestCardio, applyRestMove, clearRestCardio, touchedDays } from '../../frontends/native/src/rest-sheet/rest-writes.ts';
+import { DAY_FULL as DAY_LABEL, currentWeek } from '../../frontends/native/src/this-week/week-readers.ts';
 import { liveProgram, midnight } from '../../frontends/native/src/this-week/week-screen.ts';
 import type { WeekView } from '../../frontends/native/src/this-week/week-view-model.ts';
 import { readDayLogs } from '@ia/core/engine/state-day-log.ts';
@@ -148,7 +148,7 @@ export class TwoRests {
     let hand: string | null = null, sheet: string | null = null;
     if (this.draft) {
       const comp = readCompleted(this.store, this.prog.id) as Record<string, unknown>;
-      this.view = restView(this.draft, this.prog, comp, this.logs);
+      this.view = restView(this.draft, this.prog, comp, this.logs, touchedDays(this.store, this.prog.id));
       if (byHand) hand = String(byHand === 'restLogBtn' ? (this.view as CardioView).log : (this.view as CardioView).clear);
       sheet = restMarkup(this.view);
     }
@@ -332,7 +332,7 @@ export function moveWalk(S: Side, w: number, T: RestTally, what: string, limit =
       two.open(w, rest, 'move');
       if (first) two.move();
       two.pick(row.day);
-      const hits = restMoveCollisions(two.prog, w, rest, two.prog.weeks![w]![row.day]).length;
+      const hits = restMoveCollisions(two.prog, w, rest, two.prog.weeks![w]![row.day], row.day).length;
       assert.equal(!!(two.view as MoveView).warn, hits > 0, what + ': the warning is drawn where a neighbour trains the same region');
       two.move();
       moves++;
@@ -485,12 +485,17 @@ export function bothNeighboursWalk(S: Side, w: number, T: RestTally, what: strin
     if (!da || da.rest || !db || db.rest) continue;
     if (!two.open(w, rest, 'move') || two.draft!.view !== 'move') { if (two.draft) two.back(); continue; }
     const rows = (two.view as MoveView).rows;
+    // The walker's own pick, as the record made it: the first row with a neighbour of its region, read with the
+    // leaving day counted (the walk's path, not the app's rule).
     const src = rows.find((r) => restMoveCollisions(two.prog, w, rest, two.prog.weeks![w]![r.day]).length > 0) || null;
     if (!src) { two.back(); continue; }
     // The same edit to both grids in hand, in memory only: nothing is stored.
     two.copySections(w, src.day, a, b);
     two.pick(src.day);
-    assert.match((two.view as MoveView).warn!.sub, / on \w+day and \w+day too\./, what + ': the warning names both neighbours');
+    // From 1.6.0 (D309 P-MOVEWARN) the day the session leaves is not named: a session from neither neighbour names
+    // both, one leaving a neighbour names the other alone.
+    if (src.day !== a && src.day !== b) assert.match((two.view as MoveView).warn!.sub, / on \w+day and \w+day too\./, what + ': the warning names both neighbours');
+    else assert.match((two.view as MoveView).warn!.sub, new RegExp(' on ' + DAY_LABEL[src.day === a ? b : a] + ' too\\.'), what + ': the warning names the other neighbour alone');
     return true;
   }
   return false;

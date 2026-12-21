@@ -21,6 +21,7 @@ import { _PATTERN_REGION } from '@ia/core/engine/budget-engine-d.ts';
 import { getWeekMonday } from '@ia/core/engine/calendar.ts';
 import { _pattern } from '@ia/core/engine/region-caps.ts';
 import { CARDIO_PARK_FIELDS, dayStoreKey } from '@ia/core/engine/state-day-log.ts';
+import { entryDay } from '@ia/core/engine/state-lift-log.ts';
 
 import type { WheelView } from '../day-detail/cardio-fields-model';
 import { wheelView } from '../day-detail/cardio-fields-model';
@@ -134,10 +135,28 @@ export function restDayEligible(prog: RestProgram | null | undefined, w: number,
 /** One session Move offers. */
 export interface MoveCandidate { day: string; label: string; title: string }
 /**
- * The page's restMoveCandidates: untouched means no completion and no logged data. Logged is an RPE, a note, a live
- * swap, parked numbers, or any field of CARDIO_PARK_FIELDS (D219 item 2, D225).
+ * What else marks a day touched (D303 P-MOVEUNTOUCHED), the freeze's own test of one: its snapshot (`ia_hist_`), a
+ * part skipped (`ia_parts_`), and a lift logged against it (`ia_exw_`, by `entryDay`). A set draft is in the day's log.
  */
-export function restMoveCandidates(prog: RestProgram | null | undefined, comp: Record<string, unknown>, logs: RestLogs, w: number): MoveCandidate[] {
+export interface TouchedDays {
+  hist: Record<string, unknown>;
+  parts: Record<string, unknown>;
+  lifts: Record<string, { entries?: readonly { week?: number | string; day?: string; ts?: number }[] } | undefined>;
+}
+/** Nothing touched: the reads of a sheet drawn with no store. */
+export const NONE_TOUCHED: TouchedDays = { hist: {}, parts: {}, lifts: {} };
+/** Whether a day holds anything the freeze restores: a snapshot, a part skip or a lift logged against it. */
+export function dayTouched(t: TouchedDays, w: number, d: string): boolean {
+  const k = dayStoreKey(w, d);
+  if (t.hist[k] || t.parts[k]) return true;
+  return Object.values(t.lifts).some((r) => !!r && (r.entries || []).some((e) => +(e.week as number) === w && entryDay(e) === d));
+}
+/**
+ * The page's restMoveCandidates: untouched means no completion and no logged data. Logged is an RPE, a note, a live
+ * swap, parked numbers, or any field of CARDIO_PARK_FIELDS (D219 item 2, D225). From 1.6.0 (D303 P-MOVEUNTOUCHED) also
+ * a set draft, and a day the freeze would restore (dayTouched): a session with anything saved on it stays where it is.
+ */
+export function restMoveCandidates(prog: RestProgram | null | undefined, comp: Record<string, unknown>, logs: RestLogs, w: number, touched: TouchedDays = NONE_TOUCHED): MoveCandidate[] {
   if (!prog || !prog.weeks || !prog.weeks[w]) return [];
   const out: MoveCandidate[] = [];
   ORDER.forEach((d) => {
@@ -147,6 +166,8 @@ export function restMoveCandidates(prog: RestProgram | null | undefined, comp: R
     if (comp[k]) return;
     const lg = logs[k];
     if (lg && (lg['rpe'] || lg['notes'] || lg['swapTo'] || lg['parked'] || Object.keys(CARDIO_PARK_FIELDS).some((s) => CARDIO_PARK_FIELDS[s]!.some((f) => !!lg[f])))) return;
+    if (lg && lg['sets'] && Object.keys(lg['sets'] as object).length) return;
+    if (dayTouched(touched, w, d)) return;
     out.push({ day: d, label: DAY_FULL[d] || d, title: day.title || 'Training' });
   });
   return out;
@@ -164,8 +185,11 @@ export function dayRegion(day: RestDay | null | undefined): string | null {
   Object.keys(tally).forEach((r) => { if (tally[r]! > n) { n = tally[r]!; best = r; } });
   return n >= 2 ? best : null;
 }
-/** The page's restMoveCollisions: the neighbours of the day moved onto that train the moved session's region. */
-export function restMoveCollisions(prog: RestProgram | null | undefined, w: number, destDay: string, srcDay: RestDay | null | undefined): { day: string; label: string; title: string }[] {
+/**
+ * The page's restMoveCollisions: the neighbours of the day moved onto that train the moved session's region. From
+ * 1.6.0 (D309 P-MOVEWARN) the day the session leaves is not one: it becomes the rest. `srcKey` names that day.
+ */
+export function restMoveCollisions(prog: RestProgram | null | undefined, w: number, destDay: string, srcDay: RestDay | null | undefined, srcKey?: string | null): { day: string; label: string; title: string }[] {
   const reg = dayRegion(srcDay); if (!reg) return [];
   const i = ORDER.indexOf(destDay); if (i < 0) return [];
   const wk = (prog && prog.weeks && prog.weeks[w]) || {};
@@ -173,7 +197,7 @@ export function restMoveCollisions(prog: RestProgram | null | undefined, w: numb
   [-1, 1].forEach((off) => {
     const j = i + off; if (j < 0 || j > 6) return;
     const nd = ORDER[j]!, d = wk[nd];
-    if (!d || d.rest) return;
+    if (nd === srcKey || !d || d.rest) return;
     if (dayRegion(d) === reg) out.push({ day: nd, label: DAY_FULL[nd] || nd, title: d.title || 'that session' });
   });
   return out;
@@ -251,9 +275,9 @@ const LBL: Record<string, string> = { run: 'Run', bike: 'Bike', swim: 'Swim', ro
 const RPE: readonly (readonly [number, string, string])[] = [[5, 'Easy', 'Conversational, full sentences'], [7, 'Steady', 'Working, sentences getting short'], [9, 'Hard', 'That’s a training day, not a rest day']];
 
 /** The page's _renderRestMove. */
-export function moveView(d: RestDraft, prog: RestProgram, comp: Record<string, unknown>, logs: RestLogs): MoveView {
+export function moveView(d: RestDraft, prog: RestProgram, comp: Record<string, unknown>, logs: RestLogs, touched: TouchedDays = NONE_TOUCHED): MoveView {
   const w = d.w, dk = d.day, dayName = DAY_FULL[dk] || dk;
-  const cands = restMoveCandidates(prog, comp, logs, w);
+  const cands = restMoveCandidates(prog, comp, logs, w, touched);
   const head = {
     kind: 'move' as const,
     kicker: dayName + ' · Training anyway',
@@ -274,7 +298,7 @@ export function moveView(d: RestDraft, prog: RestProgram, comp: Record<string, u
   let warn: RestNote | null = null;
   if (d.pick) {
     const src = dayOf(prog, w, d.pick);
-    const hits = restMoveCollisions(prog, w, dk, src);
+    const hits = restMoveCollisions(prog, w, dk, src, d.pick);
     if (hits.length) {
       const reg = dayRegion(src) || 'that';
       const names = hits.map((h) => h.label).join(' and ');
@@ -319,6 +343,6 @@ export function cardioView(d: RestDraft, prog: RestProgram, logs: RestLogs): Car
 }
 
 /** The page's renderRestSheet, for the two views today's iOS app opens. */
-export function restView(d: RestDraft, prog: RestProgram, comp: Record<string, unknown>, logs: RestLogs): RestView {
-  return d.view === 'move' ? moveView(d, prog, comp, logs) : cardioView(d, prog, logs);
+export function restView(d: RestDraft, prog: RestProgram, comp: Record<string, unknown>, logs: RestLogs, touched: TouchedDays = NONE_TOUCHED): RestView {
+  return d.view === 'move' ? moveView(d, prog, comp, logs, touched) : cardioView(d, prog, logs);
 }

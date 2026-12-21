@@ -35,7 +35,7 @@ if (!tree && !merging && !checking) { console.error('usage: node tests/measure/n
 const only = arg('--only');
 const part = arg('--part') ? arg('--part').split('/').map(Number) : null;
 const TESTS = tree ? join(tree, 'tests') : '';
-const FAST = ['unit/native-random-workout.test.ts', 'integration/native-random-workout.test.ts'];
+const FAST = ['unit/native-random-workout.test.ts', 'integration/native-random-workout.test.ts', 'integration/wildcard-undo.test.ts', 'integration/wildcard-tracker.test.ts'];
 const SLOW = ['sweeps/native-random-workout.test.ts'];
 const N = 'frontends/native/src/';
 const RS = N + 'random-workout/random-screen.ts', RW = N + 'random-workout/random-writes.ts', MODEL = N + 'random-workout/random-workout-model.ts', POOLS = N + 'random-workout/random-pools.ts';
@@ -43,8 +43,7 @@ const RWX = N + 'random-workout/RandomWorkout.tsx', DW = N + 'deck/deck-writes.t
 const SS = N + 'day-detail/sheet-screen.ts', SHEET = N + 'day-detail/SessionSheet.tsx', WEEK = N + 'this-week/ThisWeek.tsx', APP = N + 'App.tsx';
 
 const ORIGIN = "const hit = (wild.swaps || []).filter((e) => e && e.to === name).pop();";
-const READS = "const reads = deckReads(store, inUnit(prog, hand), week, hand.dayKey as string, nowMs, hand.warn);";
-const SESSION = "return { store, prog, week, dayKey: hand.dayKey || '', label: hand.unit };";
+const READS = "const reads = deckReads(store, inUnit(prog), week, hand.dayKey as string, nowMs, hand.warn);";
 const COUNTER = "return randCount(prog ? readWildcardDone(store, prog.id) : [], RAND_POOLS, goalOf(prog));";
 const DIFF = "const diff = Math.round((d.getTime() - mon.getTime()) / 86400000);";
 const PUSH = "if (!done.some((d) => d.title === title)) done.push({ title, ts: now.getTime(), week: slot ? slot.week : null, dayKey: slot ? slot.dayKey : null });";
@@ -76,17 +75,16 @@ const BREAKS = [
   [RS, "the swap chip names the oldest swap", ORIGIN, "const hit = (wild.swaps || []).filter((e) => e && e.to === name)[0];"],
   [RS, "the swap chip reads the lift swapped out", ORIGIN, "const hit = (wild.swaps || []).filter((e) => e && e.from === name).pop();"],
   [RS, "the swap chip names the lift swapped in", "return (hit && hit.from) || null;", "return (hit && hit.to) || null;"],
-  [RS, "a card is read in the program's unit", "return { ...prog, cfg: { ...(prog.cfg || {}), unit: hand.unit } };", "return { ...prog, cfg: { ...(prog.cfg || {}) } };"],
-  [RS, "a set's load is turned by the program's unit", SESSION, "return { store, prog, week, dayKey: hand.dayKey || '' };"],
-  [RS, "the load field is turned by the last opened day's unit", SESSION, "return { store, prog: inUnit(prog, hand), week, dayKey: hand.dayKey || '', label: hand.unit };"],
-  [RS, "a tap with no day opened writes under no day at all", SESSION, "return { store, prog, week, dayKey: hand.dayKey as string, label: hand.unit };"],
-  [RS, "a tap writes under Monday", SESSION, "return { store, prog, week, dayKey: 'mon', label: hand.unit };"],
-  [RS, "a tap writes under the first week", SESSION, "return { store, prog, week: 1, dayKey: hand.dayKey || '', label: hand.unit };"],
-  [DW, "a Wildcard's set loads are turned by the program's unit", "setsW = dispSets.map((x) => toStoreW(x, s.label ? s.label === 'kg' : kg));", "setsW = dispSets.map((x) => toStoreW(x, kg));"],
-  [RS, "the cards start the stale warning afresh", READS, "const reads = deckReads(store, inUnit(prog, hand), week, hand.dayKey as string, nowMs);"],
-  [RS, "the cards are read under no day", READS, "const reads = deckReads(store, inUnit(prog, hand), week, null as unknown as string, nowMs, hand.warn);"],
-  [RS, "the cards are read under the first week", READS, "const reads = deckReads(store, inUnit(prog, hand), 1, hand.dayKey as string, nowMs, hand.warn);"],
-  [RS, "the cards are read in the program's unit", READS, "const reads = deckReads(store, prog, week, hand.dayKey as string, nowMs, hand.warn);"],
+  [RS, "a card is read in the program's unit", "return { ...prog, cfg: { ...(prog.cfg || {}), unit: progUnit(prog) } };", "return { ...prog, cfg: { ...(prog.cfg || {}), unit: 'lbs' } };"],
+  [RS, "the cards start the stale warning afresh", READS, "const reads = deckReads(store, inUnit(prog), week, hand.dayKey as string, nowMs);"],
+  [RS, "the cards are read under no day", READS, "const reads = deckReads(store, inUnit(prog), week, null as unknown as string, nowMs, hand.warn);"],
+  [RS, "the cards are read under the first week", READS, "const reads = deckReads(store, inUnit(prog), 1, hand.dayKey as string, nowMs, hand.warn);"],
+  // Not breaks since 1.6.0 (D301 P-WILDLOG): the Wildcard session's week, day and unit. A card's Log writes the tracker
+  // through logWildMove alone and a set changed stays on the sheet, while the swap and the minus store nothing (D250),
+  // so what the session names reaches no store; and the cards read the program's unit with or without inUnit, since
+  // progUnit reads the program. Seven breaks of 1.5.0 (the set's and the field's unit, a tap under no day, Monday or
+  // the first week, deck-writes' turned set loads, the cards read in the program's unit) were let through by every
+  // file on 1.6.0's first run, and were taken out of the list.
   // Not a break: which section a card is handed. The two flags a card reads (canSwap, canSkip) read the move alone
   // since D248, so handing the program's section, or none, changes nothing a card draws (the first whole run let
   // "a section is read off the program's day" through on every file, and it was read as that).
@@ -180,13 +178,13 @@ const BREAKS = [
   [RWX, "a pick forgets the working day", "const r = swapMove(session, swap.ctx, to, Date.now(), open.wild);", "const r = swapMove(session, swap.ctx, to, Date.now());"],
   [RWX, "a put back forgets the working day", "const toast = undoSwap(session, from, open.wild);", "const toast = undoSwap(session, from);"],
   [RWX, "the swap sheet opens on no day", "const sheet = swapSheetOn(prog, open.wild, secIdx, itemIdx);", "const sheet = swapSheetOn(prog, null, secIdx, itemIdx);"],
-  [RWX, "the cards are drawn in pounds", "unit={hand.unit} h={h} gap={SECTION_GAP} />", "unit=\"lbs\" h={h} gap={SECTION_GAP} />"],
-  [RWX, "the sections stand as close as the session sheet's", "unit={hand.unit} h={h} gap={SECTION_GAP} />", "unit={hand.unit} h={h} />"],
+  [RWX, "the cards are drawn in pounds", "unit={progUnit(prog)} h={h} gap={SECTION_GAP} lastOf={lastLines} />", "unit=\"lbs\" h={h} gap={SECTION_GAP} lastOf={lastLines} />"],
+  [RWX, "the sections stand as close as the session sheet's", "unit={progUnit(prog)} h={h} gap={SECTION_GAP} lastOf={lastLines} />", "unit={progUnit(prog)} h={h} lastOf={lastLines} />"],
   [RWX, "the sections stand 2 apart", "const SECTION_GAP = 16;", "const SECTION_GAP = 2;"],
   [RWX, "a filter's tap keeps the old filter", "    st.filter = f;\n    const o = openRandom(", "    const o = openRandom("],
   [RWX, "the first tap of the reset empties the record", "    if (!reset.pending) {\n      reset.pending = true;", "    if (false) {\n      reset.pending = true;"],
-  [RWX, "the reset says nothing", "    onWrote();\n    say(toast);", "    onWrote();"],
-  [RWX, "the reset leaves the counter as drawn", "    onWrote();\n    say(toast);", "    say(toast);"],
+  [RWX, "the reset says nothing", "    setAsked((n) => n + 1);\n    onWrote();\n    say(toast);", "    setAsked((n) => n + 1);\n    onWrote();"],
+  [RWX, "the reset leaves the counter as drawn", "    setAsked((n) => n + 1);\n    onWrote();\n    say(toast);", "    setAsked((n) => n + 1);\n    say(toast);"],
   [RWX, "the reset's ask is taken back when the sheet goes", "setTimeout(() => { reset.pending = false; if (alive.current) setAsked((n) => n + 1); }, RESET_ASK_MS);", "const t = setTimeout(() => { reset.pending = false; if (alive.current) setAsked((n) => n + 1); }, RESET_ASK_MS); void t; clearTimeout(undefined);"],
   [RWX, "Complete says nothing", "      say(r.toast);\n      onComplete(r);", "      onComplete(r);"],
   [RWX, "Complete does not tell the app", "      say(r.toast);\n      onComplete(r);", "      say(r.toast);"],
@@ -211,6 +209,20 @@ const BREAKS = [
   [APP, "Generate keeps the day last opened", "            quiet.current = true;\n            inHand.dayKey = null;", "            quiet.current = true;"],
   [APP, "the filter is made anew at each draw of the app", "const randState = useRef(newRandState()).current;", "const randState = newRandState();"],
   [APP, "the day in hand is made anew at each draw of the app", "const inHand = useRef(newDayInHand()).current;", "const inHand = newDayInHand();"],
+  // ── 1.6.0: the done block's Undo (D300 P-WILDUNDO) ──
+  [RW, "Undo takes nothing back", "  writeWildcardDone(store, prog.id, readWildcardDone(store, prog.id).filter((d) => d.title !== title));\n  return 'Wildcard taken back ✓';", "  return 'Wildcard taken back ✓';"],
+  [RW, "Undo takes back every Wildcard done", "readWildcardDone(store, prog.id).filter((d) => d.title !== title)", "[]"],
+  [RWX, "Undo asks no second tap", "    if (!undoAsk) {\n      setUndoAsk(true);", "    if (false) {\n      setUndoAsk(true);"],
+  [RWX, "Undo leaves the sheet's head as it was", "    setOpen({ ...open, head: headAgain(store, prog, open.wild) });\n", ""],
+  [RWX, "Undo leaves This Week's counter as drawn", "    setOpen({ ...open, head: headAgain(store, prog, open.wild) });\n    onWrote();", "    setOpen({ ...open, head: headAgain(store, prog, open.wild) });"],
+  // ── 1.6.0: a card's Log goes to the Wildcard tracker alone (D301 P-WILDLOG) ──
+  [RW, "Log stores nothing", "  recordWildLog(store, prog.id, title, x.name, { reps, loads: hasW ? loads : [], unit }, now.getTime(), isoDay(now));\n", ""],
+  [RW, "Log stores the loads in pounds", "{ reps, loads: hasW ? loads : [], unit }", "{ reps, loads: hasW ? loads : [], unit: 'lbs' as const }"],
+  [RW, "Log stores no reps", "{ reps, loads: hasW ? loads : [], unit }", "{ reps: [], loads: hasW ? loads : [], unit }"],
+  [RW, "a move with one load field stores no load", "    if (!isNaN(v) && v > 0) { top = v; loads = reps.length ? reps.map(() => v) : [v]; }", "    void v;"],
+  [RS, "Last time names the first set's load, not the top", "const top = m.loads.length ? Math.max(...m.loads) : 0;", "const top = m.loads.length ? m.loads[0]! : 0;"],
+  [RS, "Last time leaves the unit off", "' at ' + top + ' ' + m.unit", "' at ' + top"],
+  [RWX, "the Last time lines are not read again after a change", "  useEffect(() => { setLastLines(wildLastLines(store, prog, open.head.title, sections)); }, [open, sections]);\n", ""],
 ];
 
 /** The files run in the copy: per file, how many tests failed (a file that could not load counts as failed whole). */

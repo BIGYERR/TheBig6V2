@@ -76,8 +76,8 @@ const BREAKS = [
   [WRITES, 'Mark the day done stores another status', "title, 'complete', now);", "title, 'skipped', now);"],
   // The deck's markDay snapshots the day, and so does the page's markDayComplete inside it: both go.
   [WRITES, 'Mark the day done does not snapshot the day', [
-    ['export function markDay(s: Session, title: string, rpe: number | null, notes: string, now: number): void {\n  snapshotDay(s);\n', 'export function markDay(s: Session, title: string, rpe: number | null, notes: string, now: number): void {\n'],
-    ['  snapshotDay(s);\n  setDayStatus(', '  setDayStatus('],
+    ['export function markDay(s: Session, title: string, rpe: number | null, notes: string, now: number): boolean {\n  snapshotDay(s);\n', 'export function markDay(s: Session, title: string, rpe: number | null, notes: string, now: number): boolean {\n'],
+    ['  snapshotDay(s);\n  if (markLiftDone(', '  if (markLiftDone('],
   ]],
   [WRITES, 'a skip does not store the edit', '  if (off) addSkipEdit(s.store, s.prog.id, s.week, s.dayKey, name); else dropSkipEdit(s.store, s.prog.id, s.week, s.dayKey, name);', '  if (!off) dropSkipEdit(s.store, s.prog.id, s.week, s.dayKey, name);'],
   [WRITES, 'a put back does not clear the edit', '  if (off) addSkipEdit(s.store, s.prog.id, s.week, s.dayKey, name); else dropSkipEdit(s.store, s.prog.id, s.week, s.dayKey, name);', '  if (off) addSkipEdit(s.store, s.prog.id, s.week, s.dayKey, name);'],
@@ -96,6 +96,9 @@ const BREAKS = [
   [LAUNCH, 'the launch folds the lift log and does not store it', 'if (foldExAliasKeys(log as never)) writeLiftLog(store, programId, log);', 'foldExAliasKeys(log as never);'],
   [LAUNCH, 'the launch does not fold the lift log', '  foldLiftLog(store, stored.id);\n', ''],
   [LAUNCH, 'the launch is handed a store that drops writes', 'return refreshStoredProgram(store, stored as unknown as StoredProgram, now, failed)', 'return refreshStoredProgram({ get: (k) => store.get(k), keys: () => store.keys(), set: () => {}, remove: () => {} }, stored as unknown as StoredProgram, now, failed)'],
+  // ── 1.6.0: Mark the day done closes the lift alone while the run is open (D302 P-LIFTDONE, Amendment 1) ──
+  [WRITES, "Mark the day done closes a day whose run is open", "  if (markLiftDone(s.store, s.prog.id, s.week, s.dayKey, dayOf(s) as unknown as Day | null, now)) return false;\n", ""],
+  [WRITES, "Mark the day done marks the lift and closes the day too", "now)) return false;\n  setDayStatus(", "now)) { /* closed anyway */ }\n  setDayStatus("],
 ];
 
 /** The six files run in the copy: per file, how many tests failed (a file that could not load counts as failed whole). */

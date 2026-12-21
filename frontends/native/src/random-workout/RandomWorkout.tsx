@@ -6,9 +6,10 @@
 //
 // It opens from This Week's Random Workout button, on a fresh draw. A filter draws again. The cards are the session
 // sheet's own (../day-detail/SessionSheet.tsx SheetSections), and their taps the deck's own writes handed the
-// Wildcard's working day: a swap, a minus and each put it back change that day alone and store nothing; a card's Log
-// and its set draft go where today's go, under the week in hand and the day last opened. Complete stores the
-// Wildcard's record, speaks its toast and leaves; the app draws This Week again and raises the pop-up 380 ms on.
+// Wildcard's working day: a swap, a minus and each put it back change that day alone and store nothing. A set changed
+// stays on the sheet, and a card's Log writes the Wildcard tracker alone, in the program's unit, with each card's
+// "Last time" read from it (D301 P-WILDLOG). Complete stores the Wildcard's record, speaks its toast and leaves; the
+// app draws This Week again and raises the pop-up 380 ms on. The done block's Undo takes that one back (D300).
 // All of it goes to this app's own store (D289).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -22,14 +23,14 @@ import type { Rx } from '../day-detail/session-sections-model';
 import { parseRx } from '../deck/deck-readers';
 import type { DayInHand, Fields } from '../deck/deck-screen';
 import { type SwapOpen, swapSheetOn } from '../deck/deck-swaps';
-import { type Session, act, leftField, swapMove, tapFill, tapLog, tapReuse, tapStep, undoSwap } from '../deck/deck-writes';
-import { type MoveFields, openedSets, typeLoad, typeRep, typeSetLoad } from '../deck/set-fields';
+import { type Session, act, swapMove, undoSwap } from '../deck/deck-writes';
+import { type MoveFields, fillLoads, openedSets, reuseLoad, stepRep, typeLoad, typeRep, typeSetLoad } from '../deck/set-fields';
 import { type Leave, SheetFrame } from '../program-list/SheetFrame';
 import { SwapSheet } from '../swap-sheet/SwapSheet';
 import { DISPLAY, type Palette, TEXT } from '../theme';
-import { type RandOpen, type RandProgram, type RandSheet, type RandState, RAND_WORDS, RESET_ASK_MS, goalOf, openRandom, wildFields, wildMoves, wildSections, wildSession } from './random-screen';
+import { type RandOpen, type RandProgram, type RandSheet, type RandState, RAND_WORDS, RESET_ASK_MS, goalOf, headAgain, openRandom, progUnit, wildFields, wildLastLines, wildMoves, wildSections, wildSession } from './random-screen';
 import { RAND_COLORS, RAND_FILTERS, type RandFilter } from './random-workout-model';
-import { type Completed, completeWildcard, resetWildcards } from './random-writes';
+import { type Completed, completeWildcard, logWildMove, resetWildcards, undoWildcard } from './random-writes';
 
 /** A hex colour at an alpha. */
 const tint = (hex: string, a: number): string => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
@@ -114,14 +115,34 @@ export function RandomWorkout({ palette: p, store, prog, week, hand, opened, sta
     say(toast);
   };
 
-  // ── Set logging: the deck's own taps, under the week in hand and the day last opened ──
+  // ── The done block's Undo (D300): two taps as the reset's, the second takes this one Wildcard back ──
+  // Its timer, as the reset's, is never taken back: it ends the ask three seconds on, whatever was tapped since.
+  const [undoAsk, setUndoAsk] = useState(false);
+  const tapUndo = (): void => {
+    if (!undoAsk) {
+      setUndoAsk(true);
+      setTimeout(() => { if (alive.current) setUndoAsk(false); }, RESET_ASK_MS);
+      return;
+    }
+    setUndoAsk(false);
+    const toast = undoWildcard(store, prog, open.head.title);
+    setOpen({ ...open, head: headAgain(store, prog, open.wild) });
+    onWrote();
+    say(toast);
+  };
+
+  // ── Set logging (D301 P-WILDLOG): a change stays on the sheet, and Log writes the Wildcard tracker alone ──
+  const [lastLines, setLastLines] = useState(() => wildLastLines(store, prog, opened.head.title, opened.sections));
+  useEffect(() => { setLastLines(wildLastLines(store, prog, open.head.title, sections)); }, [open, sections]);
   const focused = useRef<string | null>(null);
-  const save = (exKey: string): void => apply(leftField(session, fieldsNow.current, exKey, Date.now()));
   const leave = (): void => {
-    const k = focused.current;
     focused.current = null;
-    if (k) save(k);
     Keyboard.dismiss();
+  };
+  const moved = (exKey: string, next: (f: MoveFields) => MoveFields | null): void => {
+    const f = fieldsNow.current[exKey];
+    const g = f ? next(f) : null;
+    if (g) apply({ ...fieldsNow.current, [exKey]: g });
   };
   const typed = (exKey: string, next: (f: MoveFields) => MoveFields): void => {
     const f = fieldsNow.current[exKey];
@@ -136,17 +157,17 @@ export function RandomWorkout({ palette: p, store, prog, week, hand, opened, sta
     say(r.toast);
   };
   const h: SheetHandlers = {
-    step: (exKey, k, step) => { leave(); apply(tapStep(session, fieldsNow.current, exKey, k, step, Date.now())); },
+    step: (exKey, k, step) => { leave(); moved(exKey, (f) => stepRep(f, k, step)); },
     rep: (exKey, k, text) => typed(exKey, (f) => typeRep(f, k, text)),
     setLoad: (exKey, k, text) => typed(exKey, (f) => typeSetLoad(f, k, text)),
     load: (exKey, text) => typed(exKey, (f) => typeLoad(f, text)),
     focus: (exKey) => { focused.current = exKey; },
-    blur: (exKey) => { if (focused.current === exKey) { focused.current = null; save(exKey); } },
-    reuse: (exKey, value) => { leave(); apply(tapReuse(session, fieldsNow.current, exKey, value, Date.now())); },
-    fill: (exKey, value) => { leave(); apply(tapFill(session, fieldsNow.current, exKey, value, Date.now())); },
+    blur: (exKey) => { if (focused.current === exKey) focused.current = null; },
+    reuse: (exKey, value) => { leave(); moved(exKey, (f) => reuseLoad(f, value)); },
+    fill: (exKey, value) => { leave(); moved(exKey, (f) => fillLoads(f, value)); },
     log: (x) => {
       leave();
-      const r = tapLog(session, fieldsNow.current, x, Date.now());
+      const r = logWildMove(store, prog, open.head.title, fieldsNow.current, x, new Date());
       apply(r.fields);
       if (r.toast) say(r.toast);
     },
@@ -228,11 +249,14 @@ export function RandomWorkout({ palette: p, store, prog, week, hand, opened, sta
                 <Text style={[s.cardioDetail, { color: p.text }]}>{c.detail}</Text>
               </View>
             )}
-            <SheetSections sections={sections} p={p} fields={fields} setsOpen={setsOpen} rxOf={rxOf} unit={hand.unit} h={h} gap={SECTION_GAP} />
+            <SheetSections sections={sections} p={p} fields={fields} setsOpen={setsOpen} rxOf={rxOf} unit={progUnit(prog)} h={h} gap={SECTION_GAP} lastOf={lastLines} />
             {v.note !== null && <Text testID="rand-note" style={[s.note, { color: p.muted, backgroundColor: 'rgba(' + p.inkRgb + ',0.08)', borderColor: 'rgba(' + p.inkRgb + ',0.22)' }]}>{v.note}</Text>}
             {v.done ? (
               <View testID="rand-done" style={[s.done, { backgroundColor: tint(p.run, 0.12), borderColor: tint(p.run, 0.35) }]}>
                 <Text style={[s.doneText, { color: p.run }]}>{RAND_WORDS.doneBlock}</Text>
+                <Pressable testID="rand-undo" accessibilityRole="button" onPress={tapUndo} hitSlop={8} style={[s.undo, { borderColor: p.border2 }]}>
+                  <Text style={[s.resetText, { color: undoAsk ? p.red : p.muted }]}>{undoAsk ? RAND_WORDS.again : RAND_WORDS.undo}</Text>
+                </Pressable>
               </View>
             ) : (
               <Pressable testID="rand-complete" accessibilityRole="button" onPress={() => complete(away)} style={({ pressed }) => [s.complete, { backgroundColor: p.run }, pressed && s.pressed]}>
@@ -271,6 +295,8 @@ const styles = StyleSheet.create({
   done: { borderWidth: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 16, marginTop: 12, alignItems: 'center' },
   // WebKit's lines: the done block is 45 high and Complete 49.
   doneText: { fontFamily: DISPLAY, fontSize: 14, fontWeight: '700', lineHeight: 19, textAlign: 'center' },
+  // The done block's Undo (D300): the reset's pill, under the words.
+  undo: { borderWidth: 1, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14, marginTop: 10 },
   complete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 999, padding: 14, marginTop: 12 },
   completeText: { fontFamily: DISPLAY, fontSize: 16, fontWeight: '700', lineHeight: 21, color: '#0a0a0a' },
   pressed: { opacity: 0.85 },

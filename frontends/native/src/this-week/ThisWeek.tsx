@@ -37,7 +37,7 @@ import { goingOn } from '../run-recorder/live-run';
 import type { GpsLine } from '../run-recorder/run-recorder-model';
 import type { RecordFrom } from '../run-recorder/recorder-screen';
 import { currentWeek } from './week-readers';
-import { BLANK, PLAN_CHANGE_FAILED, type ScreenProgram, drawWeek, launch, launchTitle, midnight, pillArrow, pillParts, skipPart, tokenOf } from './week-screen';
+import { BLANK, PLAN_CHANGE_FAILED, type ScreenProgram, drawWeek, launch, launchTitle, midnight, pillArrow, pillParts, reopenLiftPart, skipPart, tokenOf } from './week-screen';
 import { BREAK_MS, BUSY_MS, BUTTON_WINDOW_MS, type ButtonMove, CARD_MS, DIM, EASE, EASE_OUT, type Look, MOVE, POP, POP_OUT, POP_SETTLE, SHRINK, buttonTurn, lookHeight, sampled } from './skip-motion';
 import { type StripClock, type StripEl, StripPlacer } from './week-strip';
 import { type Column, type DayCard, type DaysView, TITLE_W, type WeekView } from './week-view-model';
@@ -232,6 +232,12 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
     skipPart(store, prog, k.week, k.key, k.kind, Date.now());
     redraw((n) => n + 1);
   };
+  // Reopen on a lift done on its own mark (D302 Amendment 1): the mark off, and the screen drawn again from the store.
+  const liftBack = (week: number, key: string): void => {
+    if (!prog) return;
+    reopenLiftPart(store, prog, week, key, Date.now());
+    redraw((n) => n + 1);
+  };
 
   // ── The draw ──
   const [headH, setHeadH] = useState(0);
@@ -363,7 +369,7 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
         <WatchInvite palette={p} store={store} />
         <CardContext.Provider value={cardShell}>
         <View style={s.days}>
-          {view.days && <Days d={view.days} p={p} onPick={pickDay} onStart={startDeck} onReopen={openSheet} onCardio={openSheet} onRecord={record} onRest={(week, key, view) => { if (prog) { hand.own = week; onRest({ prog: prog as unknown as RestProgram, week, dayKey: key, view }); } }} />}
+          {view.days && <Days d={view.days} p={p} onPick={pickDay} onStart={startDeck} onReopen={openSheet} onLiftBack={liftBack} onCardio={openSheet} onRecord={record} onRest={(week, key, view) => { if (prog) { hand.own = week; onRest({ prog: prog as unknown as RestProgram, week, dayKey: key, view }); } }} />}
         </View>
         </CardContext.Provider>
 
@@ -388,7 +394,7 @@ export function ThisWeek({ palette: p, store, tick, held, hand, inHand, resets, 
   );
 }
 
-function Days({ d, p, onPick, onStart, onReopen, onCardio, onRecord, onRest }: { d: DaysView; p: Palette; onPick: (col: number) => void; onStart: (week: number, key: string, from: DeckFrom | null) => void; onReopen: (week: number, key: string) => void; onCardio: (week: number, key: string, sheet: CardioOnly) => void; onRecord: (week: number, key: string, head: CardioOnly, from: DeckFrom | null) => void; onRest: (week: number, key: string, view: 'move' | 'cardio') => void }) {
+function Days({ d, p, onPick, onStart, onReopen, onLiftBack, onCardio, onRecord, onRest }: { d: DaysView; p: Palette; onPick: (col: number) => void; onStart: (week: number, key: string, from: DeckFrom | null) => void; onReopen: (week: number, key: string) => void; onLiftBack: (week: number, key: string) => void; onCardio: (week: number, key: string, sheet: CardioOnly) => void; onRecord: (week: number, key: string, head: CardioOnly, from: DeckFrom | null) => void; onRest: (week: number, key: string, view: 'move' | 'cardio') => void }) {
   const s = styles;
   const first = d.cards[0];
   return (
@@ -396,7 +402,7 @@ function Days({ d, p, onPick, onStart, onReopen, onCardio, onRecord, onRest }: {
       <View testID="week-days" accessibilityLabel="Pick a day" style={[s.week, { backgroundColor: p.surface }]}>
         {d.strip.map((c, i) => <Col key={i} c={c} i={i} p={p} onPick={onPick} />)}
       </View>
-      {d.cards.map((k) => <Card key={k.kind} k={k} p={p} when={first ? first.label : ''} onStart={onStart} onReopen={onReopen} onCardio={onCardio} onRecord={onRecord} />)}
+      {d.cards.map((k) => <Card key={k.kind} k={k} p={p} when={first ? first.label : ''} onStart={onStart} onReopen={onReopen} onLiftBack={onLiftBack} onCardio={onCardio} onRecord={onRecord} />)}
       {d.rest && (
         <View testID="week-card-rest" style={[s.card, s.cardFirst, { backgroundColor: p.surface }]}>
           <View style={s.head}><Text numberOfLines={1} style={[s.label, { color: p.muted }]}>{d.rest.when}</Text></View>
@@ -456,7 +462,8 @@ function Col({ c, i, p, onPick }: { c: Column; i: number; p: Palette; onPick: (c
     return (
       <View style={s.col}>
         <Text style={[s.letter, { color: p.muted }]}>{c.letter}</Text>
-        <View style={s.circle}><Text style={[s.num, { color: p.muted, opacity: 0.45 }]}>{c.num}</Text></View>
+        {/* A day of week 1 before the start that a Wildcard was done on draws its mark (D299). */}
+        <View style={s.circle}>{c.wild ? <WildcardMark color={p.signal} /> : <Text style={[s.num, { color: p.muted, opacity: 0.45 }]}>{c.num}</Text>}</View>
         <View style={s.wordBox} />
       </View>
     );
@@ -501,11 +508,13 @@ const EASE_POINTS = sampled(EASE);
  * A card of the day. With `copy` it is the copy the deck opens out of (grow-motion.ts growCopy): its label, name and
  * summary on no ground of its own, without its skip pill, its button or Reopen.
  */
-export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }: {
+export function Card({ k, p, when, onStart, onReopen, onLiftBack, onCardio, onRecord, copy }: {
   k: DayCard; p: Palette;
   /** The day's when line, the first card's label: a cardio's own sheet opens under it (D278 item 3). */
   when?: string;
   onStart?: (week: number, key: string, from: DeckFrom | null) => void; onReopen?: (week: number, key: string) => void;
+  /** Reopen on a lift done on its own mark, its day not closed: the mark comes off (D302 Amendment 1). */
+  onLiftBack?: (week: number, key: string) => void;
   /** Log the run, the ride or the swim, and a done one's Reopen: that cardio's own sheet. */
   onCardio?: (week: number, key: string, sheet: CardioOnly) => void;
   /** Record run and Record the race: the recorder, under the day's when line and the run's name, out of this card. */
@@ -655,6 +664,7 @@ export function Card({ k, p, when, onStart, onReopen, onCardio, onRecord, copy }
     if (!r) return;
     if (r.to === 'deck') start();
     else if (r.to === 'day') { if (onReopen) onReopen(k.week, k.key); }
+    else if (r.to === 'lift') { if (onLiftBack) onLiftBack(k.week, k.key); }
     else if (r.to === 'record') record();
     else if (onCardio) onCardio(k.week, k.key, r.sheet);
   };

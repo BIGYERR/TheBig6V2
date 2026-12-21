@@ -10,7 +10,7 @@
 //    with one opened first: after every tap the stores hold each ia_ key equal, the toasts are the same, and every
 //    draw is the same sheet (support/native-random-workout.ts).
 // 4. Complete on each day of a week and off the program's calendar: the same record, the same pop-up, whole.
-// 5. A kilogram program: a Wildcard's cards read pounds until a day has been opened, on both.
+// 5. A kilogram program: a Wildcard's cards read kilograms, the program's unit, whether or not a day was opened (D301).
 //
 // No key is left out. Every launch a phone makes here is a launch of the beta's seam too, held equal key for key
 // (support/native-launch.ts).
@@ -92,17 +92,18 @@ test('HALF_MANNY through the standard history: Random Workout worked through on 
   const K = C.kinds;
   for (const k of ['head: not done', 'section: a skipped round', 'item: skipped', 'card: swapped in', 'card: logged on the day in hand']) assert.ok((K[k] || 0) >= 1, k + ' was never drawn: ' + J(K));
   // What each tap stored, on both apps (the measure's table, tests/measure/native-row7_today.md): a draw, a filter,
-  // a swap, a minus and each put back store nothing; Complete and the reset store the Wildcard's record alone.
+  // a swap, a minus and each put back store nothing; Complete and the reset store the Wildcard's record alone. From
+  // 1.6.0 (D301 P-WILDLOG) a step and a typed set store nothing, and Log stores the Wildcard tracker alone.
   const W = C.wrote;
   for (const k of Object.keys(W)) {
     const [tap, keys] = k.split(': ') as [string, string];
     if (['open', 'a filter', 'a swap', 'a swap put back', 'a minus', 'a put back'].includes(tap)) assert.equal(keys, 'nothing', k);
     if (tap === 'Complete') assert.equal(keys, 'ia_wild_<id>', k);
     if (tap === 'the reset') assert.ok(keys === 'ia_wild_<id>' || keys === 'nothing', k);
-    if (tap === 'Log') assert.ok(/ia_exw_<id>/.test(keys), k);
+    if (tap === 'Log') assert.ok(keys === 'ia_wildlog_<id>' || keys === 'nothing', k);
+    if (['a step', 'a step on a logged card', 'a rep typed and left', 'a load typed and left'].includes(tap)) assert.equal(keys, 'nothing', k);
   }
-  // A step stores a draft only under a day last opened (today's own, carried as it stands).
-  assert.ok((W['a step: nothing'] || 0) >= 1 && Object.keys(W).some((k) => /^a step: .*ia_logs_<id>/.test(k)), J(W));
+  assert.ok((W['Log: ia_wildlog_<id>'] || 0) >= 12 && (W['a step: nothing'] || 0) >= 1, J(W));
 });
 
 test('HALF_MANNY: Complete on each day of a week and a year on stores the same record and raises the same pop-up on both', () => {
@@ -128,7 +129,7 @@ test('HALF_MANNY: Complete on each day of a week and a year on stores the same r
   assert.ok((C.kinds['head: done before'] || 0) >= 8, J(C.kinds));
 });
 
-test('a kilogram program: a Wildcard\'s cards read pounds until a day has been opened, on both apps', () => {
+test('a kilogram program: a Wildcard\'s cards read kilograms, the program\'s unit, whether or not a day was opened (D301)', () => {
   const C = randTally();
   const kinds: Record<string, number> = {};
   for (const day of [false, true]) {
@@ -136,19 +137,21 @@ test('a kilogram program: a Wildcard\'s cards read pounds until a day has been o
     const { store, grid } = B;
     const R = walkRandom(B, day ? 2 : 1, C, 'kilograms' + (day ? ', a day opened first' : ''), { day });
     assert.equal(R.hand.unit, day ? 'kg' : 'lbs');
-    // A load of 60 typed on a card that has a load field, then Log. Typed by hand from the page's saveExWeight: the
-    // load field is turned by the program's unit (60 kilograms is round(60 × 2.20462), 132 pounds) and the toast
-    // names that unit; where the card has set rows the entry's weight is its heaviest set, and each set is turned by
-    // the unit on the card, pounds until a day has been opened (60 stays 60).
+    // A load of 60 typed on a card that has a load field, then Log. Typed by hand from D301: the card is drawn in
+    // kilograms, the toast names them, and the tracker holds the load as typed, 60, in kilograms; no lift history.
     let x = R.moves().find((m) => m.log && m.log.load && !m.logged);
     for (let i = 0; !x && i < 20; i++) { R.filter(i % 2 ? 'mine' : 'all'); x = R.moves().find((m) => m.log && m.log.load && !m.logged); }
     assert.ok(x, 'a card with a load field was drawn');
     const rows = !!(x.log!.sets && x.log!.sets.rows.some((r) => r.weight));
+    const lifts = store.get('ia_exw_' + grid.id);
     R.typeLoad(x.exKey, '60');
     R.log(x);
     assert.deepStrictEqual(R.said, ['60 kg logged ✓']);
-    const row = (JSON.parse(store.get('ia_exw_' + grid.id)!) as Record<string, { entries: { weight: number }[] }>)[x.exKey]!;
-    assert.equal(row.entries[row.entries.length - 1]!.weight, day || !rows ? 132 : 60);
+    assert.equal(store.get('ia_exw_' + grid.id), lifts, 'the lift history is as it was');
+    const log = JSON.parse(store.get('ia_wildlog_' + grid.id)!) as Record<string, { moves: Record<string, { loads: number[]; unit: string }> }[]>;
+    const m = log[R.sheet.head.title]![0]!.moves[x.name]!;
+    assert.equal(m.unit, 'kg');
+    assert.ok(m.loads.length >= 1 && m.loads.every((v) => v === 60), J(m));
     kinds[(day ? 'a day opened' : 'no day opened') + (rows ? ', set rows' : ', a load field alone')] = 1;
   }
   assert.ok(C.logs >= 4 && C.daysOpened === 1, J(C));

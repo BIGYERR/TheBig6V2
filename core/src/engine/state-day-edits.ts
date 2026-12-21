@@ -13,7 +13,7 @@ import { dayStoreKey } from './state-day-log.ts';
 // re-applied ON TOP of the rebuild, exactly like rest-day moves and swaps. Adding a lift on Tuesday therefore does NOT
 // change next Tuesday: that is the standing-preference feature, deliberately not built yet.
 import type { StateStore } from './state-store.ts';
-import type { HeldGrid } from './state-overlays.ts';
+import type { HeldDay, HeldGrid, HeldSection } from './state-overlays.ts';
 /** A movement the athlete added to a day: its name, its dose, the instant. */
 export interface AddedMove { name: string; detail: string; ts: number }
 /** One day's edits: the movements added, and the names taken off (a superset by its token, '__ss:<section index>'). */
@@ -56,7 +56,15 @@ function dropAddEdit(store: StateStore, programId: string | null, week: number |
   if(!s[k].add!.length&&!(s[k].skip||[]).length) delete s[k];
   writeDayEdits(store,programId,s); return s;
 }
-// Every week below the freeze cut gives up its edits. Session swaps are never applied to a day restored from ia_hist_
+// The edits of the days the launch's freeze restored from their snapshot (D304 P-EDITSKEEP, 1.6.0): the snapshot holds
+// them, so the store gives them up; every other day keeps its edits, a day of a touched week included (the freeze is
+// per day). The rule session swaps follow (V222 D181 R5). Written only when something went.
+function pruneDayEditsRestored(store: StateStore, programId: string | null, restored: ReadonlySet<string>): void{
+  const s=readDayEdits(store,programId); let changed=false;
+  Object.keys(s).forEach(function(k){if(restored.has(k)){delete s[k];changed=true;}});
+  if(changed) writeDayEdits(store,programId,s);
+}
+// Before 1.6.0 the launch called this: every week below the freeze cut gave up its edits. Session swaps are never applied to a day restored from ia_hist_
 // (V222 D181 R5), because the snapshot carries the athlete's swaps by construction (R1). applyDayEdits has no such
 // exclusion and is not idempotent (it rewrites every item's _skipped from the store and pushes adds deduped by name
 // only), so on a touched week this prune is what keeps the store from arguing with a record the re-snapshot has
@@ -71,28 +79,41 @@ function pruneDayEditsBefore(store: StateStore, programId: string | null, cutWee
 // whole block goes: its items are interdependent (rounds with no rest between them), so
 // pulling one movement changes the work:rest ratio, which IS the prescription.
 function ssSkipToken(secIdx: number | string): string{return '__ss:'+secIdx;}
-// Re-applied at the very end of the launch beside moves and swaps. Idempotent by
-// construction: skip marks a flag rather than splicing (so a second pass re-marks the
-// same item), and add checks for the name before pushing.
-function applyDayEdits(prog: HeldGrid | null | undefined,store: DayEdits | null | undefined): void{
+// Each day of the edits whose day is on the grid with its sections, by week and day key.
+function editedDays(prog: HeldGrid | null | undefined,store: DayEdits | null | undefined,fn: (day: HeldDay & { sections: HeldSection[] }, e: DayEdit) => void): void{
   if(!prog||!prog.weeks||!store) return;
   Object.keys(store).forEach(function(k){
     const m=/^w(\d+)_(.+)$/.exec(k); if(!m) return;
     const w=+m[1],d=m[2];
     const day=prog.weeks![w]&&prog.weeks![w][d];
     if(!day||!Array.isArray(day.sections)) return;
-    const e: DayEdit=store[k]||{}, skips=e.skip||[], adds=e.add||[];
-    // Skipped items are FLAGGED, never removed. The struck-through stub is what tells
-    // the athlete the difference between "the engine never programmed this" and "I
-    // bailed on this", and it is the only affordance for putting it back.
+    fn(day as HeldDay & { sections: HeldSection[] }, store[k]||{});
+  });
+}
+// The adds: the day's "Added by you" block, each move once by name. Idempotent: a name already there is not pushed.
+function applyDayAdds(prog: HeldGrid | null | undefined,store: DayEdits | null | undefined): void{
+  editedDays(prog,store,function(day,e){
+    const adds=e.add||[]; if(!adds.length) return;
+    let bucket=day.sections.filter(function(s){return s._added;})[0];
+    if(!bucket){ bucket={label:'Added by you',_added:true,items:[]}; day.sections.push(bucket); }
+    adds.forEach(function(a){
+      if(!a||!a.name) return;
+      if(bucket!.items.some(function(it){return it.name===a.name;})) return;
+      bucket!.items.push({name:a.name,detail:a.detail||'',_addedByUser:true});
+    });
+  });
+}
+// The skips. Skipped items are FLAGGED, never removed. The struck-through stub is what tells the athlete the
+// difference between "the engine never programmed this" and "I bailed on this", and it is the only affordance for
+// putting it back. From 1.6.0 (D305 P-ADDEDLIKEANY) the athlete's added block is flagged by name like any other: an
+// added move skips like any move. Run after applyDayAdds, so the added item is there to flag, whatever order the
+// store holds: the pass is idempotent and the launch draws the same day on every boot.
+function applyDaySkips(prog: HeldGrid | null | undefined,store: DayEdits | null | undefined): void{
+  editedDays(prog,store,function(day,e){
+    const skips=e.skip||[];
     day.sections.forEach(function(sec,si){
-      // The athlete's own added block is never subject to skip flagging. Add and skip are
-      // disjoint operations — an added movement is taken off with clearAdd, not skipped —
-      // and enforcing that here is what makes this pass ORDER-INDEPENDENT. Without it, a
-      // store holding both an add and a skip for the same name flags nothing on the first
-      // pass (the item does not exist yet) and flags it on the second, so the function is
-      // not idempotent and the launch produces a different day on every boot.
-      if(sec._added) return;
+      // An added move unskipped carries no flag at all, as it did before 1.6.0.
+      if(sec._added){ (sec.items||[]).forEach(function(it){ if(skips.indexOf(it.name)>=0) it._skipped=true; else delete it._skipped; }); return; }
       const ssKilled=skips.indexOf(ssSkipToken(si))>=0;
       if(sec.superset) sec._skipped=ssKilled||undefined;
       (sec.items||[]).forEach(function(it){
@@ -101,20 +122,18 @@ function applyDayEdits(prog: HeldGrid | null | undefined,store: DayEdits | null 
         it._skipped = (skips.indexOf(it.name)>=0) || undefined;
       });
     });
-    if(adds.length){
-      let bucket=day.sections.filter(function(s){return s._added;})[0];
-      if(!bucket){ bucket={label:'Added by you',_added:true,items:[]}; day.sections.push(bucket); }
-      adds.forEach(function(a){
-        if(!a||!a.name) return;
-        if(bucket!.items.some(function(it){return it.name===a.name;})) return;
-        bucket!.items.push({name:a.name,detail:a.detail||'',_addedByUser:true});
-      });
-    }
   });
+}
+// Re-applied at the very end of the launch beside moves and swaps: the adds, then the skips. Idempotent by
+// construction: skip marks a flag rather than splicing (so a second pass re-marks the same item), and add checks for
+// the name before pushing. The launch itself calls the two halves with the added block's swaps between them.
+function applyDayEdits(prog: HeldGrid | null | undefined,store: DayEdits | null | undefined): void{
+  applyDayAdds(prog,store);
+  applyDaySkips(prog,store);
 }
 
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
-  addAddEdit, addSkipEdit, applyDayEdits, dropAddEdit, dropSkipEdit, pruneDayEditsBefore, readDayEdits, ssSkipToken,
-  writeDayEdits,
+  addAddEdit, addSkipEdit, applyDayAdds, applyDayEdits, applyDaySkips, dropAddEdit, dropSkipEdit, pruneDayEditsBefore,
+  pruneDayEditsRestored, readDayEdits, ssSkipToken, writeDayEdits,
 };

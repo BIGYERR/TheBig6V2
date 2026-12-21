@@ -30,7 +30,7 @@ const only = arg('--only');
 const onlyFile = arg('--file');
 const part = arg('--part') ? arg('--part').split('/').map(Number) : null;
 const TESTS = tree ? join(tree, 'tests') : '';
-const FAST = ['unit/native-skip-pill.test.ts', 'unit/calendar-days.test.ts', 'unit/mile-nudge-model.test.ts', 'unit/native-this-week.test.ts', 'unit/native-live-bar.test.ts', 'unit/native-deck.test.ts'];
+const FAST = ['unit/native-skip-pill.test.ts', 'unit/calendar-days.test.ts', 'unit/mile-nudge-model.test.ts', 'unit/native-this-week.test.ts', 'unit/native-live-bar.test.ts', 'unit/native-deck.test.ts', 'unit/week-view-model.test.ts', 'integration/lift-done.test.ts', 'integration/wildcard-before-start.test.ts', 'integration/phase-pill.test.ts', 'integration/day-edits.test.ts'];
 const N = 'frontends/native/src/';
 const WS = N + 'this-week/week-screen.ts', TW = N + 'this-week/ThisWeek.tsx', SM = N + 'this-week/skip-motion.ts', MK = N + 'this-week/marks.tsx';
 const MN = N + 'mile-nudge/mile-nudge-model.ts', NS = N + 'mile-nudge/nudge-screen.ts', WR = N + 'this-week/week-readers.ts', C = 'core/src/engine/';
@@ -38,10 +38,10 @@ const MN = N + 'mile-nudge/mile-nudge-model.ts', NS = N + 'mile-nudge/nudge-scre
 /** [file, the rule broken, the text, what it becomes]: each text is in its file once. */
 const BREAKS = [
   // ── The write (week-screen.ts skipPart) ──
-  [WS, 'the tap takes no snapshot of the day', '    recordDaySnapshot(store, prog.id, week, dayKey, day);\n', ''],
+  [WS, 'the tap takes no snapshot of the day', "  if (partsOfDay(day).indexOf(part) < 0) return;\n  try {\n    recordDaySnapshot(store, prog.id, week, dayKey, day);\n", "  if (partsOfDay(day).indexOf(part) < 0) return;\n  try {\n"],
   [WS, 'a part the day lacks is not ignored', '  if (partsOfDay(day).indexOf(part) < 0) return;\n', ''],
-  [WS, 'a failed snapshot stops the tap', "  } catch (e) { log('day snapshot failed', week, dayKey, e); }", "  } catch (e) { log('day snapshot failed', week, dayKey, e); return; }"],
-  [WS, 'a failed snapshot is not said', "log('day snapshot failed', week, dayKey, e);", 'void e;'],
+  [WS, 'a failed snapshot stops the tap', "  } catch (e) { log('day snapshot failed', week, dayKey, e); }\n  skipDayPart(", "  } catch (e) { log('day snapshot failed', week, dayKey, e); return; }\n  skipDayPart("],
+  [WS, 'a failed snapshot is not said', "log('day snapshot failed', week, dayKey, e); }\n  skipDayPart(", "void e; }\n  skipDayPart("],
   [WS, 'every tap skips the run', 'skipDayPart(store, prog.id, week, dayKey, day, part, now);', "skipDayPart(store, prog.id, week, dayKey, day, 'run', now);"],
   // ── The tap on This Week (ThisWeek.tsx) ──
   [TW, 'the screen is not drawn again after the tap', 'skipPart(store, prog, k.week, k.key, k.kind, Date.now());\n    redraw((n) => n + 1);', 'skipPart(store, prog, k.week, k.key, k.kind, Date.now());'],
@@ -114,6 +114,21 @@ const BREAKS = [
   [MK, 'the halves turn about their middles', "transformOrigin: side < 0 ? '25% 50%' : '75% 50%',", "transformOrigin: '50% 50%',"],
   [MK, 'both halves turn the same way', "outputRange: BREAK.map((b) => -side * b.deg + 'deg')", "outputRange: BREAK.map((b) => b.deg + 'deg')"],
   [MK, 'the halves move in the 24 box\'s units at full size', 'outputRange: BREAK.map((b) => side * b.x * u)', 'outputRange: BREAK.map((b) => side * b.x)'],
+  // ── 1.6.0: the lift's own mark and its Reopen (D302 P-LIFTDONE, Amendment 1) ──
+  [WS, "Reopen on the lift's own mark leaves the mark", "  reopenLift(store, prog.id, week, dayKey, day, now);\n}", "  void reopenLift;\n}"],
+  [WS, "Reopen on the lift's own mark takes no snapshot", "  try {\n    recordDaySnapshot(store, prog.id, week, dayKey, day);\n  } catch (e) { log('day snapshot failed', week, dayKey, e); }\n  reopenLift(", "  reopenLift("],
+  // ── 1.6.0: a Wildcard done before the program starts (D299 P-WILDBEFORE) ──
+  [N + 'this-week/week-view-model.ts', "a Wildcard before the start draws no W", "return { empty: true, letter: LETTER[col]!, num, wild: true };", "return { empty: true, letter: LETTER[col]!, num };"],
+  [N + 'this-week/week-view-model.ts', "a Wildcard before the start says nothing on today's card", "  if (wildcard === null && shown === liveT && i.beforeWild.includes(isoDay(i.today))) wildcard = WILD_BEFORE;\n", ""],
+  // ── 1.6.0: the week's phase pill reads the weeks the plan names (D355 P-PHASEPLAN) ──
+  [N + 'this-week/week-view-model.ts', "the pill reads every week's phase by its place", "named = kind === 'test' ? null : namedPhase(p.weeks && p.weeks[week]);", "named = null as string | null;"],
+  [N + 'this-week/week-view-model.ts', "a test goal's pill reads the plan's named weeks", "named = kind === 'test' ? null : namedPhase(p.weeks && p.weeks[week]);", "named = namedPhase(p.weeks && p.weeks[week]);"],
+  [N + 'this-week/week-view-model.ts', "a cardio goal shows its lifting deloads", "const recovery = named === 'cutback' || (isRecov && kind !== 'cardio');", "const recovery = named === 'cutback' || isRecov;"],
+  [N + 'this-week/week-view-model.ts', "the pill joins its words with a dash", "if (totalWeeks <= 6) return ['Phase 1 · Rebuild', 'Phase 2 · Load', 'Phase 3 · Peak']", "if (totalWeeks <= 6) return ['Phase 1 — Rebuild', 'Phase 2 — Load', 'Phase 3 — Peak']"],
+  // ── 1.6.0: an added move holds whatever else the day had (D304 P-EDITSKEEP, D305 P-ADDEDLIKEANY) ──
+  [C + 'state-refresh.ts', "an added move goes at the next launch", "        applyDayAdds(rebuilt,_ed);\n", ""],
+  [C + 'state-refresh.ts', "a swap on an added move goes at the next launch", "        if(Object.keys(_swLive).length) applyAddedSwaps(rebuilt,_swLive);\n", ""],
+  [C + 'state-day-edits.ts', "an added move's skip is not kept", "if(skips.indexOf(it.name)>=0) it._skipped=true; else delete it._skipped;", "delete it._skipped;"],
 ];
 
 

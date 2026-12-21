@@ -25,7 +25,7 @@ import { _stripCapCue, applyInjuryFilter } from '@ia/core/engine/injury.ts';
 import { addSkipEdit, dropSkipEdit, ssSkipToken } from '@ia/core/engine/state-day-edits.ts';
 import { recordDaySnapshot, refreshDaySnapshot } from '@ia/core/engine/state-day-history.ts';
 import { dayStoreKey, dropSetDraft, readDayLogs, recordSetDraft, writeDayLogs } from '@ia/core/engine/state-day-log.ts';
-import { setDayStatus } from '@ia/core/engine/state-day-status.ts';
+import { markLiftDone, setDayStatus } from '@ia/core/engine/state-day-status.ts';
 import { _pattern } from '@ia/core/engine/region-caps.ts';
 import { entryDay, readLiftLog, recordLift, writeLiftLog } from '@ia/core/engine/state-lift-log.ts';
 import { recordSwapPreference } from '@ia/core/engine/state-programs.ts';
@@ -145,15 +145,20 @@ export function autoSave(s: Session, exKey: string, f: MoveFields, now: number):
  * The deck's markDay with the page's markDayComplete (deck.ts, day-status.ts): the day snapshotted, its effort (only
  * once the slider was moved, D219) and notes merged into its log entry, every other field kept, and the day marked
  * complete. The rest clock and the completion pop-up are the page's own screens, not built here.
+ *
+ * 1.6.0 (D302 P-LIFTDONE): on a day with a lift and a run neither logged nor skipped, the lift alone is marked done and
+ * the day stays open; the run logged or skipped closes it. Returns whether the day closed.
  */
-export function markDay(s: Session, title: string, rpe: number | null, notes: string, now: number): void {
+export function markDay(s: Session, title: string, rpe: number | null, notes: string, now: number): boolean {
   snapshotDay(s);
   const logs = readDayLogs(s.store, s.prog.id) as unknown as Record<string, DayLog>;
   const key = dayStoreKey(s.week, s.dayKey);
   logs[key] = callItLog(logs[key], rpe, notes, s.week, now);
   writeDayLogs(s.store, s.prog.id, logs as never);
   snapshotDay(s);
+  if (markLiftDone(s.store, s.prog.id, s.week, s.dayKey, dayOf(s) as unknown as Day | null, now)) return false;
   setDayStatus(s.store, s.prog.id, s.week, s.dayKey, title, 'complete', now);
+  return true;
 }
 
 /**

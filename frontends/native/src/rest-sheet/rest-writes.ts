@@ -13,13 +13,25 @@
 // its stamp is left (D228 item 6).
 //
 // tests/support/native-rest-sheet.ts holds the store equal to today's page, key for key, after every one of them.
+import { readDayHistory } from '@ia/core/engine/state-day-history.ts';
 import { dayStoreKey, readDayLogs, writeDayLogs } from '@ia/core/engine/state-day-log.ts';
+import { readPartSkips } from '@ia/core/engine/state-day-status.ts';
+import { readLiftLog } from '@ia/core/engine/state-lift-log.ts';
 import { readPrograms, writePrograms } from '@ia/core/engine/state-programs.ts';
 import { type RestMove, applyRestDayMoves } from '@ia/core/engine/state-refresh.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { DAY_FULL, REST_WORD, restLogHead } from '../this-week/week-readers';
-import { REST_TOASTS, type RestDraft, type RestLogs, type RestProgram, restHeld, restNum, restRec, restSame } from './rest-sheet-model';
+import { REST_TOASTS, type RestDraft, type RestLogs, type RestProgram, type TouchedDays, restHeld, restNum, restRec, restSame } from './rest-sheet-model';
+
+/** What marks a program's days touched, read from the store for Move's offer (D303 P-MOVEUNTOUCHED). Reads only. */
+export function touchedDays(store: StateStore, programId: string | null): TouchedDays {
+  return {
+    hist: readDayHistory(store, programId) as unknown as Record<string, unknown>,
+    parts: readPartSkips(store, programId) as unknown as Record<string, unknown>,
+    lifts: readLiftLog(store, programId) as unknown as TouchedDays['lifts'],
+  };
+}
 
 /** The store and the program in hand (today's activeProg, the grid This Week draws). */
 export interface RestSession { store: StateStore; prog: RestProgram }

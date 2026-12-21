@@ -123,6 +123,7 @@ checklist is all there is.
 | Post-v0.259.0 | An `rm` inside a `bash -c` string was refused. | the harness's own guard |
 | Post-v1.1.0 | The Bugs tab's backup file and bug report name the version, so a walk record that held them would change at every release; proved by setting core's version on in a copy and replaying. | judgement: a record holds nothing the next release changes; each record's seal (`tests/support/walk-tape.ts`) |
 | 2026-10-12 | iCloud sync of `~/Desktop` made conflict copies of `.git/index` and restored deleted files after a merge. | judgement: the repo lives outside iCloud |
+| 1.6.0 | A walk record keyed by test name lost its record when the test was renamed, and a repin that failed had already rewritten the file. | `UPDATE_WALKS=1` refuses a dropped step; a renamed test renames its key in the JSON, and a failed repin is restored from HEAD before the next (judgement) |
 
 ## The simulator and the phone
 
@@ -169,6 +170,7 @@ checklist is all there is.
 | V202 | Stripping the stored grid flipped 9 of 9 logged run sessions off target: `ia_programs` carries the whole grid (58,478 bytes for one 11-week program) and `refreshProgram` reads it back. | `tests/integration/native-store.test.ts`, `tests/unit/stored-state.test.ts` |
 | v0.261.2 | Stored state moved behind `iaStore`; every golden record of stored state stays the same to the byte. | the same, and the backup's tests (`tests/unit/native-backup-import.test.ts`) |
 | Post-v1.4.1 | `CLAUDE.md` still pointed at `tests/integration/stored-state.test.ts`, its sweeps and `tests/sweeps/data-backup.test.ts`, which went at the delete step. | `tests/unit/rules.test.ts`: every file the rules point at is there |
+| Post-v1.5.0 | The registry line stayed at D349 while D353 and D354 were issued in their decision files, so `tools/claims.mjs` handed out D353 again to the This Week chat. | `tools/claims.mjs` and `tools/guard.mjs` read each place's highest `## D<n>` heading as well as the line, and the guard refuses a new heading under a D-code a file or another branch holds (81864f6, `tests/unit/claims.test.ts`, `tests/unit/guard.test.ts`) |
 
 ## CI
 

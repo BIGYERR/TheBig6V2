@@ -428,10 +428,10 @@ describe('native program list: the writes, to this app\'s own store (D289)', () 
     assert.deepEqual(archiveProgram(u, 'p1', activeId(u), NOW.getTime(), NEVER), { toast: 'Program archived', prog: null });
     assert.equal(u.get('ia_active'), null);
   });
-  test('Delete Forever of a program that is not active: its row and each of the fifteen families gone, another program\'s keys untouched', () => {
+  test('Delete Forever of a program that is not active: its row and each of the seventeen families gone, another program\'s keys untouched', () => {
     const s = phone([prog('p1'), prog('p2')]);
     for (const f of PURGE_FAMILIES) { s.set(f + 'p1', '{"mine":1}'); s.set(f + 'p2', '{"theirs":1}'); }
-    assert.equal(PURGE_FAMILIES.length, 15);
+    assert.equal(PURGE_FAMILIES.length, 17);
     const o = deleteProgram(s, 'p2', 'p1', NOW.getTime(), NEVER);
     assert.deepEqual(o, { toast: 'Program deleted' });
     assert.deepEqual(stored(s).map((p) => p['id']), ['p1']);

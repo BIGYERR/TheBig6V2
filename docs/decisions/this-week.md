@@ -733,7 +733,26 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - **Expected:** on HALF_MANNY week 1 Monday (a run and a lift), one lift logged and the deck's finish tapped: the
   day has no `complete` record, the lift card reads done, the run card reads Log the run with Skip run; the run
   logged, the day reads `complete`; instead the run skipped, the day reads `complete`.
-- **Release:** not built (queued for Fable).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
+
+## D302 Amendment 1: the lift's done mark, how it is stored and how it comes off (Mario, 2026-12-20)
+
+- **Found at the build** (re-measured in `tests/measure/day-edits_native-recheck.md`: 374 of 551 training days carry a
+  run and a lift, 67.9%): D302 adds a mark nothing took back. The session sheet's undo takes the day's record away but
+  would leave the mark, so a day undone after its run closed it would read open with both cards done; a day skipped
+  whole and put back would bring the lift back done; a lift marked by mistake had no way back but the whole day.
+- **Ruled by Mario, "yes build it"**, on the recommendation walked through step by step:
+  1. **The mark's key:** `ia_partdone_<program>`, `Record<'w<N>_<day>', { lift: 1 }>`, keyed like `ia_comp_` and
+     `ia_parts_`. A new key: nothing already stored changes. The backup takes it whole (it takes every `ia_` key); a
+     program's purge removes it (`PURGE_FAMILIES`).
+  2. **Reopen on a done lift, on a day not closed,** takes the mark off in one tap: the lift card reads Start again,
+     the sets logged stay, and the deck's finish puts the mark back. On a closed day Reopen opens the session sheet,
+     as D278 item 4 rules.
+  3. **A status set by hand takes the mark with the day:** the session sheet's Done, Skip and undo and the reminder's
+     answer clear it as they clear the part skips (`clearDayParts`). An undo leaves the day wholly open.
+  4. **A lift skipped takes its mark off, and a lift marked takes its skip off:** a part is skipped or done, never both.
+- **What does not change:** D302's items 1 to 5, the run's card, what a program prescribes, D278 item 4 on a closed day.
+- **Release:** 1.6.0 (MINOR, Mario 2026-12-20).
 
 ## D278 item 4 stands: Reopen on a done lift opens the session sheet (Mario, 2026-11-29)
 
@@ -965,4 +984,18 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - **Parked, two questions for their own rulings:** (a) how a cardio goal's plan shows its lifting deloads now that the
   pill states the cardio phase (Mario: "make note of it and we will attack that later"); (b) test goals' own phases,
   built around the test day. Both are for the next This Week chat after 1.6.0 is on Mario's phone, measured first.
-- **Release:** not built.
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
+
+## D302 and D355 as built (1.6.0, 2026-12-20)
+
+- **D302:** the mark is `ia_partdone_<program>`, `{ "w<N>_<day>": {lift: 1} }`, keyed like `ia_comp_`; it joins the
+  purge families. When the deck's finish leaves the day open, no completion pop-up fires (the day did not close); the
+  run logged or skipped later closes it through the parts, as a part skip does today, with no pop-up.
+- **D355:** a test goal is a run pace goal (`run_pace_goal`, `run_mile_time`, `run_15_under10`), the plans whose last
+  day the engine calls "Test Day"; it keeps today's pill. Any other cardio goal (race, base, bike, swim) reads by
+  Mario's change 1. A program with no cardio goal keeps its lifting deload's "↓ Recovery Week". A named cutback inside
+  the engine's taper weeks reads the taper pill.
+- **Proof:** `tests/integration/lift-done.test.ts`, `tests/integration/phase-pill.test.ts` (HALF_MANNY's 14 pills, the
+  marathon's weeks, the 5K, swim 500, both 1.5 mile test goals, no dash on any week of the ten programs) and the
+  view model's unit tests; the This Week, wizard, change sheet, rest sheet and deck walks repinned for the pill's dot
+  and the lift's mark.

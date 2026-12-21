@@ -481,14 +481,16 @@ export function SessionSheet({ palette: p, store, open, inHand, calm, onClose, o
  * A day's sections with their cards, as the session sheet draws them. Random Workout draws a Wildcard's with the same
  * component, as today's draws both with SessionSections.
  */
-export function SheetSections({ sections, p, fields, setsOpen, rxOf, unit, h, gap }: {
+export function SheetSections({ sections, p, fields, setsOpen, rxOf, unit, h, gap, lastOf }: {
   sections: SectionView[]; p: Palette; fields: Fields; setsOpen: Record<string, boolean>; rxOf: Record<string, Rx | null>; unit: string; h: SheetHandlers;
   /** The space between two sections where it is not the session sheet's own (Random Workout's column lays 16 between its pieces). */
   gap?: number;
+  /** A Wildcard card's "Last time" line under its prescription, by its key (D301 item 4); none on the session sheet. */
+  lastOf?: Record<string, string>;
 }) {
   const s = styles;
   const card = (x: ExView, k: number, inBlock: boolean, last: boolean) => (
-    <Move key={k} x={x} p={p} inBlock={inBlock} last={last} open={x.kind === 'card' && !!setsOpen[x.exKey]} f={x.kind === 'card' ? fields[x.exKey] : undefined}
+    <Move key={k} x={x} p={p} inBlock={inBlock} last={last} open={x.kind === 'card' && !!setsOpen[x.exKey]} f={x.kind === 'card' ? fields[x.exKey] : undefined} lastTime={x.kind === 'card' && lastOf ? lastOf[x.exKey] ?? null : null}
       fv={x.kind === 'card' && fields[x.exKey] && x.log ? fieldsView(fields[x.exKey]!, rxOf[x.exKey] ?? null, unit) : null} h={h} />
   );
   const section = (sec: SectionView, k: number) => {
@@ -647,10 +649,10 @@ export function Cardio({ c, p }: { c: CardioCardView; p: Palette }) {
   );
 }
 
-interface MoveProps { x: ExView; p: Palette; inBlock: boolean; last: boolean; open: boolean; f: MoveFields | undefined; fv: FieldsView | null; h: SheetHandlers }
+interface MoveProps { x: ExView; p: Palette; inBlock: boolean; last: boolean; open: boolean; f: MoveFields | undefined; fv: FieldsView | null; h: SheetHandlers; lastTime?: string | null }
 
 /** One exercise card (session-sections.ts as the sheet draws it): every set behind its summary, the load, the pills, Log. */
-function Move({ x, p, inBlock, last, open, f, fv, h }: MoveProps) {
+function Move({ x, p, inBlock, last, open, f, fv, h, lastTime }: MoveProps) {
   const s = styles;
   if (x.kind === 'skipped') {
     return (
@@ -673,6 +675,7 @@ function Move({ x, p, inBlock, last, open, f, fv, h }: MoveProps) {
         <Text style={[s.badge, { color: p.run }]}>{logged ? '✓' : ''}</Text>
       </View>
       {!!x.detail && <Text style={[s.detail, { color: p.text }]}>{plain(x.detail)}</Text>}
+      {!!lastTime && <Text testID={'sheet-lasttime-' + x.exKey} style={[s.detail, { color: p.muted }]}>{lastTime}</Text>}
       {x.added && (
         <View style={[s.chipRow, { borderTopColor: p.border }]}>
           <Text style={[s.chipText, { color: p.muted }]}><Text style={[s.bold, { color: p.signal }]}>You added this</Text>{' · not in the plan'}</Text>

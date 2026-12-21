@@ -131,7 +131,7 @@ const BREAKS = [
   [DECK, 'Make the change does not hand the program to This Week', '      onProgram(r.prog);\n', ''],
   [DECK, 'Make the change does not draw the day again', '      redraw(r.prog);\n', ''],
   [DECK, 'Make the change raises no toast', '      redraw(r.prog);\n    }\n    say(r.toast);', '      redraw(r.prog);\n    }'],
-  [DECK, 'Mark the day done closes with the toast and no pop-up', '    onDone(prog, open.week, open.dayKey);\n', "    onClose();\n    say('Done ✓');\n"],
+  [DECK, 'Mark the day done closes with the toast and no pop-up', '    if (closed) onDone(prog, open.week, open.dayKey); else onClose();\n', "    onClose();\n    say('Done ✓');\n"],
   [WEEK, 'This Week does not tell the app of a launch', '  useEffect(() => { onLaunch(launched.prog as unknown as DeckProgram | null); }, [launched]);\n', ''],
   [WEEK, 'This Week keeps the launch\'s program after Make the change', 'const prog = held && launched.prog && held.id === launched.prog.id ? (held as unknown as typeof launched.prog) : launched.prog;', 'const prog = launched.prog;'],
 ];

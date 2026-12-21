@@ -6,16 +6,20 @@
 //   wildcardDayFor, completeWildcard, fireWildcardPopup, resetWildcardCounter
 //
 // The rulings are today's and keep their D-codes (V195 D64 and D71: a Wildcard is a substitute, never a completion;
-// docs/decisions/wildcard.md). A card's Log, its set draft, a swap and a minus are the deck's own writes
-// (../deck/deck-writes.ts), handed the Wildcard's working day. The store is this app's own SQLite store.
+// docs/decisions/wildcard.md). A swap and a minus are the deck's own writes (../deck/deck-writes.ts), handed the
+// Wildcard's working day. A card's Log is the Wildcard tracker's (logWildMove, D301), and the done block's Undo takes
+// one Wildcard back (undoWildcard, D300). The store is this app's own SQLite store.
 import { getWeekMonday } from '@ia/core/engine/calendar.ts';
-import { readWildcardDone, writeWildcardDone } from '@ia/core/engine/state-programs.ts';
+import { readWildcardDone, recordWildLog, writeWildcardDone } from '@ia/core/engine/state-programs.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
+import type { Fields } from '../deck/deck-screen';
+import { type MoveFields, afterLog, loadVals, repVals } from '../deck/set-fields';
 import type { PopCall } from '../pop-up/pop-ups';
+import { isoDay } from '../this-week/week-view-model';
 import { type ReadProgram, computeStreak, dayBeforeStart } from '../this-week/week-readers';
 import { midnight } from '../this-week/week-screen';
-import type { RandProgram } from './random-screen';
+import { type RandProgram, progUnit } from './random-screen';
 
 type DatedProgram = RandProgram & ReadProgram;
 
@@ -69,6 +73,38 @@ export function fireWildcardPopup(store: StateStore, prog: RandProgram, isTraini
     msg: 'You showed up. That is the whole game.',
     sub: isTraining ? 'Streak: ' + computeStreak(store, prog as DatedProgram, prog.id, midnight(now)) + '.' : 'Streak holds.',
   } };
+}
+
+/**
+ * The done block's Undo, its second tap (D300 P-WILDUNDO, the Expo app's own): that one title's entry taken out of the
+ * record, whatever day it was done on, every other entry kept. Returns the toast.
+ */
+export function undoWildcard(store: StateStore, prog: RandProgram, title: string): string {
+  writeWildcardDone(store, prog.id, readWildcardDone(store, prog.id).filter((d) => d.title !== title));
+  return 'Wildcard taken back ✓';
+}
+
+/**
+ * Log on a Wildcard card (D301 P-WILDLOG): the move's sets go to the Wildcard tracker, `ia_wildlog_<program>`, under
+ * the workout's title and today's date, and nowhere else: no lift history, no day's log, no snapshot, on any day. The
+ * loads are as typed, in the program's unit; a move with one load field and no set loads takes it for every set.
+ * The card then reads logged, as a program card does, and the toast names the unit.
+ */
+export function logWildMove(store: StateStore, prog: RandProgram, title: string, F: Fields, x: { exKey: string; name: string }, now: Date): { fields: Fields; toast: string | null } {
+  const f: MoveFields | undefined = F[x.exKey];
+  if (!f) return { fields: F, toast: null };
+  const unit = progUnit(prog);
+  const reps = repVals(f);
+  let loads = loadVals(f);
+  let top = loads.length ? Math.max(...loads) : 0;
+  if (!(top > 0) && f.load) {
+    const v = parseFloat(f.load.value !== '' ? f.load.value : f.load.placeholder);
+    if (!isNaN(v) && v > 0) { top = v; loads = reps.length ? reps.map(() => v) : [v]; }
+  }
+  const hasW = top > 0;
+  if (!reps.length && !hasW) return { fields: F, toast: 'Nothing to log here' };
+  recordWildLog(store, prog.id, title, x.name, { reps, loads: hasW ? loads : [], unit }, now.getTime(), isoDay(now));
+  return { fields: { ...F, [x.exKey]: afterLog(f, hasW, top, unit) }, toast: hasW ? top + ' ' + unit + ' logged ✓' : 'Logged ✓' };
 }
 
 /** The page's resetWildcardCounter, its second tap: the record emptied. Returns the toast. */

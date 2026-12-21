@@ -52,11 +52,12 @@ describe('native rest sheet: The Half Manny', () => {
       'clear: the jog goes, the day\'s entry stays', 'cardio: a chip of a sport the program does not train', 'cardio: a record above the dial']) assert.ok(at(k) > 0, k + ': ' + JSON.stringify(C));
   });
 
-  test('the spacing warning names both neighbours when both train the moved session\'s region', () => {
+  test('both neighbours train the moved session\'s region: the warning names each but the day the session leaves (D309)', () => {
     const w = week();
     let drew = false;
     for (let k = w; k < w + 4 && !drew; k++) drew = bothNeighboursWalk(S, k, C, 'half manny, both neighbours');
-    assert.ok(drew && at('move: the warning names two days') === 1, JSON.stringify(C));
+    // HALF_MANNY's walk moves Tuesday's session onto Wednesday: Tuesday becomes the rest, so Thursday alone is named.
+    assert.ok(drew && at('move: the warning names one day') === 1 && !at('move: the warning names two days'), JSON.stringify(C));
   });
 
   test('the coach\'s mile nudge: no offer after one run, the offer after two, Keep, Update mile time, and the three silences', () => {

@@ -17,14 +17,14 @@ import type { ExCard, ExSection, SectionView } from '../../frontends/native/src/
 import { sheetView } from '../../frontends/native/src/day-detail/sheet-screen.ts';
 import { type DeckProgram, newDayInHand, openedDay } from '../../frontends/native/src/deck/deck-screen.ts';
 import { swapSheetOf, swapSheetOn } from '../../frontends/native/src/deck/deck-swaps.ts';
-import { type Session, type WildDay, act, swapMove, tapLog, undoSwap } from '../../frontends/native/src/deck/deck-writes.ts';
+import { type Session, type WildDay, act, swapMove, undoSwap } from '../../frontends/native/src/deck/deck-writes.ts';
 import { RAND_POOLS } from '../../frontends/native/src/random-workout/random-pools.ts';
 import { RAND_FILTERS } from '../../frontends/native/src/random-workout/random-workout-model.ts';
 import {
-  RAND_WORDS, RESET_ASK_MS, type RandProgram, type WildDraw, drawRandom, goalOf, inUnit, newRandState, openRandom, randCounter, wildFields, wildMoves, wildOrigin,
-  wildSections, wildSession,
+  RAND_WORDS, RESET_ASK_MS, type RandProgram, type WildDraw, drawRandom, goalOf, inUnit, lastTimeLine, newRandState, openRandom, randCounter, wildFields,
+  wildLastLines, wildMoves, wildOrigin, wildSections, wildSession,
 } from '../../frontends/native/src/random-workout/random-screen.ts';
-import { WILD_POP_MS, completeWildcard, fireWildcardPopup, resetWildcards, wildcardDayFor } from '../../frontends/native/src/random-workout/random-writes.ts';
+import { WILD_POP_MS, completeWildcard, fireWildcardPopup, logWildMove, resetWildcards, wildcardDayFor } from '../../frontends/native/src/random-workout/random-writes.ts';
 
 const filled = (keys: Record<string, unknown>): StateStore => { const s = memoryStore(); for (const [k, v] of Object.entries(keys)) s.set(k, typeof v === 'string' ? v : JSON.stringify(v)); return s; };
 const held = (s: StateStore): Record<string, unknown> => Object.fromEntries(s.keys().sort().map((k) => { const v = s.get(k)!; try { return [k, JSON.parse(v)]; } catch { return [k, v]; } }));
@@ -158,13 +158,14 @@ describe('native Random Workout: the cards are read off the working day, under t
     assert.equal(cards(wildSections(s, prog(), hand, 1, wildDay(), now))[0]!.swappedFrom, null);
   });
 
-  test('the unit is the last opened day\'s, pounds until one opens, whatever the program\'s is', () => {
+  test('the unit is the program\'s own, whatever day was last opened (D301 item 3)', () => {
     const kg = prog({ cfg: { unit: 'kg' } });
     const hand = newDayInHand();
-    assert.equal(cards(wildSections(memoryStore(), kg, hand, 1, wildDay(), now))[0]!.log!.load!.unit, 'lbs');
+    assert.equal(cards(wildSections(memoryStore(), kg, hand, 1, wildDay(), now))[0]!.log!.load!.unit, 'kg', 'no day opened');
     hand.unit = 'kg';
-    assert.equal(cards(wildSections(memoryStore(), prog(), hand, 1, wildDay(), now))[0]!.log!.load!.unit, 'kg');
-    assert.deepStrictEqual(inUnit(kg, newDayInHand()).cfg, { unit: 'lbs' });
+    assert.equal(cards(wildSections(memoryStore(), prog(), hand, 1, wildDay(), now))[0]!.log!.load!.unit, 'lbs', 'a kilogram day opened last');
+    assert.deepStrictEqual(inUnit(kg).cfg, { unit: 'kg' });
+    assert.deepStrictEqual(inUnit(prog()).cfg, { unit: 'lbs' });
     assert.equal(kg.cfg!.unit, 'kg', 'the program in hand is left as it was');
   });
 
@@ -329,59 +330,62 @@ describe('native Random Workout: an edit on a Wildcard\'s card stores nothing (D
   });
 });
 
-describe('native Random Workout: a card\'s Log goes under the week in hand and the day last opened', () => {
-  const now = at(2026, 11, 3).getTime();
-  const logOn = (s: StateStore, dayKey: string | null): void => {
+describe('native Random Workout: a card\'s Log goes to the Wildcard tracker alone (D301 P-WILDLOG)', () => {
+  const now = at(2026, 11, 3, 18);
+  const TITLE = 'Strength Draw';
+  /** Log on the first card (Back squat, 3×5) of a draw, with the sets' loads typed and the load field as given. */
+  const logOn = (s: StateStore, p: RandProgram, dayKey: string | null, load: string, setLoad: string, when = now) => {
     const hand = newDayInHand();
     hand.dayKey = dayKey;
-    const v = wildSections(s, prog(), hand, 2, wildDay(), now), x = cards(v)[0]!;
-    const r = tapLog(wildSession(s, prog(), hand, 2), wildFields(v), x, now);
-    assert.equal(r.toast, 'Logged ✓');
+    const v = wildSections(s, p, hand, 2, wildDay(), when.getTime()), x = cards(v)[0]!;
+    const F = wildFields(v), f = F[x.exKey]!;
+    return logWildMove(s, p, TITLE, { ...F, [x.exKey]: { ...f, load: { ...f.load!, value: load }, loads: f.loads.map((c) => ({ ...c, value: setLoad })) } }, x, when);
   };
 
-  test('with no day opened the entry\'s day is blank, and nothing else is stored', () => {
-    const s = memoryStore();
-    assert.equal(wildSession(s, prog(), newDayInHand(), 2).dayKey, '');
-    logOn(s, null);
-    assert.deepStrictEqual(s.keys(), ['ia_exw_' + PID]);
-    const e = (held(s)['ia_exw_' + PID] as { back_squat: { entries: Record<string, unknown>[] } }).back_squat.entries[0]!;
-    assert.deepStrictEqual([e['week'], e['day'], e['setsDone'], e['setsReps']], [2, '', [5, 5, 5], '3×5 @ RPE 8']);
+  test('with no day opened, or one opened, the tracker is the one key written: no lift history, no day\'s log, no snapshot', () => {
+    for (const day of [null, 'sat']) {
+      const s = memoryStore();
+      assert.equal(logOn(s, prog(), day, '100', '100').toast, '100 lbs logged ✓');
+      assert.deepStrictEqual(s.keys(), ['ia_wildlog_' + PID], String(day));
+      assert.deepStrictEqual(held(s)['ia_wildlog_' + PID], {
+        [TITLE]: [{ ts: now.getTime(), date: '2026-11-03', moves: { 'Back squat': { reps: [5, 5, 5], loads: [100, 100, 100], unit: 'lbs' } } }],
+      });
+    }
   });
 
-  test('the load field is turned by the program\'s unit, each set\'s load by the unit on the card', () => {
-    // A kilogram program with no day opened: the card reads pounds. 100 typed in the load field alone is stored as
-    // round(100 × 2.20462) = 220 and the toast says kg; 100 typed in each set is stored as 100, and the entry's
-    // weight is its heaviest set.
-    const kg = prog({ cfg: { unit: 'kg' } });
-    const hand = newDayInHand();
+  test('a kilogram program: the loads as typed, in kilograms; the load field alone stands for every set', () => {
+    const s = memoryStore(), kg = prog({ cfg: { unit: 'kg' } });
+    assert.equal(logOn(s, kg, null, '100', '').toast, '100 kg logged ✓');
+    assert.deepStrictEqual((held(s)['ia_wildlog_' + PID] as Record<string, { moves: Record<string, unknown> }[]>)[TITLE]![0]!.moves['Back squat'], { reps: [5, 5, 5], loads: [100, 100, 100], unit: 'kg' });
+  });
+
+  test('a second Log the same day replaces that move\'s; a later day starts a new log; the card reads the last', () => {
     const s = memoryStore();
-    const session = wildSession(s, kg, hand, 2);
-    assert.deepStrictEqual([session.prog, session.label, session.dayKey, session.week], [kg, 'lbs', '', 2]);
-    const v = wildSections(s, kg, hand, 2, wildDay(), now), x = cards(v)[0]!;
+    logOn(s, prog(), null, '', '100');
+    logOn(s, prog(), null, '', '110', new Date(now.getTime() + 60000));
+    const list = () => (held(s)['ia_wildlog_' + PID] as Record<string, { ts: number; date: string; moves: Record<string, { loads: number[] }> }[]>)[TITLE]!;
+    assert.deepStrictEqual(list().map((e) => [e.date, e.moves['Back squat']!.loads]), [['2026-11-03', [110, 110, 110]]]);
+    logOn(s, prog(), null, '', '120', at(2026, 11, 10, 18));
+    assert.deepStrictEqual(list().map((e) => [e.date, e.moves['Back squat']!.loads]), [['2026-11-03', [110, 110, 110]], ['2026-11-10', [120, 120, 120]]]);
+    const v = wildSections(s, prog(), newDayInHand(), 2, wildDay(), now.getTime());
+    assert.deepStrictEqual(wildLastLines(s, prog(), TITLE, v), { back_squat: 'Last time: 5, 5, 5 at 120 lbs' });
+    assert.deepStrictEqual(wildLastLines(s, prog(), 'Another Draw', v), {}, 'another workout\'s card reads none');
+  });
+
+  test('the "Last time" line: the reps of each set, then the top load and its unit; reps alone with no load', () => {
+    assert.equal(lastTimeLine({ reps: [5, 5], loads: [100, 100], unit: 'lbs' }), 'Last time: 5, 5 at 100 lbs');
+    assert.equal(lastTimeLine({ reps: [8, 6], loads: [40, 45], unit: 'kg' }), 'Last time: 8, 6 at 45 kg');
+    assert.equal(lastTimeLine({ reps: [12, 12, 12], loads: [], unit: 'lbs' }), 'Last time: 12, 12, 12');
+    assert.equal(lastTimeLine(null), null);
+  });
+
+  test('nothing to log logs nothing', () => {
+    const s = memoryStore();
+    const v = wildSections(s, prog(), newDayInHand(), 2, wildDay(), now.getTime()), x = cards(v)[0]!;
     const F = wildFields(v), f = F[x.exKey]!;
-    const field = tapLog(session, { ...F, [x.exKey]: { ...f, load: { ...f.load!, value: '100' }, loads: [] } }, x, now);
-    assert.equal(field.toast, '100 kg logged ✓');
-    const entries = (): { weight: number; setsW: number[] }[] => (held(s)['ia_exw_' + PID] as { back_squat: { entries: { weight: number; setsW: number[] }[] } }).back_squat.entries;
-    assert.deepStrictEqual([entries()[0]!.weight, entries()[0]!.setsW], [220, []]);
-    const sets = tapLog(session, { ...F, [x.exKey]: { ...f, load: { ...f.load!, value: '100' }, loads: f.loads.map((c) => ({ ...c, value: '100' })) } }, x, now + 1);
-    assert.equal(sets.toast, '100 kg logged ✓');
-    const last = entries()[entries().length - 1]!;
-    assert.deepStrictEqual([last.weight, last.setsW], [100, [100, 100, 100]]);
-    // Once a day has been opened the card reads kilograms too, and both are turned.
-    hand.unit = 'kg';
-    const both = tapLog(wildSession(s, kg, hand, 2), { ...F, [x.exKey]: { ...f, load: { ...f.load!, value: '100' }, loads: f.loads.map((c) => ({ ...c, value: '100' })) } }, x, now + 2);
-    assert.equal(both.toast, '100 kg logged ✓');
-    const turned = entries()[entries().length - 1]!;
-    assert.deepStrictEqual([turned.weight, turned.setsW], [220, [220, 220, 220]]);
-  });
-
-  test('with a day opened the entry carries that day, which is snapshotted as a logged day is', () => {
-    const s = memoryStore();
-    logOn(s, 'sat');
-    const e = (held(s)['ia_exw_' + PID] as { back_squat: { entries: Record<string, unknown>[] } }).back_squat.entries[0]!;
-    assert.deepStrictEqual([e['week'], e['day']], [2, 'sat']);
-    assert.deepStrictEqual(s.keys().sort(), ['ia_exw_' + PID, 'ia_hist_' + PID]);
-    assert.deepStrictEqual(Object.keys(held(s)['ia_hist_' + PID] as object), ['w2_sat']);
+    const r = logWildMove(s, prog(), TITLE, { ...F, [x.exKey]: { ...f, reps: [], loads: [], load: { ...f.load!, value: '', placeholder: '' } } }, x, now);
+    assert.equal(r.toast, 'Nothing to log here');
+    assert.deepStrictEqual(s.keys(), []);
   });
 });
 
@@ -427,11 +431,13 @@ describe('native Random Workout: which files write, and what the screens say', (
 
   test('the screen draws today\'s pieces, and its cards are the session sheet\'s own', () => {
     for (const id of ['rand-filters', "'rand-filter-' + f.id", 'rand-reset', 'rand-badge', 'rand-title', 'rand-cardio', 'rand-note', 'rand-done', 'rand-complete']) assert.ok(screen.includes(id), id);
-    assert.ok(/<SheetSections sections=\{sections\}/.test(screen) && /unit=\{hand\.unit\}/.test(screen));
+    assert.ok(/<SheetSections sections=\{sections\}/.test(screen) && /unit=\{progUnit\(prog\)\}/.test(screen), 'drawn in the program\'s unit (D301)');
     // Each section is a piece of the sheet's column, 16 apart (measured beside today's own page in the simulator's Safari).
-    assert.ok(screen.includes('unit={hand.unit} h={h} gap={SECTION_GAP} />') && screen.includes('const SECTION_GAP = 16;'));
+    assert.ok(screen.includes('unit={progUnit(prog)} h={h} gap={SECTION_GAP} lastOf={lastLines} />') && screen.includes('const SECTION_GAP = 16;'));
     assert.ok(/<SwapSheet /.test(screen));
-    // Every edit of a card is handed the working day; the cards' Log and drafts go through the Wildcard's session.
+    // Every edit of a card is handed the working day; a card's Log goes to the Wildcard tracker alone (D301).
+    assert.ok(screen.includes('const r = logWildMove(store, prog, open.head.title, fieldsNow.current, x, new Date());'));
+    assert.ok(!/tapLog|tapStep|tapReuse|tapFill|leftField/.test(screen), 'no deck write stores a Wildcard card\'s sets');
     assert.ok(/act\(session, a, off, open\.wild\)/.test(screen) && /swapMove\(session, swap\.ctx, to, Date\.now\(\), open\.wild\)/.test(screen) && /undoSwap\(session, from, open\.wild\)/.test(screen) && /swapSheetOn\(prog, open\.wild, secIdx, itemIdx\)/.test(screen));
     assert.ok(/const session: Session = wildSession\(store, prog, hand, week\)/.test(screen));
     // The reset's timer is never taken back, as the page's is not.
@@ -446,6 +452,18 @@ describe('native Random Workout: which files write, and what the screens say', (
     assert.ok(screen.includes("const on = st.filter === f.id;") && screen.includes('{RAND_FILTERS.map((f) => {') && screen.includes('{f.label}'));
     // Each redraw after an edit reads the cards off the working day again and starts every field afresh.
     assert.ok(screen.includes('const redraw = (): void => drawn(wildSections(store, prog, hand, week, open.wild, Date.now()));') && screen.includes('setSections(next);\n    apply(wildFields(next));\n    setSetsOpen({});'));
+  });
+
+  test('the done block\'s Undo asks a second tap, then takes the Wildcard back, draws the head again and has This Week read its counter (D300)', () => {
+    assert.ok(screen.includes('    if (!undoAsk) {\n      setUndoAsk(true);\n      setTimeout(() => { if (alive.current) setUndoAsk(false); }, RESET_ASK_MS);\n      return;\n    }'), 'the first tap asks again for three seconds');
+    assert.ok(screen.includes('    setUndoAsk(false);\n    const toast = undoWildcard(store, prog, open.head.title);\n    setOpen({ ...open, head: headAgain(store, prog, open.wild) });\n    onWrote();\n    say(toast);'), 'the second takes it back, the badge and Complete come back, This Week counts again, and it says so');
+    assert.ok(/testID="rand-undo" accessibilityRole="button" onPress=\{tapUndo\}/.test(screen) && screen.includes('{undoAsk ? RAND_WORDS.again : RAND_WORDS.undo}'));
+    assert.ok(screen.indexOf('testID="rand-undo"') > screen.indexOf('testID="rand-done"') && screen.indexOf('testID="rand-undo"') < screen.indexOf('testID="rand-complete"'), 'Undo is drawn in the done block alone');
+  });
+
+  test('each card\'s Last time line is read from the tracker at the draw and again after every change of the sheet (D301 item 4)', () => {
+    assert.ok(screen.includes('const [lastLines, setLastLines] = useState(() => wildLastLines(store, prog, opened.head.title, opened.sections));'));
+    assert.ok(screen.includes('useEffect(() => { setLastLines(wildLastLines(store, prog, open.head.title, sections)); }, [open, sections]);'));
   });
 
   test('This Week\'s button carries the counter and asks the app; the app opens the sheet on a fresh draw and raises the pop-up 380 ms after Complete', () => {
@@ -476,7 +494,7 @@ describe('native Random Workout: the sheet\'s words and its two filters, typed b
   test('the words the sheet says: Back, the reset and its second ask, the badge both ways, the done block, Complete and its mark', () => {
     assert.deepStrictEqual(RAND_WORDS, {
       back: '← Back', reset: '↺ Reset', again: 'Tap again', resetLabel: 'Reset wildcard counter', badge: 'Wildcard', badgeDone: 'Done Before ✓',
-      doneBlock: '✓ You\'ve done this one before', complete: ' Complete — Mark Done', completeIcon: '✅',
+      doneBlock: '✓ You\'ve done this one before', undo: 'Undo', complete: ' Complete — Mark Done', completeIcon: '✅',
     });
   });
   test('the two filters, in order, by their ids and labels', () => {
