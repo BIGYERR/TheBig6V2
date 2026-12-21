@@ -229,8 +229,11 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
 - **Changes, in the Expo app:** a Wildcard card reads the Wildcard tracker (`ia_wildlog_`) alone. "Logged" means this
   Wildcard's own Log; no sets, draft or load come from a program day. "Last time" stays as D301 item 4 rules it.
 - **Does not change:** what a Log writes (D301), Undo (D300), Reset, the counter, no program output.
-- **Open, for Mario:** his words reach further than the cards. A Wildcard on a training day not done still counts one
-  day of the streak (`week-readers.ts computeStreak`, V195 D71, "a Wildcard rescuing a skip"). Nothing here changes
-  D71 until he says so.
+- **The streak stays (Mario, 2026-12-21):** asked whether "not counted by anything else" ends the streak's day, he said
+  "nah a completion of a wildcard workout adds to a streK! YOU SHOWED UP AND YOU DID THE WORK!". The recommendation to
+  end it is rejected. V195 D71 stands: a Wildcard done on a training day not done counts that day
+  (`week-readers.ts computeStreak`).
+- **Open, for Mario:** on a rest day a Wildcard adds nothing today ("Rest day. The streak sits this one out."), nor
+  before the program starts (D299). Whether his words reach those days is his to say; nothing changes until he does.
 - **To settle in the build's measure:** when a card stops reading "logged" (the same date, or the same sheet).
 - **Released:** not built. The build asks for its bump.
