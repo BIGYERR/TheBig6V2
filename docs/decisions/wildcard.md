@@ -233,7 +233,11 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
   "nah a completion of a wildcard workout adds to a streK! YOU SHOWED UP AND YOU DID THE WORK!". The recommendation to
   end it is rejected. V195 D71 stands: a Wildcard done on a training day not done counts that day
   (`week-readers.ts computeStreak`).
-- **Open, for Mario:** on a rest day a Wildcard adds nothing today ("Rest day. The streak sits this one out."), nor
-  before the program starts (D299). Whether his words reach those days is his to say; nothing changes until he does.
+- **A rest day counts too (Mario, 2026-12-21: "yes, a wildcard on a rest day adds to the streak too"; amends V195
+  D71):** a Wildcard done on a rest day inside the program adds one to the streak. Today `computeStreak` walks the
+  scheduled training days alone, so it adds nothing. The words that say otherwise change with it: "Rest day. The streak
+  sits this one out." on This Week and "Streak holds." on the pop-up. A rest day with no Wildcard still neither adds nor
+  breaks, and a skipped training day with no Wildcard still breaks the streak. Not asked and not changed: before the
+  program starts, a Wildcard still adds nothing (D299).
 - **To settle in the build's measure:** when a card stops reading "logged" (the same date, or the same sheet).
 - **Released:** not built. The build asks for its bump.
