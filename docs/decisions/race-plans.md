@@ -577,15 +577,17 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   5. **The long run gets a time limit on the marathon:** the table's miles or 3:30 at the athlete's easy pace, whichever is shorter, and
      never under 16 miles. At a 12:00 mile the 20 miler is 290 minutes; the rule makes it 16 miles, 232 minutes. Today's 18 is 261.
      It binds from a mile slower than 8:00. It is an engine rule, not in the tables, and it is judgement: no study read tests a time limit.
-  6. Marathon weeks 13 to 15 put the longer easy run on Tuesday and the 30 minute one the day before the long run.
+  6. Marathon weeks 13 to 15 run 45, 30 and 30 easy minutes. Resting Sunday and Wednesday, the 45 is Tuesday and a 30 is the day before
+     the long run. Coach first asked for 50 and 55, then cut them: with rest on Friday, on Wednesday or on no day, the engine opens the week
+     with that run, the morning after the 16 and 18 milers. Putting it midweek on every calendar needs an engine rule, not ruled here.
 - **What stands from D357:** calls 1 to 4 and 6 to 9 (the session rule, the row names its main session, race pace late, the
   cutbacks on lifting deloads, the entry gate, the switch at the next untouched week), except that 3 × 7:00 leaves the half and the chart's own ruling
   must land with or before this one (the 12:00 row prints half pace slower than marathon pace, and these plans print half pace).
 
 | One speed day, before race week, 8:00 mile, 4 runs | Today | D357 | A1 |
 |---|---|---|---|
-| Time on feet: 5K, 10K, half, marathon (minutes) | 647, 1028, 2183, 3884 | 640, 1088, 2458, 4031 | 653, 1052, 2317, 3818 |
-| Biggest week (minutes) | 135, 182, 229, 320 | 125, 199, 260, 351 | 122, 194, 250, 331 |
+| Time on feet: 5K, 10K, half, marathon (minutes) | 647, 1028, 2183, 3884 | 640, 1088, 2458, 4031 | 653, 1052, 2317, 3793 |
+| Biggest week (minutes) | 135, 182, 229, 320 | 125, 199, 260, 351 | 122, 194, 250, 321 |
 | Hard minutes, race pace in long runs included | 100, 135, 294, 322 | 82, 116, 296, 504 | 88, 119, 276, 400 |
 | Biggest weekly rise, cutback rebounds left out | 59, 30, 29, 29% | 22, 16, 19, 16% | 14, 18, 13, 14% |
 | Marathon pace (minutes) | 0 | 210 | 102 |
@@ -599,8 +601,10 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **How sure:** moderate. Read in full: Fokkema 2020, Vickers and Vertosick 2016, Knopp 2024, Smyth and Lawlor 2021, Frandsen 2025. All are
   associations in runners; none looked at people who lift five days. The marathon's average week, about 35 km, is under the 40 km Fokkema ties to slower
   finishes, as today's is. The marathon pace dose, the time limit and the session weeks are judgement.
-- **Not seen by coach:** the half's week 11 went from 4 × 5:00 to 5 × 4:00 at 10K Pace (the same 20:00 of work, less like today's 5 × 5:00 that
-  week), and a five run marathoner's third easy run in weeks 13 to 15 is 30 minutes.
+- **The two late edits, shown to coach on Mario's word:** kept, both. The half's week 11 is 5 × 4:00 and not 4 × 5:00 at 10K Pace (the same 20:00 of
+  work, less like today's 5 × 5:00 that week). A five run marathoner's third easy run in weeks 13 to 15 is 30 minutes. In his words: "Both edits
+  hold up, and the shorter reps cost the athlete nothing. But on some calendars the 55 minute easy run falls the morning after
+  the 18 miler, so I would cap it at 45 until the engine can place it midweek." Six lifting days were not checked.
 - **Checked on the engine copy:** an advanced athlete's second speed day lands on the pull day in the nine programs printed (three
   races, three rest patterns), as today.
 - **Not measured yet:** the digests, the blast radius, the entry gate's sequences and the 3:30 rule on these tables. The figures for them above are
@@ -670,9 +674,9 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 | 10 | 13 mi | 2 × 20:00 at Tempo Pace — 40:00 of work |  | 35 min, 45 min, 35 min |
 | 11 | 15 mi | 4 × 5:00 at 10K Pace — 20:00 of work |  | 35 min, 45 min, 35 min |
 | 12 | 10 mi (cutback) | Hill workout — 10 × 0:45 uphill |  | 30 min, 35 min, 30 min |
-| 13 | 16 mi, last 4 at marathon pace | 5 × 3:00 at 5K Pace — 15:00 of work |  | 50 min, 30 min, 30 min |
-| 14 | 18 mi | 2 × 12:00 at Tempo Pace — 24:00 of work |  | 55 min, 30 min, 30 min |
-| 15 | 20 mi (peak) | 3 × 6:00 at Tempo Pace — 18:00 of work |  | 55 min, 30 min, 30 min |
+| 13 | 16 mi, last 4 at marathon pace | 5 × 3:00 at 5K Pace — 15:00 of work |  | 45 min, 30 min, 30 min |
+| 14 | 18 mi | 2 × 12:00 at Tempo Pace — 24:00 of work |  | 45 min, 30 min, 30 min |
+| 15 | 20 mi (peak) | 3 × 6:00 at Tempo Pace — 18:00 of work |  | 45 min, 30 min, 30 min |
 | 16 | 14 mi (taper), last 4 at marathon pace | 5 × 2:00 at 10K Pace — 10:00 of work |  | 35 min, 40 min, 30 min |
 | 17 | 10 mi (taper) | 3 × 8:00 at Marathon Pace — 24:00 of work |  | 30 min, 35 min, 30 min |
 | 18 | **26.2 mi, the race** | 3 × 5:00 at Marathon Pace — 15:00 of work |  | 30 min, 3 Mile, 1 Mile |
