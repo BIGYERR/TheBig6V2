@@ -39,7 +39,9 @@ describe('Move offers only a session with nothing saved on it (D303)', () => {
 describe('the spacing warning leaves out the day the session leaves (D309)', () => {
   // The ruling's walk counted 703 moves on the page; the Expo app's own walk counts 719, 204 of them warned today and
   // 159 naming only the leaving day (tests/measure/day-edits_native-recheck.md, D309). 204 less 159 is 45.
-  test('every rest day of every week of the ten programs, against every training day of its week with a region: 719 moves, 45 warned, none naming the leaving day', () => {
+  // D358 (v1.7.0) makes it 43: marathon week 11's deadlift Tuesday lost its jump, so it reads as the pull day it is and no
+  // longer as a second leg day beside Friday's (read off both releases, move by move: two warnings go, none comes).
+  test('every rest day of every week of the ten programs, against every training day of its week with a region: 719 moves, 43 warned, none naming the leaving day', () => {
     let moves = 0, warned = 0, leaving = 0;
     for (const c of Object.values(PROGRAMS)) {
       const P = new Phone(c);
@@ -59,7 +61,7 @@ describe('the spacing warning leaves out the day the session leaves (D309)', () 
         }
       }
     }
-    assert.deepStrictEqual({ moves, warned, leaving }, { moves: 719, warned: 45, leaving: 0 });
+    assert.deepStrictEqual({ moves, warned, leaving }, { moves: 719, warned: 43, leaving: 0 });
   });
 
   test('on the sheet: Tuesday\'s session picked onto HALF_MANNY\'s Wednesday names no Tuesday', () => {

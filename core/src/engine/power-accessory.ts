@@ -57,6 +57,29 @@ function _powerCost(name: string | null | undefined): number{
   return 0;                       // 0 means "not power work" — the class is opt-in by name
 }
 function _isPower(name: string | null | undefined): boolean{ return _powerCost(name) > 0; }
+// — EXPLOSIVE WORK (D358, P-FRESHBACK) — the one list both safety rules read: the hinge day (explosiveHingeDayPass)
+// and the injury plans (P.noExplosive in injury.ts). Wider than _powerCost on purpose: burpees, mountain climbers and
+// high knees come from the conditioning pool and were never priced, which is how they walked past the power gate.
+// A push press is priced as power but is not here: only a hurt lower back loses it, by name, in its own plan.
+const _EXPLOSIVE=/slam|swing|sprawl|jump|burpee|mountain climber|\bbound|\bhops?\b|pogo|skater|high knees|\bbroad\b|depth fall|thruster|\bclean\b|snatch|jerk|wall ball|plyo|clap push|rotary toss/i;
+function _isExplosive(name: string | null | undefined): boolean{ return _EXPLOSIVE.test(String(name||'')); }
+/** A day led by a deadlift, a Romanian deadlift or a good morning: its Main reads as a hinge, and is not a swing. */
+function _isHingeLift(name: string | null | undefined): boolean{ return _pattern(name)==='hinge' && !_isExplosive(name); }
+// THE HINGE DAY (D358). Slams, swings, jumps or burpees on a back that has just hinged and rowed is the wrong finish;
+// explosive work goes first, or on another day. The rule is written once, here, over the built program: whatever pass or
+// pool put the movement there, a slot written later cannot forget it. It runs after the budget on purpose, so what leaves
+// is not replaced (taken out at the draw, the budget gave the room to another row). Twice: before the adjacent-day
+// dedupe, which must judge the day as it ships, and last, as the net, before singletonSupersetSweep, which turns a
+// superset left with one movement into straight sets.
+function explosiveHingeDayPass(weeks: WeekGrid): void{
+  Object.keys(weeks||{}).forEach(w=>Object.keys(weeks[w]||{}).forEach(d=>{
+    const day=weeks[w][d]; if(!day||!Array.isArray(day.sections)) return;
+    const led=day.sections.some(s=>!!s&&/^main\b/i.test(s.label||'')&&!!(s.items||[])[0]&&_isHingeLift(s.items[0].name));
+    if(!led||!day.sections.some(s=>((s&&s.items)||[]).some(it=>!!it&&_isExplosive(it.name)))) return;
+    day.sections=day.sections.map(s=>(s&&Array.isArray(s.items)&&s.items.some(it=>!!it&&_isExplosive(it.name)))
+      ?{...s,items:s.items.filter(it=>!(it&&_isExplosive(it.name)))}:s).filter(s=>!s||!Array.isArray(s.items)||s.items.length>0);
+  }));
+}
 // Budget is FLAT across the block (Mario's call). The cost weights already produce the
 // taper the guide's 10-week table describes: an advanced athlete moving from jump squats
 // at 1.0 to box jumps at 2.0 halves their rep count against the same budget. Stepping the
@@ -338,7 +361,9 @@ function preventionDoseSweep(weeks: WeekGrid, cfg: Cfg | null | undefined): void
       // are then normalised TO it, because ruling D39-v leaves item.detail as the data
       // parseRx and the add-sheet set-count read. The section is the writer, the members
       // are a kept-in-sync copy — which is what they always were, just not enforced.
-      const _isSS=!!(sec.superset||sec.type==='superset')&&(sec.items||[]).length>1;
+      // D358: a pair an injury plan left with one lift is still that section, so its lift is halved like the pair was.
+      // Holds keep their own form (D2), so only a lift, a movement with a pattern, reads this way alone.
+      const _isSS=!!(sec.superset||sec.type==='superset')&&((sec.items||[]).length>1||((sec.items||[]).length===1&&!!sec.items[0]&&!!_pattern(sec.items[0].name)));
       if(_isSS){
         if(sec.rounds!==3) return;          // 3→2 only, exactly as before
         sec.rounds=2;
@@ -418,5 +443,5 @@ function _setLeadingSets(d: string | null | undefined,n: number): string{
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
   _BW_KEEP_FIXED, _STACK_LOADED, _bwSetsFromDetail, _powerAllowed, _powerPrescribe, accessoryGrammarSweep,
-  bodyweightSweep, hotNextHingeClampSweep, preventionDoseSweep,
+  _isExplosive, _isHingeLift, bodyweightSweep, explosiveHingeDayPass, hotNextHingeClampSweep, preventionDoseSweep,
 };

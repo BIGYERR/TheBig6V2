@@ -6,7 +6,7 @@ import { roundWeight } from './exercise-kinds.ts';
 import {
   CORE_PILLARS, _gearLens, _tierHasBarbell, buildFootAnkleSection, buildHipSection, buildRehabSection,
 } from './prehab.ts';
-import { _powerAllowed, _powerPrescribe } from './power-accessory.ts';
+import { _isExplosive, _powerAllowed, _powerPrescribe } from './power-accessory.ts';
 import { TEST_RX_TEXT, _ankleLike, _injViewName, injuryPlan } from './injury.ts';
 import { _auxFamily, _auxGearOK, _cardioInterference, _isUnilateralRow, _pattern, _repFloor } from './region-caps.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
@@ -417,7 +417,8 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
   // kettlebell (bodyweight pool = jumps, which are impact) drop the power section
   // entirely via the length gate at both push sites.
   const _powerLegal = powerPool.filter(n=>_powerAllowed(n, cfg.experience, cfg.injury, cfg.ageBracket))
-    .filter(n=>!preventionSupport||/kettlebell swing/i.test(n));
+    .filter(n=>!preventionSupport||/kettlebell swing/i.test(n))
+    .filter(n=>!(_inj&&_inj.noExplosive&&_isExplosive(n)));   // D358: a plan with no explosive work has no power block
   const _powerBlocked = _powerLegal.length === 0;
   // EXPLOSIVE LEAD GATE: power output normally leads the full day only on the Athletic Support
   // path. A CrossFit box is explosive-movement territory by nature, so it earns the same lead
@@ -617,6 +618,14 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
     upper: chestCompoundPool!==_preInj.chest||rowPool!==_preInj.row||backCompoundPool!==_preInj.back
   };
   if(preventionSupport){ _swapUniverseAdd(hipExtPool); hipExtPool=hipExtPool.filter(n=>/hip thrust|glute bridge|pull-?through/i.test(n)&&n!=='Barbell hip thrust'&&n!=='Cable pull-through'); }
+  // D358: under a plan with no explosive work the swing's place in a pool holds that pool's first plain hinge, so the slot
+  // is filled and not emptied by the filter, and no other draw moves. Both pools: without a barbell the pull day's lead
+  // comes from backCompoundPool, where a swing led the day and the filter left it with no lead. After _dirty on purpose:
+  // this is not a pool the plan redirected.
+  if(_inj&&_inj.noExplosive){
+    const _still=(pool: string[]): string[]=>{ const _plain=pool.find(n=>!_isExplosive(n)); return _plain?pool.map(n=>_isExplosive(n)?_plain:n):pool; };
+    hingePool=_still(hingePool); backCompoundPool=_still(backCompoundPool);
+  }
 
   // Rotation strategy by goal:
   // strength/hypertrophy: locked full 6 weeks (need consistent movement for progression)
@@ -1094,6 +1103,8 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
       if(goal==='strength'||goal==='hypertrophy'){
         if(ex.backRow[1]) s.push({label:'Row volume',items:[{name:ex.backRow[1],detail:vsets(3)+'×10'+(_isUnilateralRow(ex.backRow[1])?' each':'')}]});
       } else {
+        // D358: on a day led by a hinge the conditioning move drawn here never ships (explosiveHingeDayPass). It is still
+        // drawn and still counted by the budget, so nothing else comes back onto the day in its place.
         s.push({label:'Pull superset B',superset:true,rounds:vsets(3),items:[
           ...(ex.backRow[1]?[{name:ex.backRow[1],detail:vsets(3)+'×10'+(_isUnilateralRow(ex.backRow[1])?' each':'')}]:[]),
           ...(ex.cond[2]===ex.backMain?[]:[{name:ex.cond[2],detail:vsets(3)+'×10'}])]});
@@ -1358,7 +1369,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
         // answers to the power axis even though it draws from the conditioning pool.
         // A protect-tier athlete gets no explosive heading at all; the knee-stability hold
         // it supersets with is prehab and survives on its own.
-        const _finPower=_powerAllowed(ex.cond[3], cfg.experience, cfg.injury, cfg.ageBracket);
+        const _finPower=_powerAllowed(ex.cond[3], cfg.experience, cfg.injury, cfg.ageBracket)&&!(_inj&&_inj.noExplosive);   // D358
         if(!explosiveLead){
           if(_finPower) s.push({label:'Explosive finisher',optional:true,superset:true,rounds:vsets(3),items:[{name:ex.cond[3],detail:vsets(3)+'×12'},{name:ex.kneeStab,detail:vsets(3)+'×30 sec'}]});
           else s.push({label:'Knee stability',optional:true,items:[{name:ex.kneeStab,detail:vsets(3)+'×30 sec'}]});

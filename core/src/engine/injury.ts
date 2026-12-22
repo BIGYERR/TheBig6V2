@@ -1,4 +1,5 @@
 import { _gearLens } from './prehab.ts';
+import { _isExplosive } from './power-accessory.ts';
 import { _pattern } from './region-caps.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 import type { Cfg, InjuryTier, Item, Section } from '../domain/index.ts';
@@ -14,6 +15,8 @@ export interface InjuryPlan {
   dropNames: RegExp | null;
   swapNames: Record<string, string> | null;
   noJumps: boolean;
+  /** No explosive work of any kind (D358): every protect plan, and working around a lower back or a hip. */
+  noExplosive: boolean;
   noCarry: boolean;
   spineSafeCore: boolean;
   /** How the cardio bends: 'halfstep', 'noimpact', 'noimpact_swim', 'easy', 'reduce', 'swimout', or null for no change. */
@@ -59,7 +62,7 @@ function injuryPlan(cfg: Cfg | null | undefined): InjuryPlan | null{
   // If this block ever inherits the workaround caps, the return popup becomes a lie.
   if(inj.halfstep){
     return {region:R,tier:'halfstep',drop:new Set(),cap:new Set(),dropNames:null,swapNames:null,
-            noJumps:false,noCarry:false,spineSafeCore:false,cardioMode:'halfstep'};
+            noJumps:false,noExplosive:false,noCarry:false,spineSafeCore:false,cardioMode:'halfstep'};
   }
   // drop: patterns removed outright. cap: patterns clamped to RPE 7 (scheme p-clamp
   // for wave lifts, appended coach note for fixed-detail accessories). dropNames:
@@ -68,7 +71,7 @@ function injuryPlan(cfg: Cfg | null | undefined): InjuryPlan | null{
   // conditioning, noCarry kills loaded carries, spineSafeCore swaps flexion/hanging
   // core for McGill-style anti-extension/anti-rotation work.
   const P: InjuryPlan={region:R,tier:T,drop:new Set(),cap:new Set(),dropNames:null,swapNames:null,
-           noJumps:false,noCarry:false,spineSafeCore:false,cardioMode:null};
+           noJumps:false,noExplosive:T==='protect'||R==='lowback'||R==='hip',noCarry:false,spineSafeCore:false,cardioMode:null};
   if(R==='knee'){
     P.noJumps=true;
     if(T==='protect'){
@@ -193,6 +196,8 @@ function injuryPlan(cfg: Cfg | null | undefined): InjuryPlan | null{
       P.swapNames={'Dumbbell skullcrushers':'Cable pushdown','Barbell curl':'Dumbbell hammer curl','Preacher curl':'Cable curl'};
     }
   }
+  // D358: a push press is a jump through the bar, dropped by name on both lower back tiers.
+  if(R==='lowback') P.dropNames=new RegExp((P.dropNames?P.dropNames.source+'|':'')+'push press','i');
   // V210 (2b): the front rack is withheld under every shoulder and elbow plan. The draw never
   // deals it (buildProgram's squat pool); this is the name-level net the swap sheet's injury
   // test (_swapInjuryOK) reads, and it catches any path that reaches a card without that pool.
@@ -256,6 +261,9 @@ function applyInjuryFilter(sections: Section[],cfg: Cfg | null | undefined): Sec
       if(pat&&P.drop.has(pat)) return;
       if(P.dropNames&&P.dropNames.test(name)) return;
       if(P.noJumps&&JUMPS.test(name)) return;
+      // D358 (P-FRESHBACK): the throw becomes the slow rotation the spine-safe core already trades a twist for, so the
+      // core block keeps its count and its plane; everything else explosive leaves the card.
+      if(P.noExplosive&&_isExplosive(name)){ if(!/rotary toss/i.test(name)) return; name='Standing torso rotations (slow)'; }
       if(P.noCarry&&/carry|farmer march/i.test(name)) return;   // D241: a farmer march is a carry in place
       if(P.spineSafeCore&&Object.prototype.hasOwnProperty.call(SPINE_SWAP,name)){
         const sw=SPINE_SWAP[name];

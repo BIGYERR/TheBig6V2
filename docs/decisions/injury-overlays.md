@@ -9,6 +9,8 @@ D193, D194, D197) are recorded in the handoff and `docs/test-migration/13-injury
 `tests/integration/injury-overlays.test.ts`, `tests/sweeps/injury-overlays.test.ts` and the app's
 `frontends/app/test/unit/change-sheet.test.ts`.
 
+Which plans hold no explosive work, and why a lower back holds no push press: D358, [explosive-work.md](explosive-work.md).
+
 ## D245: a calf region on the HURT? sheet (v0.245.0)
 
 - **Date:** ruled 2026-10-24. **Ruled by:** Mario (the brief); the name-level drops and the effect copy are the main
