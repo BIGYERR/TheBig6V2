@@ -99,11 +99,11 @@ export function easyRuns(w, n, row = ROW8) {
 /** Every segment of a speed day, warm up and rests in, for time on feet: the stated work plus the rest read off the text. */
 export function sessionMin(sp, row = ROW8) {
   const e = efforts(sp, row), work = e.reduce((a, x) => a + x.min, 0), t = sp.detail;
-  const wu = t.match(/(\d+):(\d\d) warm up/); let extra = wu ? M(wu[1], wu[2]) : 0;
+  const wu = t.match(/(\d+):(\d\d) (?:easy )?warm up/); let extra = wu ? M(wu[1], wu[2]) : 0;
   if (/2K warm up/.test(t)) extra += (4 / KM) * row.recovery / 60;
+  const r = t.match(/(\d+):(\d\d) (?:easy )?(?:recovery )?(?:between|after)/) || t.match(/between efforts, about (\d+):(\d\d)/); const gaps = Math.max(0, e.filter((x) => !x.joined).length - 1);
+  const cd = t.match(/(\d+):(\d\d) (?:easy )?cool down/); if (cd) extra += M(cd[1], cd[2]);
   const f = head(sp).match(/^(\d+):(\d\d) fartlek/); if (f) return M(f[1], f[2]) + extra;
-  const r = t.match(/(\d+):(\d\d) (?:easy )?(?:recovery )?(?:between|after)/); const gaps = Math.max(0, e.filter((x) => !x.joined).length - 1);
-  const cd = t.match(/(\d+):(\d\d) cool down/); if (cd) extra += M(cd[1], cd[2]);
   return work + extra + gaps * (r ? M(r[1], r[2]) : 1);
 }
 export function check(tables) {
