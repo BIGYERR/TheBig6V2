@@ -39,7 +39,10 @@ describe('native This Week: what writes, and drawn with Expo SDK 58\'s own packa
   test('the launch\'s three writes and the Skip pill\'s are the only ones in the folder: the pointer set or removed, the folded lift log (D289), the day snapshotted and its part skipped (D284)', () => {
     const code = (f: string): string => readFileSync(join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
     const writes = (t: string): string[] => (t.match(/\b\w*[sS]tore\.(set|remove)\([^)]*\)|\b(write|record|clear|drop|add|set|skip)[A-Z]\w*\(store\b/g) || []).sort();
-    assert.deepStrictEqual(writes(code('week-screen.ts')), ['recordDaySnapshot(store', 'skipDayPart(store', 'skipPart(store', "store.remove('ia_active')", 'writeActiveProgramId(store', 'writeLiftLog(store']);
+    assert.deepStrictEqual(writes(code('week-screen.ts')), ['recordDaySnapshot(store', 'recordDaySnapshot(store', 'skipDayPart(store', 'skipPart(store', "store.remove('ia_active')", 'writeActiveProgramId(store', 'writeLiftLog(store']);
+    // The second snapshot is Reopen on a lift done on its own mark (D302 Amendment 1, 1.6.0): the day snapshotted, then
+    // the mark taken off through core's reopenLift.
+    assert.equal((code('week-screen.ts').match(/\breopenLift\(store\b/g) || []).length, 1);
     // The screen writes only through the pill's tap (week-screen.ts skipPart). Drawing writes nothing. The one `.set(`
     // beside the launch is the screen's own map of picked days, never the store.
     assert.deepStrictEqual(writes(code('ThisWeek.tsx')), ['skipPart(store'], 'ThisWeek.tsx writes only the pill\'s tap');
@@ -386,7 +389,7 @@ describe('native This Week: what React Native draws from the model', () => {
   test('the phase pill\'s markup splits into its icon and its plain words', () => {
     const svg = '<svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 21V4"/></svg>';
     assert.deepStrictEqual(pillParts(svg + ' Race Week'), { icon: svg, text: 'Race Week' });
-    assert.deepStrictEqual(pillParts('Phase 3 — Peak'), { icon: null, text: 'Phase 3 — Peak' });
+    assert.deepStrictEqual(pillParts('Phase 3 · Peak'), { icon: null, text: 'Phase 3 · Peak' });
     assert.deepStrictEqual(pillParts('Injury Week · Foot &amp; Ankle'), { icon: null, text: 'Injury Week · Foot & Ankle' });
     assert.deepStrictEqual(pillParts('↓ Recovery Week'), { icon: null, text: '↓ Recovery Week' });
     assert.deepStrictEqual(pillParts(''), { icon: null, text: '' });
@@ -394,7 +397,7 @@ describe('native This Week: what React Native draws from the model', () => {
 
   test('a pill that opens with an arrow hands it over apart, for the font that holds one', () => {
     assert.deepStrictEqual(screen.pillArrow('↓ Recovery Week'), { arrow: '↓ ', words: 'Recovery Week' });
-    assert.deepStrictEqual(screen.pillArrow('Phase 3 — Peak'), { arrow: '', words: 'Phase 3 — Peak' });
+    assert.deepStrictEqual(screen.pillArrow('Phase 3 · Peak'), { arrow: '', words: 'Phase 3 · Peak' });
     assert.deepStrictEqual(screen.pillArrow('Race Week'), { arrow: '', words: 'Race Week' });
     assert.deepStrictEqual(screen.pillArrow(''), { arrow: '', words: '' });
   });
@@ -558,7 +561,7 @@ describe('native This Week: the screen from a store', () => {
     assert.equal(v.overline, 'TEST PLAN');
     assert.deepStrictEqual(v.titles, [{ n: 1, title: 'Week 1', active: true }, { n: 2, title: 'Week 2', active: false }, { n: 3, title: 'Last day', active: false }]);
     assert.deepStrictEqual(v.row, { kind: 'start', shown: 'Nov 9, 2026', iso: '2026-11-09' });
-    assert.deepStrictEqual(v.pill, { html: 'Phase 1 — Rebuild', cls: '' });
+    assert.deepStrictEqual(v.pill, { html: 'Phase 1 · Rebuild', cls: '' });
     assert.deepStrictEqual(v.hurt, { injured: false, label: 'Hurt?' });
     const d = v.days!;
     // Sunday first: the Sunday before week 1 is no program day; then the 9th to the 14th.

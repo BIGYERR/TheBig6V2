@@ -69,7 +69,12 @@ test('what the ten programs showed: every kind the sheet draws, every toast, eve
   assert.equal(seen.moves, 270, 'moves made');
   assert.ok(M['move stored'] === 270 && M['toast: Moved.'] === 270 && M['move kept at the next launch'] === 270 && M['This Week compared'] === 540, 'every move stored, said, kept and seen under the sheet: ' + JSON.stringify(M));
   floor(M, 'move view', 600); floor(M, 'move: a session row', 3000); floor(M, 'move: a row picked', 270); floor(M, 'move: Move it here', 270);
-  floor(M, 'move: the warning names one day', 50); floor(M, 'move: the warning names two days', 5);
+  // From 1.6.0 (D309 P-MOVEWARN) the day the session leaves is never named, and most warnings named only it: one day 24
+  // times where it was over 50 (measured on this sweep, 2026-12-20).
+  // Two days: every one this sweep drew before named the leaving day as one of them, so none is drawn here now; the
+  // words are held in tests/unit/native-rest-sheet.test.ts ("the warning names the region and the neighbour, or both
+  // neighbours"), where a session from neither neighbour meets both.
+  floor(M, 'move: the warning names one day', 20);
   floor(M, 'toast: Pick a session', 30); floor(M, 'door opened on cardio, asked move', 30); floor(M, 'door refused: That rest day has not come around yet', 30);
   // Log cardio: both titles, every sport's face and control, the efforts and Noted, the button's two words, Clear's two.
   for (const k of ['cardio: What did you do?', 'cardio: Your <jog> on <day>', 'cardio: a chip with a check', 'cardio: the time wheel', 'cardio: the miles wheel', 'cardio: no distance (a walk)',

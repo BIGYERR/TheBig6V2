@@ -17,6 +17,7 @@ type Verdict = {
 };
 interface Claims {
   highestDCode(handoff: string): number | null;
+  highestRuling(decisions: string): number | null;
   fileVersion(text: string): string | null;
   judgeClaims(rows: Row[], base?: string): Verdict;
   claimLines(v: Verdict, base?: string): string[];
@@ -111,6 +112,38 @@ test('a real repository: dev, a chat branch ahead of it, and the working tree ar
     const v = C.judgeClaims(rows, 'dev');
     assert.equal(v.nextD, 282);
     assert.equal(v.version, '0.259.3');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('a ruling\'s heading in a decision file is read too: the registry line can lag it', () => {
+  assert.equal(C.highestRuling('## D353 P-MOVINGTIME: x\n## D354 Amendment 1: y\ntext D999 in a line\n  ## D998 indented'), 354);
+  assert.equal(C.highestRuling('no rulings here'), null);
+  assert.equal(C.highestRuling(''), null);
+});
+
+test('the case that collided: the registry read D349 while the decision files held D354, so D353 was handed out again', () => {
+  const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'ia-claims-')));
+  try {
+    const repo = join(tmp, 'repo');
+    mkdirSync(join(repo, dirname(C.VERSION_FILE)), { recursive: true });
+    mkdirSync(join(repo, 'docs', 'decisions'), { recursive: true });
+    const git = (...a: string[]) => execFileSync('git', ['-C', repo, ...a], { stdio: 'pipe', env: W.gitFreeEnv() });
+    writeFileSync(join(repo, C.REGISTRY_FILE), registry(349));
+    writeFileSync(join(repo, C.VERSION_FILE), versionFile('1.5.0'));
+    writeFileSync(join(repo, 'docs', 'decisions', 'watch-import.md'), '# Watch import\n\n## D353 P-MOVINGTIME: a\n\n## D354 P-COROSTIME: b\n');
+    git('init', '-q', '-b', 'dev');
+    git('add', '-A');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', '1.5.0');
+    writeFileSync(join(repo, 'docs', 'decisions', 'this-week.md'), '# This Week\n\n## D355 P-PHASEPLAN: c\n');
+
+    const rows = C.readClaims(repo);
+    assert.deepEqual(rows, [
+      { ref: 'dev', dcode: 354, version: '1.5.0' },
+      { ref: C.WORKING_TREE, dcode: 355, version: '1.5.0' },
+    ]);
+    assert.equal(C.judgeClaims(rows, 'dev').nextD, 356);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

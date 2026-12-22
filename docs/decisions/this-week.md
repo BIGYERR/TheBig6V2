@@ -733,7 +733,26 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - **Expected:** on HALF_MANNY week 1 Monday (a run and a lift), one lift logged and the deck's finish tapped: the
   day has no `complete` record, the lift card reads done, the run card reads Log the run with Skip run; the run
   logged, the day reads `complete`; instead the run skipped, the day reads `complete`.
-- **Release:** not built (queued for Fable).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
+
+## D302 Amendment 1: the lift's done mark, how it is stored and how it comes off (Mario, 2026-12-20)
+
+- **Found at the build** (re-measured in `tests/measure/day-edits_native-recheck.md`: 374 of 551 training days carry a
+  run and a lift, 67.9%): D302 adds a mark nothing took back. The session sheet's undo takes the day's record away but
+  would leave the mark, so a day undone after its run closed it would read open with both cards done; a day skipped
+  whole and put back would bring the lift back done; a lift marked by mistake had no way back but the whole day.
+- **Ruled by Mario, "yes build it"**, on the recommendation walked through step by step:
+  1. **The mark's key:** `ia_partdone_<program>`, `Record<'w<N>_<day>', { lift: 1 }>`, keyed like `ia_comp_` and
+     `ia_parts_`. A new key: nothing already stored changes. The backup takes it whole (it takes every `ia_` key); a
+     program's purge removes it (`PURGE_FAMILIES`).
+  2. **Reopen on a done lift, on a day not closed,** takes the mark off in one tap: the lift card reads Start again,
+     the sets logged stay, and the deck's finish puts the mark back. On a closed day Reopen opens the session sheet,
+     as D278 item 4 rules.
+  3. **A status set by hand takes the mark with the day:** the session sheet's Done, Skip and undo and the reminder's
+     answer clear it as they clear the part skips (`clearDayParts`). An undo leaves the day wholly open.
+  4. **A lift skipped takes its mark off, and a lift marked takes its skip off:** a part is skipped or done, never both.
+- **What does not change:** D302's items 1 to 5, the run's card, what a program prescribes, D278 item 4 on a closed day.
+- **Release:** 1.6.0 (MINOR, Mario 2026-12-20).
 
 ## D278 item 4 stands: Reopen on a done lift opens the session sheet (Mario, 2026-11-29)
 
@@ -894,3 +913,90 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
   (the test ledger's row, EXPO OWN). The values themselves are unchanged.
 - **What does not change:** The Asylum's Skip pill, what a tap writes, its motion; nothing a program prescribes.
 - **Released:** v1.3.0 (the delete step).
+
+## D355 P-PHASEPLAN: the week's phase pill reads the weeks the plan names (proposed 2026-12-19, concurred by Mario 2026-12-20 with two changes)
+
+- **Raised by** the running engine review, item 10 (handoff section 12, folded 2026-12-13): `phaseLabel`
+  (`frontends/native/src/this-week/week-view-model.ts:199`) cuts a program into phases by its length alone and reads
+  only whether it tapers, so its Peak can sit away from the plan's real peak and on its cutbacks; and every title it
+  returns joins its parts with an em dash, against the copy rule.
+- **Measured** (`tests/measure/this-week_phase-label.md`, from `this-week_phase-label.ts`; read-only): 52 plan shapes,
+  575 weeks (the ten seeded programs, the four run race plans, the run pace and base goals, every bike and swim goal,
+  a run and bike pair, each at three experiences). The pill is the engine's taper week, its lifting recovery week,
+  else `phaseLabel`. The plan's own phases are the sessions the engine itself names "… — Peak", "… — Cutback" and
+  "… — Taper". Before:
+  - the week the plan names its peak reads Peak 4 of 8 times; the other 4 read Build (the 5K and 10K plans, both
+    seeded and raced: week 6 of 8, "Long Run — Peak", under "Phase 2 — Build");
+  - a week the plan names a cutback reads a phase title 4 of 28 times (2 Build, 2 Peak: the marathon's weeks 7 and 13);
+  - a week the plan names a taper reads "Peak" 2 of 12 times (the marathon's week 15, "Long Run — Taper");
+  - the pill says Peak on 156 weeks: 8 the plan's named peak or the run up to it, 4 a named cutback or taper, and 146
+    on plans that name no peak at all (NSW, bike, swim), where nothing in the plan says otherwise;
+  - 477 of 477 phase titles carry an em dash; 15 of 52 plans hold at least one disagreement.
+- **Ruled by coach** (Mario's concur asked):
+  1. The engine's taper weeks, then its lifting recovery weeks, read as today ("Race Taper", "Race Week", "↓ Recovery
+     Week").
+  2. Then the weeks the plan names, before the length split: a week holding a session named "… — Cutback" reads
+     "↓ Recovery Week" (the same pill, the same class); one named "… — Peak" reads "Phase 3 · Peak"; one named
+     "… — Taper" reads phase 4's taper words ("Phase 4 · Taper" past 12 weeks, "Phase 4 · Race Prep" up to 12).
+  3. Every other week reads the length split as today, its words unchanged.
+  4. Every phase title joins its parts with the middle dot (D319): "Phase 2 · Build".
+- **Coaching argument:** the pill should say what the athlete is doing that week. Where the plan names a week, the
+  name is the plan's own word for it and the length guess is not: a cutback week is a recovery week for the runner,
+  and the week of the longest run is the peak. Where the plan names nothing (NSW, bike, swim), the length split
+  stands: nothing in the plan is better evidence, and inventing a volume threshold to place a peak is a constant
+  coach will not invent.
+- **What does not change:** what any program prescribes (the pill reads the grid and writes nothing); the taper,
+  recovery, injury, travel and Race Day pills and their order; the length split's cut points and its words; the
+  week titles; HALF_MANNY's pill on every week but the dash (its week 10, the Dress Rehearsal, stays Peak: the plan
+  names no week there, and a peak block holding a race rehearsal before the peak run is a peak block). Not touched:
+  the sentence case of "Recovery Week", "Race Taper" and the other pills (the copy review's).
+- **Before and after** (the seeded marathon, 18 weeks; [the plan's name]):
+
+  | Week | Before | After |
+  |---|---|---|
+  | 7 [cutback] | Phase 2 — Build | ↓ Recovery Week |
+  | 13 [cutback] | Phase 3 — Peak | ↓ Recovery Week |
+  | 14 [peak] | Phase 3 — Peak | Phase 3 · Peak |
+  | 15 [taper] | Phase 3 — Peak | Phase 4 · Taper |
+  | 1, 9 | Phase 1 — Foundation, Phase 2 — Build | Phase 1 · Foundation, Phase 2 · Build |
+
+  The 5K (8 weeks): week 6 [peak] "Phase 2 — Build" becomes "Phase 3 · Peak". After the rule
+  (`this-week_phase-label-after.md`): the named peak reads Peak 8 of 8, a named cutback reads Recovery Week 28 of 28,
+  no Peak on a named cutback or taper, 0 dashes, 9 of 52 plans left with a disagreement, all 9 on plans that name no
+  peak (their longest session under Base, Build or a recovery week).
+- **Tests:** HALF_MANNY's 14 pills typed by hand (above, the dash gone); the seeded marathon's weeks 7, 13, 14 and 15
+  and the 5K's week 6 as in the table; a week the plan names a cutback inside the engine's taper weeks reads the
+  taper pill; no phase title holds "—".
+- **Recommendation:** ship it with the This Week builds: the pill stops contradicting the plan on the weeks the plan
+  names, and loses its dash. **Counter:** "Recovery Week" on a run cutback that is not a lifting deload (the
+  marathon's 7 and 13) may read to a lifter as a lighter lifting week, which it is not; and the marathon then shows
+  two recovery weeks running (7, a run cutback, then 8, the lifting deload), which is the plan's own stagger made
+  visible rather than a new one.
+- **Mario, 2026-12-20: concurred, with two changes.**
+  1. **A cardio goal shows the cardio phase.** On a run, bike or swim goal (race goals and the other cardio goals), a
+     week where only the lifting deloads no longer reads "↓ Recovery Week": it reads that week's cardio phase.
+     "↓ Recovery Week" stays on a week the plan names a cardio cutback. Measured on the ten seeded programs: 13 lifting
+     deload weeks outside a taper, 11 lifting only, 2 where the run cuts back too (HALF_MANNY weeks 4 and 8 read their
+     phase, week 12 stays Recovery Week; the marathon's 8, 12 and 16 read their phase, its 4 stays; swim 500's 4 and 8
+     read their phase). The exact words are typed by hand into the tests at the build.
+  2. **Test goals keep today's pill**, the dash gone. A PRT or PST is that plan's race day, and test goals get their
+     own phases in a separate ruling (parked below).
+- **Parked, two questions for their own rulings:** (a) how a cardio goal's plan shows its lifting deloads now that the
+  pill states the cardio phase (Mario: "make note of it and we will attack that later"); (b) test goals' own phases,
+  built around the test day. Both are for the next This Week chat after 1.6.0 is on Mario's phone, measured first.
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
+
+## D302 and D355 as built (1.6.0, 2026-12-20)
+
+- **D302:** the mark is `ia_partdone_<program>`, `{ "w<N>_<day>": {lift: 1} }`, keyed like `ia_comp_`; it joins the
+  purge families. When the deck's finish leaves the day open, no completion pop-up fires (the day did not close); the
+  run logged or skipped later closes it through the parts, as a part skip does today, with no pop-up. Mario concurred
+  that this stays (2026-12-21): the late close raises no pop-up.
+- **D355:** a test goal is a run pace goal (`run_pace_goal`, `run_mile_time`, `run_15_under10`), the plans whose last
+  day the engine calls "Test Day"; it keeps today's pill. Any other cardio goal (race, base, bike, swim) reads by
+  Mario's change 1. A program with no cardio goal keeps its lifting deload's "↓ Recovery Week". A named cutback inside
+  the engine's taper weeks reads the taper pill.
+- **Proof:** `tests/integration/lift-done.test.ts`, `tests/integration/phase-pill.test.ts` (HALF_MANNY's 14 pills, the
+  marathon's weeks, the 5K, swim 500, both 1.5 mile test goals, no dash on any week of the ten programs) and the
+  view model's unit tests; the This Week, wizard, change sheet, rest sheet and deck walks repinned for the pill's dot
+  and the lift's mark.

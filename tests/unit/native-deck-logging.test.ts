@@ -338,13 +338,14 @@ describe('native deck logging: which files write', () => {
     assert.deepStrictEqual(readdirSync(join(REPO, 'frontends/native/src/swap-sheet')).sort(), ['SwapSheet.tsx', 'swap-sheet-model.ts']);
   });
 
-  // The fifteen of core's writers the deck's taps end in (tests/measure/native-deck-logging_writes.md,
+  // The sixteen of core's writers the deck's taps end in (tests/measure/native-deck-logging_writes.md,
   // native-deck-swap_writes.md and native-deck-popups_raises.md): the day's snapshot and its renewal, a set draft and
   // its drop, the lift log, the day's log, the day's status, a skip and its undo, a swap's record, its count and its
   // undo; and the nudge's three: the pair marked offered, the preference written into the program, and the rebuild,
-  // which stores what a launch's rebuild stores. setDraftOf is a reader.
-  test('deck-writes.ts alone calls core\'s writers, and exactly the fifteen the measures named; nothing writes a key by hand', () => {
-    assert.deepStrictEqual(writers(code('deck-writes.ts')), ['addSkipEdit', 'addSwapRecord', 'countSwap', 'dropSetDraft', 'dropSkipEdit', 'dropSwapRecord', 'markSwapNudged', 'recordDaySnapshot', 'recordSetDraft', 'recordSwapPreference', 'refreshDaySnapshot', 'refreshStoredProgram', 'setDayStatus', 'writeDayLogs', 'writeLiftLog']);
+  // which stores what a launch's rebuild stores. setDraftOf is a reader. From 1.6.0 the finish with the run open marks
+  // the lift done (markLiftDone, D302 P-LIFTDONE).
+  test('deck-writes.ts alone calls core\'s writers, and exactly the sixteen the measures and D302 named; nothing writes a key by hand', () => {
+    assert.deepStrictEqual(writers(code('deck-writes.ts')), ['addSkipEdit', 'addSwapRecord', 'countSwap', 'dropSetDraft', 'dropSkipEdit', 'dropSwapRecord', 'markLiftDone', 'markSwapNudged', 'recordDaySnapshot', 'recordSetDraft', 'recordSwapPreference', 'refreshDaySnapshot', 'refreshStoredProgram', 'setDayStatus', 'writeDayLogs', 'writeLiftLog']);
     for (const f of files.filter((x) => x !== 'deck-writes.ts')) assert.deepStrictEqual(writers(code(f)), [], f + ' calls none of core\'s writers');
     const sheet = ['SwapSheet.tsx', 'swap-sheet-model.ts'].map((f) => strip(readFileSync(join(REPO, 'frontends/native/src/swap-sheet', f), 'utf8'))).join('\n');
     assert.deepStrictEqual(writers(sheet), [], 'the swap sheet calls none of core\'s writers');

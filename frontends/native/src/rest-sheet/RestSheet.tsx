@@ -23,7 +23,7 @@ import type { WheelView } from '../day-detail/cardio-fields-model';
 import { type Leave, SheetFrame } from '../program-list/SheetFrame';
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import { type CardioView, type MoveView, type RestDraft, type RestLogs, type RestNote, faceInput, pickSession, pickType, restHeld, restView, tapRpe, toCardio } from './rest-sheet-model';
-import { type RestSession, type RestTap, applyRestCardio, applyRestMove, clearRestCardio } from './rest-writes';
+import { type RestSession, type RestTap, applyRestCardio, applyRestMove, clearRestCardio, touchedDays } from './rest-writes';
 
 export function RestSheet({ palette: p, session, draft: opened, calm, say, onClose, onWrote }: {
   palette: Palette;
@@ -47,7 +47,7 @@ export function RestSheet({ palette: p, session, draft: opened, calm, say, onClo
   const flush = (): void => { flushers.list.forEach((f) => f()); };
 
   const logs = readDayLogs(session.store, session.prog.id) as unknown as RestLogs;
-  const view = restView(draft, session.prog, readCompleted(session.store, session.prog.id) as Record<string, unknown>, logs);
+  const view = restView(draft, session.prog, readCompleted(session.store, session.prog.id) as Record<string, unknown>, logs, touchedDays(session.store, session.prog.id));
 
   /** A tap that may close the sheet: the draft it left, then the sheet away, the screen under it drawn, the toast. */
   const done = (r: RestTap, leave: Leave): void => {

@@ -4,6 +4,8 @@
 // screen shows. D276 P-WEEKSCREEN (docs/decisions/this-week.md): the week title strip, the day strip Sunday first with
 // a last title, one word per day, the race row, and D272's run and lift cards (docs/decisions/gps-recording.md).
 
+import { PACE_GOALS } from '@ia/core/engine/nrc-race-bike-swim.ts';
+
 /** One scheduled day of a week, as far as the screen reads it. */
 export interface WeekDay {
   rest?: boolean;
@@ -43,7 +45,7 @@ export interface WeekProgram {
   overlays?: Overlay[];
   primaryPath?: string;
   liftingFocus?: string;
-  cfg?: { raceDate?: string | null };
+  cfg?: { raceDate?: string | null; cardioGoals?: Record<string, { id?: string } | null | undefined> | null };
   weeks: Record<number, Record<string, WeekDay | undefined> | undefined>;
 }
 
@@ -103,6 +105,13 @@ export interface WeekInput {
   logs: Record<string, DayLog | undefined>;
   /** The parts of each day skipped on their own, keyed as `completed` (D284, the legacy `ia_parts_`). */
   parts: Record<string, { run?: unknown; lift?: unknown } | undefined>;
+  /**
+   * The local dates (YYYY-MM-DD) of the Wildcards done off the calendar before the program starts (D299 P-WILDBEFORE):
+   * read from each record's own time, nothing stamped.
+   */
+  beforeWild: string[];
+  /** The lifts done on their own mark, keyed as `completed` (D302 P-LIFTDONE, `ia_partdone_`). */
+  liftMarks: Record<string, { lift?: unknown } | undefined>;
   dayFull: Record<string, string>;
   /** Record run is offered: the iOS app with its GPS plugin (D272 item 6). */
   gps: boolean;
@@ -110,7 +119,8 @@ export interface WeekInput {
 
 /** One column of the day strip: empty (before the program, or past its last Sunday), or a program day. */
 export type Column =
-  | { empty: true; letter: string; num: string }
+  /** `wild`: a day of week 1 before the start on which a Wildcard was done (D299). */
+  | { empty: true; letter: string; num: string; wild?: boolean }
   | {
     empty: false; letter: string; num: string; week: number; key: string; today: boolean; picked: boolean;
     /** The circle: a check once done, the Wildcard mark, a cross once skipped, else the date. */
@@ -126,8 +136,8 @@ export interface CardButton { text: string; act: 'record' | 'log' | 'deck'; glow
 /** A card's Skip pill (D284): its words, and whether its part is skipped (the pill is dark, and is the undo). */
 export interface SkipPill { label: string; on: boolean }
 
-/** A done card's row: what was done, and Reopen. */
-export interface DoneRow { title: string; line: string }
+/** A done card's row: what was done, and Reopen. `own`: a lift done on its own mark, its day not closed (D302). */
+export interface DoneRow { title: string; line: string; own?: boolean }
 
 /** The run card or the lift card of the picked day. */
 export interface DayCard {
@@ -187,6 +197,14 @@ export interface WeekView {
   days: DaysView | null;
 }
 
+/** The words under WILDCARD DONE for a Wildcard done before the program starts (D299). */
+export const WILD_BEFORE = 'Before your program starts. The streak sits this one out.';
+
+/** A date's local day, YYYY-MM-DD. */
+export function isoDay(d: Date): string {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 /** The day strip's columns, Sunday first. */
 export const COLS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -195,13 +213,30 @@ const DAY_MS = 86400000;
 /** A week title's width in the strip, px. */
 export const TITLE_W = 240;
 
-/** The phase label by the program's length: thirds up to eight weeks, a four-part split past that. */
+/**
+ * The phase label by the program's length: thirds up to eight weeks, a four-part split past that. Its parts join with
+ * the middle dot (D319; D355 item 4, 1.6.0).
+ */
 export function phaseLabel(week: number, totalWeeks: number, tapered: boolean): string {
-  if (totalWeeks <= 6) return ['Phase 1 — Rebuild', 'Phase 2 — Load', 'Phase 3 — Peak'][Math.min(2, Math.floor((week - 1) / (totalWeeks / 3)))]!;
-  if (totalWeeks <= 8) return ['Phase 1 — Base', 'Phase 2 — Build', 'Phase 3 — Peak'][Math.min(2, Math.floor((week - 1) / (totalWeeks / 3)))]!;
+  if (totalWeeks <= 6) return ['Phase 1 · Rebuild', 'Phase 2 · Load', 'Phase 3 · Peak'][Math.min(2, Math.floor((week - 1) / (totalWeeks / 3)))]!;
+  if (totalWeeks <= 8) return ['Phase 1 · Base', 'Phase 2 · Build', 'Phase 3 · Peak'][Math.min(2, Math.floor((week - 1) / (totalWeeks / 3)))]!;
   const f = (week - 1) / totalWeeks;
   const p4 = tapered ? (totalWeeks > 12 ? 'Taper' : 'Race Prep') : 'Peak & Hold';
-  return f < 0.3 ? 'Phase 1 — ' + (totalWeeks >= 16 ? 'Foundation' : 'Base') : f < 0.6 ? 'Phase 2 — Build' : f < 0.82 ? 'Phase 3 — Peak' : 'Phase 4 — ' + p4;
+  return f < 0.3 ? 'Phase 1 · ' + (totalWeeks >= 16 ? 'Foundation' : 'Base') : f < 0.6 ? 'Phase 2 · Build' : f < 0.82 ? 'Phase 3 · Peak' : 'Phase 4 · ' + p4;
+}
+/** The week the plan itself names (D355 item 2): a session the engine calls "… — Cutback", "… — Peak" or "… — Taper". */
+export function namedPhase(wk: Record<string, WeekDay | undefined> | undefined): 'cutback' | 'peak' | 'taper' | null {
+  const subs = ORDER.map((k) => wk && wk[k]).filter((d) => d && !d.rest && d.cardio).map((d) => String(d!.cardio!.subtype || ''));
+  if (subs.some((s) => /— Cutback$/.test(s))) return 'cutback';
+  if (subs.some((s) => /— Peak$/.test(s))) return 'peak';
+  if (subs.some((s) => /— Taper$/.test(s))) return 'taper';
+  return null;
+}
+/** Which way the pill reads a program: a test goal (its last day is the Test Day), another cardio goal, or none. */
+export function goalKind(p: WeekProgram): 'test' | 'cardio' | 'none' {
+  const g = Object.values((p.cfg && p.cfg.cardioGoals) || {}).filter((x): x is { id?: string } => !!x && !!x.id);
+  if (g.some((x) => PACE_GOALS.has(x.id))) return 'test';
+  return g.length ? 'cardio' : 'none';
 }
 
 /** The title after the program's last week: the race on a race plan, else the last day. */
@@ -425,8 +460,14 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
   else if (injury) pill = { html: escapeHtml('Injury Week · ' + (d.regionLabel(injury.region) || 'Injury')), cls: ' phase-pill--injury' };
   else if (travelWeek) pill = { html: 'Maintenance Week', cls: ' phase-pill--recovery' };
   else if (isTaper) pill = { html: d.icon('🏁', 13) + (week === totalWeeks ? ' Race Week' : ' Race Taper'), cls: ' phase-pill--recovery' };
-  else if (isRecov) pill = { html: '↓ Recovery Week', cls: ' phase-pill--recovery' };
-  else pill = { html: escapeHtml(phaseLabel(week, totalWeeks, tapered) || ''), cls: '' };
+  else {
+    // D355 P-PHASEPLAN (1.6.0): the weeks the plan names, before the length split. A test goal keeps today's pill. On a
+    // cardio goal a week where only the lifting deloads reads its cardio phase (Mario, 2026-12-20).
+    const kind = goalKind(p), named = kind === 'test' ? null : namedPhase(p.weeks && p.weeks[week]);
+    const recovery = named === 'cutback' || (isRecov && kind !== 'cardio');
+    const label = named === 'peak' ? 'Phase 3 · Peak' : named === 'taper' ? 'Phase 4 · ' + (totalWeeks > 12 ? 'Taper' : 'Race Prep') : phaseLabel(week, totalWeeks, tapered);
+    pill = recovery ? { html: '↓ Recovery Week', cls: ' phase-pill--recovery' } : { html: escapeHtml(label), cls: '' };
+  }
 
   const liveInj = injury || d.liveInjury();
   const titles = weekTitles(totalWeeks, race).map((title, k) => ({ n: k + 1, title, active: k + 1 === shown }));
@@ -460,6 +501,7 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
     const date = columnDate(i.weekMon, shown, col);
     const num = date ? String(date.getDate()) : '';
     const day = at ? (p.weeks[at.week] || {})[at.key] : undefined;
+    if (at && day && date && d.beforeStart(at.week, at.key) && i.beforeWild.includes(isoDay(date))) return { empty: true, letter: LETTER[col]!, num, wild: true };
     if (!at || !day || d.beforeStart(at.week, at.key)) return { empty: true, letter: LETTER[col]!, num };
     const isToday = !!date && date.getTime() === today;
     const isPast = !!date && date.getTime() < today;
@@ -555,7 +597,9 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
       const runSkipped = hasRun && (status === 'skipped' || !!mine.run);
       const liftSkipped = status === 'skipped' || !!mine.lift;
       const runDone = hasRun && !runSkipped && (cardioLogged(entry, c!.type) || closed);
-      const liftDone = !liftSkipped && closed;
+      // D302 P-LIFTDONE: the deck's finish with the run open marks the lift done on its own and leaves the day open.
+      const liftOwn = !closed && !liftSkipped && !!(i.liftMarks[d.completedKey(s.week, s.key)] || {}).lift;
+      const liftDone = !liftSkipped && (closed || liftOwn);
       const order: ('run' | 'lift')[] = hasRun && hasLift ? (liftGoesFirst(p) && !cool ? ['lift', 'run'] : ['run', 'lift']) : hasRun ? ['run'] : ['lift'];
       // One glow (D263): the first card neither done nor skipped.
       const glowAt = order.findIndex((k) => (k === 'run' ? !runDone && !runSkipped : !liftDone && !liftSkipped));
@@ -586,12 +630,15 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
           meta: solo ? '~' + d.sessionTime(day) + ' min' + travel : '',
           blurb: summary,
           button: liftDone ? null : { text: solo ? 'Start session' : cool ? 'Start the cool down' : 'Start lift', act: 'deck', glow: glowAt === n, sunk: liftSkipped },
-          done: liftDone ? { title: liftName, line: 'Closed out' } : null,
+          done: liftDone ? (liftOwn ? { title: liftName, line: 'Closed out', own: true } : { title: liftName, line: 'Closed out' }) : null,
           skip: liftDone ? null : { label: cool ? 'Skip stretch' : 'Skip lift', on: liftSkipped },
         };
       });
     }
   }
+
+  // D299 P-WILDBEFORE: on the day a Wildcard was done before the program starts, its tag, under the title holding today.
+  if (wildcard === null && shown === liveT && i.beforeWild.includes(isoDay(i.today))) wildcard = WILD_BEFORE;
 
   // ── The tiles, over the seven days the strip shows ──
   let train = 0;

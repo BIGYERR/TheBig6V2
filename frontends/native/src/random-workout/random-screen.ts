@@ -11,9 +11,10 @@
 // The cards are the session sheet's own (sectionsView), read as the Angular sectionReads reads them with the source
 // 'wild': each section off the working day, each swap chip off the working day's own swaps, and everything else as
 // the session sheet reads it for the week in hand and the day last opened. That is today's own, carried as it stands
-// and not ruled (tests/measure/native-row7_today.md): a Wildcard card shows, and logs under, the day last opened.
+// and not ruled (tests/measure/native-row7_today.md), except that a card is drawn in the program's own unit and its
+// Log goes to the Wildcard tracker alone (D301 P-WILDLOG, 1.6.0), whose "Last time" line each card reads.
 // Nothing here writes a key: what the sheet writes is random-writes.ts and ../deck/deck-writes.ts.
-import { readWildcardDone } from '@ia/core/engine/state-programs.ts';
+import { type WildLogMove, lastWildMove, readWildcardDone, readWildLog } from '@ia/core/engine/state-programs.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import type { ExCard, ExSection, SectionView } from '../day-detail/session-sections-model';
@@ -58,9 +59,12 @@ export function wildOrigin(wild: WildDay, name: string): string | null {
   return (hit && hit.from) || null;
 }
 
-/** The program as a Wildcard card reads it: the page's unit label is the last opened day's, not the program's. */
-export function inUnit(prog: RandProgram, hand: DayInHand): RandProgram {
-  return { ...prog, cfg: { ...(prog.cfg || {}), unit: hand.unit } };
+/** The program's unit (D301 item 3: a Wildcard's cards are drawn in it, never the last opened day's label). */
+export const progUnit = (prog: RandProgram): 'lbs' | 'kg' => (prog.cfg && prog.cfg.unit === 'kg' ? 'kg' : 'lbs');
+
+/** The program as a Wildcard card reads it: in the program's own unit (D301 item 3). */
+export function inUnit(prog: RandProgram): RandProgram {
+  return { ...prog, cfg: { ...(prog.cfg || {}), unit: progUnit(prog) } };
 }
 
 /**
@@ -69,7 +73,7 @@ export function inUnit(prog: RandProgram, hand: DayInHand): RandProgram {
  * program's unit, and turns each set's load by the unit label, which is the last opened day's: both are handed on.
  */
 export function wildSession(store: StateStore, prog: RandProgram, hand: DayInHand, week: number): Session {
-  return { store, prog, week, dayKey: hand.dayKey || '', label: hand.unit };
+  return { store, prog, week, dayKey: hand.dayKey || '', label: progUnit(prog) };
 }
 
 /**
@@ -77,12 +81,30 @@ export function wildSession(store: StateStore, prog: RandProgram, hand: DayInHan
  * stale warning is the app's one, as the last open left it: no draw here starts it afresh.
  */
 export function wildSections(store: StateStore, prog: RandProgram, hand: DayInHand, week: number, wild: WildDraw, nowMs: number): SectionView[] {
-  const reads = deckReads(store, inUnit(prog, hand), week, hand.dayKey as string, nowMs, hand.warn);
+  const reads = deckReads(store, inUnit(prog), week, hand.dayKey as string, nowMs, hand.warn);
   return sectionsView(wild.sections, undefined, {
     ...reads,
     daySection: (i) => wild.sections[i] || null,
     swapOrigin: (n) => wildOrigin(wild, n),
   });
+}
+
+/** A move's last log in a workout, as its card says it (D301 item 4): "Last time: 5, 5 at 100 lbs", reps alone with no load. */
+export function lastTimeLine(m: WildLogMove | null): string | null {
+  if (!m || !m.reps.length) return null;
+  const top = m.loads.length ? Math.max(...m.loads) : 0;
+  return 'Last time: ' + m.reps.join(', ') + (top > 0 ? ' at ' + top + ' ' + m.unit : '');
+}
+
+/** Each card's "Last time" line on a Wildcard's own sheet (D301 item 4), by its key; a move never logged has none. */
+export function wildLastLines(store: StateStore, prog: RandProgram, title: string, sections: SectionView[]): Record<string, string> {
+  const log = readWildLog(store, prog.id);
+  const out: Record<string, string> = {};
+  for (const x of wildMoves(sections)) {
+    const line = lastTimeLine(lastWildMove(log, title, x.name));
+    if (line) out[x.exKey] = line;
+  }
+  return out;
 }
 
 /** A sheet as drawn: the draw, and its cards. */
@@ -107,6 +129,11 @@ export function wildFields(sections: SectionView[]): Fields {
   return out;
 }
 
+/** The sheet's head read again against the record, after an Undo (D300): the badge and Complete come back. */
+export function headAgain(store: StateStore, prog: RandProgram, wild: WildDraw): RandView {
+  return randView(wild.w, readWildcardDone(store, prog.id), goalOf(prog));
+}
+
 /** The Angular updateCounter(): the goal's own Wildcards done, out of how many its pool holds, on This Week's button. */
 export function randCounter(store: StateStore, prog: RandProgram | null | undefined): string {
   return randCount(prog ? readWildcardDone(store, prog.id) : [], RAND_POOLS, goalOf(prog));
@@ -121,6 +148,8 @@ export const RAND_WORDS = {
   badge: 'Wildcard',
   badgeDone: 'Done Before ✓',
   doneBlock: '✓ You\'ve done this one before',
+  /** The done block's Undo (D300), which asks again with `again` as the reset does. */
+  undo: 'Undo',
   complete: ' Complete — Mark Done',
   completeIcon: '✅',
 } as const;

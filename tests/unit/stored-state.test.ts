@@ -1179,7 +1179,7 @@ test('a part of the launch that fails is reported once and the launch goes on: a
   assert.deepEqual(r3.told, ['rebuild']);
 });
 
-test('at launch the moves are laid first, then the swaps, then the edits; a day given back from its snapshot takes no swap; the edits below the cut are dropped from the store', () => {
+test('at launch the moves are laid first, then the swaps, then the edits; a day given back from its snapshot takes no swap and gives up its edits; every other day keeps its own (D304)', () => {
   // Tuesday 1 September, week 1, Monday completed: the cut is week 2. Week 2 is untouched: its Tuesday session is moved
   // onto Wednesday's rest, the session's first lift swapped there, the lift traded in skipped, and a curl added.
   const lift = (buildProgram(OV_HALF).weeks['2']!.tue.sections![0]!.items[0]!).name;
@@ -1188,7 +1188,7 @@ test('at launch the moves are laid first, then the swaps, then the edits; a day 
     ia_hist_p1: { w1_tue: SNAP },
     ia_moves_p1: { w2_wed: { from: 'tue', ts: 1 } },
     ia_swaps_p1: { w2_wed: [{ from: lift, to: 'Dumbbell floor press', ts: 2 }], w1_tue: [{ from: 'A', to: 'B', ts: 3 }] },
-    ia_edits_p1: { w1_fri: { skip: ['x'], add: [] }, w2_wed: { skip: ['Dumbbell floor press'], add: [{ name: 'Curl', detail: '3×10', ts: 4 }] } },
+    ia_edits_p1: { w1_fri: { skip: ['x'], add: [] }, w1_tue: { skip: ['A'], add: [] }, w2_wed: { skip: ['Dumbbell floor press'], add: [{ name: 'Curl', detail: '3×10', ts: 4 }] } },
   });
   const out = refreshStoredProgram(store, rfStored(), at(2026, 9, 1), rfReport());
   const wed = out.weeks['2']!.wed as HeldDay, tue = out.weeks['2']!.tue as HeldDay;
@@ -1198,7 +1198,9 @@ test('at launch the moves are laid first, then the swaps, then the edits; a day 
     'the swap found the session on the day it was moved to, and the skip found the lift traded in');
   assert.deepEqual(wed.sections!.filter((s) => s._added).map((s) => s.items), [[{ name: 'Curl', detail: '3×10', _addedByUser: true }]]);
   assert.deepEqual((out.weeks['1']!.tue as HeldDay).sections![0]!.items.map((i) => i.name), ['A'], 'the snapshot\'s lift is not traded again');
-  assert.deepEqual(Object.keys(JSON.parse(store.get('ia_edits_p1')!)), ['w2_wed'], 'week 1 is below the cut and gives up its edits; week 2 keeps its own');
+  assert.deepEqual(Object.keys(JSON.parse(store.get('ia_edits_p1')!)), ['w1_fri', 'w2_wed'],
+    'Tuesday of week 1, given back from its snapshot, gives up its edits; Friday of week 1, below the cut and untouched, keeps its own (D304)');
+  assert.equal((out.weeks['1']!.tue as HeldDay).sections![0]!.items[0]!._skipped, undefined, 'the snapshot\'s day is not edited again');
   assert.deepEqual(Object.keys(JSON.parse(store.get('ia_swaps_p1')!)), ['w2_wed', 'w1_tue'], 'the swaps are left as they were');
 });
 
@@ -1237,7 +1239,7 @@ test('a day\'s swaps are laid in the order made; under an injury\'s stamp the da
   assert.deepEqual(_dayPlanCfg(null, day()), {});
 });
 
-test('a day\'s edits: a skipped movement and a skipped round are flagged, never removed; an add goes in the athlete\'s own block once, and that block is never flagged', () => {
+test('a day\'s edits: a skipped movement and a skipped round are flagged, never removed; an add goes in the athlete\'s own block once, and its moves skip by name like any other (D305)', () => {
   const grid = (): HeldGrid => ({ weeks: { 1: { mon: { title: 'Legs', sections: [
     { label: 'Main', items: [{ name: 'Squat', detail: '3×5' }] },
     { label: 'Round', superset: true, items: [{ name: 'Row', detail: '2×8' }, { name: 'Curl', detail: '2×10' }] },
@@ -1246,17 +1248,17 @@ test('a day\'s edits: a skipped movement and a skipped round are flagged, never 
   const laid: unknown = [
     { label: 'Main', items: [{ name: 'Squat', detail: '3×5', _skipped: true }] },
     { label: 'Round', superset: true, _skipped: true, items: [{ name: 'Row', detail: '2×8', _skipped: undefined }, { name: 'Curl', detail: '2×10', _skipped: true }] },
-    { label: 'Added by you', _added: true, items: [{ name: 'Curl', detail: '3×12', _addedByUser: true }] },
+    { label: 'Added by you', _added: true, items: [{ name: 'Curl', detail: '3×12', _addedByUser: true, _skipped: true }] },
   ];
   const p = grid();
   applyDayEdits(p, edits);
   assert.deepEqual(p.weeks![1]!['mon']!.sections, laid);
   applyDayEdits(p, edits);
-  assert.deepEqual(p.weeks![1]!['mon']!.sections, laid, 'laid again: one block, one curl in it, and it is not flagged though a curl is skipped');
+  assert.deepEqual(p.weeks![1]!['mon']!.sections, laid, 'laid again: one block, one curl in it, flagged as the skip names it');
   assert.deepEqual(p.weeks![1]!['tue'], { title: 'Rest', rest: true });
-  // A skip put back clears the flag on the next pass.
+  // A skip put back clears the flag on the next pass, on the added block too.
   applyDayEdits(p, { w1_mon: { skip: [], add: [] } });
-  assert.deepEqual(p.weeks![1]!['mon']!.sections!.slice(0, 2).map((s) => [s._skipped, s.items.map((i) => i._skipped)]), [[undefined, [undefined]], [undefined, [undefined, undefined]]]);
+  assert.deepEqual(p.weeks![1]!['mon']!.sections!.map((s) => [s._skipped, s.items.map((i) => i._skipped)]), [[undefined, [undefined]], [undefined, [undefined, undefined]], [undefined, [undefined]]]);
   assert.deepEqual([ssSkipToken(1), ssSkipToken('2')], ['__ss:1', '__ss:2']);
   applyDayEdits(null, edits); applyDayEdits({}, edits); applyDayEdits(p, null);
 });

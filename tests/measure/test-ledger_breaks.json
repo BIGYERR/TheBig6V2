@@ -261,8 +261,8 @@
  {
   "test": "tests/unit/cardio-sheet-model.test.ts",
   "file": "frontends/native/src/day-detail/cardio-sheet-model.ts",
-  "from": "  if (tap === 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };",
-  "to": "  if (tap !== 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };",
+  "from": "  if (tap === 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : k.done && k.done.own ? { to: 'lift' } : { to: 'day' };",
+  "to": "  if (tap !== 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : k.done && k.done.own ? { to: 'lift' } : { to: 'day' };",
   "what": "an equality turned round"
  },
  {
@@ -338,8 +338,8 @@
  {
   "test": "tests/unit/native-cardio-sheet.test.ts",
   "file": "frontends/native/src/day-detail/cardio-sheet-model.ts",
-  "from": "  if (tap === 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };",
-  "to": "  if (tap !== 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };",
+  "from": "  if (tap === 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : k.done && k.done.own ? { to: 'lift' } : { to: 'day' };",
+  "to": "  if (tap !== 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : k.done && k.done.own ? { to: 'lift' } : { to: 'day' };",
   "what": "an equality turned round"
  },
  {

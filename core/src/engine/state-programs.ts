@@ -8,6 +8,12 @@ import type { StateStore } from './state-store.ts';
 import type { Program } from '../domain/index.ts';
 /** One Wildcard workout done: its title, the instant, and the program day it stood in for (null on none). */
 export interface WildcardDone { title: string; ts: number; week: number | null; dayKey: string | null }
+/** One move of a Wildcard log (1.6.0, D301 P-WILDLOG): each set's reps and load, and the unit the loads were typed in. */
+export interface WildLogMove { reps: number[]; loads: number[]; unit: 'lbs' | 'kg' }
+/** One Wildcard log: the last Log's instant, its local date (YYYY-MM-DD), and each move logged that day. */
+export interface WildLogEntry { ts: number; date: string; moves: Record<string, WildLogMove> }
+/** The stored value of ia_wildlog_<program>: for each workout title its logs, newest last, one a date. */
+export type WildLog = Record<string, WildLogEntry[]>;
 
 // Every program, the archived ones too, with its stored grid (the freeze's source, V202). A missing or broken list reads
 // as empty. A refused write throws to the caller, as it always has: a program that cannot be stored is not built.
@@ -34,8 +40,30 @@ function recordSwapPreference(store: StateStore, programId: string | null, from:
 function readWildcardDone(store: StateStore, programId: string | null): WildcardDone[]{try{return JSON.parse(store.get('ia_wild_'+programId)||'[]');}catch{return[];}}
 function writeWildcardDone(store: StateStore, programId: string | null, a: WildcardDone[]): void{store.set('ia_wild_'+programId,JSON.stringify(a));}
 
+// 1.6.0 (D301 P-WILDLOG): the Wildcard tracker, a key of its own. A Wildcard card's Log writes here and nowhere else,
+// so a light superset day never moves a program number. A missing or broken record reads as empty.
+function readWildLog(store: StateStore, programId: string | null): WildLog{try{const v=JSON.parse(store.get('ia_wildlog_'+programId)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return{};}}
+function writeWildLog(store: StateStore, programId: string | null, log: WildLog): void{store.set('ia_wildlog_'+programId,JSON.stringify(log));}
+// A move logged on a workout's card: the workout's log of that date takes it (a second Log of the move that day
+// replaces the first), else a new log joins the end. The log's instant is the last Log's.
+function recordWildLog(store: StateStore, programId: string | null, title: string, move: string, m: WildLogMove, ts: number, date: string): void{
+  const log=readWildLog(store,programId);
+  const list=(log[title]||[]).slice();
+  const last=list[list.length-1];
+  if(last&&last.date===date) list[list.length-1]={ts:ts,date:date,moves:{...last.moves,[move]:m}};
+  else list.push({ts:ts,date:date,moves:{[move]:m}});
+  log[title]=list;
+  writeWildLog(store,programId,log);
+}
+// The last log of a move in a workout, newest first, or null.
+function lastWildMove(log: WildLog, title: string, move: string): WildLogMove | null{
+  const list=log[title]||[];
+  for(let i=list.length-1;i>=0;i--){ const m=list[i]!.moves[move]; if(m) return m; }
+  return null;
+}
+
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
-  readActiveProgramId, readPrograms, readWildcardDone, recordSwapPreference, writeActiveProgramId, writePrograms,
-  writeWildcardDone,
+  lastWildMove, readActiveProgramId, readPrograms, readWildcardDone, readWildLog, recordSwapPreference, recordWildLog,
+  writeActiveProgramId, writePrograms, writeWildcardDone,
 };

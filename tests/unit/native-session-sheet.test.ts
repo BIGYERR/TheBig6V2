@@ -836,7 +836,7 @@ describe('native session sheet: which files write, and what the screen calls', (
   test('every press on the sheet is one of these: it closes, opens something to read, or calls a tap', () => {
     const presses = [...sheet.matchAll(/testID=\{?["']([a-z-]+)/g)].map((m) => m[1]!);
     assert.deepStrictEqual([...new Set(presses)].sort(), [
-      'session-sheet', 'sheet-', 'sheet-back', 'sheet-body', 'sheet-cardio', 'sheet-counter', 'sheet-fill-', 'sheet-foot', 'sheet-load-', 'sheet-log', 'sheet-log-', 'sheet-lognudge', 'sheet-markdone',
+      'session-sheet', 'sheet-', 'sheet-back', 'sheet-body', 'sheet-cardio', 'sheet-counter', 'sheet-fill-', 'sheet-foot', 'sheet-lasttime-', 'sheet-load-', 'sheet-log', 'sheet-log-', 'sheet-lognudge', 'sheet-markdone',
       'sheet-minus-', 'sheet-move-', 'sheet-notes', 'sheet-over', 'sheet-plus-', 'sheet-putback', 'sheet-rangenudge', 'sheet-rep-', 'sheet-reuse-', 'sheet-roundback-', 'sheet-roundminus-', 'sheet-rows-',
       'sheet-rpe', 'sheet-rpeclose', 'sheet-rpeinfo', 'sheet-rpeover', 'sheet-setload-', 'sheet-sets-', 'sheet-slider', 'sheet-swap-', 'sheet-tags', 'sheet-title', 'sheet-unswap-',
       // The second session's: the add button, an added move's remove, the jog, the Wildcard tag, the note, the 1RM card.
@@ -940,7 +940,7 @@ describe('native session sheet: which files write, and what the screen calls', (
     assert.ok(week.includes("else if (r.to === 'day') { if (onReopen) onReopen(k.week, k.key); }") && week.includes("onPress={() => tap('reopen')}"));
     assert.ok(week.includes('if (view) onDeck({ prog: grid, week, dayKey: key, view, warn }, from); else openSheet(week, key);'));
     assert.ok(week.includes('const view = sheetView(store, grid, week, key, Date.now(), inHand);\n    if (view) onSheet({ prog: grid, week, dayKey: key, view, only });'));
-    assert.ok(week.includes('onStart={startDeck} onReopen={openSheet} onCardio={openSheet} onRecord={record} onRest={'));
+    assert.ok(week.includes('onStart={startDeck} onReopen={openSheet} onLiftBack={liftBack} onCardio={openSheet} onRecord={record} onRest={'));
     const app = read('App.tsx');
     assert.ok(app.includes('onSheet={(s) => { setGoing(false); setSheet(s); }}'));
     assert.ok(app.includes('onDone={(prog, week, dayKey) => { setSheet(null); complete({ store: phoneStore, prog } as unknown as PopSession, week, dayKey); }} />'), 'Done closes the sheet and raises the completion pop-up over This Week');

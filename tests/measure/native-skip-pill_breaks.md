@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-skip-pill_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-skip-pill.test.ts`, `unit/calendar-days.test.ts`, `unit/mile-nudge-model.test.ts`, `unit/native-this-week.test.ts`, `unit/native-live-bar.test.ts`, `unit/native-deck.test.ts`. Unbroken, they hold 177 tests and all pass.
+- The fast files, run on each break: `unit/native-skip-pill.test.ts`, `unit/calendar-days.test.ts`, `unit/mile-nudge-model.test.ts`, `unit/native-this-week.test.ts`, `unit/native-live-bar.test.ts`, `unit/native-deck.test.ts`, `unit/week-view-model.test.ts`, `integration/lift-done.test.ts`, `integration/wildcard-before-start.test.ts`, `integration/phase-pill.test.ts`, `integration/day-edits.test.ts`. Unbroken, they hold 214 tests and all pass.
 - What the pill writes is held key for key in the fast files; no sweep reads it.
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -11,7 +11,7 @@ Written by `node tests/measure/native-skip-pill_breaks.mjs` (read-only here; eac
 | 2 | `week-screen.ts` | a part the day lacks is not ignored | **1** | 1 | unit/native-skip-pill 1 |
 | 3 | `week-screen.ts` | a failed snapshot stops the tap | **1** | 1 | unit/native-skip-pill 1 |
 | 4 | `week-screen.ts` | a failed snapshot is not said | **1** | 1 | unit/native-skip-pill 1 |
-| 5 | `week-screen.ts` | every tap skips the run | **1** | 4 | unit/native-skip-pill 4 |
+| 5 | `week-screen.ts` | every tap skips the run | **2** | 5 | integration/lift-done 1, unit/native-skip-pill 4 |
 | 6 | `ThisWeek.tsx` | the screen is not drawn again after the tap | **1** | 1 | unit/native-skip-pill 1 |
 | 7 | `ThisWeek.tsx` | the pill presses and does nothing | **1** | 1 | unit/native-skip-pill 1 |
 | 8 | `ThisWeek.tsx` | the pill is still drawn disabled | **1** | 1 | unit/native-skip-pill 1 |
@@ -74,5 +74,16 @@ Written by `node tests/measure/native-skip-pill_breaks.mjs` (read-only here; eac
 | 65 | `marks.tsx` | the halves turn about their middles | **1** | 1 | unit/native-skip-pill 1 |
 | 66 | `marks.tsx` | both halves turn the same way | **1** | 1 | unit/native-skip-pill 1 |
 | 67 | `marks.tsx` | the halves move in the 24 box's units at full size | **1** | 1 | unit/native-skip-pill 1 |
+| 68 | `week-screen.ts` | Reopen on the lift's own mark leaves the mark | **2** | 2 | integration/lift-done 1, unit/native-this-week 1 |
+| 69 | `week-screen.ts` | Reopen on the lift's own mark takes no snapshot | **1** | 1 | unit/native-this-week 1 |
+| 70 | `week-view-model.ts` | a Wildcard before the start draws no W | **1** | 1 | integration/wildcard-before-start 1 |
+| 71 | `week-view-model.ts` | a Wildcard before the start says nothing on today's card | **1** | 2 | integration/wildcard-before-start 2 |
+| 72 | `week-view-model.ts` | the pill reads every week's phase by its place | **2** | 4 | integration/phase-pill 3, unit/week-view-model 1 |
+| 73 | `week-view-model.ts` | a test goal's pill reads the plan's named weeks | **1** | 1 | unit/week-view-model 1 |
+| 74 | `week-view-model.ts` | a cardio goal shows its lifting deloads | **2** | 4 | integration/phase-pill 3, unit/week-view-model 1 |
+| 75 | `week-view-model.ts` | the pill joins its words with a dash | **2** | 3 | unit/native-this-week 1, unit/week-view-model 2 |
+| 76 | `state-refresh.ts` | an added move goes at the next launch | **1** | 5 | integration/day-edits 5 |
+| 77 | `state-refresh.ts` | a swap on an added move goes at the next launch | **1** | 1 | integration/day-edits 1 |
+| 78 | `state-day-edits.ts` | an added move's skip is not kept | **1** | 1 | integration/day-edits 1 |
 
-- Breaks made: **67** of 67. Let through by every file: **0**.
+- Breaks made: **78** of 78. Let through by every file: **0**.

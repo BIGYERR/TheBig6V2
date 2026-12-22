@@ -19,13 +19,13 @@ import { _parseLocalDate, getWeekMonday } from '@ia/core/engine/calendar.ts';
 import { asyIcon } from '@ia/core/engine/icons.ts';
 import { INJURY_REGIONS } from '@ia/core/engine/injury.ts';
 import { dayStoreKey, readDayLogs } from '@ia/core/engine/state-day-log.ts';
-import { dayStatus, partsOfDay, readCompleted, readPartSkips, skipDayPart } from '@ia/core/engine/state-day-status.ts';
+import { dayStatus, partsOfDay, readCompleted, readPartSkips, readPartsDone, reopenLift, skipDayPart } from '@ia/core/engine/state-day-status.ts';
 import { recordDaySnapshot } from '@ia/core/engine/state-day-history.ts';
 import type { Day } from '@ia/core';
 import { overlayWeekRange } from '@ia/core/engine/state-overlays.ts';
 import { foldExAliasKeys } from '@ia/core/engine/exercise-library.ts';
 import { readLiftLog, writeLiftLog } from '@ia/core/engine/state-lift-log.ts';
-import { readActiveProgramId, readPrograms, writeActiveProgramId } from '@ia/core/engine/state-programs.ts';
+import { readActiveProgramId, readPrograms, readWildcardDone, writeActiveProgramId } from '@ia/core/engine/state-programs.ts';
 import { type RefreshReport, type StoredProgram, refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
@@ -34,7 +34,7 @@ import {
   heroSummary, liftFocusCode, liveInjuryOverlay, progAlignment, restDayTip, restLogLines,
   runSessionCode, sessionTimeEst, wildcardOn,
 } from './week-readers';
-import { type DayLog, type WeekDay, type WeekProgram, type WeekView, liveTitle, weekView } from './week-view-model';
+import { type DayLog, type WeekDay, type WeekProgram, type WeekView, isoDay, liveTitle, weekView } from './week-view-model';
 
 /** A stored program, as far as the screen and its readers go. */
 export type ScreenProgram = WeekProgram & ReadProgram & { id: string; archived?: boolean };
@@ -117,6 +117,21 @@ export function launch(store: StateStore, now: number, log: (...a: unknown[]) =>
   return { prog, failures };
 }
 
+/**
+ * The days a Wildcard was done before the program starts (D299 P-WILDBEFORE): each record stored off the calendar (no
+ * week, no day) whose own time falls before the program's first day, as its local date. One after the last week is not.
+ */
+export function wildBefore(store: StateStore, prog: ScreenProgram): string[] {
+  if (!prog.startDate) return [];
+  const out: string[] = [];
+  for (const x of readWildcardDone(store, prog.id)) {
+    if (!x || x.week || x.dayKey || !isFinite(+x.ts)) continue;
+    const day = isoDay(new Date(+x.ts));
+    if (day < prog.startDate && !out.includes(day)) out.push(day);
+  }
+  return out;
+}
+
 /** The words under WILDCARD DONE (the Angular sheet-marks-model's wildcardSub, D71), or null with no Wildcard. */
 export function wildcardSub(on: unknown, day: { rest?: unknown; title?: string } | null | undefined): string | null {
   if (!on) return null;
@@ -166,6 +181,8 @@ export function drawWeek(store: StateStore, prog: ScreenProgram, now: Date, pick
     completed: readCompleted(store, id) as Record<string, { status?: string } | undefined>,
     logs: readDayLogs(store, id) as unknown as Record<string, DayLog | undefined>,
     parts: readPartSkips(store, id) as Record<string, { run?: unknown; lift?: unknown } | undefined>,
+    liftMarks: readPartsDone(store, id) as Record<string, { lift?: unknown } | undefined>,
+    beforeWild: wildBefore(store, prog),
     dayFull: DAY_FULL,
     gps,
   }, {
@@ -222,6 +239,19 @@ export function pillParts(html: string): PillParts {
 export function pillArrow(text: string): { arrow: string; words: string } {
   const m = /^([↓↑] )([\s\S]*)$/.exec(text);
   return m ? { arrow: m[1]!, words: m[2]! } : { arrow: '', words: text };
+}
+
+/**
+ * Reopen on a lift done on its own mark (D302 Amendment 1, item 2): the mark comes off and the day settles. The sets
+ * logged stay. The day is snapshotted on its first touch, as the Skip pill's tap snapshots it.
+ */
+export function reopenLiftPart(store: StateStore, prog: ScreenProgram, week: number, dayKey: string, now: number, log: (...a: unknown[]) => void = console.error): void {
+  const wk = prog.weeks ? prog.weeks[week] : undefined;
+  const day = (wk && wk[dayKey]) as unknown as Day | null | undefined;
+  try {
+    recordDaySnapshot(store, prog.id, week, dayKey, day);
+  } catch (e) { log('day snapshot failed', week, dayKey, e); }
+  reopenLift(store, prog.id, week, dayKey, day, now);
 }
 
 /** A token the model names as the web does (`var(--run)`), as a key of the palette: `run`. Unknown reads as `dim`. */

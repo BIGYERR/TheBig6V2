@@ -42,7 +42,7 @@ const cards = (day: Day, o: { status?: string; parts?: WeekInput['parts']; logs?
   };
   const input: WeekInput = {
     prog: PROG, shown: 1, picked: COL[day], actualWeek: 1, today: new Date(2026, 9, 6), weekMon: new Date(2026, 9, 5),
-    completed: {}, logs: o.logs || {}, parts: o.parts || {}, dayFull: DAY_FULL, gps: true,
+    completed: {}, logs: o.logs || {}, parts: o.parts || {}, liftMarks: {}, beforeWild: [], dayFull: DAY_FULL, gps: true,
   };
   return weekView(input, deps).days!.cards;
 };

@@ -12,8 +12,11 @@ import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { pickActive } from '../this-week/week-screen';
 
-/** Every key a program owns beside its row in ia_programs (the page's purgeProgData), in its order. */
-export const PURGE_FAMILIES = ['ia_logs_', 'ia_comp_', 'ia_parts_', 'ia_hist_', 'ia_wild_', 'ia_exw_', 'ia_moves_', 'ia_swaps_', 'ia_swapct_', 'ia_edits_', 'ia_pop_dismiss_', 'ia_pop_idx_', 'ia_season_shown_', 'ia_reminded_', 'ia_remind_last_'] as const;
+/**
+ * Every key a program owns beside its row in ia_programs (the page's purgeProgData), in its order, then this app's own
+ * keys in the order they were added: the lift's done mark (1.6.0, D302) and the Wildcard tracker (1.6.0, D301).
+ */
+export const PURGE_FAMILIES = ['ia_logs_', 'ia_comp_', 'ia_parts_', 'ia_hist_', 'ia_wild_', 'ia_exw_', 'ia_moves_', 'ia_swaps_', 'ia_swapct_', 'ia_edits_', 'ia_pop_dismiss_', 'ia_pop_idx_', 'ia_season_shown_', 'ia_reminded_', 'ia_remind_last_', 'ia_partdone_', 'ia_wildlog_'] as const;
 
 /**
  * The open's one-time cleanup of the viewed program's lift log: old-key rows folded into today's keys, then a second

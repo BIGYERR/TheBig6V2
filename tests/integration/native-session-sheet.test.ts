@@ -164,7 +164,7 @@ test('a double day: a jog logged on a rest day, then a session moved onto it, st
   assert.deepStrictEqual(JSON.parse(store.get('ia_logs_' + grid.id)!)['w' + first + '_' + rest].restLog, { walk: { mins: 25, rpe: 3 } });
 });
 
-test('an added move on a day touched in no other way: both apps hold it the next morning, and both have let it go once its week has passed', () => {
+test('an added move on a day touched in no other way: both apps hold it the next morning', () => {
   const { first, d } = T.input<{ first: number; d: string; }>('the first whole week and its first training day');
   let B = both(T);
   let { store, grid } = B;
@@ -183,13 +183,7 @@ test('an added move on a day touched in no other way: both apps hold it the next
   S = new TwoSheets(B, first, d, C, 'the morning after');
   assert.ok(S.open());
   assert.equal(removable(S.view, name), name);
-  // A week on: the launch has dropped the day's record, no snapshot holds the move, and it is on neither card.
-  // Today's behaviour, carried as it is (docs/decisions/session-sheet.md).
-
-  B = both(T);
-  ({ store, grid } = B);
-  S = new TwoSheets(B, first, d, C, 'a week on');
-  assert.ok(S.open());
-  assert.equal(removable(S.view, name), null);
-  assert.equal(store.get('ia_edits_' + grid.id), '{}');
+  // A week on is not walked here: the record's inputs are the old page's keys, and its launch had already dropped the
+  // day's edits before that one (the page went at the delete step). Since 1.6.0 the day keeps them (D304
+  // P-EDITSKEEP); tests/integration/day-edits.test.ts holds a week on, on the app's own launches.
 });

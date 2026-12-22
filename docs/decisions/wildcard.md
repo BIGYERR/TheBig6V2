@@ -144,7 +144,7 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
   the W, before and after that day; the tag on that Monday only.
 - **The walks:** the beta's walks hold it equal to today's page, which draws nothing here, so the build names this
   case as the beta's own in them.
-- **Released:** not yet (queued for a Fable build).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
 
 ## D300 P-WILDUNDO: one Wildcard can be taken back (the beta only)
 
@@ -162,7 +162,7 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
   streak, the counter, the W and the tag as before Complete, and `ia_wild_<id>` equal to its text before Complete
   (the measure's 122 of 122). One tap and 3 s with no second: nothing stored, the button back to "Undo".
 - **The walks:** today's page has no Undo, so the build names this tap as the beta's own in them.
-- **Released:** not yet (queued for a Fable build).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
 
 ## D301 P-WILDLOG: a Wildcard card's Log goes to a Wildcard tracker of its own (both apps)
 
@@ -203,4 +203,41 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
   program). Report C's 50 of 50 becomes 0 of 50.
 - **Bump:** today's app moves and gains a stored key, so the build asks Mario for the bump (a MINOR is the likely
   class: a new stored record). The beta carries the same ruling under this D-code.
-- **Released:** not yet (queued for a Fable build).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
+
+## D299, D300 and D301 as built (1.6.0, 2026-12-20)
+
+- **D301's tracker** is `ia_wildlog_<program>`: for each workout title, a list of logs, newest last, each
+  `{ts, date, moves}` with `moves[name] = {reps, loads, unit}`. One log a date: a second Log the same day joins that
+  day's log, and a second Log of the same move replaces its sets. A card with one load field and no set loads takes it
+  for every set. The cards are drawn in the program's unit whatever day was opened last; a step or a typed set stays
+  on the sheet and is stored nowhere; Log with nothing typed says "Nothing to log here" and writes nothing.
+- The key joins the program's purge families (17 since this build) and the backup, which takes every `ia_` key.
+- **Proof:** `tests/integration/wildcard-tracker.test.ts` (the ten seeded programs and HALF_MANNY in kilograms, a day
+  opened first or none: 22 cases), `tests/integration/wildcard-before-start.test.ts` (D299),
+  `tests/integration/wildcard-undo.test.ts` (D300), the Random Workout walk repinned under D301.
+
+## D356 P-WILDALONE: a Wildcard's cards read nothing of the program's log (Mario, 2026-12-21)
+
+- **Ruled by:** Mario, asked whether a Wildcard card should keep showing "logged" for a move logged on the day last
+  opened: "no a wildcard should be its own thing, a stadnalone workout not counted by anything else". He took the
+  recommendation (the cards read their own tracker alone) over leaving 1.5.0's read as it was.
+- **Finding:** D301 moved what a Wildcard card writes, not what it reads. `random-screen.ts wildSections` still takes
+  the deck's reads (`deckReads`) of the day last opened: the program's lift log (the "logged" check and its sets), the
+  day's set draft, and the last load, another program's included. Seen on the simulator: Kettlebell swing logged in a
+  week 1 lift read "logged" on a Wildcard that never logged it.
+- **Changes, in the Expo app:** a Wildcard card reads the Wildcard tracker (`ia_wildlog_`) alone. "Logged" means this
+  Wildcard's own Log; no sets, draft or load come from a program day. "Last time" stays as D301 item 4 rules it.
+- **Does not change:** what a Log writes (D301), Undo (D300), Reset, the counter, no program output.
+- **The streak stays (Mario, 2026-12-21):** asked whether "not counted by anything else" ends the streak's day, he said
+  "nah a completion of a wildcard workout adds to a streK! YOU SHOWED UP AND YOU DID THE WORK!". The recommendation to
+  end it is rejected. V195 D71 stands: a Wildcard done on a training day not done counts that day
+  (`week-readers.ts computeStreak`).
+- **A rest day counts too (Mario, 2026-12-21: "yes, a wildcard on a rest day adds to the streak too"; amends V195
+  D71):** a Wildcard done on a rest day inside the program adds one to the streak. Today `computeStreak` walks the
+  scheduled training days alone, so it adds nothing. The words that say otherwise change with it: "Rest day. The streak
+  sits this one out." on This Week and "Streak holds." on the pop-up. A rest day with no Wildcard still neither adds nor
+  breaks, and a skipped training day with no Wildcard still breaks the streak. Not asked and not changed: before the
+  program starts, a Wildcard still adds nothing (D299).
+- **To settle in the build's measure:** when a card stops reading "logged" (the same date, or the same sheet).
+- **Released:** not built. The build asks for its bump.

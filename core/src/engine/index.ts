@@ -12,35 +12,37 @@ export type { StateStore, StorageLike } from './state-store.ts';
 // The lift log, ia_exw_<program> (v0.261.3).
 export { dedupeExDayEntries, entryDay, readLiftLog, recordLift, weeklyBest, writeLiftLog } from './state-lift-log.ts';
 export type { LiftEntry, LiftLog, LiftRecord, LiftRow } from './state-lift-log.ts';
-// The day's log, completion and skipped parts, ia_logs_, ia_comp_ and ia_parts_<program> (v0.261.4).
+// The day's log, completion, skipped parts and the lift's done mark, ia_logs_, ia_comp_, ia_parts_ (v0.261.4) and
+// ia_partdone_<program> (1.6.0, D302).
 export {
   CARDIO_PARK_FIELDS, dayStoreKey, dropSetDraft, readDayLogs, recordSetDraft, runPartLogged, setDraftOf, writeDayLogs,
 } from './state-day-log.ts';
 export type { DayLogs, SetDraftInput, StoredDayEntry } from './state-day-log.ts';
 export {
-  clearDayParts, clearDayStatus, dayStatus, partsOfDay, readCompleted, readPartSkips, setDayStatus, settleDayParts, skipDayPart,
-  writeCompleted, writePartSkips,
+  clearDayParts, clearDayStatus, dayStatus, liftMarked, markLiftDone, partsOfDay, readCompleted, readPartSkips,
+  readPartsDone, reopenLift, setDayStatus, settleDayParts, skipDayPart, writeCompleted, writePartSkips,
 } from './state-day-status.ts';
-export type { Completed, DayStatusRecord, PartSkips } from './state-day-status.ts';
+export type { Completed, DayStatusRecord, PartsDone, PartSkips } from './state-day-status.ts';
 // The day history, ia_hist_<program> (v0.261.5).
 export { readDayHistory, recordDaySnapshot, refreshDaySnapshot, writeDayHistory } from './state-day-history.ts';
 export type { DayHistory } from './state-day-history.ts';
 // The session swaps, the swap counts and the day edits, ia_swaps_, ia_swapct_ and ia_edits_<program>, and the program
 // list, the active program and the Wildcard's record, ia_programs, ia_active and ia_wild_<program> (v0.261.6).
 export {
-  SWAP_NUDGE_AT, _dayPlanCfg, addSwapRecord, applySessionSwaps, countSwap, dropSwapRecord, markSwapNudged, readSwapCounts,
+  SWAP_NUDGE_AT, _dayPlanCfg, addSwapRecord, applyAddedSwaps, applySessionSwaps, countSwap, dropSwapRecord, markSwapNudged, readSwapCounts,
   readSwaps, writeSwapCounts, writeSwaps,
 } from './state-swaps.ts';
 export type { SwapCount, SwapCounts, SwapPlace, SwapRecord, Swaps } from './state-swaps.ts';
 export {
-  addAddEdit, addSkipEdit, applyDayEdits, dropAddEdit, dropSkipEdit, pruneDayEditsBefore, readDayEdits, ssSkipToken,
+  addAddEdit, addSkipEdit, applyDayAdds, applyDayEdits, applyDaySkips, dropAddEdit, dropSkipEdit, pruneDayEditsBefore, pruneDayEditsRestored, readDayEdits, ssSkipToken,
   writeDayEdits,
 } from './state-day-edits.ts';
 export type { AddedMove, DayEdit, DayEdits } from './state-day-edits.ts';
 export {
-  readActiveProgramId, readPrograms, readWildcardDone, writeActiveProgramId, writePrograms, writeWildcardDone,
+  lastWildMove, readActiveProgramId, readPrograms, readWildcardDone, readWildLog, recordWildLog, writeActiveProgramId,
+  writePrograms, writeWildcardDone,
 } from './state-programs.ts';
-export type { WildcardDone } from './state-programs.ts';
+export type { WildcardDone, WildLog, WildLogEntry, WildLogMove } from './state-programs.ts';
 // The overlays (travel, injury) spliced into a rebuilt program, read off the stored program (v0.262.1).
 export { _progDayDate, dayOverlayInfo, overlayWeekRange, paceShiftMap, spliceOverlays, weekOfDate } from './state-overlays.ts';
 export type {

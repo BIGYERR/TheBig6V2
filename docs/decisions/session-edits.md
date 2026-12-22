@@ -185,7 +185,7 @@ the history before this file. Tests: `tests/integration/session-edits.test.ts`. 
 - **Expected:** HALF_MANNY week 1, Monday trained and done, then a move skipped (and, apart, one added) on the week's
   last training day, then a launch the same evening: the skip (the add) is still on the day and in `ia_edits_`. Once
   that day is trained and the app launched again, the day reads its snapshot and `ia_edits_` no longer holds it.
-- **Release:** not built (queued for Fable).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
 
 ## D305 P-ADDEDLIKEANY: a move the athlete added swaps and skips like any other, and both hold (Mario, 2026-11-29)
 
@@ -210,7 +210,20 @@ the history before this file. Tests: `tests/integration/session-edits.test.ts`. 
 - **Expected:** HALF_MANNY's first training day, a move added and skipped, then a launch the next morning: the move
   is on the day, skipped. Added and swapped to the sheet's first offer: the offer stands in its place the next morning.
   Put it back after either: the added move as added.
-- **Release:** not built (queued for Fable).
+- **Released:** 1.6.0 (MINOR, Mario 2026-12-20), built on Opus in chat/wildcard-this-week.
+
+
+## D304 and D305 as built (1.6.0, 2026-12-20)
+
+- **D304:** the launch's last pass drops only the edits of the days its freeze restored from their snapshot
+  (`pruneDayEditsRestored`); `pruneDayEditsBefore` stays for its readers and is no longer called by the launch.
+- **D305:** the pass lays the adds, then each day's swaps again on its "Added by you" block alone (`applyAddedSwaps`;
+  the block was not there for the first replay), then the skips, an added move's by name. The injury filter is not
+  run on the added block. An added move unskipped carries no flag, as before.
+- **The session sheet's walk** of an added move now ends at the morning after: its record's inputs are the old page's
+  keys, and that page's launch had dropped the edit before "a week on". `tests/integration/day-edits.test.ts` holds a
+  week on, on the app's own launches.
+- **Proof:** `tests/integration/day-edits.test.ts` and the stored-state unit tests of the launch's order.
 
 ## D308 P-SWAPSESSIONS: the swap nudge counts each day once, while its swap stands (Mario, 2026-11-29)
 
@@ -236,6 +249,16 @@ the history before this file. Tests: `tests/integration/session-edits.test.ts`. 
   different days of HALF_MANNY's program with nothing put back: the nudge on the third. Swapped on two days, put back
   on the second, then swapped on a third: the count is 2 and no nudge.
 - **Release:** not built (queued for Fable).
+
+## D308 parked for its own build (Mario, 2026-12-20)
+
+- **Found at the build:** counting each day once needs the days a count holds, a `days` list inside `ia_swapct_`, a key
+  already on Mario's phone. A swap after the update would rewrite a stored key in a new shape, which is a Fable build
+  (Mario, 2026-12-13: Fable for a change to a stored key). Reading the days from `ia_swaps_` instead leaves rule 4's
+  "starts the count over" with nothing stored to read, so it stores the same new shape elsewhere.
+- **Ruled by Mario** ("3. concur with your recommendation"): D308 is parked, unchanged, for its own Fable build. The
+  nudge keeps counting taps until then: it nudges early, and its no is kept for good.
+- **Release:** not built.
 
 ## D325 P-BWPREFHOLDS: on the bodyweight tier a swap preference holds after the bodyweight substitutions (coach, Mario concurred 2026-11-30)
 

@@ -1,8 +1,8 @@
 import { LIFTING_FOCUS_TO_GOAL } from './exercise-library.ts';
 import { entryDay } from './state-lift-log.ts';
 import { readPrograms, writePrograms } from './state-programs.ts';
-import { applySessionSwaps, readSwaps } from './state-swaps.ts';
-import { applyDayEdits, pruneDayEditsBefore, readDayEdits } from './state-day-edits.ts';
+import { applyAddedSwaps, applySessionSwaps, readSwaps } from './state-swaps.ts';
+import { applyDayAdds, applyDaySkips, pruneDayEditsRestored, readDayEdits } from './state-day-edits.ts';
 import { _progDayDate, overlayWeekRange, paceShiftMap, spliceOverlays } from './state-overlays.ts';
 import { _isoOf, _parseLocalDate, getWeekMonday } from './calendar.ts';
 import { NSW_TABLE6_INT, calcProgramLength } from './nsw-cardio.ts';
@@ -328,19 +328,26 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
     // neither changed nor saved, so the record stays for undo on that day. Days the
     // freeze took from the stored grid (touched with no snapshot, or past and
     // untouched) still get the replay.
+    const _swLive: Swaps={};
     try{
-      const _sw=readSwaps(store,prog.id)||{}, _swLive: Swaps={};
+      const _sw=readSwaps(store,prog.id)||{};
       Object.keys(_sw).forEach(k=>{ if(!_histRestored.has(k)) _swLive[k]=_sw[k]; });
       if(Object.keys(_swLive).length) applySessionSwaps(rebuilt,_swLive);
     }catch(e){}
     // Adds and skips run LAST, after swaps. Order matters: a swap rewrites an item's
     // name, so a skip recorded against the post-swap name would find nothing if it ran
-    // first. Running last also means an added item can never be swapped out from under
-    // the store, since it does not exist until this pass.
+    // first. From 1.6.0 (D305 P-ADDEDLIKEANY) the adds are laid, then the added block's
+    // own swaps (it was not there for the replay above), then the skips, an added move's
+    // included. D304 P-EDITSKEEP: only the days the freeze restored from their snapshot
+    // give up their edits (the snapshot holds them); every other day keeps its own.
     try{
-      if(typeof _swapCut==='number') pruneDayEditsBefore(store,prog.id,_swapCut);
+      if(typeof _swapCut==='number') pruneDayEditsRestored(store,prog.id,_histRestored);
       const _ed=readDayEdits(store,prog.id);
-      if(_ed&&Object.keys(_ed).length) applyDayEdits(rebuilt,_ed);
+      if(_ed&&Object.keys(_ed).length){
+        applyDayAdds(rebuilt,_ed);
+        if(Object.keys(_swLive).length) applyAddedSwaps(rebuilt,_swLive);
+        applyDaySkips(rebuilt,_ed);
+      }
     }catch(e){}
     return rebuilt;
   } catch(e){

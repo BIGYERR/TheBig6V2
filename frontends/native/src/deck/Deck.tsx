@@ -481,11 +481,12 @@ export function Deck({ palette: p, store, open, onClose, onDone, onProgram, onOv
   /**
    * Mark the day done: the day's effort (only once the slider is moved, D219) and notes, the day complete; the app
    * then closes the deck and raises the completion pop-up over This Week, where today's toast would stand (D179).
+   * With the day's run still open only the lift is done (D302), so the deck closes with no pop-up.
    */
   const mark = (): void => {
-    markDay(session, view.title, rpeTouched.current ? rpe : null, notes, Date.now());
+    const closed = markDay(session, view.title, rpeTouched.current ? rpe : null, notes, Date.now());
     setDayDone(true);
-    onDone(prog, open.week, open.dayKey);
+    if (closed) onDone(prog, open.week, open.dayKey); else onClose();
   };
   /** Done, next one logs what the card shows and sends it behind the deck; on a card logged or skipped it moves on. */
   const advance = (): void => {

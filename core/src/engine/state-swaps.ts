@@ -125,8 +125,25 @@ function applySessionSwaps(prog: (HeldGrid & { cfg?: Cfg | null }) | null | unde
   });
 }
 
+/**
+ * The swaps of the athlete's added moves (D305 P-ADDEDLIKEANY, 1.6.0). The launch lays the swaps on before the adds
+ * are back, so a swap of an added move found nothing; this replays each day's records, in recording order, on that
+ * day's "Added by you" block alone, once the adds are laid. The block was not there for the first replay, so no
+ * record has been laid on it twice. The injury filter is not run on it: an added move is the athlete's own.
+ */
+function applyAddedSwaps(prog: HeldGrid | null | undefined,store: Swaps | null | undefined): void{
+  if(!prog||!prog.weeks||!store) return;
+  Object.keys(store).forEach(k=>{
+    const m=/^w(\d+)_(.+)$/.exec(k); if(!m) return;
+    const day=prog.weeks![+m[1]]&&prog.weeks![+m[1]]![m[2]!];
+    if(!day||!Array.isArray(day.sections)) return;
+    const added=day.sections.filter(s=>s&&s._added); if(!added.length) return;
+    (store[k]||[]).filter(e=>e&&e.from&&e.to).forEach(e=>{ const m1=Object.create(null); m1[e.from]=e.to; applySwapPrefs(added,m1); });
+  });
+}
+
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
-  SWAP_NUDGE_AT, _dayPlanCfg, addSwapRecord, applySessionSwaps, countSwap, dropSwapRecord, markSwapNudged,
+  SWAP_NUDGE_AT, _dayPlanCfg, addSwapRecord, applyAddedSwaps, applySessionSwaps, countSwap, dropSwapRecord, markSwapNudged,
   readSwapCounts, readSwaps, writeSwapCounts, writeSwaps,
 };

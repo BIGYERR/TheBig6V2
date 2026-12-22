@@ -15,18 +15,21 @@ export interface TappedCard {
   kind: 'run' | 'lift';
   title: string;
   button: { act: 'record' | 'log' | 'deck' } | null;
+  /** The done row: `own` when the lift is done on its own mark on a day not closed (D302 Amendment 1). */
+  done?: { own?: boolean } | null;
 }
 
-/** Where a tap on a card goes: the recorder, the cardio's own sheet, the deck, or the whole day. */
-export type CardRoute = { to: 'record' } | { to: 'cardio'; sheet: CardioOnly } | { to: 'deck' } | { to: 'day' };
+/** Where a tap on a card goes: the recorder, the cardio's own sheet, the deck, the whole day, or the lift's mark off. */
+export type CardRoute = { to: 'record' } | { to: 'cardio'; sheet: CardioOnly } | { to: 'deck' } | { to: 'day' } | { to: 'lift' };
 
 /**
  * A card's button, or its done row's Reopen (D278 items 3 and 4). Record run records; Log the run, the ride or the swim
  * opens that cardio's own sheet; Start lift opens the deck. A done run, ride or swim reopens its own sheet; a done lift the
  * whole day, where a closed day is undone. `when` is the day's when line, the first card's label.
+ * 1.6.0 (D302 Amendment 1, item 2): a lift done on its own mark, on a day not closed, reopens in place: the mark comes off.
  */
 export function cardRoute(k: TappedCard, when: string, tap: 'button' | 'reopen'): CardRoute | null {
-  if (tap === 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : { to: 'day' };
+  if (tap === 'reopen') return k.kind === 'run' ? { to: 'cardio', sheet: { over: when, title: k.title } } : k.done && k.done.own ? { to: 'lift' } : { to: 'day' };
   const b = k.button;
   if (!b) return null;
   if (b.act === 'record') return { to: 'record' };

@@ -27,13 +27,13 @@ import type { CardAct } from '../../frontends/native/src/deck/deck-model.ts';
 import { parseRx } from '../../frontends/native/src/deck/deck-readers.ts';
 import { type DayInHand, type Fields, newDayInHand } from '../../frontends/native/src/deck/deck-screen.ts';
 import { type SwapOpen, swapSheetOn } from '../../frontends/native/src/deck/deck-swaps.ts';
-import { type Session, act, leftField, swapMove, tapLog, tapStep, undoSwap } from '../../frontends/native/src/deck/deck-writes.ts';
-import { fieldsView, typeLoad, typeRep } from '../../frontends/native/src/deck/set-fields.ts';
+import { type Session, act, swapMove, undoSwap } from '../../frontends/native/src/deck/deck-writes.ts';
+import { fieldsView, stepRep, typeLoad, typeRep } from '../../frontends/native/src/deck/set-fields.ts';
 import { type PopSession } from '../../frontends/native/src/pop-up/pop-ups.ts';
 import { RAND_POOLS } from '../../frontends/native/src/random-workout/random-pools.ts';
 import { type RandFilter, type RandWorkout, randPool, randView } from '../../frontends/native/src/random-workout/random-workout-model.ts';
-import { type RandProgram, type RandSheet, type RandState, type WildDraw, goalOf, newRandState, openRandom, randCounter, wildFields, wildMoves, wildSections, wildSession } from '../../frontends/native/src/random-workout/random-screen.ts';
-import { completeWildcard, fireWildcardPopup, resetWildcards, wildcardDayFor } from '../../frontends/native/src/random-workout/random-writes.ts';
+import { type RandProgram, type RandSheet, type RandState, type WildDraw, goalOf, newRandState, openRandom, progUnit, randCounter, wildFields, wildMoves, wildSections, wildSession } from '../../frontends/native/src/random-workout/random-screen.ts';
+import { completeWildcard, fireWildcardPopup, logWildMove, resetWildcards, wildcardDayFor } from '../../frontends/native/src/random-workout/random-writes.ts';
 import { currentWeek } from '../../frontends/native/src/this-week/week-readers.ts';
 import { midnight } from '../../frontends/native/src/this-week/week-screen.ts';
 import { type Two, held } from './native-deck-logging.ts';
@@ -144,7 +144,7 @@ export class TwoRandoms {
    * them, where the card has a pill.
    */
   private shown(): { moves: string[]; fields: unknown[]; reuse: string[] } {
-    const drawn = wildMoves(this.sheet.sections), unit = this.hand.unit;
+    const drawn = wildMoves(this.sheet.sections), unit = progUnit(this.grid);
     const pilled = new Set(drawn.filter((x) => x.log && x.log.load && x.log.load.reuse).map((x) => x.exKey));
     const reuse: string[] = [];
     const fields = drawn.map((x) => {
@@ -243,24 +243,25 @@ export class TwoRandoms {
     this.check(which + ' shown');
   }
 
-  // ── A card's taps (the session sheet's own handlers, under the week in hand and the day last opened) ───────────
+  // ── A card's taps, as the screen makes them (1.6.0, D301 P-WILDLOG): a change stays on the sheet, Log writes the ───
+  // ── Wildcard tracker alone ──────────────────────────────────────────────────────────────────────────────────────
   step(exKey: string, row: number, dir: 1 | -1): void {
     const f = this.fields[exKey]!, by = dir * f.reps[row]!.step;
-    this.tap('a step on ' + exKey, f.logged ? 'a step on a logged card' : 'a step', () => { this.fields = tapStep(this.session, this.fields, exKey, row, by, this.now); return []; });
+    this.tap('a step on ' + exKey, f.logged ? 'a step on a logged card' : 'a step', () => { this.fields = { ...this.fields, [exKey]: stepRep(f, row, by) }; return []; });
     this.T.steps++;
   }
-  /** A rep typed into a row, then the field left (the page's blur): what the move's cells hold is saved. */
+  /** A rep typed into a row, then the field left: it stays on the sheet. */
   typeRep(exKey: string, row: number, text: string): void {
-    this.tap('a rep typed on ' + exKey, 'a rep typed and left', () => { this.fields = { ...this.fields, [exKey]: typeRep(this.fields[exKey]!, row, text) }; this.fields = leftField(this.session, this.fields, exKey, this.now); return []; });
+    this.tap('a rep typed on ' + exKey, 'a rep typed and left', () => { this.fields = { ...this.fields, [exKey]: typeRep(this.fields[exKey]!, row, text) }; return []; });
     this.T.typed++;
   }
   /** The load typed, then the field left. */
   typeLoad(exKey: string, text: string): void {
-    this.tap('the load typed on ' + exKey, 'a load typed and left', () => { this.fields = { ...this.fields, [exKey]: typeLoad(this.fields[exKey]!, text) }; this.fields = leftField(this.session, this.fields, exKey, this.now); return []; });
+    this.tap('the load typed on ' + exKey, 'a load typed and left', () => { this.fields = { ...this.fields, [exKey]: typeLoad(this.fields[exKey]!, text) }; return []; });
     this.T.typed++;
   }
   log(x: { exKey: string; name: string; rxDetail: string }): void {
-    this.tap('Log on ' + x.exKey, 'Log', () => { const r = tapLog(this.session, this.fields, x, this.now); this.fields = r.fields; return r.toast ? [r.toast] : []; });
+    this.tap('Log on ' + x.exKey, 'Log', () => { const r = logWildMove(this.store, this.grid, this.sheet.head.title, this.fields, x, new Date(this.now)); this.fields = r.fields; return r.toast ? [r.toast] : []; });
     this.T.logs++;
   }
   /** A minus or its put back, on a card or a round: today's handlers with the source 'wild', each drawing the cards again. */

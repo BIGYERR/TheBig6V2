@@ -31,23 +31,49 @@ const deps = (over: Partial<WeekDeps> = {}): WeekDeps => ({
   ...over,
 });
 const input = (over: Partial<WeekInput> = {}): WeekInput => ({
-  prog: PROG, shown: 1, picked: null, actualWeek: 1, today: new Date(2026, 9, 7), weekMon: new Date(2026, 9, 5), completed: {}, logs: {}, parts: {}, dayFull: DAY_FULL, gps: false, ...over,
+  prog: PROG, shown: 1, picked: null, actualWeek: 1, today: new Date(2026, 9, 7), weekMon: new Date(2026, 9, 5), completed: {}, logs: {}, parts: {}, liftMarks: {}, beforeWild: [], dayFull: DAY_FULL, gps: false, ...over,
 });
 const live = (c: Column) => (c.empty ? null : c);
 
 describe('This Week', () => {
   it('labels the phase by thirds up to eight weeks and by a four-part split past that', () => {
-    assert.deepEqual([1, 2, 3, 4, 5, 6].map((w) => phaseLabel(w, 6, false)), ['Phase 1 — Rebuild', 'Phase 1 — Rebuild', 'Phase 2 — Load', 'Phase 2 — Load', 'Phase 3 — Peak', 'Phase 3 — Peak']);
+    assert.deepEqual([1, 2, 3, 4, 5, 6].map((w) => phaseLabel(w, 6, false)), ['Phase 1 · Rebuild', 'Phase 1 · Rebuild', 'Phase 2 · Load', 'Phase 2 · Load', 'Phase 3 · Peak', 'Phase 3 · Peak']);
     // Eight weeks in thirds of 8/3: week 6 is (6 − 1) ÷ 2.67 → 1, still Build; week 7 → 2, Peak.
-    assert.deepEqual([1, 3, 4, 6, 7].map((w) => phaseLabel(w, 8, false)), ['Phase 1 — Base', 'Phase 1 — Base', 'Phase 2 — Build', 'Phase 2 — Build', 'Phase 3 — Peak']);
+    assert.deepEqual([1, 3, 4, 6, 7].map((w) => phaseLabel(w, 8, false)), ['Phase 1 · Base', 'Phase 1 · Base', 'Phase 2 · Build', 'Phase 2 · Build', 'Phase 3 · Peak']);
     // Ten weeks: (w − 1)/10 against 0.30, 0.60 and 0.82, so weeks 4, 7 and 10 open Build, Peak and the last phase.
-    assert.deepEqual([3, 4, 7, 9, 10].map((w) => phaseLabel(w, 10, true)), ['Phase 1 — Base', 'Phase 2 — Build', 'Phase 3 — Peak', 'Phase 3 — Peak', 'Phase 4 — Race Prep']);
-    assert.deepEqual([phaseLabel(1, 16, false), phaseLabel(16, 16, true), phaseLabel(16, 16, false)], ['Phase 1 — Foundation', 'Phase 4 — Taper', 'Phase 4 — Peak & Hold']);
+    assert.deepEqual([3, 4, 7, 9, 10].map((w) => phaseLabel(w, 10, true)), ['Phase 1 · Base', 'Phase 2 · Build', 'Phase 3 · Peak', 'Phase 3 · Peak', 'Phase 4 · Race Prep']);
+    assert.deepEqual([phaseLabel(1, 16, false), phaseLabel(16, 16, true), phaseLabel(16, 16, false)], ['Phase 1 · Foundation', 'Phase 4 · Taper', 'Phase 4 · Peak & Hold']);
+  });
+
+  it('reads the weeks the plan names before the length split, the engine\'s taper first (D355)', () => {
+    const run = (subtype: string) => ({ title: 'Run', cardio: { type: 'run', subtype } });
+    const week = (subtype: string) => ({ mon: lift('Upper'), tue: run(subtype), wed: { rest: true } });
+    const p = (goal: string, over: Partial<WeekProgram> = {}): WeekProgram => ({
+      name: 'Race', totalWeeks: 16, startDate: '2026-10-05', taperWeeks: [15, 16], liftRecoveryWeeks: [4, 8], cfg: { cardioGoals: { run: { id: goal } } },
+      weeks: { 3: week('Long Run — Cutback'), 4: week('Easy Run'), 5: week('Long Run — Peak'), 8: week('Long Run — Cutback'), 9: week('Long Run — Taper'), 15: week('Long Run — Cutback') },
+      ...over,
+    });
+    const pill = (prog: WeekProgram, w: number) => weekView(input({ prog, shown: w }), deps()).pill;
+    // A cardio goal: a named cutback is a recovery week; a lifting deload alone reads its cardio phase; a named peak
+    // reads Peak, a named taper phase 4's taper words; the engine's taper weeks read as before, a named cutback in them too.
+    assert.deepEqual(pill(p('run_marathon'), 3), { html: '↓ Recovery Week', cls: ' phase-pill--recovery' });
+    assert.deepEqual(pill(p('run_marathon'), 4), { html: 'Phase 1 · Foundation', cls: '' });
+    assert.deepEqual(pill(p('run_marathon'), 8), { html: '↓ Recovery Week', cls: ' phase-pill--recovery' }, 'a deload where the run cuts back too');
+    assert.deepEqual(pill(p('run_marathon'), 5), { html: 'Phase 3 · Peak', cls: '' });
+    assert.deepEqual(pill(p('run_marathon'), 9), { html: 'Phase 4 · Taper', cls: '' });
+    assert.deepEqual(pill(p('run_marathon', { totalWeeks: 12, taperWeeks: [11, 12] }), 9), { html: 'Phase 4 · Race Prep', cls: '' }, 'up to 12 weeks');
+    assert.deepEqual(pill(p('run_marathon'), 15), { html: '[🏁/13] Race Taper', cls: ' phase-pill--recovery' });
+    // A test goal keeps today's pill: the lifting deload, the length split, the plan's names unread.
+    for (const [w, html] of [[3, 'Phase 1 · Foundation'], [4, '↓ Recovery Week'], [5, 'Phase 1 · Foundation'], [9, 'Phase 2 · Build']] as const) {
+      assert.equal(pill(p('run_pace_goal'), w).html, html, 'test goal, week ' + w);
+    }
+    // No cardio goal: a lifting deload reads as today.
+    assert.equal(pill(p('run_marathon', { cfg: {} }), 4).html, '↓ Recovery Week');
   });
 
   it('heads the screen with the program name cut at 26, the week titles ending on Last day, the phase pill and the Program start box', () => {
     const v = weekView(input(), deps());
-    assert.deepEqual([v.overline, v.pill], ['Strength Block With A Long…', { html: 'Phase 1 — Rebuild', cls: '' }]);
+    assert.deepEqual([v.overline, v.pill], ['Strength Block With A Long…', { html: 'Phase 1 · Rebuild', cls: '' }]);
     assert.deepEqual(v.titles.map((t) => (t.active ? '[' + t.title + ']' : t.title)), ['[Week 1]', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Last day']);
     assert.deepEqual(v.hurt, { injured: false, label: 'Hurt?' });
     assert.deepEqual(v.row, { kind: 'start', shown: 'Oct 5, 2026', iso: '2026-10-05' });

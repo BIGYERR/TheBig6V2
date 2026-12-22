@@ -310,13 +310,13 @@ describe('native progress: the three writes, to this app\'s own store (D289)', (
     assert.equal(restoreProgram(c.s, 'gone'), null);
     assert.deepEqual(c.sets, ['ia_programs']);
   });
-  test('Delete Forever saves the list without the program first, then removes the fifteen families it owns, and no other program\'s', () => {
+  test('Delete Forever saves the list without the program first, then removes the seventeen families it owns, and no other program\'s', () => {
     const c = counting(stored());
     const p1Before = c.s.get('ia_logs_p1');
     assert.equal(deleteProgram(c.s, 'p2'), 'Program deleted');
     assert.deepEqual(c.sets, ['ia_programs']);
     // Typed from the page's purgeProgData (program-manage.ts), in its order.
-    assert.deepEqual(c.removes, ['ia_logs_p2', 'ia_comp_p2', 'ia_parts_p2', 'ia_hist_p2', 'ia_wild_p2', 'ia_exw_p2', 'ia_moves_p2', 'ia_swaps_p2', 'ia_swapct_p2', 'ia_edits_p2', 'ia_pop_dismiss_p2', 'ia_pop_idx_p2', 'ia_season_shown_p2', 'ia_reminded_p2', 'ia_remind_last_p2']);
+    assert.deepEqual(c.removes, ['ia_logs_p2', 'ia_comp_p2', 'ia_parts_p2', 'ia_hist_p2', 'ia_wild_p2', 'ia_exw_p2', 'ia_moves_p2', 'ia_swaps_p2', 'ia_swapct_p2', 'ia_edits_p2', 'ia_pop_dismiss_p2', 'ia_pop_idx_p2', 'ia_season_shown_p2', 'ia_reminded_p2', 'ia_remind_last_p2', 'ia_partdone_p2', 'ia_wildlog_p2']);
     assert.deepEqual((JSON.parse(c.s.get('ia_programs')!) as { id: string }[]).map((p) => p.id), ['p1']);
     assert.deepEqual(c.s.keys().sort(), ['ia_active', 'ia_logs_p1', 'ia_programs']);
     assert.equal(c.s.get('ia_logs_p1'), p1Before);

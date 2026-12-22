@@ -148,10 +148,29 @@ describe('native rest sheet: what Move offers', () => {
       assert.deepEqual(restMoveCandidates(prog(), {}, { w1_mon: e }, 1).map((c) => c.day), ['wed', 'fri'], J(e));
     }
   });
-  test('a day that holds only a jog, set drafts, or an empty entry is still offered', () => {
-    for (const e of [{ restLog: { walk: { mins: 30 } } }, { sets: { a: 1 } }, { rpe: '', notes: '', swapTo: '', run_dist: '' }, { week: 1, ts: 5 }]) {
+  // This file guards behaviour that must not change here: a day holding only a jog, an empty set draft or an empty
+  // entry is offered as it was before 1.6.0 (D303 leaves it untouched).
+  test('a day that holds only a jog, an empty set draft, or an empty entry is still offered', () => {
+    for (const e of [{ restLog: { walk: { mins: 30 } } }, { sets: {} }, { rpe: '', notes: '', swapTo: '', run_dist: '' }, { week: 1, ts: 5 }]) {
       assert.deepEqual(restMoveCandidates(prog(), {}, { w1_mon: e }, 1).map((c) => c.day), ['mon', 'wed', 'fri'], J(e));
     }
+  });
+  test('a session with anything saved on it is not offered: a set draft, a snapshot, a part skipped, a lift logged against it (D303)', () => {
+    const none = { hist: {}, parts: {}, lifts: {} };
+    assert.deepEqual(restMoveCandidates(prog(), {}, { w1_mon: { sets: { back_squat: { 0: 5 } } } }, 1).map((c) => c.day), ['wed', 'fri'], 'a set draft');
+    assert.deepEqual(restMoveCandidates(prog(), {}, {}, 1, { ...none, hist: { w1_mon: { title: 'Lower A' } } }).map((c) => c.day), ['wed', 'fri'], 'a snapshot');
+    assert.deepEqual(restMoveCandidates(prog(), {}, {}, 1, { ...none, parts: { w1_wed: { lift: 1 } } }).map((c) => c.day), ['mon', 'fri'], 'a part skipped');
+    const lift = (e: { week: number; day?: string; ts?: number }) => ({ back_squat: { entries: [e] } });
+    assert.deepEqual(restMoveCandidates(prog(), {}, {}, 1, { ...none, lifts: lift({ week: 1, day: 'mon' }) }).map((c) => c.day), ['wed', 'fri'], 'a lift logged on Monday');
+    // A lift with no day stamped is placed by its time: 2026-12-07 is a Monday.
+    assert.deepEqual(restMoveCandidates(prog(), {}, {}, 1, { ...none, lifts: lift({ week: 1, ts: new Date(2026, 11, 7, 18).getTime() }) }).map((c) => c.day), ['wed', 'fri'], 'a Monday by its time');
+    assert.deepEqual(restMoveCandidates(prog(), {}, {}, 1, { ...none, lifts: lift({ week: 2, day: 'mon' }) }).map((c) => c.day), ['mon', 'wed', 'fri'], 'another week\'s Monday');
+    assert.deepEqual(restMoveCandidates(prog(), {}, {}, 1, none).map((c) => c.day), ['mon', 'wed', 'fri'], 'nothing anywhere: all three, as before');
+  });
+  test('when every session holds something, the sheet says so, as before (D303 item 2)', () => {
+    const v = moveView(draft({ view: 'move' }), prog(), {}, {}, { hist: { w1_mon: 1, w1_wed: 1 }, parts: { w1_fri: 1 }, lifts: {} });
+    assert.equal(v.none!.title, 'Nothing left to move');
+    assert.equal(v.none!.button, 'Log cardio instead');
   });
   test('not a day a session moved onto, nor the rest day it left', () => {
     const p = prog();
@@ -178,11 +197,13 @@ describe('native rest sheet: the spacing warning', () => {
     const p = prog();
     assert.deepEqual(restMoveCollisions(p, 1, 'tue', p.weeks![1]!['fri']), [{ day: 'mon', label: 'Monday', title: 'Lower A' }], 'legs onto Tuesday, beside Monday\'s legs');
     assert.deepEqual(restMoveCollisions(p, 1, 'thu', p.weeks![1]!['mon']), [{ day: 'fri', label: 'Friday', title: 'Lower B' }]);
-    assert.deepEqual(restMoveCollisions(p, 1, 'tue', p.weeks![1]!['wed']).map((h) => h.day), ['wed'], 'the session\'s own day counts while it still stands there');
+    assert.deepEqual(restMoveCollisions(p, 1, 'tue', p.weeks![1]!['wed']).map((h) => h.day), ['wed'], 'unnamed, the session\'s own day counts while it still stands there');
+    assert.deepEqual(restMoveCollisions(p, 1, 'tue', p.weeks![1]!['wed'], 'wed'), [], 'named, the day the session leaves is no neighbour: it becomes the rest (D309)');
     assert.deepEqual(restMoveCollisions(p, 1, 'sat', p.weeks![1]!['wed']), [], 'push onto Saturday: Friday is legs, Sunday rest');
     assert.deepEqual(restMoveCollisions(p, 1, 'sun', p.weeks![1]!['mon']), [], 'Sunday has no day after it in the week, and Saturday rests');
     (p.weeks![1] as Record<string, unknown>)['wed'] = legs('Lower C');
     assert.deepEqual(restMoveCollisions(p, 1, 'tue', p.weeks![1]!['fri']).map((h) => h.day), ['mon', 'wed']);
+    assert.deepEqual(restMoveCollisions(p, 1, 'tue', p.weeks![1]!['wed'], 'wed').map((h) => h.day), ['mon'], 'legs leaving Wednesday: Monday is still named');
     assert.deepEqual(restMoveCollisions(p, 1, 'xyz', p.weeks![1]!['fri']), []);
     assert.deepEqual(restMoveCollisions(p, 1, 'mon', p.weeks![1]!['fri']), [], 'Monday has no day before it in the week, and Tuesday rests');
     (p.weeks![1] as Record<string, unknown>)['tue'] = { sections: legs('x').sections };
@@ -487,7 +508,7 @@ describe('native rest sheet: the screens\' wiring', () => {
       '{v.effortLabel}', '{e.head}', "{' · ' + e.name}", '{e.desc}', '{v.note && note(v.note, p.accent)}', '{v.clear}', 'onPress={() => done(clearRestCardio(session, now.current), leave)}',
       "held={() => (w.hiddenId === 'rest_mins' ? now.current.mins : now.current.dist)}", 'onWrite={(id, value) => hold(faceInput(now.current, id, value))}',
       "{view.kind === 'move' ? move(view, leave) : cardio(view, leave)}", '<SheetFrame id="rest-sheet" palette={p} calm={calm} onClose={onClose}>']) assert.ok(sheet.includes(piece), piece);
-    assert.match(sheet, /const view = restView\(draft, session\.prog, readCompleted\(session\.store, session\.prog\.id\) as Record<string, unknown>, logs\);/);
+    assert.match(sheet, /const view = restView\(draft, session\.prog, readCompleted\(session\.store, session\.prog\.id\) as Record<string, unknown>, logs, touchedDays\(session\.store, session\.prog\.id\)\);/);
     assert.match(sheet, /if \(r\.draft\) hold\(r\.draft\);/);
     assert.match(sheet, /<Text style=\{\[s\.effectTtl, \{ color: tone \|\| p\.text \}\]\}>\{n\.title\}<\/Text>\s*<Text style=\{\[s\.effectSub, \{ color: p\.muted \}\]\}>\{n\.sub\}<\/Text>/);
   });
@@ -497,7 +518,7 @@ describe('native rest sheet: the screens\' wiring', () => {
   });
   test('every door reaches the app, and the app draws the sheet it was asked for', () => {
     assert.ok(weekScreen.includes('onRest={(week, key, view) => { if (prog) { hand.own = week; onRest({ prog: prog as unknown as RestProgram, week, dayKey: key, view }); } }}'), 'This Week hands the program in hand, the day and the view');
-    assert.ok(weekScreen.includes('onCardio={onCardio} onRecord={onRecord} />)}') && /function Days\(\{ d, p, onPick, onStart, onReopen, onCardio, onRecord, onRest \}/.test(weekScreen));
+    assert.ok(weekScreen.includes('onCardio={onCardio} onRecord={onRecord} />)}') && /function Days\(\{ d, p, onPick, onStart, onReopen, onLiftBack, onCardio, onRecord, onRest \}/.test(weekScreen));
     assert.ok(app.includes('onRest={(ask) => askRest(ask)} onLaunch={launched}'), 'This Week\'s links');
     assert.ok(app.includes('onRest={askRest} onLogged='), 'the session sheet\'s Edit cardio, with what to draw again');
     assert.ok(app.includes('const askRest = (ask: RestAsk, wrote: (() => void) | null = null): void => {'));

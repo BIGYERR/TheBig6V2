@@ -35,7 +35,7 @@ if (!tree && !merging && !checking) { console.error('usage: node tests/measure/n
 const only = arg('--only');
 const part = arg('--part') ? arg('--part').split('/').map(Number) : null;
 const TESTS = tree ? join(tree, 'tests') : '';
-const FAST = ['unit/native-rest-sheet.test.ts', 'unit/native-look.test.ts', 'integration/native-rest-sheet.test.ts'];
+const FAST = ['unit/native-rest-sheet.test.ts', 'unit/native-look.test.ts', 'integration/native-rest-sheet.test.ts', 'integration/rest-move.test.ts'];
 const SLOW = ['sweeps/native-rest-sheet.test.ts'];
 const N = 'frontends/native/src/';
 const MODEL = N + 'rest-sheet/rest-sheet-model.ts', WRITES = N + 'rest-sheet/rest-writes.ts', SHEET = N + 'rest-sheet/RestSheet.tsx';
@@ -170,7 +170,7 @@ const BREAKS = [
   [MODEL, "Clear is drawn with no record", "clear: rec ? (d.armed ?", "clear: true ? (d.armed ?"],
   [MODEL, "Clear never reads armed", "(d.armed ? 'Tap again to clear' : 'Clear this ' + word)", "(false ? 'Tap again to clear' : 'Clear this ' + word)"],
   [MODEL, "Clear names the sport, not the jog", "  const word = REST_WORD[t] || t;\n  return {\n    kind: 'cardio',", "  const word = t;\n  return {\n    kind: 'cardio',"],
-  [MODEL, "Log cardio is drawn for Move", "return d.view === 'move' ? moveView(d, prog, comp, logs) : cardioView(d, prog, logs);", "return d.view === 'cardio' ? moveView(d, prog, comp, logs) : cardioView(d, prog, logs);"],
+  [MODEL, "Log cardio is drawn for Move", "return d.view === 'move' ? moveView(d, prog, comp, logs, touched) : cardioView(d, prog, logs);", "return d.view === 'cardio' ? moveView(d, prog, comp, logs, touched) : cardioView(d, prog, logs);"],
   [MODEL, "the toast with no program", "none: 'No active program. Tap Set Active or build a new one.',", "none: 'No active program.',"],
   [MODEL, "the toast on a day that has not come", "future: 'That rest day has not come around yet',", "future: 'That rest day has not come yet',"],
   [MODEL, "the toast with no row picked", "pick: 'Pick a session',", "pick: 'Pick a session first',"],
@@ -327,7 +327,7 @@ const BREAKS = [
   [SHEET, "Move it here is drawn before a pick by the screen", "{v.apply && apply('rest-move',", "{apply('rest-move',"],
   [SHEET, "the box is drawn as a wheel", "{v.dist && ('wheel' in v.dist ? wheel(v.dist.wheel) : (", "{v.dist && ('box' in v.dist ? wheel(v.dist.wheel) : ("],
   [SHEET, "a picked row carries no check", "{r.sel && <Text style={[s.eqChk,", "{false && <Text style={[s.eqChk,"],
-  [WEEK, "the day's cards are handed no rest link", "function Days({ d, p, onPick, onStart, onReopen, onCardio, onRecord, onRest }: {", "function Days({ d, p, onPick, onStart, onReopen, onCardio, onRecord }: {"],
+  [WEEK, "the day's cards are handed no rest link", "function Days({ d, p, onPick, onStart, onReopen, onLiftBack, onCardio, onRecord, onRest }: {", "function Days({ d, p, onPick, onStart, onReopen, onLiftBack, onCardio, onRecord }: {"],
   // ── Found by the measure beside today's own sheet in the simulator's Safari (the look) ──
   [N + 'day-detail/Wheel.tsx', "a wheel's caption is the component sheet's 10", "cap: { fontFamily: DISPLAY, fontSize: 12,", "cap: { fontFamily: DISPLAY, fontSize: 10,"],
   [N + 'program-list/SheetFrame.tsx', "a sheet's Back is iOS's own height", "fontWeight: '700', paddingBottom: 2.3 },", "fontWeight: '700' },"],
@@ -335,6 +335,11 @@ const BREAKS = [
   [SHEET, "the name's line keeps 26.4", "lineHeight: 26, marginTop: 4, marginBottom: -1.4 },", "lineHeight: 26.4, marginTop: 4 },"],
   [SHEET, "a note's words sit 0.7 low", "paddingBottom: 1.5, marginBottom: 2.3 },", "paddingBottom: 1.5, marginBottom: 3 },"],
   [NUDGE, "the nudge's words keep 21.75", "fontSize: 15, lineHeight: 21, marginTop: 4", "fontSize: 15, lineHeight: 21.75, marginTop: 4"],
+  // ── 1.6.0: Move offers only untouched days (D303 P-MOVEUNTOUCHED), and its warning never names the day left (D309) ──
+  [MODEL, "a touched day is offered", "    if (dayTouched(touched, w, d)) return;\n", ""],
+  [MODEL, "a day touched by its history alone is offered", "  if (t.hist[k] || t.parts[k]) return true;", "  if (t.parts[k]) return true;"],
+  [MODEL, "a day with a lift logged under it is offered", "return Object.values(t.lifts).some((r) => !!r && (r.entries || []).some((e) => +(e.week as number) === w && entryDay(e) === d));", "return false;"],
+  [MODEL, "the warning names the day the session leaves", "    if (nd === srcKey || !d || d.rest) return;", "    if (!d || d.rest) return;"],
 ];
 
 /** The files run in the copy: per file, how many tests failed (a file that could not load counts as failed whole). */

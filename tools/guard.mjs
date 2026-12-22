@@ -15,7 +15,8 @@
 //   a versioned name  a new test, snapshot, measure script or decision file named for a version (Test layout)
 //   index.html        any change to the old page, frozen at 1.1.2
 //   a lone D-code     a registry line that issues a D-code no file under docs/decisions/ holds
-//   a taken number    a version or a D-code that another branch already holds (tools/claims.mjs)
+//   a taken number    a version or a D-code that another branch already holds (tools/claims.mjs), or a new ruling's
+//                     heading (`## D<n> P-…` in docs/decisions/) under a D-code a decision file already holds
 //   a record at odds  when the handoff, core's version or a page in the repo root is staged: the header names the
 //                     version core holds, one digest line carries it, the registry's two numbers agree, and the
 //                     root holds index.html alone at 1.1.2 (tools/session-start.mjs, judgeRecord)
@@ -126,7 +127,9 @@ export function versionedName(path) {
  *   files: { status: string, path: string, added: { n: number, text: string }[] }[],
  *   registry?: { before: number | null, after: number | null, held: (code: number) => boolean },
  *   claims?: { version: { before: string | null, after: string | null }, others: { ref: string, dcode: number | null, version: string | null }[] },
+ *   rulings?: { held: (code: number) => boolean },
  * }} q
+ *   `rulings.held` says whether a decision file at HEAD already holds a ruling's heading `## D<n> P-…` for that code
  * @returns {string[]} one line a problem; none when the commit may go on
  */
 export function judgeStaged(q) {
@@ -152,6 +155,12 @@ export function judgeStaged(q) {
       if (!r.held(d)) out.push(`${REGISTRY_FILE}: the registry issues D${d} and no file under docs/decisions/ holds it; a D-code travels with its decision file, in one commit`);
     }
   }
+  for (const { path, n, code } of newRulings(q.files)) {
+    if (q.rulings && q.rulings.held(code)) out.push(`${path}:${n}: D${code} is taken: a decision file already holds its ruling; read the next free D-code (node tools/claims.mjs)`);
+    for (const o of q.claims ? q.claims.others : []) {
+      if (o.dcode !== null && o.dcode >= code) out.push(`${path}:${n}: D${code} overlaps ${o.ref}, which holds up to D${o.dcode}; read the next free D-code (node tools/claims.mjs)`);
+    }
+  }
   const c = q.claims;
   if (c) {
     const moved = c.version.after !== null && c.version.before !== null && SV.cmp(c.version.after, c.version.before) !== 0;
@@ -164,6 +173,19 @@ export function judgeStaged(q) {
       for (const o of c.others) {
         if (o.dcode !== null && o.dcode > r.before) out.push(`${REGISTRY_FILE}: D${r.before + 1} to D${r.after} overlap ${o.ref}, which holds up to D${o.dcode}; read the next free D-code (node tools/claims.mjs)`);
       }
+    }
+  }
+  return out;
+}
+
+/** Each ruling a commit's added lines issue: a heading `## D<n> P-<NAME>` in a decision file (an amendment's heading names one). */
+export function newRulings(files) {
+  const out = [];
+  for (const f of files) {
+    if (f.status === 'D' || !f.path.startsWith('docs/decisions/')) continue;
+    for (const l of f.added) {
+      const m = /^## D(\d+) P-/.exec(l.text);
+      if (m) out.push({ path: f.path, n: l.n, code: Number(m[1]) });
     }
   }
   return out;
@@ -256,14 +278,20 @@ function main() {
         try { return git('grep', '--cached', '-l', '-w', 'D' + d, '--', 'docs/decisions').trim() !== ''; } catch { return false; }
       };
     }
+    const issues = newRulings(files).length > 0;
+    const rulings = {
+      held: (d) => {
+        try { return git('grep', '-l', '-E', `^## D${d} P-`, 'HEAD', '--', 'docs/decisions').trim() !== ''; } catch { return false; }
+      },
+    };
     let claims;
-    if (moves || (version.before !== null && version.after !== null && SV.cmp(version.before, version.after) !== 0)) {
+    if (moves || issues || (version.before !== null && version.after !== null && SV.cmp(version.before, version.after) !== 0)) {
       let branch = '';
       try { branch = git('branch', '--show-current').trim(); } catch { /* a detached HEAD has no branch to leave out */ }
       const merged = new Set(git('for-each-ref', '--merged', 'HEAD', '--format=%(refname:short)', 'refs/heads', 'refs/remotes/origin/dev').split('\n'));
       claims = { version, others: readClaims(repo).filter((r) => r.ref !== WORKING_TREE && r.ref !== branch && !merged.has(r.ref)) };
     }
-    const problems = judgeStaged({ files, registry, claims });
+    const problems = judgeStaged({ files, registry, claims, rulings });
     // The record is read as the commit would leave it, from the index, when the commit touches a part of it.
     if (files.some((f) => f.path === REGISTRY_FILE || f.path === VERSION_FILE || /^[^/]+\.html$/.test(f.path))) {
       const rootHtml = git('ls-files', '-z').split('\0').filter((p) => /^[^/]+\.html$/.test(p));
