@@ -100,7 +100,7 @@ const BREAKS = [
   [RS, "the badge reads Random", "badge: 'Wildcard',", "badge: 'Random',"],
   [RS, "the done badge", "badgeDone: 'Done Before ✓',", "badgeDone: 'Done ✓',"],
   [RS, "the done block's words", "doneBlock: '✓ You\\'ve done this one before',", "doneBlock: 'Done before',"],
-  [RS, "Complete's words", "complete: ' Complete — Mark Done',", "complete: ' Complete',"],
+  [RS, "Complete's words", "complete: ' Complete',", "complete: ' Complete — Mark Done',"],
   [RS, "Complete's mark", "completeIcon: '✅',", "completeIcon: 'flame',"],
   [RS, "Back's words", "back: '← Back',", "back: 'Back',"],
   [RS, "the reset asks for five seconds", "export const RESET_ASK_MS = 3000;", "export const RESET_ASK_MS = 5000;"],

@@ -239,5 +239,8 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
   sits this one out." on This Week and "Streak holds." on the pop-up. A rest day with no Wildcard still neither adds nor
   breaks, and a skipped training day with no Wildcard still breaks the streak. Not asked and not changed: before the
   program starts, a Wildcard still adds nothing (D299).
+- **The button reads "Complete" (Mario, 2026-12-21, from 1.6.0 on his phone: "take out the \"- mark done\" extra shit
+  man we dont need that"):** it read "Complete — Mark Done", which also broke the copy rule on dashes. Its check icon
+  stays. Written on `chat/wildcard-this-week`, waiting for this build to ship.
 - **To settle in the build's measure:** when a card stops reading "logged" (the same date, or the same sheet).
-- **Released:** not built. The build asks for its bump.
+- **Released:** the button's words are written; the cards and the rest day's streak are not built. The build asks for its bump.

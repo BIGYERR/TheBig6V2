@@ -150,7 +150,7 @@ export const RAND_WORDS = {
   doneBlock: '✓ You\'ve done this one before',
   /** The done block's Undo (D300), which asks again with `again` as the reset does. */
   undo: 'Undo',
-  complete: ' Complete — Mark Done',
+  complete: ' Complete',
   completeIcon: '✅',
 } as const;
 /** The reset asks again for this long (the page's two tap reset). */

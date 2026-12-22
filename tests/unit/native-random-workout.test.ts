@@ -494,7 +494,7 @@ describe('native Random Workout: the sheet\'s words and its two filters, typed b
   test('the words the sheet says: Back, the reset and its second ask, the badge both ways, the done block, Complete and its mark', () => {
     assert.deepStrictEqual(RAND_WORDS, {
       back: '← Back', reset: '↺ Reset', again: 'Tap again', resetLabel: 'Reset wildcard counter', badge: 'Wildcard', badgeDone: 'Done Before ✓',
-      doneBlock: '✓ You\'ve done this one before', undo: 'Undo', complete: ' Complete — Mark Done', completeIcon: '✅',
+      doneBlock: '✓ You\'ve done this one before', undo: 'Undo', complete: ' Complete', completeIcon: '✅',
     });
   });
   test('the two filters, in order, by their ids and labels', () => {
