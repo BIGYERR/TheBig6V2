@@ -96,6 +96,13 @@ export function easyRuns(w, n, row = ROW8) {
   while (kept.length < n) kept.push(kept[kept.length - 1 - (kept.length % Math.max(1, kept.length))] ?? 30);
   return kept;
 }
+/** The rest inside the source's uneven sessions, in minutes, added up by hand from each text (the rest after the last effort is not counted). */
+const REST = {
+  'Fartlek, recovery equals the effort': 9.25, '3 rounds of 5K, Mile and two Best': 10, '5 × 4:00 at 5K Pace': 9, 'Mile reps growing': 3.5, 'Hill workout — 5 rounds': 9.25,
+  '10K bookends around': 7.5, '10 × 2:00 at 5K Pace': 11, 'Mile to 10K, then 7:00 easy': 4.5, 'Descending ladder 10K': 9, '5K reps around a 10:00 tempo': 7,
+  'Hill workout — 3 rounds': 12.5, '5K reps with a Mile-pace kicker': 7, 'Descending ladder of Mile and 5K': 13.5, 'Four blocks': 4.5, 'Power pyramid': 8.5, 'Pyramid from 10K to Best': 8.5,
+  '3 rounds of 5K → 10K → Mile': 12, '3 rounds of 10K → 5K → Mile': 19, '3 rounds of a 5K rep and four': 17,
+};
 /** Every segment of a speed day, warm up and rests in, for time on feet: the stated work plus the rest read off the text. */
 export function sessionMin(sp, row = ROW8) {
   const e = efforts(sp, row), work = e.reduce((a, x) => a + x.min, 0), t = sp.detail;
@@ -104,7 +111,9 @@ export function sessionMin(sp, row = ROW8) {
   const r = t.match(/(\d+):(\d\d) (?:easy )?(?:recovery )?(?:between|after)/) || t.match(/between efforts, about (\d+):(\d\d)/); const gaps = Math.max(0, e.filter((x) => !x.joined).length - 1);
   const cd = t.match(/(\d+):(\d\d) (?:easy )?cool down/); if (cd) extra += M(cd[1], cd[2]);
   const f = head(sp).match(/^(\d+):(\d\d) fartlek/); if (f) return M(f[1], f[2]) + extra;
-  return work + extra + gaps * (r ? M(r[1], r[2]) : 1);
+  const typed = / easy between efforts/.test(t) ? undefined : Object.entries(REST).find(([k]) => head(sp).startsWith(k))?.[1];
+  if (typed === undefined && !r) { if (gaps) throw new Error('no rest read: ' + head(sp)); return work + extra; }
+  return work + extra + (typed ?? gaps * M(r[1], r[2]));
 }
 export function check(tables) {
   const bad = []; let n = 0; const seen = new Set();

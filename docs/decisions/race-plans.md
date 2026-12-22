@@ -364,8 +364,8 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 | 5K: minutes at 5K pace, weeks 1 to 5, then 6 and 7 | 9, 4 | 34, 4 | 40, **29** |
 | Marathon: minutes at marathon pace, the whole plan, long runs in | **0** | 8 | **210** |
 | Half: run cutbacks that land on a lifting deload (12 programs) | 12 of 24 | 12 of 36 | **36 of 36** |
-| Biggest rise in weekly time on feet, cutback rebounds left out: 5K, 10K, half, marathon | 59, 30, 29, 29% | 21, 31, 31, 21% | 22, 16, 19, 16% |
-| Time on feet before race week, 4 runs a week: 5K, 10K, half, marathon (minutes) | 642, 1023, 2161, 3858 | 589, 1088, 2381, 3924 | 640, 1088, 2458, 4031 |
+| Biggest rise in weekly time on feet, cutback rebounds left out: 5K, 10K, half, marathon | 59, 30, 29, 29% | 28, 30, 31, 20% | 22, 16, 19, 16% |
+| Time on feet before race week, 4 runs a week: 5K, 10K, half, marathon (minutes) | 647, 1028, 2183, 3884 | 594, 1089, 2397, 3935 | 640, 1088, 2458, 4031 |
 | Distinct sessions with the same efforts as one of NRC's | 39 of 39 | **39 of 39** | 3 of 35 |
 | Same session in the same week: 5K, 10K, half, marathon | | 5 of 15, 3 of 15, 9 of 27, 4 of 18 | **none** |
 | Same pair of sessions in any week | | the half's week 4 | none |
@@ -447,11 +447,12 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   - *Convention and coach's judgement, with no trial behind the exact numbers:* marathon pace inside long runs and its miles, race pace in the
     last third, the rest fractions, the two thirds, cutbacks on lifting deloads, and the "too late" line.
 - **What it costs, plainly.** The 5K has fewer hard minutes for one speed day (85 against 110). The half and marathon ask for more
-  time on feet than D270 does, 3% each: every speed day has a full 10:00 warm up and a 5:00 cool down. There is less variety: no ladders, no pyramids, nothing at mile pace. On the 5K the hardest speed day
+  time on feet than D270 does, 2 to 3%: every speed day has a full 10:00 warm up and a 5:00 cool down. There is less variety: no ladders, no pyramids, nothing at mile pace. On the 5K the hardest speed day
   still lands in the longest run week (it does today too; that long run is 3.5 miles). A slow marathoner still faces 20
   miles by distance; a time cap stays with item 3 of the running engine review.
 - **Corrected the same day, before Mario's concur.** The two time on feet rows first left out this plan's warm up, cool down and hill
-  walks (the reader looked for "warm up", the new cards say "easy warm up"): 533, 980, 2259, 3768 minutes and 27, 18, 21, 17%. No
+  walks (the reader looked for "warm up", the new cards say "easy warm up"): 533, 980, 2259, 3768 minutes and 27, 18, 21, 17%. NRC's
+  and D270's uneven rests were counted as 1:00 each; they are now added up from each text (their totals moved by at most 1%). No
   session, call or digest moves.
 - **Before and after.** c cutback, P peak, R rehearsal. "Speed day" is what a one speed day athlete is given. Easy runs in minutes.
 
