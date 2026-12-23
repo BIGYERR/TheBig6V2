@@ -278,6 +278,9 @@ describe('the pipeline: the required checks keep their names, and pass only thro
   const code = (text: string): string => text.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n');
   const pipeline = code(readFileSync(join(REPO, '.github', 'workflows', 'pipeline.yml'), 'utf8'));
   const jobs = [...pipeline.matchAll(/^ {2}([a-z0-9-]+):\n {4}name: (.+)$/gm)].map((m) => ({ id: m[1]!, name: m[2]! }));
+  const EXPO = "${{ github.event_name == 'pull_request' && 'native (Expo)' || 'native (Expo) on dev' }}";
+  /** The name GitHub shows for a job on a run of `event`. */
+  const shown = (name: string, event: string): string => (name === EXPO ? (event === 'pull_request' ? 'native (Expo)' : 'native (Expo) on dev') : name);
   const body = (id: string): string => {
     const at = pipeline.indexOf(`\n  ${id}:\n`);
     assert.ok(at > 0, id);
@@ -287,10 +290,17 @@ describe('the pipeline: the required checks keep their names, and pass only thro
 
   test('the five names GitHub\'s settings require are each one job', () => {
     for (const name of ['PR source is dev', 'unit and integration tests', 'app and backend', 'e2e', 'native (Expo)']) {
-      assert.equal(jobs.filter((j) => j.name === name).length, 1, name);
+      assert.equal(jobs.filter((j) => shown(j.name, 'pull_request') === name).length, 1, name);
     }
     assert.deepEqual(jobs.filter((j) => !j.id.startsWith('next-')).map((j) => j.id),
       ['source', 'proof', 'tests-run', 'tests', 'app-backend', 'e2e', 'native-flows', 'native-expo']);
+  });
+
+  test('a push run on dev never carries the required name of the check that needs a Mac', () => {
+    for (const event of ['push', 'workflow_dispatch']) {
+      assert.deepEqual(jobs.map((j) => shown(j.name, event)).filter((name) => name === 'native (Expo)'), [], event);
+    }
+    assert.equal(jobs.find((j) => j.id === 'native-expo')?.name, EXPO);
   });
 
   test('the two checks that fan out report through a verdict that always runs and reads the fan-out\'s result', () => {

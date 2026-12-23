@@ -23,7 +23,9 @@
 # The five required checks keep their names (GitHub's settings hold them): "PR source is dev", "unit and integration
 # tests", "app and backend", "e2e" and "native (Expo)". The two that fan out over machines ("tests (1 of 2)",
 # "native flows (1 of 2)" and their twins) report through a verdict job that carries the required name and is green
-# only on a proof it can name (tools/ci-proof.mjs verdict): a skipped or cancelled job never passes a check.
+# only on a proof it can name (tools/ci-proof.mjs verdict): a skipped or cancelled job never passes a check. "native
+# (Expo)" is the pull request run's name alone; a push run's reads "native (Expo) on dev", so a Mac GitHub never handed
+# out there cannot hold a merge the pull request's own run has proved.
 #
 # What is kept between runs, and how to clear it (tests/measure/ci-speed_before.md and ci-speed_after.md):
 #   the built app      native flows keeps the simulator app Xcode built, under the key of everything it is compiled from
@@ -385,7 +387,10 @@ jobs:
           include-hidden-files: true
 
   native-expo:
-    name: native (Expo)
+    # The required name on a pull request's run alone. The push run's verdict on the same commit once held a merge its
+    # pull request had proved in full: GitHub had no Mac for the push run, and a required name blocks while any run of
+    # it is red. The pull request proves this tree itself, or names the green push run that did.
+    name: ${{ github.event_name == 'pull_request' && 'native (Expo)' || 'native (Expo) on dev' }}
     needs: [proof, native-flows]
     # always(): the required check, red and never skipped when the run was cancelled or a job before it failed.
     if: ${{ always() && (github.event_name != 'push' || github.ref == 'refs/heads/dev') }}
