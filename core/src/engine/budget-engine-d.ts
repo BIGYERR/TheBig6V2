@@ -6,7 +6,7 @@ import { PACE_GOALS } from './nrc-race-bike-swim.ts';
 import { runAnchorInfo } from './cardio-progression.ts';
 import { _BW_GEAR, _BW_SUBS } from './prehab.ts';
 import {
-  _BW_KEEP_FIXED, _bwSetsFromDetail, accessoryGrammarSweep, bodyweightSweep, hotNextHingeClampSweep,
+  _BW_KEEP_FIXED, _bwSetsFromDetail, accessoryGrammarSweep, bodyweightSweep, explosiveHingeDayPass, hotNextHingeClampSweep,
   preventionDoseSweep,
 } from './power-accessory.ts';
 import { deconflictAdjacentDupes, injectDynamicCore } from './core-legs.ts';
@@ -657,6 +657,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
   // v0.256.0 (D273): the maintenance day is settled BEFORE the adjacent-day dedupe, so the dedupe judges the leg day
   // as it ships (a block this pass drops can no longer force a rename on the day after it, D167's invariant).
   d273PeakLegsPass(weeks, dayRoles, totalWeeks);
+  explosiveHingeDayPass(weeks);   // D358: here for the same reason; and once more at the end, as the net
   deconflictAdjacentDupes(weeks, cfg, seed, totalWeeks);
   // Final catch-all for the "Room only" tier — see bodyweightSweep. Runs AFTER core/hip
   // injection so it catches gear arriving from those subsystems too.
@@ -676,6 +677,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
   d18LongRunDayPass(weeks);   // V176 (D18): before the sweep, so demotions it causes are swept
   raceEveLiftPass(weeks, totalWeeks);   // V189 (D38): no lifting from two days out through the race
   d189DefaultAnchorNote(weeks, {...cfg, cardioTypes, cardioGoals});   // V226 (D189 S1): after every note writer; a throwaway spread, cfg untouched
+  explosiveHingeDayPass(weeks);   // D358, the net: whatever a pass above put back, before the sweep that settles what it leaves
   singletonSupersetSweep(weeks);
   delete cfg._racePin;   // V188 (D14a): derived at build time, never stored — refreshProgram recomputes it
   // V208 (coach): a program with no lifting day prints no lift-placement note, on every arm. Read after

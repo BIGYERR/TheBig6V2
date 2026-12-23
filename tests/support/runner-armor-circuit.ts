@@ -119,7 +119,8 @@ const CARD_F1 = [
   'Main — Back squat :: Back squat 3×12 — RPE 6.5 (leave ~4 reps in reserve), ramp up with 2–3 warmup sets, 2–3 min rest',
   // D241 (v0.242.0) drew the deficit reverse lunge into the circuit and the KB hip flexor raise into the hip block.
   // D254 (v0.249.0): the hip thrust left the circuit for its own section, right after it.
-  'Leg circuit — runner armor (SS 2) :: Deficit reverse lunge (KB) 2×8–12 each @ RPE 6–7 | Wall sit 2×25 sec | Kettlebell swing 2×8',
+  // D358 (v1.7.0): a shoulder protect plan draws no swing, so the hinge slot holds the pool's first plain hinge.
+  'Leg circuit — runner armor (SS 2) :: Deficit reverse lunge (KB) 2×8–12 each @ RPE 6–7 | Wall sit 2×25 sec | Barbell Romanian deadlift 2×6–10 @ RPE 6–7',
   'Glute — runner armor :: Single-leg hip thrust 2×6–10 each @ RPE 6–7',
   'Calf — achilles armor :: Dumbbell standing calf raise 2×12–15 each, slow 3-sec lower',
   // D239 (v0.241.0) moved the cell's two prehab blocks, nothing else.

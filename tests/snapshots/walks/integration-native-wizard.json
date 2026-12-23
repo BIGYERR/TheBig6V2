@@ -3,7 +3,7 @@
  "zone": "America/New_York",
  "rolled": false,
  "tests": {
-  "the Expo app's wizard, tap for tap against today's page > the strength path: every tap of its six steps, Back out, and a lift only program generated": {"seal": "03be1db2ef5f6af1c964", "entries": [
+  "the Expo app's wizard, tap for tap against today's page > the strength path: every tap of its six steps, Back out, and a lift only program generated": {"seal": "4f575d5ffd2600afe1ba", "entries": [
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","an empty phone, the strength path, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -148,14 +148,14 @@
    ["is","an empty phone, the strength path, Generate: the refusal's toast, or none",[]],
    ["eq","an empty phone, the strength path, Generate: the draft as the generating screen opens (the pins written)","5e778513b51018069cda",448],
    ["is","an empty phone, the strength path, Generate: the generating screen's lines",["Building your 6-week program...","Analyzing your goals...","Your 6-week program is ready!"]],
-   ["store","an empty phone, the strength path, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"d73385480598583d3db1"},"del":[]}],
+   ["store","an empty phone, the strength path, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"6eebeb5327dbff4a61de"},"del":[]}],
    ["is","an empty phone, the strength path, Generate: the active program","prog_1788008400000"],
-   ["eq","an empty phone, the strength path, Generate: the program in hand","eccd89983b70b096047f",36720],
+   ["eq","an empty phone, the strength path, Generate: the program in hand","e86f3c36dcfa6f7b7005",36031],
    ["store","an empty phone, the strength path, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","an empty phone, the strength path, Generate: the week holding today",1],
    ["eq","an empty phone, the strength path, Generate: This Week after it","e520a0b1485aaf78c10d",1328]
   ]},
-  "the Expo app's wizard, tap for tap against today's page > the race path with no goal: the cardio goals open and shut their sports, and a program is generated": {"seal": "330e888cb4fe5ba6cac3", "entries": [
+  "the Expo app's wizard, tap for tap against today's page > the race path with no goal: the cardio goals open and shut their sports, and a program is generated": {"seal": "afafd85bb3fa02dc7882", "entries": [
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","an empty phone, the race path, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -203,9 +203,9 @@
    ["is","an empty phone, the race path, Generate: the refusal's toast, or none",[]],
    ["eq","an empty phone, the race path, Generate: the draft as the generating screen opens (the pins written)","81457880131ca9ac2993",511],
    ["is","an empty phone, the race path, Generate: the generating screen's lines",["Building your 6-week program...","Analyzing your goals...","Your 6-week program is ready!"]],
-   ["store","an empty phone, the race path, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"bdaf3b5ef632ddda9677"},"del":[]}],
+   ["store","an empty phone, the race path, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"737a4a13e51d9f487854"},"del":[]}],
    ["is","an empty phone, the race path, Generate: the active program","prog_1788008400000"],
-   ["eq","an empty phone, the race path, Generate: the program in hand","da48cc0201e645aa8662",53362],
+   ["eq","an empty phone, the race path, Generate: the program in hand","5e8aca33ea552b54476e",53060],
    ["store","an empty phone, the race path, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","an empty phone, the race path, Generate: the week holding today",1],
    ["eq","an empty phone, the race path, Generate: This Week after it","b5dbe5274683d3848be9",1683]
@@ -2771,7 +2771,7 @@
    ["eq","an empty phone, a dated test with no day rested, the race day 2027-03-27: the step, the draft, the bar, the lines repainted in place","3257c0f74d1a9c3c59e8",1790],
    ["store","an empty phone, a dated test with no day rested, the race day 2027-03-27: the store",{"set":{},"del":[]}]
   ]},
-  "the Expo app's cardio goals, tap for tap against today's page > the seed offer on a phone with logged recovery paces: Use this data, Start fresh, and what Generate stores of it": {"seal": "dc3a77cbe0c3dd549869", "entries": [
+  "the Expo app's cardio goals, tap for tap against today's page > the seed offer on a phone with logged recovery paces: Use this data, Start fresh, and what Generate stores of it": {"seal": "3dade05d61ebce98a45d", "entries": [
    ["keys","the keys the wizard opens on",{"set":{"ia_active":"prog_1788008400000","ia_comp_prog_1788008400000":["#","b209b12745065fccf31c19c5"],"ia_hist_prog_1788008400000":["#","7b37c1d2888e4428f5649cc3"],"ia_logs_prog_1788008400000":["#","22f7648c02a79b5c522e9d0a"],"ia_pop_dismiss_prog_1788008400000":"{\"date\":\"2026-9-19\",\"idx\":0}","ia_pop_idx_prog_1788008400000":"{\"workout\":13,\"reminder\":1,\"streak\":2}","ia_programs":["#","f9d9f822e05aed3b91959522"],"ia_remind_last_prog_1788008400000":"2026-9-23","ia_reminded_prog_1788008400000":"{\"w1_thu\":true,\"w2_thu\":true,\"w3_thu\":true,\"w4_tue\":true}"},"del":[]}],
    ["in","the instant",1790168400000],
    ["eq","a phone with three weeks of runs, the seed used on event, Build New Program: the step, the draft, the bar, the step's markup","12c0f38bfb3b5fb94fd6",3434],
@@ -2813,16 +2813,16 @@
    ["is","a phone with three weeks of runs, the seed used on event, Generate: the refusal's toast, or none",[]],
    ["eq","a phone with three weeks of runs, the seed used on event, Generate: the draft as the generating screen opens (the pins written)","db611f83182e62b14ee1",981],
    ["is","a phone with three weeks of runs, the seed used on event, Generate: the generating screen's lines",["Building your 7-week program...","Analyzing your goals...","Your 7-week program is ready!"]],
-   ["store","a phone with three weeks of runs, the seed used on event, Generate: the store",{"set":{"ia_active":"bc2986e6107e97963305","ia_programs":"f8bf083251c0cba1f292"},"del":[]}],
+   ["store","a phone with three weeks of runs, the seed used on event, Generate: the store",{"set":{"ia_active":"bc2986e6107e97963305","ia_programs":"d5d6d4bb7a258de05fea"},"del":[]}],
    ["is","a phone with three weeks of runs, the seed used on event, Generate: the active program","prog_1790168400000"],
-   ["eq","a phone with three weeks of runs, the seed used on event, Generate: the program in hand","e5452069a89563480064",52054],
+   ["eq","a phone with three weeks of runs, the seed used on event, Generate: the program in hand","7fc5b20cc8462f872d14",51524],
    ["store","a phone with three weeks of runs, the seed used on event, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","a phone with three weeks of runs, the seed used on event, Generate: the week holding today",1],
    ["eq","a phone with three weeks of runs, the seed used on event, Generate: This Week after it","100ed52cfed55b839744",1837],
    ["keys","the keys the wizard opens on",{"set":{"ia_active":"prog_1790168400000","ia_programs":["#","f8bf083251c0cba1f292bc35"]},"del":[]}],
    ["in","the instant",1790168400000],
    ["eq","a phone with three weeks of runs, the seed turned down on event, Build New Program: the step, the draft, the bar, the step's markup","12c0f38bfb3b5fb94fd6",3434],
-   ["store","a phone with three weeks of runs, the seed turned down on event, Build New Program: the store",{"set":{},"del":[]}],
+   ["store","a phone with three weeks of runs, the seed turned down on event, Build New Program: the store",{"set":{"ia_programs":"f8bf083251c0cba1f292"},"del":[]}],
    ["eq","a phone with three weeks of runs, the seed turned down on event, primaryPath event: the toast, the step, the draft, the bar, the step's markup","92999380df84684f6ca1",3447],
    ["store","a phone with three weeks of runs, the seed turned down on event, primaryPath event: the store",{"set":{},"del":[]}],
    ["eq","a phone with three weeks of runs, the seed turned down on event, Continue: the toast, the step, the draft, the bar, the step's markup","ad56b09387dded8e9ae1",6216],
@@ -2857,14 +2857,14 @@
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the refusal's toast, or none",[]],
    ["eq","a phone with three weeks of runs, the seed turned down on event, Generate: the draft as the generating screen opens (the pins written)","82ce0198548075f20428",871],
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the generating screen's lines",["Building your 8-week program...","Analyzing your goals...","Your 8-week program is ready!"]],
-   ["store","a phone with three weeks of runs, the seed turned down on event, Generate: the store",{"set":{"ia_programs":"813a29d7680a68670a4a"},"del":[]}],
+   ["store","a phone with three weeks of runs, the seed turned down on event, Generate: the store",{"set":{"ia_programs":"fa6d1b50deba4aafab70"},"del":[]}],
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the active program","prog_1790168400000"],
-   ["eq","a phone with three weeks of runs, the seed turned down on event, Generate: the program in hand","e5452069a89563480064",52054],
+   ["eq","a phone with three weeks of runs, the seed turned down on event, Generate: the program in hand","7fc5b20cc8462f872d14",51524],
    ["store","a phone with three weeks of runs, the seed turned down on event, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the week holding today",1],
    ["eq","a phone with three weeks of runs, the seed turned down on event, Generate: This Week after it","100ed52cfed55b839744",1837]
   ]},
-  "the Expo app's cardio goals, tap for tap against today's page > goals by taps to Generate: the start a race sets, the shorter plan's link under it, the pop-up with Go Back, a refusal": {"seal": "c53616396a0ff8e1d073", "entries": [
+  "the Expo app's cardio goals, tap for tap against today's page > goals by taps to Generate: the start a race sets, the shorter plan's link under it, the pop-up with Go Back, a refusal": {"seal": "02592b948f51cfda3a8e", "entries": [
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","an empty phone, run_10k on event, a race day 10 days out, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -2916,9 +2916,9 @@
    ["is","an empty phone, run_10k on event, a race day 10 days out, Generate: the refusal's toast, or none",[]],
    ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: the draft as the generating screen opens (the pins written)","6e2283b87c26e5368b6b",701],
    ["is","an empty phone, run_10k on event, a race day 10 days out, Generate: the generating screen's lines",["Building your 8-week program...","Analyzing your goals...","Your 8-week program is ready!"]],
-   ["store","an empty phone, run_10k on event, a race day 10 days out, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"102e123faf5d09bef543"},"del":[]}],
+   ["store","an empty phone, run_10k on event, a race day 10 days out, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"58f3ec41ed33602a725f"},"del":[]}],
    ["is","an empty phone, run_10k on event, a race day 10 days out, Generate: the active program","prog_1788008400000"],
-   ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: the program in hand","0644c8d27ff2f7b4cf78",57308],
+   ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: the program in hand","02499dedd32f25c19a92",56854],
    ["store","an empty phone, run_10k on event, a race day 10 days out, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","an empty phone, run_10k on event, a race day 10 days out, Generate: the week holding today",6],
    ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: This Week after it","128cb4d8f03ff1fa6706",997],
@@ -2960,9 +2960,9 @@
    ["is","an empty phone, run_half on event, a race day 119 days out, Generate: the refusal's toast, or none",[]],
    ["eq","an empty phone, run_half on event, a race day 119 days out, Generate: the draft as the generating screen opens (the pins written)","28f0dade7ee938542970",708],
    ["is","an empty phone, run_half on event, a race day 119 days out, Generate: the generating screen's lines",["Building your 14-week program...","Analyzing your goals...","Your 14-week program is ready!"]],
-   ["store","an empty phone, run_half on event, a race day 119 days out, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"ad5f53d44a34c0ccfb4e"},"del":[]}],
+   ["store","an empty phone, run_half on event, a race day 119 days out, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"8cc02454a569b549d4c9"},"del":[]}],
    ["is","an empty phone, run_half on event, a race day 119 days out, Generate: the active program","prog_1788008400000"],
-   ["eq","an empty phone, run_half on event, a race day 119 days out, Generate: the program in hand","15b86065cb3f52f3bd06",102250],
+   ["eq","an empty phone, run_half on event, a race day 119 days out, Generate: the program in hand","3244fda8d2d9c0d9b01c",101575],
    ["store","an empty phone, run_half on event, a race day 119 days out, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","an empty phone, run_half on event, a race day 119 days out, Generate: the week holding today",1],
    ["eq","an empty phone, run_half on event, a race day 119 days out, Generate: This Week after it","83a8779c64662c095dc7",2756],
@@ -3077,14 +3077,14 @@
    ["is","an empty phone, swim_100_time on event, Generate: the refusal's toast, or none",[]],
    ["eq","an empty phone, swim_100_time on event, Generate: the draft as the generating screen opens (the pins written)","1bd23dfc25db0763e493",736],
    ["is","an empty phone, swim_100_time on event, Generate: the generating screen's lines",["Building your 10-week program...","Analyzing your goals...","Your 10-week program is ready!"]],
-   ["store","an empty phone, swim_100_time on event, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"864d02c7e5d697ca715b"},"del":[]}],
+   ["store","an empty phone, swim_100_time on event, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"a5c2ceee2b7f6355a12c"},"del":[]}],
    ["is","an empty phone, swim_100_time on event, Generate: the active program","prog_1788008400000"],
-   ["eq","an empty phone, swim_100_time on event, Generate: the program in hand","4f73573b4b1ba0cfd354",82681],
+   ["eq","an empty phone, swim_100_time on event, Generate: the program in hand","d5dd3becd47e070bc650",82082],
    ["store","an empty phone, swim_100_time on event, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","an empty phone, swim_100_time on event, Generate: the week holding today",1],
    ["eq","an empty phone, swim_100_time on event, Generate: This Week after it","fa2d2509e421b0645e7d",1733]
   ]},
-  "the Expo app's cardio goals, tap for tap against today's page > The Half Manny's goal made by taps: the same program as its config set whole, grid and all": {"seal": "813aae380c52b24897fa", "entries": [
+  "the Expo app's cardio goals, tap for tap against today's page > The Half Manny's goal made by taps: the same program as its config set whole, grid and all": {"seal": "b1d1e3a5cc166af56fb5", "entries": [
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","half-manny, its goals by taps, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -3113,12 +3113,12 @@
    ["is","half-manny, its goals by taps, Generate: the refusal's toast, or none",[]],
    ["eq","half-manny, its goals by taps, Generate: the draft as the generating screen opens (the pins written)","f445b12551061e75aebf",753],
    ["is","half-manny, its goals by taps, Generate: the generating screen's lines",["Building your 14-week program...","Analyzing your goals...","Your 14-week program is ready!"]],
-   ["store","half-manny, its goals by taps, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"bf85d14425cf4c862c53"},"del":[]}],
+   ["store","half-manny, its goals by taps, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"29744f44155c4e637add"},"del":[]}],
    ["is","half-manny, its goals by taps, Generate: the active program","prog_1788008400000"],
-   ["eq","half-manny, its goals by taps, Generate: the program in hand","ccdb28f628155aa97c1e",92462],
+   ["eq","half-manny, its goals by taps, Generate: the program in hand","62d62134c2ea6805cc52",91926],
    ["store","half-manny, its goals by taps, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","half-manny, its goals by taps, Generate: the week holding today",1],
-   ["eq","half-manny, its goals by taps, Generate: This Week after it","8d94c855d18c24cdbbaa",2785],
+   ["eq","half-manny, its goals by taps, Generate: This Week after it","2961985e6ba5f1e4d74d",2785],
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","half-manny, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -3166,14 +3166,14 @@
    ["is","half-manny, Generate: the refusal's toast, or none",[]],
    ["eq","half-manny, Generate: the draft as the generating screen opens (the pins written)","ac964e2227bac9fd0445",713],
    ["is","half-manny, Generate: the generating screen's lines",["Building your 14-week program...","Analyzing your goals...","Your 14-week program is ready!"]],
-   ["store","half-manny, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"c66ea18b86ee838990f0"},"del":[]}],
+   ["store","half-manny, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"e1bdc10cc40f93a50e61"},"del":[]}],
    ["is","half-manny, Generate: the active program","prog_1788008400000"],
-   ["eq","half-manny, Generate: the program in hand","dcb4d8edefaa631e01b0",92422],
+   ["eq","half-manny, Generate: the program in hand","d79bb2926aeeed69f19d",91886],
    ["store","half-manny, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","half-manny, Generate: the week holding today",1],
-   ["eq","half-manny, Generate: This Week after it","8d94c855d18c24cdbbaa",2785]
+   ["eq","half-manny, Generate: This Week after it","2961985e6ba5f1e4d74d",2785]
   ]},
-  "the Expo app's Generate, against today's page > The Half Manny's config set whole: every step, the pop-up with Go Back then Build, and the program equal, grid and all": {"seal": "14338821225976b83e87", "entries": [
+  "the Expo app's Generate, against today's page > The Half Manny's config set whole: every step, the pop-up with Go Back then Build, and the program equal, grid and all": {"seal": "f1e8df13fca2efe25247", "entries": [
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","half-manny, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -3224,12 +3224,12 @@
    ["is","half-manny, Generate: the refusal's toast, or none",[]],
    ["eq","half-manny, Generate: the draft as the generating screen opens (the pins written)","ac964e2227bac9fd0445",713],
    ["is","half-manny, Generate: the generating screen's lines",["Building your 14-week program...","Analyzing your goals...","Your 14-week program is ready!"]],
-   ["store","half-manny, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"c66ea18b86ee838990f0"},"del":[]}],
+   ["store","half-manny, Generate: the store",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"e1bdc10cc40f93a50e61"},"del":[]}],
    ["is","half-manny, Generate: the active program","prog_1788008400000"],
-   ["eq","half-manny, Generate: the program in hand","dcb4d8edefaa631e01b0",92422],
+   ["eq","half-manny, Generate: the program in hand","d79bb2926aeeed69f19d",91886],
    ["store","half-manny, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","half-manny, Generate: the week holding today",1],
-   ["eq","half-manny, Generate: This Week after it","8d94c855d18c24cdbbaa",2785]
+   ["eq","half-manny, Generate: This Week after it","2961985e6ba5f1e4d74d",2785]
   ]},
   "the Expo app's Generate, against today's page > a mile that is not a time, and a swim goal with no current time, are refused with today's words and store nothing": {"seal": "2457d65852a1702522e7", "entries": [
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],

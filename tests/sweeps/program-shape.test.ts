@@ -102,7 +102,7 @@ test('the 864 lattice programs: every object of a build is its own, and the engi
     for (const x of s.twice) if (twice.length < 10) twice.push(tag + ': ' + x);
     for (const x of s.ours) if (ours.length < 10) ours.push(tag + ': ' + x);
   }
-  assert.ok(objects >= 1000000, 'the walk reached every grid: ' + objects + ' objects (1,010,495 when this was written)');
+  assert.ok(objects >= 990000, 'the walk reached every grid: ' + objects + ' objects (1,010,495 when this was written, fewer moves since D358)');
   assert.deepEqual(twice, [], 'an object reached by two paths of one build');
   assert.deepEqual(ours, [], 'an object of one build found in the next');
 });

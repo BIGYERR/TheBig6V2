@@ -171,6 +171,7 @@ checklist is all there is.
 | v0.261.2 | Stored state moved behind `iaStore`; every golden record of stored state stays the same to the byte. | the same, and the backup's tests (`tests/unit/native-backup-import.test.ts`) |
 | Post-v1.4.1 | `CLAUDE.md` still pointed at `tests/integration/stored-state.test.ts`, its sweeps and `tests/sweeps/data-backup.test.ts`, which went at the delete step. | `tests/unit/rules.test.ts`: every file the rules point at is there |
 | Post-v1.5.0 | The registry line stayed at D349 while D353 and D354 were issued in their decision files, so `tools/claims.mjs` handed out D353 again to the This Week chat. | `tools/claims.mjs` and `tools/guard.mjs` read each place's highest `## D<n>` heading as well as the line, and the guard refuses a new heading under a D-code a file or another branch holds (81864f6, `tests/unit/claims.test.ts`, `tests/unit/guard.test.ts`) |
+| v1.7.0 | A program printed ball slams straight after a deadlift and two rows, on 291 to 353 of 480 deadlift days a focus. V129 had scoped the power gate's assertion to blocks labelled as power, on purpose, so the same move drawn from the conditioning pool was never judged; and all 14 injury plans printed explosive work, with no test asking. | `tests/integration/explosive-work.test.ts` and `tests/sweeps/explosive-work.test.ts` read the finished card by movement name, whatever block it sits in, on every focus, tier of gear and injury plan |
 
 ## CI
 

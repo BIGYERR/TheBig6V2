@@ -78,7 +78,7 @@ test('accessory-block conservation: the deload swaps which leg block survives an
 test('Leg isolation and Explosive finisher: what the deload drops, and what it was holding', () => {
   assert.equal(g(N.droppedPost, 'Leg isolation'), g(N.dropped, 'Leg isolation'), 'every Leg isolation block dropped held posterior work');
   assert.equal(g(N.killHold, 'Leg isolation'), 0);
-  assert.equal(g(N.dropped, 'Explosive finisher'), 1744);
+  assert.equal(g(N.dropped, 'Explosive finisher'), 640);   // 1744 until D358: the three protect plans hold no explosive finisher
   assert.equal(g(N.droppedPost, 'Explosive finisher'), 84);
   assert.equal(g(N.killHold, 'Explosive finisher'), 60);
 });
@@ -110,6 +110,6 @@ test('the deload cuts in place on every deload card, and does cut some', () => {
 
 test('this lattice cannot see the pull swap: no deload card here enters with a posterior Pull superset B', () => {
   // a recorded blindness, not coverage: the pull side is held by the mini lattice in tests/integration/deload.test.js
-  assert.equal(N.pullBothP1, 1440);
-  assert.deepEqual(N.pullSwapCensus, { 'enterPost=none surv=A': 1440 });
+  assert.equal(N.pullBothP1, 1380);   // 1440 until D358: a second pull block that held one explosive move is gone
+  assert.deepEqual(N.pullSwapCensus, { 'enterPost=none surv=A': 1380 });
 });

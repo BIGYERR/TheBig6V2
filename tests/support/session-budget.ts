@@ -188,9 +188,11 @@ export function costLensShard(): Row[] {
       out.push({ tag: [f, fam, eq, SH_EXPS[ei], 's' + SH_SEEDS[si], (SH_RESTS[ri] || []).join(',')].join('|'), c: shMk(f, fam, eq, ei, si, ri, null) });
   return out;
 }
-/** B-3: a superset member the lens restores crosses a fixed station, so its partner is re-picked (same label, a hinge). */
+/** B-3: a superset member the lens restores crosses a fixed station, so its partner is re-picked (same label, a hinge).
+ * Its partner was the Dumbbell split-stance deadlift until D358 (v1.7.0): Tuesday, led by a Romanian deadlift, no longer
+ * holds a swing, so Wednesday's own swing repeats nothing and keeps its name (D160). */
 export const B3 = { tag: 'knee/workaround|commercial|balanced|race|intermediate|s1234|sat,sun', c: shMk('balanced', 'race', 'commercial', 1, 2, 1, { region: 'knee', tier: 'workaround' }),
-  w: '7', d: 'wed', label: 'Leg superset B', gone: 'Barbell good mornings', partner: 'Dumbbell split-stance deadlift', restored: 'Glute-ham raise' };
+  w: '7', d: 'wed', label: 'Leg superset B', gone: 'Barbell good mornings', partner: 'Kettlebell swing', restored: 'Glute-ham raise' };
 /** B-2: on loaded prevention W3, the landmine rotational press drops a set. */
 export const B2 = { tag: 'support_prevention|race|commercial|intermediate|s1234|sun,wed', c: shMk('support_prevention', 'race', 'commercial', 1, 2, 0, null), w: '3', d: 'tue',
   name: 'Landmine rotational press', from: '3×15 each', to: '2×15 each' };

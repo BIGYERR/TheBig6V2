@@ -17,74 +17,74 @@
         },
         "shoulder/protect": {
           "coreSec": 774,
-          "thinCore": 576,
+          "thinCore": 493,
           "coreOffLongRun": 648
         },
         "lowback/protect": {
           "coreSec": 1248,
-          "thinCore": 676,
+          "thinCore": 655,
           "coreOffLongRun": 1248
         },
         "elbow/protect": {
           "coreSec": 744,
-          "thinCore": 456,
+          "thinCore": 364,
           "coreOffLongRun": 600
         }
       },
       "tiers": {
         "bodyweight": {
-          "sections": 10329,
-          "items": 17776,
+          "sections": 10131,
+          "items": 17466,
           "coreSections": 692,
-          "thinCore": 341,
+          "thinCore": 309,
           "prehab": 4014,
           "prehabInHipSections": 3072,
           "prehabOutsideD85Names": 336
         },
         "minimal": {
-          "sections": 10480,
-          "items": 18218,
+          "sections": 10396,
+          "items": 18008,
           "coreSections": 692,
-          "thinCore": 376,
+          "thinCore": 356,
           "prehab": 4046,
           "prehabInHipSections": 3072,
           "prehabOutsideD85Names": 362
         },
         "home_basic": {
-          "sections": 10450,
-          "items": 18121,
+          "sections": 10369,
+          "items": 17911,
           "coreSections": 668,
-          "thinCore": 356,
+          "thinCore": 333,
           "prehab": 4005,
           "prehabInHipSections": 3072,
           "prehabOutsideD85Names": 348
         },
         "home_full": {
-          "sections": 10510,
-          "items": 18204,
+          "sections": 10453,
+          "items": 18028,
           "coreSections": 672,
-          "thinCore": 397,
-          "prehab": 3994,
+          "thinCore": 372,
+          "prehab": 4001,
           "prehabInHipSections": 3072,
-          "prehabOutsideD85Names": 337
+          "prehabOutsideD85Names": 344
         },
         "commercial": {
-          "sections": 10438,
-          "items": 18114,
+          "sections": 10351,
+          "items": 17987,
           "coreSections": 672,
-          "thinCore": 434,
-          "prehab": 3988,
+          "thinCore": 384,
+          "prehab": 4007,
           "prehabInHipSections": 3072,
-          "prehabOutsideD85Names": 331
+          "prehabOutsideD85Names": 350
         },
         "crossfit": {
-          "sections": 10420,
-          "items": 17950,
+          "sections": 10346,
+          "items": 17765,
           "coreSections": 666,
-          "thinCore": 416,
-          "prehab": 3946,
+          "thinCore": 370,
+          "prehab": 3959,
           "prehabInHipSections": 3072,
-          "prehabOutsideD85Names": 289
+          "prehabOutsideD85Names": 302
         }
       },
       "budgetDeletes": {
@@ -115,22 +115,22 @@
           },
           "commercial": {
             "opt": 78,
-            "non": 624,
-            "nonEx": 462,
+            "non": 614,
+            "nonEx": 452,
             "ruled": 162
           },
           "crossfit": {
             "opt": 78,
-            "non": 602,
-            "nonEx": 440,
+            "non": 597,
+            "nonEx": 435,
             "ruled": 162
           }
         },
         "perClass": {
           "Arms finisher": 18,
-          "Biceps": 329,
+          "Biceps": 323,
           "Calves": 810,
-          "Delts": 112,
+          "Delts": 103,
           "Delts finisher": 36,
           "Leg isolation": 972,
           "Triceps": 647,
@@ -150,8 +150,8 @@
           "prehabOutsideD85Names": 0
         },
         "minimal": {
-          "sections": 985,
-          "items": 1921,
+          "sections": 981,
+          "items": 1893,
           "coreSections": 90,
           "thinCore": 0,
           "prehab": 471,
@@ -159,8 +159,8 @@
           "prehabOutsideD85Names": 46
         },
         "home_basic": {
-          "sections": 985,
-          "items": 1928,
+          "sections": 983,
+          "items": 1899,
           "coreSections": 90,
           "thinCore": 0,
           "prehab": 471,
@@ -168,8 +168,8 @@
           "prehabOutsideD85Names": 46
         },
         "home_full": {
-          "sections": 989,
-          "items": 1929,
+          "sections": 985,
+          "items": 1891,
           "coreSections": 90,
           "thinCore": 15,
           "prehab": 457,
@@ -177,8 +177,8 @@
           "prehabOutsideD85Names": 32
         },
         "commercial": {
-          "sections": 989,
-          "items": 1922,
+          "sections": 985,
+          "items": 1884,
           "coreSections": 90,
           "thinCore": 21,
           "prehab": 457,
@@ -186,8 +186,8 @@
           "prehabOutsideD85Names": 32
         },
         "crossfit": {
-          "sections": 989,
-          "items": 1917,
+          "sections": 985,
+          "items": 1879,
           "coreSections": 90,
           "thinCore": 19,
           "prehab": 457,
