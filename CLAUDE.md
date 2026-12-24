@@ -151,7 +151,7 @@ The why is in each tool's head.
 | `tests/unit/handoff-record.test.ts` | header, digest line, registry, the frozen page |
 | `tests/sweeps/program-output.test.ts`, `tests/integration/program-shape.test.ts` | any change to what the engine prescribes, or to a program's shape |
 | `tests/integration/native-store.test.ts`, `tests/unit/stored-state.test.ts` | stored state the same to the byte |
-| `.github/workflows/pipeline.yml`, `tools/ci-proof.mjs` | the full suite on every push to `dev` and pull request; what CI keeps (`CACHE_EPOCH`, "fresh") |
+| `.github/workflows/pipeline.yml`, `tools/ci-proof.mjs`, `ci-restart.mjs` | the full suite on every push to `dev` and pull request; what CI keeps (`CACHE_EPOCH`, "fresh") |
 | `frontends/native/scripts/ios.mjs`, `testflight.mjs` | the simulator build (refuses an edit made under it), the kept app, a build that goes up once |
 | `tests/measure/native-sim_store.mjs`, `npm run measure` | the simulator's store saved and put back; a measure script run |
 | the harness's own guard | a script runs from a scratchpad file; in a worktree git runs alone, paths in full |
