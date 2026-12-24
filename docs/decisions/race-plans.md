@@ -355,6 +355,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   against two goals, the best race training for a hybrid athlete who also lifts, and plans that are really ours. D270
   above stays as written and is not to be built. No engine edit, no version. The build waits on Mario's concur and bump.
   **Amended the same day by A1, at the end of this entry: its grids replace the "new" columns here.**
+  **Amended 2026-12-24 by A2, after A1: the half marathon is ruled there and Mario concurred. Its rules reopen the other three plans.**
 - **The finding.** D270 meets neither goal. Measured at an 8:00 mile (`tests/measure/race-plans_review.md`,
   `race-plans_load.md`, `race-plans_entry.md`, `race-plans_pace-chart.md`; NRC is the engine at 1.6.0):
 
@@ -680,3 +681,74 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 | 16 | 14 mi (taper), last 4 at marathon pace | 5 × 2:00 at 10K Pace — 10:00 of work |  | 35 min, 40 min, 30 min |
 | 17 | 10 mi (taper) | 3 × 8:00 at Marathon Pace — 24:00 of work |  | 30 min, 35 min, 30 min |
 | 18 | **26.2 mi, the race** | 3 × 5:00 at Marathon Pace — 15:00 of work |  | 30 min, 3 Mile, 1 Mile |
+
+### D357 A2: the half is NRC's plan with eleven fixes (CONCURRED by Mario, 2026-12-24; not built)
+
+- **Who:** Mario reviewed the half week by week. Coach ruled three times as his notes became rules; the third ruling is this one, and he said "I concur".
+- **Mario's rules, for every race plan from here on.**
+  1. **Good training decides.** "The absolute prerogative should be good training not making it ours." Being ours only breaks a tie. This replaces
+     D357's second goal, and A1's reason for rejecting a plan built on NRC's own table.
+  2. **The race leads and lifting plays second fiddle.** The two deloads are not married: lifting keeps its own clock (weeks 4, 8, 12, as the app
+     does today) and easy running weeks are placed for running alone. This replaces D357's call 6, cutbacks on lifting deloads.
+  3. **Stay near the doctrine and safe science.** For a race goal the doctrine is NRC's plan. Any change from it carries a training reason.
+- **The eleven differences from NRC, one speed day.**
+  1. The long run starts at 6K and climbs in smaller steps: week 6 rises 15%, not 29%.
+  2. Week 9 is 11 miles, not a second 10, so the peak rises 9%, not 25%.
+  3. The peak is 12 miles, not 12.5, inside the 10% line of Frandsen 2025.
+  4. Easy runs are 20 to 35 minutes, not 15 and up to 60.
+  5. Every speed day has 10:00 easy before and 5:00 after.
+  6. Week 2 is 3 × 6:00 at Tempo Pace: it leads into week 4's 25:00 tempo and keeps mile pace out of the second week.
+  7. Week 3 is 5 × 3:00 at 5K Pace, not 3 × 7:00: 21 minutes is most of a 5K race for this athlete.
+  8. Week 9 is a 30:00 tempo, not 8K, about 47 minutes: 25 to 30 is a step.
+  9. Week 12's speed day is 14 hard minutes, not 42: it follows the longest run, two weeks out.
+  10. Week 12's long run is 8 miles with the last 2 at half pace, then 6 in week 13, not 60 minutes then 7 miles.
+  11. Week 13 is 3 × 6:00 at Half Marathon Pace. Half pace on speed days and the long run goes from 13 minutes to 50.
+- **Easy running weeks are NRC's 10 and 12, with its repeat in week 5.** Coach calls nine weeks to the first easy one safe for an intermediate who lifts,
+  because running is under four hours a week. That is judgement: no trial found compares easy week schedules in runners.
+- **Week 6** prints NRC's hills, not its 20 × 0:30, so D252 (the longer session wins) does not pick it. D357's call 2, the row names its main session, stands.
+- **No hill in week 6:** the athlete runs NRC's other session that week, 20 × 0:30 at Mile Pace. The main session's call, put to Mario with the grid; coach has not checked it.
+- **On the card:** a tempo title prints its pace ("25:00 tempo at 9:25 a mile") and the speed day prints its whole length, warm up and cool down included.
+  Mario asked what pace "tempo" meant and whether the minutes held the warm up. Exact words at the build, under the copy rule.
+
+| One speed day, before race week, 8:00 mile, 4 runs | Today | A1 | A2 |
+|---|---|---|---|
+| Time on feet (minutes) | 2183 | 2317 | 2269 |
+| Biggest week (minutes) | 229 | 250 | 239 |
+| Hard minutes on speed days | 294 | 247 | 246 |
+| Longest run (miles) | 12.5 | 13 | 12 |
+| Biggest long run jump over the longest of the last four weeks | 29% | 25% | 22% |
+| Hard minutes in the week 12 speed day | 42 | 10 | 14 |
+
+#### A2, Half marathon (14 weeks)
+
+| Wk | Long run | The speed day | Second speed day (advanced) | Easy runs | Week, minutes (today) |
+|---|---|---|---|---|---|
+| 1 | 6K | 21:00 fartlek — 1:00 hard, 2:00 easy | 8 × 1:00 at 5K Pace — 8:00 of work | 20 min, 25 min | 120 (98) |
+| 2 | 4.5 mi | 3 × 6:00 at Tempo Pace — 18:00 of work | Mixed-pace ladder — 9:00 of work, 5 efforts | 20 min, 30 min | 133 (119) |
+| 3 | 5.5 mi | 5 × 3:00 at 5K Pace — 15:00 of work | Hill workout — 5 rounds of 10K effort into Best effort | 25 min, 30 min | 149 (128) |
+| 4 | 6.5 mi | 25:00 tempo | Descending ladder of Mile and 5K reps — 18:00 of work, 12 efforts | 25 min, 30 min | 163 (152) |
+| 5 | 6.5 mi (repeat) | 23:00 progression tempo — Marathon Pace to 10K Pace | 3 rounds of a 5K rep and three Mile-pace bursts — 11:15 of work | 25 min, 30 min | 161 (138) |
+| 6 | 7.5 mi | Hill workout — 3 rounds of 10K, 5K and Mile efforts | 20 × 0:30 at Mile Pace — 10:00 of work | 30 min, 35 min | 178 (178) |
+| 7 | 9 mi | Power pyramid — 22:00 of work, Mile to 10K and back | 2 × 10:00 at Tempo Pace — 20:00 of work | 25 min, 35 min | 200 (181) |
+| 8 | 10 mi | 10 × 2:00 at 5K Pace — 20:00 of work | 15:00 fartlek — 1:00 hard, 1:00 easy | 30 min, 35 min | 216 (191) |
+| 9 | 11 mi | 30:00 tempo | Pyramid from 10K to Best and back — 18:00 of work, 8 efforts | 30 min, 35 min | 226 (228) |
+| 10 | 8 mi (cutback) | 5K reps around a 10:00 tempo — 22:00 of work | none: easy run | 20 min, 30 min, 20 min | 178 (180) |
+| 11 | 12 mi (peak) | 5 × 5:00 at 10K Pace — 25:00 of work | 21:00 fartlek — 2:00 hard, 1:00 easy | 30 min, 35 min | 239 (229) |
+| 12 | 8 mi (cutback, rehearsal), last 2 at half pace | 2 rounds of 10K → 5K → Mile — 14:00 of work | none: easy run | 20 min, 25 min, 20 min | 162 (201) |
+| 13 | 6 mi (taper) | 3 × 6:00 at Half Marathon Pace — 18:00 of work | none: easy run | 20 min, 25 min, 20 min | 144 (158) |
+| 14 | **13.1 mi, the race** | Race-week sharpener — 11:00 of work around 5:00 at race pace | none: easy run | 20 min, 25 min, 2 Mile | race week |
+
+- **Coach:** "You were right about the easy weeks. Lifting can rest on its own clock. This is Nike's half with the rough spots fixed: smaller jumps
+  in the long run, a lighter week after your longest run, and real practice at race pace. Your fartlek, progression, pyramid and sharpener are all
+  back the way you liked them."
+- **How sure:** close to even with a rebuilt plan on training alone; rule 3 breaks the tie. Doses, session order and the week 12 size are judgement.
+- **Checked on an engine copy** (`tests/measure/race-plans_half-tables.mjs`): all 14 weeks print as above for an intermediate and an advanced athlete resting
+  Wednesday and Sunday; the lifting deloads stay on 4, 8 and 12; the slowest chart row keeps its two step progression in week 5.
+- **Not measured yet:** the digest, the blast radius, the entry gate and other rest patterns on this table. They are printed before the build.
+- **Rejected or folded.** *Easy weeks on 4, 8 and 12:* no safety reason for them once the lifting deload is not one. *Pairing the deloads:* Mario raised it, then
+  ruled them apart. *Our own pyramid, progression and sharpener, and the 1:00 on, 1:00 off fartlek:* no training reason to replace NRC's. *8 × 0:45 hills in week 4:* back to
+  NRC's 25:00 tempo there. *A 12.5 mile peak and a second 10 in week 9:* bigger jumps for the same training.
+- **Strongest counter:** weeks 6 to 9 rise four weeks running, where the usual habit is about three up and one down.
+- **The other three plans:** A1's tables stand as proposals only, and are reviewed under these three rules next. Their week 4 cutbacks came from the lifting deload rule or from
+  copying it, so each needs a running reason or goes.
+- **Released:** not yet. Mario has not picked a bump; the build comes after the other plans are reviewed.
