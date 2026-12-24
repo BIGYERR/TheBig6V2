@@ -101,7 +101,7 @@ const REST = {
   'Fartlek, recovery equals the effort': 9.25, '3 rounds of 5K, Mile and two Best': 10, '5 × 4:00 at 5K Pace': 9, 'Mile reps growing': 3.5, 'Hill workout — 5 rounds': 9.25,
   '10K bookends around': 7.5, '10 × 2:00 at 5K Pace': 11, 'Mile to 10K, then 7:00 easy': 4.5, 'Descending ladder 10K': 9, '5K reps around a 10:00 tempo': 7,
   'Hill workout — 3 rounds': 12.5, '5K reps with a Mile-pace kicker': 7, 'Descending ladder of Mile and 5K': 13.5, 'Four blocks': 4.5, 'Power pyramid': 8.5, 'Pyramid from 10K to Best': 8.5,
-  '3 rounds of 5K → 10K → Mile': 12, '3 rounds of 10K → 5K → Mile': 19, '3 rounds of a 5K rep and four': 17,
+  '3 rounds of 5K → 10K → Mile': 12, '3 rounds of 10K → 5K → Mile': 19, '3 rounds of a 5K rep and four': 17, '2 rounds of 10K → 5K → Mile': 6,
 };
 /** Every segment of a speed day, warm up and rests in, for time on feet: the stated work plus the rest read off the text. */
 export function sessionMin(sp, row = ROW8) {
