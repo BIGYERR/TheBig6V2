@@ -184,6 +184,7 @@ checklist is all there is.
 | run 50433117955 | One fetch of the screen took 24.4 s and `first-program` failed on "Name your program" with that screen drawn: two of ten runs went red on a frozen simulator. | a failed flow runs once more, and says so on the run (`second-try.mjs`) |
 | run 50500983561 | A pull request opened 42 seconds after its push found the push run still going, reused nothing, and ran everything in 42.6 minutes, the app built from nothing on both Macs; the push run was green in 6.7. | `tools/ci-proof.mjs` waits for a push run that is still going (`awaitProof`, 45 minutes); `tests/unit/ci-proof.test.ts` |
 | run 51367992984 | GitHub had no Mac for one half of the push run, three times over, 15 minutes each; the push run's red `native (Expo)` blocked a merge whose own run was green on the same commit. | that name is the pull request run's alone (`pipeline.yml`); `tests/unit/ci-proof.test.ts` |
+| 2026-12-23 | GitHub dropped 19 of 78 Mac jobs in ten days (60 pipeline runs) with no step run, and each was restarted by hand. | `restart.yml` runs `tools/ci-restart.mjs`; `tests/unit/ci-restart.test.ts` |
 | 2026-12-17 | `native (Expo)` took 40.7 minutes on every push, a docs commit included, and each release was proved twice. | `tests/measure/ci-speed_before.md`, `ci-speed_after.md`; `tools/ci-proof.mjs`, `ios.mjs bundle` |
 
 ## What the old app took with it

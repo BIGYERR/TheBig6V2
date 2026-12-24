@@ -1,0 +1,43 @@
+# When a pipeline run ends red, restart the jobs GitHub dropped for want of a Mac (tools/ci-restart.mjs, which holds the
+# rules: a job that ran and failed is never restarted, nor a commit its branch has left; six restarts at most).
+#
+# GitHub runs this file from main alone, on main's own checkout: it never runs a pull request's code, and a run from
+# another repository is refused here and again in the tool. "actions: write" is this job's only write: it restarts,
+# cancels and deletes runs, and reaches no code, no pull request and no secret of ours. It needs no Mac itself.
+name: restart
+
+on:
+  workflow_run:
+    workflows: [pipeline]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  # One keeper a run. A second one waits, then finds nothing left to do.
+  group: restart-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  restart:
+    name: restart what never got a Mac
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    # It stays on the run until it is green or given up: LIMIT_MINUTES in the tool, and a little over.
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      checks: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Restart the dropped jobs, and stay until the run is settled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: node tools/ci-restart.mjs
