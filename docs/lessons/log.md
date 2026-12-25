@@ -124,6 +124,7 @@ checklist is all there is.
 | Post-v1.1.0 | The Bugs tab's backup file and bug report name the version, so a walk record that held them would change at every release; proved by setting core's version on in a copy and replaying. | judgement: a record holds nothing the next release changes; each record's seal (`tests/support/walk-tape.ts`) |
 | 2026-10-12 | iCloud sync of `~/Desktop` made conflict copies of `.git/index` and restored deleted files after a merge. | judgement: the repo lives outside iCloud |
 | 1.6.0 | A walk record keyed by test name lost its record when the test was renamed, and a repin that failed had already rewritten the file. | `UPDATE_WALKS=1` refuses a dropped step; a renamed test renames its key in the JSON, and a failed repin is restored from HEAD before the next (judgement) |
+| 1.8.0 | `UPDATE_WALKS=1` could not pin a walk again when a day drew fewer cards than its record held: the walk's own next launch was still behind the old comparisons, and two deck walks went red (17 launches compared, not 18). | the tape passes the old comparisons over before that launch; `tests/unit/walk-tape.test.ts`, plain and rolled |
 
 ## The simulator and the phone
 

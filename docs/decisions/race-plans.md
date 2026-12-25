@@ -754,7 +754,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Strongest counter:** weeks 6 to 9 rise four weeks running, where the usual habit is about three up and one down.
 - **The other three plans:** A1's tables stand as proposals only, and are reviewed under these three rules next. Their week 4 cutbacks came from the lifting deload rule or from
   copying it, so each needs a running reason or goes.
-- **Released:** not yet. Mario has not picked a bump; the build comes after the other plans are reviewed.
+- **Released:** v1.8.0 (as built, A5).
 
 ### D357 A3: the marathon, 10K and 5K are NRC's plans with fixes too (good as they stand, Mario, 2026-12-24; he reviews all four again before the App Store; not built)
 
@@ -856,7 +856,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   reason in seven weeks. *An 8 mile 10K peak:* more load for no clear gain. *The 5K opening on 8 × 1:00:* week 2 would then need mile pace or 18 minutes of tempo.
 - **Strongest counters.** Marathon: 27.5 minutes of marathon pace is little for a marathon, and weeks 7 to 17 average about 38 km against 41 today, where Fokkema 2020 ties under 40 to slower finishes; a fifth run
   is the cure, no table is. 10K: hills leave the main speed day, where NRC used them to keep the longest week light. 5K: week 1 goes from 47 to 87 minutes, which a true beginner will feel.
-- **Released:** not yet. It waits for Mario's review, plan by plan, then his bump.
+- **Released:** v1.8.0 (as built, A5).
 
 ### D357 A4: Mario's six notes on the half, and four speed days of our own (the half CONCURRED by Mario, 2026-12-24; not built)
 
@@ -889,8 +889,32 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Rejected or folded.** *Week 1 as 0:30, 1:00, 1:30, 1:00, 1:30, 1:00, 0:30, or as 1:00, 1:30, 2:00, 1:30, 1:00:* sound, offered to Mario, not picked. *14 × 0:30:* invites sprinting. *Surges to a landmark:* no fixed dose. *Easy with strides:* too light before week 2. *A week 7 of 1, 2, 3, 5, 5, 3, 2, 1:* it breaks the 10:00 in two. *Opening week 7 on the 10:00 and stepping down (coach's first ruling):* the 10:00 comes on fresh legs, and it is no pyramid. *1, 2, 3, 10, 3, 2, 1 (the main session's):* its 5K reps stop at 3:00. *4, 5, 7, 5, 4 in week 11:* near a tie,
   but it repeats week 7's shape. *6 × 4:00:* a minute less and shorter reps. *More short hill reps:* 13 or so of them copies the advanced athlete's other session in week 6. *Sprint or All Out for Best:* unsafe for a beginner. *7 miles or an easy hour in week 12:* above.
 - **Strongest counter:** NRC's pyramid holds 5K pace for five minutes twice and ours stops at four. If that is what the session is for, NRC's is slightly better, and rule 1 would keep it.
-- **Released:** not yet.
+- **Released:** v1.8.0 (as built, A5).
 - **Owed before the App Store: Mario's second review of all four plans** (2026-12-24: "im good on these runs just make a note that i will review them again later before we drop in the app store"). He read the half run by run. For the other three he
   has seen the summary, the counts below and the compare page, and sent no notes. Speed days of our own for those three were offered and he said "lets hold off on that".
 - **What that review starts from,** one speed day, 8:00 mile. Whole weeks equal to NRC's, longer warm up and cool down aside: 3 of 48, the race weeks of the marathon, 10K and 5K. Main speed days that are NRC's workouts, in its week or moved: half 5 of 14, marathon 13 of 18, 10K 7 of 8, 5K 6 of 8,
   so 31 of 48. Miles before race week at four runs a week, estimated: half 213 to 220 (up 3%), marathon 375 to 353 (down 6%), 10K 100 to 105 (up 5%), 5K 63 to 77 (up 21%, week 1 from 4.6 to 8.4).
+
+### D357 A5: as built, and what a hill day is on a watch (2026-12-24)
+
+- **Who:** Mario: "the plans we just made lets push those out", and MINOR, 1.8.0. Siting and form are the main session's; no table of A2 to A4 changes.
+- **Built:** the four tables; the week's main session is the row's first (D251's and D252's picks retire); race pace over the last 2 miles of half week 12 and marathon week 15; the 3:30 limit; the hill choices; Fast; a plain tempo's pace in its title ("25:00 tempo at 9:25/mi"); each speed day's whole length on its last line ("Whole run about 40:00").
+- **Settled at the build:**
+  1. *The race pace run and the recorder.* A long run is judged on its average, so the dose's target and limit are the whole run's averages: the easy miles at their limit, the last 2 at race pace. With the easy limit alone, an athlete who ran the card exactly was told "Hold back next time" on 28 of 37 chart rows (half) and 37 of 37 (marathon); now 0 and 0. This takes the place of A1's extra field on the dose.
+  2. *The first week back from an injury* cut a fartlek's headline ("21:00") and not its lines. The builder is a set of reps, so that week it prints whole, with the note to do about half, as the other rep sessions do.
+  3. *The card is shorter than A4.* It leaves out "4 to 6 percent is fine", what to do with no flat at the top, and the bridge.
+- **Easy weeks and lifting deloads are not tied (Mario asked again, 2026-12-24).** Running eases in half weeks 10 and 12 and marathon weeks 4, 7 and 13; the 10K and 5K have none. Lifting eases every fourth week of the half and marathon. Half week 12 and marathon week 4 fall together by chance.
+- **Lifting does follow the length of the long run, as before (D18, D273).** Over 336 programs (four plans, seven rest patterns, three levels, two miles, two lifting goals) 528 of 21,564 lifting days move, each on a long run day or a leg day ahead of one. No deload week and no day role moves.
+- **HALF_MANNY** `e8275e5b7d7804f4` to `fa7963b859ae2954`: every week's runs. Its lifting moves on three days: week 1 Saturday loses its swings (a 49 minute long run, 41 before), week 12 Thursday its hip thrust and week 12 Saturday its two lifts (a 104 minute rehearsal, 60 before).
+- **On a watch (Mario: "how are them hills gonna show up on a watch? i dont think thatll be smooth").** The app sends no workout to a watch yet: it only reads finished runs. When Send to watch is ruled, a hill day follows these, checked against the format COROS's connector takes and not yet tried on a watch:
+  1. *One workout, whichever way it is run.* The hill, the treadmill, the short hill and the flat have the same times and rests, so the athlete picks on the day and the watch needs no answer.
+  2. *Timed steps in one repeat set:* 10:00 warm up, 5 × (0:45, 1:15, 0:15, 0:45) or 3 × (1:00, 2:00, 0:45, 1:30, 0:30, 1:00), 5:00 cool down. No set sits inside another, which COROS refuses.
+  3. *No pace target on the efforts.* They go by effort, and a pace target would nag the whole way up. The rests carry none either.
+  4. *A step holds a time and a target, no words,* so the watch cannot say "10K effort" on a step. The workout's description says it, first line first. Whether that reads well mid run is for the demo on Mario's wrist.
+  5. *The race pace long run* is two steps, the easy miles and the last 2 with a pace band. A week that puts a set inside a round ("3 rounds of a 5K rep and four bursts") is written out in full.
+- **Mid program:** an athlete already on a plan gets the new week at the next week they have not trained. Switching in weeks 2 to 4 of the half, 3 and 4 of the 10K, or 2 and 3 of the 5K can jump the long run by about 1 to 1.5 miles once; later, and anywhere in the marathon, the jump is no bigger than the old plan's own. The entry gate that would soften it (calls 8 and 9) is not in this release.
+- **"Just building fitness" still ends on the longest run** (unchanged): 11 weeks for the half, 14 for the marathon, no taper and no race. The half's dress rehearsal moved from week 10 to week 12, so that athlete no longer meets it; with no race there is nothing to rehearse.
+- **Not in this release:** the entry gate, P-EASYEFFORT, the pace chart, speed days of our own for the marathon, 10K and 5K beyond A4's, and the leg day on the eve of a long run.
+- **Found, not ruled:** on that same first week back, an alternating fartlek ("21:00 fartlek — 2:00 hard, 1:00 easy") is cut in its headline and keeps its old minutes in the line below. It did so before this release.
+- **Held by** `tests/integration/race-plans.test.ts`.
+- **Released:** v1.8.0.

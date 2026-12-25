@@ -186,8 +186,8 @@ The why is in each tool's head.
 - Stored state is read and written only through `iaStore` (`core/src/engine/state-store.ts`).
 - `cfg` is never mutated by the engine; `buildProgram` is a pure function of `cfg`. Anything computed for one build
   is deleted before the cfg is stored.
-- Race sessions are verbatim from the source plans: every number, pace, segment and recovery. Check `doctrine/*.txt`
-  page by page before calling one a defect. Session names are the app's own (D269). No test asserts taper
+- Race sessions are D357's tables (`docs/decisions/race-plans.md`): the source plans with ruled changes. Check it, then
+  `doctrine/*.txt`, before calling one a defect. Session names are the app's own (D269). No test asserts taper
   monotonicity, volume ratios or rep ceilings on them.
 - Race goals route to the race plans and pin program length; test goals stay NSW. Race day is found by subtype, never
   by position, and alignment counts back from the race (`raceAlignment`).

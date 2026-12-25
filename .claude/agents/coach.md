@@ -19,7 +19,7 @@ CLAUDE.md is already in your context; do not Read it. You are spawned fresh for 
 
 Doctrine sources live in `doctrine/`:
 - `physicaltrainingguide2020.txt` — NSW Physical Training Guide (test goals: pace, mile, 1.5-mile, base).
-- `nikerunclub5k.txt`, `nikerunclub10k.txt`, `nikerunclubhalfmarathon.txt`, `nikerunclubmarathon.txt` — Nike Run Club plans (race goals). NRC sessions are transcribed verbatim; the transcription is the contract. Check the page before calling a Nike value a defect.
+- `nikerunclub5k.txt`, `nikerunclub10k.txt`, `nikerunclubhalfmarathon.txt`, `nikerunclubmarathon.txt` — Nike Run Club plans (race goals). The app's race plans are D357's tables (`docs/decisions/race-plans.md`, A2 to A5), these plans with ruled changes; the ruling is the contract. Check it, then the page, before calling a value a defect.
 
 How you work:
 1. **Measure first.** Print the before-picture, built by the engine from core (`cd tests && node --no-warnings measure/program-output_grid.ts --grid`, `--cfg <file>` for another config), for the configs the question touches (Mario's live program is `fixtures.HALF_MANNY`; widen to other goals/focuses/rest patterns when the rule is general). Quote the actual grid lines.

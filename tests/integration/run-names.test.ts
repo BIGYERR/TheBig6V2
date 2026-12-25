@@ -28,27 +28,27 @@ const GONE = [
   'Slow Down to Speed Up', 'Just A Run', 'Fuel the Run',
 ];
 
-/** The After column, by table, week (1-based) and speed slot: what line 1 of the session's detail reads. */
+/** The After column, by table, week (1-based) and speed slot: what line 1 of the session's detail reads. The slots, and
+ * Fast where it read Best, are D357's (docs/decisions/race-plans.md); the session it took off the 5K is not here. */
 const HEADLINES: [keyof Tables, number, number, string][] = [
-  ['NRC_5K_TABLE', 2, 0, 'Mile bursts between 5K and 10K reps — 6:00 of work, 7 efforts'],
-  ['NRC_5K_TABLE', 2, 1, 'Descending Mile reps with 10K floats — 8:00 of work, 9 efforts'],
-  ['NRC_5K_TABLE', 3, 0, 'Fartlek, recovery equals the effort — 9:15 of work, 14 efforts'],
-  ['NRC_5K_TABLE', 4, 0, '5K bursts around a 3:00 10K rep — 8:00 of work, 11 efforts'],
+  ['NRC_5K_TABLE', 2, 1, 'Mile bursts between 5K and 10K reps — 6:00 of work, 7 efforts'],
+  ['NRC_5K_TABLE', 3, 1, 'Fartlek, recovery equals the effort — 9:15 of work, 14 efforts'],
+  ['NRC_5K_TABLE', 4, 1, '5K bursts around a 3:00 10K rep — 8:00 of work, 11 efforts'],
   ['NRC_5K_TABLE', 5, 0, '5 × 4:00 at 5K Pace — 20:00 of work'],
-  ['NRC_5K_TABLE', 6, 0, 'Mile reps growing 0:30 → 1:30, each chased by 0:15 at Best — 6:15 of work'],
-  ['NRC_10K_TABLE', 3, 0, 'Descending ladder 10K → 5K → Mile → Best — 15:30 of work, 7 efforts'],
+  ['NRC_5K_TABLE', 6, 1, 'Mile reps growing 0:30 → 1:30, each chased by 0:15 at Fast — 6:15 of work'],
+  ['NRC_10K_TABLE', 3, 0, 'Descending ladder 10K → 5K → Mile → Fast — 15:30 of work, 7 efforts'],
   ['NRC_10K_TABLE', 3, 1, 'Fartlek, recovery equals the effort — 9:15 of work, 14 efforts'],
 ];
 
-/** The After column's two long-run labels, by week of the 5K table. */
-const LABELS: [number, string][] = [[4, '30 Minute Run'], [5, '33 Minute Run']];
+/** The 5K's two long runs D269 named by their minutes are miles since D357. */
+const LABELS: [number, string][] = [[4, '3 Mile Run'], [5, '3.5 Mile Run']];
 
 /** What the seeded 5K and 10K programs print of the After column (the rows their alignment reaches). */
 const ON_THE_CARD: [RegExp, string][] = [
-  [/^5k race/, 'Descending Mile reps with 10K floats — 8:00 of work, 9 efforts'],
-  [/^5k race/, '30 Minute Run: 30-minute run'],
-  [/^5k race/, '33 Minute Run: 33-minute run'],
-  [/^10k race/, 'Descending ladder 10K → 5K → Mile → Best — 15:30 of work, 7 efforts'],
+  [/^5k race/, '5 × 4:00 at 5K Pace — 20:00 of work'],
+  [/^5k race/, '3 Mile Run: 3 mile run'],
+  [/^5k race/, '3.5 Mile Run: 3.5 mile run'],
+  [/^10k race/, 'Descending ladder 10K → 5K → Mile → Fast — 15:30 of work, 7 efforts'],
   [/^10k race/, 'Fartlek, recovery equals the effort — 9:15 of work, 14 efforts'],
 ];
 

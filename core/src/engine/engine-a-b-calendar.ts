@@ -275,10 +275,10 @@ function injurySweepCardio(schedule: CardioSchedule,cfg: Cfg): void{
         if(!isHardH) return;
         let d=s.detail||'', changed=false;
         d=d.replace(/(\d{1,2})(\s*x\s*)(?=\d)/i,function(m,n,x){changed=true;return Math.max(2,Math.round(+n*0.55))+x;});
-        if(!changed) d=d.replace(/(\d{2,3})(:00 fartlek)/i,function(m,n,t){changed=true;return Math.max(10,Math.round(+n*0.6))+t;});
+        if(!changed&&!/ × \d+:\d\d hard/.test(d)) d=d.replace(/(\d{2,3})(:00 fartlek)/i,function(m,n,t){changed=true;return Math.max(10,Math.round(+n*0.6))+t;});
         if(!changed) d=d.replace(/(\d{2,3})(\s*min continuous)/i,function(m,n,t){changed=true;return Math.max(8,Math.round(+n*0.6))+t;});
         if(changed){
-          d=d.replace(/\s*\(([^)]*#\d[^)]*)\)/g,'');
+          d=d.replace(/\s*\(([^)]*#\d[^)]*)\)/g,'').replace(/\nWhole run about \d+:00/,'');
           s.detail=d;
           s.subtype=(s.subtype||'Quality Run')+' (re-entry)';
           s.note='RE-ENTRY WEEK: Same pace, reduced dose. This week proves the tissue at full speed before full volume returns. Do not add reps.';

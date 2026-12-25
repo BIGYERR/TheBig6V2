@@ -3,7 +3,7 @@
  "zone": "America/New_York",
  "rolled": false,
  "tests": {
-  "the card on This Week (D292 Amendment 3 item 1) > it stands on a fresh store": {"seal": "129eb7021f352658574a", "entries": [
+  "the card on This Week (D292 Amendment 3 item 1) > it stands on a fresh store": {"seal": "220ee4dc3f48e4e420f4", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -16,7 +16,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-09T09:00:00"],
@@ -25,7 +25,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788958800000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],
@@ -34,7 +34,7 @@
    ["eq","the launch both apps made, the reminder: the pop-up, whole","a8a7eadef4c566d68845",591],
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"76fd9175565b48e5f0fd","ia_reminded_prog_1788008400000":"ce00f9c2beaf8e41424a"},"del":[]}]
   ]},
-  "the card on This Week (D292 Amendment 3 item 1) > Not now writes its one key, and the card is gone after a relaunch": {"seal": "a0a1f3843a9d2f5d759e", "entries": [
+  "the card on This Week (D292 Amendment 3 item 1) > Not now writes its one key, and the card is gone after a relaunch": {"seal": "b5e1fd0423dd97a9e02d", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -47,7 +47,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-09T09:00:00"],
@@ -56,7 +56,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788958800000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],
@@ -65,7 +65,7 @@
    ["eq","the launch both apps made, the reminder: the pop-up, whole","a8a7eadef4c566d68845",591],
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"76fd9175565b48e5f0fd","ia_reminded_prog_1788008400000":"ce00f9c2beaf8e41424a"},"del":[]}]
   ]},
-  "the card on This Week (D292 Amendment 3 item 1) > it is gone once Allow has run, with nothing hidden": {"seal": "ed330ad26a8ef1d8c1c5", "entries": [
+  "the card on This Week (D292 Amendment 3 item 1) > it is gone once Allow has run, with nothing hidden": {"seal": "c17e1d8c4dff1aa5a420", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -78,7 +78,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-09T09:00:00"],
@@ -87,7 +87,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788958800000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],
@@ -96,7 +96,7 @@
    ["eq","the launch both apps made, the reminder: the pop-up, whole","a8a7eadef4c566d68845",591],
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"76fd9175565b48e5f0fd","ia_reminded_prog_1788008400000":"ce00f9c2beaf8e41424a"},"del":[]}]
   ]},
-  "the card on This Week (D292 Amendment 3 item 1) > Allow that Health refuses keeps nothing, and the card stands": {"seal": "9adc796787707627bfc1", "entries": [
+  "the card on This Week (D292 Amendment 3 item 1) > Allow that Health refuses keeps nothing, and the card stands": {"seal": "31443006dd8cd3280fea", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -109,7 +109,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-09T09:00:00"],
@@ -118,7 +118,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788958800000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],
@@ -127,7 +127,7 @@
    ["eq","the launch both apps made, the reminder: the pop-up, whole","a8a7eadef4c566d68845",591],
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"76fd9175565b48e5f0fd","ia_reminded_prog_1788008400000":"ce00f9c2beaf8e41424a"},"del":[]}]
   ]},
-  "what the setup's own calls write (D292 Amendment 3) > Allow writes the import's key as it always did, the check writes nothing, and no other key moves": {"seal": "a2423777a20ab837f12d", "entries": [
+  "what the setup's own calls write (D292 Amendment 3) > Allow writes the import's key as it always did, the check writes nothing, and no other key moves": {"seal": "0c64d7e93ad2c668de25", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -140,7 +140,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-09T09:00:00"],
@@ -149,7 +149,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788958800000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],
@@ -158,7 +158,7 @@
    ["eq","the launch both apps made, the reminder: the pop-up, whole","a8a7eadef4c566d68845",591],
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"76fd9175565b48e5f0fd","ia_reminded_prog_1788008400000":"ce00f9c2beaf8e41424a"},"del":[]}]
   ]},
-  "what the setup's own calls write (D292 Amendment 3) > the check before Allow, and again after, leaves the store byte for byte": {"seal": "e41d8a2cfe84fb78d88e", "entries": [
+  "what the setup's own calls write (D292 Amendment 3) > the check before Allow, and again after, leaves the store byte for byte": {"seal": "c4755ea3b53cae5e9398", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -171,7 +171,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-09T09:00:00"],
@@ -180,7 +180,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788958800000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],
@@ -189,7 +189,7 @@
    ["eq","the launch both apps made, the reminder: the pop-up, whole","a8a7eadef4c566d68845",591],
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"76fd9175565b48e5f0fd","ia_reminded_prog_1788008400000":"ce00f9c2beaf8e41424a"},"del":[]}]
   ]},
-  "what the setup's own calls write (D292 Amendment 3) > the check counts the app the store reads, inside thirty days": {"seal": "08072402a67e64251721", "entries": [
+  "what the setup's own calls write (D292 Amendment 3) > the check counts the app the store reads, inside thirty days": {"seal": "c44d0d127c5af3e01132", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -202,7 +202,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-09T09:00:00"],
@@ -211,7 +211,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788958800000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],
@@ -220,7 +220,7 @@
    ["eq","the launch both apps made, the reminder: the pop-up, whole","a8a7eadef4c566d68845",591],
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"76fd9175565b48e5f0fd","ia_reminded_prog_1788008400000":"ce00f9c2beaf8e41424a"},"del":[]}]
   ]},
-  "what the setup's own calls write (D292 Amendment 3) > Not now after Allow writes the hide alone": {"seal": "a4411bd3302531963fce", "entries": [
+  "what the setup's own calls write (D292 Amendment 3) > Not now after Allow writes the hide alone": {"seal": "56e17e18a778dda88be9", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -233,7 +233,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-09T09:00:00"],
@@ -242,7 +242,7 @@
    ["in","the instant",1788958800000],
    ["store","the launch at 2026-09-09T09:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","7db4e4a88330a0fda57b",82414],
+   ["eq","the launch at 2026-09-09T09:00:00: the program the seam hands back is not the one the page holds","9d899731314f8cd11ab1",83104],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788958800000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],

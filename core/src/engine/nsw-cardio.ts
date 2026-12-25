@@ -237,7 +237,7 @@ function calcProgramLength(cardioTypes: CardioType[] | null | undefined, cardioG
         // truncate the plan to END ON THE PEAK WEEK — the highest-volume long run —
         // and drop the taper entirely. We never hold peak volume (that's an injury
         // trap), we simply conclude the build at its high point. Peak weeks: marathon
-        // = wk 14 (18–22mi run), half = wk 11 (20K run).
+        // = wk 14 (18 mi run), half = wk 11 (12 mi run).
         var _evt = cardioGoals._eventTargeted !== false; // default true if unset
         if(goalId === 'run_half')     { needed = _evt ? 14 : 11; }
         else if(goalId === 'run_marathon') { needed = _evt ? 18 : 14; }

@@ -207,7 +207,7 @@ describe('native shell: the engine check is core\'s, as it is', () => {
 
   test('no file in the app carries its own SHA-256, digest or HALF_MANNY digest', () => {
     assert.doesNotMatch(all, /0x428a2f98/);                // SHA-256's first round constant
-    assert.doesNotMatch(all, /e8275e5b7d7804f4/);          // HALF_MANNY's pinned digest (D286)
+    assert.doesNotMatch(all, /fa7963b859ae2954/);          // HALF_MANNY's pinned digest (D286)
     assert.doesNotMatch(all, /function\s+\w*[Dd]igest/);
   });
 

@@ -20,15 +20,15 @@
     "runnerLegDays": 1544,
     "nonRunnerLegDays": 528,
     "kneeProtectLegDays": 95,
-    "runnerDaysWithTheFourthItem": 946,
+    "runnerDaysWithTheFourthItem": 960,
     "fourthItemByFamily": {
-      "race": 432,
+      "race": 446,
       "test": 514
     },
     "itemsRemovedBySection": {
       "carry finisher": 9,
       "core block": 23
     },
-    "calfDays": 1108
+    "calfDays": 1122
   }
 }

@@ -3,7 +3,7 @@
 // it, the 60-second check does not.
 //
 // Golden values, current, in tests/snapshots/run-week-layout.json: the NRC run card names the D146 lattice prints
-// (11), and the day by day sport layout of every multi-sport week under the four excluded injury modes (348 pace and
+// (10: no race here, so no dress rehearsal, D357 A5), and the day by day sport layout of every multi-sport week under the four excluded injury modes (348 pace and
 // 232 NRC cells). Both were checked once against the build the rulings named as their oracle (V212, 169537c): the
 // names are a subset of V212's on the same lattice and every layout equals V212's.
 import { test } from 'vitest';
