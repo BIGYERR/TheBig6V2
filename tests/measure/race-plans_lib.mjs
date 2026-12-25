@@ -30,7 +30,7 @@ export function readTables(file) {
   return out;
 }
 export const head = (s) => s.detail.split('\n')[0];
-const PACES = [[/Half Marathon Pace/, 'half'], [/Marathon Pace/, 'marathon'], [/Mile (Pace|Effort)/, 'mile'], [/10K (Pace|Effort)/, 'tenK'], [/5K (Pace|Effort)/, 'fiveK'], [/Tempo Pace/, 'tempo'], [/Best (Pace|Effort)/, 'best'], [/Recovery Pace/, 'recovery']];
+const PACES = [[/Half Marathon Pace/, 'half'], [/Marathon Pace/, 'marathon'], [/Mile (Pace|Effort)/, 'mile'], [/10K (Pace|Effort)/, 'tenK'], [/5K (Pace|Effort)/, 'fiveK'], [/Tempo Pace/, 'tempo'], [/(Best|Fast) (Pace|Effort)/, 'best'], [/Recovery Pace/, 'recovery']];
 const paceOf = (t) => { const p = PACES.find(([re]) => re.test(t)); return p ? p[1] : null; };
 const M = (a, b) => +a + +b / 60;
 
@@ -98,10 +98,11 @@ export function easyRuns(w, n, row = ROW8) {
 }
 /** The rest inside the source's uneven sessions, in minutes, added up by hand from each text (the rest after the last effort is not counted). */
 const REST = {
-  'Fartlek, recovery equals the effort': 9.25, '3 rounds of 5K, Mile and two Best': 10, '5 × 4:00 at 5K Pace': 9, 'Mile reps growing': 3.5, 'Hill workout — 5 rounds': 9.25,
+  'Fartlek, recovery equals the effort': 9.25, '3 rounds of 5K, Mile and two Best': 10, '3 rounds of 5K, Mile and two Fast': 10, '5 × 4:00 at 5K Pace': 9, 'Mile reps growing': 3.5, 'Hill workout — 5 rounds': 9.25,
   '10K bookends around': 7.5, '10 × 2:00 at 5K Pace': 11, 'Mile to 10K, then 7:00 easy': 4.5, 'Descending ladder 10K': 9, '5K reps around a 10:00 tempo': 7,
-  'Hill workout — 3 rounds': 12.5, '5K reps with a Mile-pace kicker': 7, 'Descending ladder of Mile and 5K': 13.5, 'Four blocks': 4.5, 'Power pyramid': 8.5, 'Pyramid from 10K to Best': 8.5,
+  'Hill workout — 3 rounds': 12.5, '5K reps with a Mile-pace kicker': 7, 'Descending ladder of Mile and 5K': 13.5, 'Four blocks': 4.5, 'Power pyramid': 8.5, 'Pyramid from 10K to Best': 8.5, 'Pyramid from 10K to Fast': 8.5,
   '3 rounds of 5K → 10K → Mile': 12, '3 rounds of 10K → 5K → Mile': 19, '3 rounds of a 5K rep and four': 17, '2 rounds of 10K → 5K → Mile': 6,
+  '10:00 at 10K Pace, 5K Pace either side': 8.5, '10:00 tempo between': 7.25, 'Countdown from': 8,
 };
 /** Every segment of a speed day, warm up and rests in, for time on feet: the stated work plus the rest read off the text. */
 export function sessionMin(sp, row = ROW8) {

@@ -357,6 +357,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   **Amended the same day by A1, at the end of this entry: its grids replace the "new" columns here.**
   **Amended 2026-12-24 by A2, after A1: the half marathon is ruled there and Mario concurred. Its rules reopen the other three plans.**
   **A3, the same day, proposes the marathon, 10K and 5K under those rules, and one change to the half: what to run with no hill in week 6.**
+  **A4, the same day, answers Mario's six notes on the half: weeks 7, 10 and 11 get speed days of our own, and hills get three alternates.**
 - **The finding.** D270 meets neither goal. Measured at an 8:00 mile (`tests/measure/race-plans_review.md`,
   `race-plans_load.md`, `race-plans_entry.md`, `race-plans_pace-chart.md`; NRC is the engine at 1.6.0):
 
@@ -855,3 +856,33 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Strongest counters.** Marathon: 27.5 minutes of marathon pace is little for a marathon, and weeks 7 to 17 average about 38 km against 41 today, where Fokkema 2020 ties under 40 to slower finishes; a fifth run
   is the cure, no table is. 10K: hills leave the main speed day, where NRC used them to keep the longest week light. 5K: week 1 goes from 47 to 87 minutes, which a true beginner will feel.
 - **Released:** not yet. It waits for Mario's review, plan by plan, then his bump.
+
+### D357 A4: Mario's six notes on the half, and three speed days of our own (PROPOSED 2026-12-24, awaiting Mario's concur)
+
+- **Who:** Mario went through the half a second time and sent six notes. Coach ruled on all six, then on week 7 again after the main session pushed back.
+- **Changes A2:** the half's speed days in weeks 7, 10 and 11, the no hill session in week 6, and two words. Long runs, easy runs, the other speed days, week totals and lifting stay as A2.
+- **Why ours is allowed here:** the three new sessions keep NRC's minutes at every pace and its rest, so training is close to a tie and rule 1 lets being ours break it.
+
+| Wk | NRC's, in A2 | Ours |
+|---|---|---|
+| 7 | Power pyramid: 1:00 mile, 5:00 5K, 10:00 10K, 5:00 5K, 1:00 mile | **10:00 at 10K Pace, 5K Pace either side — 22:00 of work.** 1:00 at 5K (0:30), 4:00 at 5K (2:00), 10:00 at 10K (3:00), 4:00 at 5K (2:00), 1:00 at 5K (0:30), 1:00 at mile (0:30), 1:00 at mile |
+| 10 | 3 × 2:00 at 5K, 10:00 tempo, 3 × 2:00 at 5K | **10:00 tempo between 3:00 and 1:30 reps at 5K Pace — 22:00 of work.** 2 × 3:00 at 5K (1:30 after each), 10:00 at tempo (2:00), 4 × 1:30 at 5K (0:45 after each) |
+| 11 | 5 × 5:00 at 10K | **Countdown from 7:00 to 3:00 at 10K Pace — 25:00 of work.** 7:00, 6:00, 5:00, 4:00, 3:00 at 10K, 2:00 between |
+
+- **Week 7, about 70% sure it is a tie.** The unbroken 10:00 stays, with 5:00 of 5K work on each side, as NRC has it. Mile pace goes last, so nobody opens fast off an easy warm up. The longest 5K rep is 4:00, not 5:00.
+- **Week 10:** the long reps come while the legs are fresh and the short ones on tired legs, which suits an easy week. **Week 11:** the reps get shorter as the athlete tires, which helps the pace hold.
+- **No long hill (both hill sessions, all four plans).** It replaces A2's 20 × 0:30 and A3's one line. Same efforts, same rests, the athlete picks one:
+  1. *Treadmill:* 5% incline (4 to 6 is fine), the belt slowed until the effort matches. The 0:15 rep runs at Mile Effort, counted from when the belt is up to speed.
+  2. *Short hill:* run up it, then keep going on the flat at the top until the time is up. No flat at the top: start on the flat and finish on the hill. On a bridge, ease off before the downhill.
+  3. *Flat ground:* the same times at the matching pace. No extra work: Ferley 2013 (32 trained runners) had level intervals improve time to exhaustion more than uphill ones. Read as an abstract, not the paper.
+- **Words, all four plans.** 10K, 5K and mile pace, tempo and fartlek are ordinary running words and stay. "Power pyramid" is NRC's title and goes. "Best" becomes **Fast**: "0:30 at Fast Pace, just quicker than Mile Pace", "0:15 uphill at Fast Effort, strong but not a sprint",
+  said once a session. Race week changes in this word alone.
+- **Week 12 stays 8 miles, last 2 at half pace.** The long run is longer than NRC's hour (about 5.7 miles) but the week is 162 minutes against 201, with 14 hard minutes on the speed day against 42. The weeks fall 239, 162, 144. Coach would run 7 if the athlete ends week 11 sore, and calls 7 fair at a 12:00 mile.
+- **The other three plans (still proposed, not reviewed).** *Take ours:* marathon weeks 8 and 10, 10K week 4's second session. *Keep NRC's:* marathon week 5, where only 1:00 reps at 5K pace come before it, and 10K week 6, where the longest 10K rep before it, with one speed day, is 3:30.
+- **For the build.** The engine's "Best Pace is your call" line (`nrc-race-bike-swim.ts:335`) looks for the word Best, so it goes with the rename, on purpose: the card now says it. An alternate's line never starts "M:SS uphill at", because the engine counts hill minutes from that text.
+- **Checked on an engine copy** (`tests/measure/race-plans_fixed-tables.mjs`): minutes at each pace equal NRC's in all three; the totals of all four plans are A2's and A3's; the same 168 programs as A3 print their long runs and speed days word for word and lifting deloads do not move.
+- **Not measured yet:** A2's and A3's lists stand. The hill choices are not in the engine copy, and nobody has run these sessions.
+- **Rejected or folded.** *A week 7 of 1, 2, 3, 5, 5, 3, 2, 1:* it breaks the 10:00 in two. *Opening week 7 on the 10:00 and stepping down (coach's first ruling):* the 10:00 comes on fresh legs, and it is no pyramid. *1, 2, 3, 10, 3, 2, 1 (the main session's):* its 5K reps stop at 3:00. *4, 5, 7, 5, 4 in week 11:* near a tie,
+  but it repeats week 7's shape. *6 × 4:00:* a minute less and shorter reps. *More short hill reps:* 13 or so of them copies the advanced athlete's other session in week 6. *Sprint or All Out for Best:* unsafe for a beginner. *7 miles or an easy hour in week 12:* above.
+- **Strongest counter:** NRC's pyramid holds 5K pace for five minutes twice and ours stops at four. If that is what the session is for, NRC's is slightly better, and rule 1 would keep it.
+- **Released:** not yet.
