@@ -1,0 +1,80 @@
+# Send to watch
+
+## The next D-code — P-SENDTOWATCH: the app puts the program's runs on COROS and keeps them in step (2026-12-25, proposed)
+
+- **Who:** Mario asked for it ("Building these workouts on the coros app specifically is annoying", 2026-12-20; "the goal is
+  making it as easy as possible for a user"; "a user won't have you to add it", 2026-12-25). Coach and the main session
+  wrote this. Mario has not concurred yet. The hill day's rules are D357 A5's (`docs/decisions/race-plans.md`).
+- **Finding:** `tests/measure/send-to-watch_run-steps.md` (297 builds, 12,195 runs), and what COROS and the watch did:
+  1. A plan made by hand through COROS's connector held 12 weeks of runs, took a changed day and a cleared day, and named
+     itself as we wrote it. A run reaches the watch on its own day, not the day before (PACE 4).
+  2. Exiting that plan in the COROS app cleared every run ahead and left the ones behind. COROS then lists it as completed
+     and not editable, so the app can tell.
+  3. **A hill day on the wrist** (PACE 4, one trial, not run): the calendar tile shows the whole name, "Hills: 0:45 10K,
+     0:15 Fast", 26 characters across nearly the full width. In an effort the workout page shows the step's time with a
+     bar, the pace, the lap distance and "1/5 Training". No name, no description, no word for which effort.
+
+### What it does
+1. **One button, once.** On Profile, under Your watch, while signed in to COROS: `Send runs to COROS`. After that the row
+   reads `Runs on COROS` and the app keeps them in step by itself. Nothing else to set.
+2. **One COROS plan for the program,** named for it, from today to its last run, runs alone. Loose workouts are not used:
+   COROS lets no tool move or delete one. A cleared or changed day in a plan is simply rewritten.
+3. **What This Week shows is what is sent:** moved days, an injury's changes, travel, a skipped run (cleared), a new mile.
+   Whenever the app is open and a day from today on differs from what was sent, that day alone is sent again. No answer
+   from COROS: it tries at the next open. A day already run is never touched; COROS refuses it too.
+4. **The steps are read from the card,** by one reader in core that knows the cards' lines. A set inside a round is written
+   out. A card it cannot read is never guessed: the run goes as one step with no target and the card's words in its
+   description, and a test over every card the engine writes holds that number at 0 for the race plans.
+5. **Targets:**
+   | Step | On the watch |
+   |---|---|
+   | an effort with a pace | that pace, 5 seconds a mile either side (Mario, 2026-12-20; the log's own "on target") |
+   | a race | its target pace, the same band |
+   | a recovery run, a long run, a warm up, a cool down | the athlete's own COROS heart rate Zone 2 (Mario, 2026-12-20) |
+   | the race pace long run | two steps: the easy miles in Zone 2, the last 2 with the pace band |
+   | a rest between efforts | time alone |
+   | an effort by feel: hills, a fartlek, Fast | time alone |
+   The rests change from the plan made by hand, which gave them Zone 2. Heart rate trails the effort, so in a 1:00 rest it
+   is still coming down and the watch would nag through every one. D357 A5 already rules this for hills.
+6. **Hill days: the name is the key.** The watch never says which effort it is, but each has its own length and the step's
+   time is the biggest thing on the screen. So the name pairs them: `Hills: 0:45 10K, 0:15 Fast`, and for three efforts
+   `1:00 10K, 0:45 5K, 0:30 Mile`, without "Hills:" so it stays near the width seen to fit. One workout serves the hill,
+   the treadmill, the short hill and the flat.
+7. **COROS's limits:**
+   - *Longer than 16 weeks* (the marathon with a race date, 18): two plans, the second always 4 weeks, the shortest COROS
+     takes. The app sends it by itself once its first day is within 14 days, COROS's own reach.
+   - *Fewer than 4 weeks left:* COROS takes no plan. The button is not drawn. One already sent keeps working to the end.
+   - *Starts more than 14 days off:* the row says the day the runs will go, and the app sends them then.
+8. **Taking it off.** No tool can exit a plan, and COROS forbids blanking it. `Take off COROS` opens the COROS app and
+   names the taps: Training Calendar, the three dots, In Progress, the plan, Exit. When the app sees the plan is no longer
+   running it goes back to `Send runs to COROS` and **never sends again by itself.** Signing out stops the updates.
+9. **Another program:** the same plan is rewritten from today on when the new program's runs fit in it; if not, the row asks
+   the athlete to exit the old one first. Two plans of ours never run at once, but for the marathon's hand over.
+
+### What does not change
+What the engine prescribes, the cards' words, the log, the import of finished runs, the watches that are not COROS (the row
+is COROS's alone), rides and swims, stored keys that exist today. The app keeps one new key: the plan's id and what was sent
+for each day. No token goes in it.
+
+### Tests at build time (hand values)
+- The hill day with two efforts is a 10:00 warm up, a set of 5 of 0:45, 1:15, 0:15, 0:45, a 5:00 cool down, 30:00 in all, no
+  target inside the set, named `Hills: 0:45 10K, 0:15 Fast`.
+- 8:40 a mile goes as 320 to 326 seconds a kilometre.
+- "3 rounds of" a 3:00 and 4 × 0:30 holds no set inside a set, and 15:00 of efforts.
+- Moving a run from Tuesday to Wednesday sends those two days and no other. A second open with no change sends nothing.
+- 18 weeks go as 14 and 4; 14 weeks as one; 3 weeks left draws no button.
+- A plan exited in COROS turns the row back and sends nothing. A 401 signs out, as D354 rules.
+- The card's indented lines hold no-break spaces, and the reader takes both kinds.
+- Fresh install, not signed in, another watch: Profile is as it is today.
+
+### Order of work, and what is not proved
+1. **First, on the phone:** the app's own sign in lists COROS's tools and makes a plan. COROS has one permission for all of
+   them and the app asks for it, but nobody has seen it write. If COROS refuses, the build stops here and this is ruled again.
+2. Then the reader, the plan, the keeping in step, the row.
+3. **The release waits for Mario's demo from the app alone** (the handoff, section 12), no Claude chat touching COROS.
+- Not seen: a three effort name's fit; the 0:15 step; a pace band on the wrist; how often COROS lets an app write.
+
+- **Recommendation:** build it as written.
+- **Counter:** the app must be opened for a change to reach the watch. It is opened to make the change, so only a change made
+  with no signal waits.
+- **Release:** not built. Mario picks the bump.
