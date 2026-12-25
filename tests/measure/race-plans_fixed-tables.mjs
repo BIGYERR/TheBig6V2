@@ -1,7 +1,7 @@
 // Race plans, D357 A2 and A3 (docs/decisions/race-plans.md): the four race plans as NRC's own with training fixes, put into a
 // copy of core/src/engine/nrc-race-bike-swim.ts. NRC's sessions are read from the input file, never retyped here; each gets the
-// 10:00 before and 5:00 after. The half is A2 (concurred), the marathon, 10K and 5K are A3 (proposed), and A4 (proposed) puts
-// three sessions of our own in and calls NRC's Best pace Fast.
+// 10:00 before and 5:00 after. The half is A2 (concurred), the marathon, 10K and 5K are A3 (proposed), and A4 puts
+// speed days of our own in and calls NRC's Best pace Fast.
 //   node tests/measure/race-plans_fixed-tables.mjs <in: nrc-race-bike-swim.ts> <out.ts> [--tables]     (--tables prints them)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { SPEC, reps, write, markdown } from './race-plans_tables.mjs';
@@ -29,8 +29,12 @@ const climb = ours('Intervals', '10:00 at 10K Pace, 5K Pace either side — 22:0
 const between = ours('Intervals', '10:00 tempo between 3:00 and 1:30 reps at 5K Pace — 22:00 of work', '2 × 3:00 at 5K Pace ({fiveK}) — 1:30 recovery after each',
   '10:00 at Tempo Pace ({tempo}) — 2:00 recovery', '4 × 1:30 at 5K Pace ({fiveK}) — 0:45 recovery after each');
 const countdown = ours('Intervals', 'Countdown from 7:00 to 3:00 at 10K Pace — 25:00 of work', ...[7, 6, 5, 4, 3].map((m) => `${m}:00 at 10K Pace ({tenK})${m > 3 ? ' — 2:00 recovery' : ''}`));
+// A4: week 1's fartlek, 21:00 with 7:00 hard as NRC's, the surges growing. Lines are [how many, hard]; the easy is twice the surge.
+const surges = (title, ...sets) => ({ type: 'Fartlek', lines: [`21:00 fartlek — ${title}, easy twice as long`, '10:00 easy warm up',
+  ...sets.map(([n, on]) => `${n} × ${on === 0.5 ? '0:30' : on === 1 ? '1:00' : '1:30'} hard, ${on * 2}:00 easy after each`), 'Go by feel. Strong, never a sprint. Run the last surge as hard as the first.', '5:00 easy cool down'] });
+const builder = surges('0:30 building to 1:30 hard', [2, 0.5], [3, 1], [2, 1.5]), gentle = surges('0:30 then 1:00 hard', [4, 0.5], [5, 1]);
 SPEC.NRC_HALF_TABLE = [
-  W(3.7, [own(1, 1), own(1, 0)], [20, 25]),
+  W(3.7, [builder, own(1, 0)], [20, 25]),
   W(4.5, [reps(3, 6, 'tempo'), own(2, 0)], [20, 30]),
   W(5.5, [reps(5, 3, 'fiveK'), own(3, 0)], [25, 30]),
   W(6.5, [own(4, 1), own(4, 0)], [25, 30]),
@@ -46,7 +50,7 @@ SPEC.NRC_HALF_TABLE = [
   W(13.1, [own(14, 0)], [20, 25, mi(2)], { race: true }),
 ];
 SPEC.NRC_MARATHON_TABLE = [
-  W(5, [mar(3)], [20, 25, 20]),
+  W(5, [builder], [20, 25, 20]),
   W(6.2, [mar(1)], [25, 25, 20]),
   W(7, [reps(3, 6, 'tempo')], [25, 30, 20]),
   W(6.2, [mar(4)], [25, 25, 20], cut),
@@ -76,7 +80,7 @@ SPEC.NRC_10K_TABLE = [
   W(6.2, [ten(8)], [mi(3.1, '5K'), 25, mi(1)], race),
 ];
 SPEC.NRC_5K_TABLE = [
-  W(2, [mar(3), five(1, 1)], [15, 15]),
+  W(2, [gentle, five(1, 1)], [15, 15]),
   W(2.5, [five(1), five(2)], [15, 20]),
   W(3, [five(4, 1), five(3)], [20, 20]),
   W(3, [reps(3, 6, 'tempo'), five(4)], [20, 25], { hold: true }),

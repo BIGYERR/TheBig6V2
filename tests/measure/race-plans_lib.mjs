@@ -43,6 +43,8 @@ export function efforts(sp, row = ROW8) {
     for (let i = 0; i < n; i++) out.push({ min: on, pace: 'feel' });
     return out;
   }
+  const sets = /^\d+:\d\d fartlek/.test(h) ? L.map((x) => x.match(/^(\d+) × (\d+):(\d\d) hard, \d+:\d\d easy after each/)).filter(Boolean) : [];
+  if (sets.length) return sets.flatMap((s) => Array.from({ length: +s[1] }, () => ({ min: M(s[2], s[3]), pace: 'feel' })));
   if (/^Out strong, back fast/.test(h)) return [{ min: 23, pace: 'tempo' }];
   const cont = L.some((x) => /as one continuous progression/.test(x));
   let rounds = 1, buf = [];
