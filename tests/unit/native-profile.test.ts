@@ -267,7 +267,9 @@ describe('native Profile: Your watch, the card (D298 item 2, the card keeps toda
       "<Pressable testID=\"watch-open\" accessibilityRole=\"button\" onPress={() => setup.open('bugs')} style={({ pressed }) => [s.go, { backgroundColor: p.accent }, pressed && s.sunk]}>",
       '<Text style={[s.goText, { color: p.onInk }]}>{b.button}</Text>', '</Pressable>\n      {row && (',
       // D354: with COROS the watch, its row under the pill, then the card ends.
-      '<View testID="coros-row" style={s.coros}>', '{row.note}</Text>}', '{row.button}</Text>', '</Pressable>\n        </View>\n      )}\n    </View>\n  );'], 'the card');
+      '<View testID="coros-row" style={s.coros}>', '{row.note}</Text>}', '{row.button}</Text>', '</Pressable>\n        </View>\n      )}\n      </>)}\n    </View>\n  );'], 'the card');
+    // P-SENDTOWATCH item 1: signed in with a program to send, Send to watch stands in place of the pill and the row.
+    assert.ok(card.includes('      {send && row ? <SendRow ') && card.includes("  const send = row && row.does === 'out' ? sendRow(sender.view, sender.sending, sender.failed) : null;"));
     assert.ok(card.includes('  card: { borderRadius: 22, padding: 16, gap: 8 },'));
     assert.ok(card.includes("  over: { fontFamily: DISPLAY, fontSize: 11, fontWeight: '700', letterSpacing: 0.77, textTransform: 'uppercase', paddingBottom: 1.7 },"));
     assert.ok(read('watch-import', 'WatchInvite.tsx').includes("  over: { fontFamily: DISPLAY, fontSize: 11, fontWeight: '700', letterSpacing: 0.77, textTransform: 'uppercase', paddingBottom: 1.7 },"), 'as the card on This Week draws its label');

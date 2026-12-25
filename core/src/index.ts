@@ -10,3 +10,5 @@ export * from './domain/index.ts';
 export * from './gps/index.ts';
 export * from './watch/import.ts';
 export * from './watch/coros.ts';
+export * from './watch/run-steps.ts';
+export * from './watch/coros-plan.ts';

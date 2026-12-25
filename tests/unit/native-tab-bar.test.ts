@@ -332,7 +332,8 @@ describe('the wiring', () => {
       assert.ok(/^import \{ Pressable \} from '\.\.\/press-feel\/Pressable';$/m.test(t), f + ' scales a press and takes the timed Pressable');
       assert.ok(!/^import \{[^}]*\bPressable\b[^}]*\} from 'react-native';$/m.test(t), f + ' takes no Pressable from react-native');
     }
-    assert.equal(scaling, 19);
+    // 19 until Send to watch, whose row and sheet are two more (P-SENDTOWATCH).
+    assert.equal(scaling, 21);
   });
 });
 

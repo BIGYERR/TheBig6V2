@@ -7,6 +7,8 @@
 // (App.tsx), reached through setup-context.ts.
 // With COROS the watch, a row under the runs signs in to COROS or out (D354, coros-account.ts); the Keychain holds
 // whether it is signed in, so the row waits for its answer.
+// Signed in with a program to send, Send to watch stands there (P-SENDTOWATCH, SendRow.tsx): its button is then the
+// card's one ink pill, and what Open opens is a quiet one beside Sign out.
 import { useContext, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '../press-feel/Pressable';
@@ -15,9 +17,11 @@ import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import { type CorosDeps, corosSignIn, corosSignOut, corosSignedIn } from './coros-account';
 import { COROS_PHONE } from './coros-phone';
+import { SendContext } from './send-context';
+import { SendRow } from './SendRow';
 import { SetupContext } from './setup-context';
 import { readWatch } from './watch-store';
-import { WATCH_COPY as W, corosRow, watchBlock } from './your-watch-model';
+import { WATCH_COPY as W, corosRow, sendRow, watchBlock } from './your-watch-model';
 
 export interface YourWatchProps {
   palette: Palette;
@@ -30,6 +34,7 @@ export interface YourWatchProps {
 
 export function YourWatch({ palette: p, store, asked, coros = COROS_PHONE }: YourWatchProps) {
   const setup = useContext(SetupContext);
+  const sender = useContext(SendContext);
   const state = readWatch(store);
   const b = watchBlock(state, asked, setup.check);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -41,6 +46,7 @@ export function YourWatch({ palette: p, store, asked, coros = COROS_PHONE }: You
     return () => { live = false; };
   }, [coros]);
   const row = corosRow(state, asked, !!coros, signedIn, failed);
+  const send = row && row.does === 'out' ? sendRow(sender.view, sender.sending, sender.failed) : null;
   const press = (): void => {
     if (!coros || !row || signing) return;
     setSigning(true);
@@ -59,6 +65,7 @@ export function YourWatch({ palette: p, store, asked, coros = COROS_PHONE }: You
           <Text style={[s.where, { color: p.muted }]}>{r.where}</Text>
         </View>
       ))}
+      {send && row ? <SendRow palette={p} row={send} sending={sender.sending} onPress={send.does === 'send' ? sender.send : sender.takeOff} onSetup={() => setup.open('bugs')} out={row.button} signing={signing} onOut={press} /> : (<>
       <Pressable testID="watch-open" accessibilityRole="button" onPress={() => setup.open('bugs')} style={({ pressed }) => [s.go, { backgroundColor: p.accent }, pressed && s.sunk]}>
         <Text style={[s.goText, { color: p.onInk }]}>{b.button}</Text>
       </Pressable>
@@ -70,6 +77,7 @@ export function YourWatch({ palette: p, store, asked, coros = COROS_PHONE }: You
           </Pressable>
         </View>
       )}
+      </>)}
     </View>
   );
 }

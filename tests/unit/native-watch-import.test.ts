@@ -622,7 +622,7 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
     assert.match(block, /<View testID="watch-row" accessibilityLabel=\{W\.label\} style=\{\[s\.card, \{ backgroundColor: p\.surface \}\]\}>\s*<Text style=\{\[s\.over, \{ color: p\.muted \}\]\}>\{W\.label\}<\/Text>\s*<Text testID="watch-note" accessibilityLiveRegion="polite" style=\{\[s\.note, \{ color: p\.muted \}\]\}>\{b\.note\}<\/Text>/);
     // One button, always there: Set it up until the watch is set up, Open after. Both open the guided setup, which
     // holds Allow (tests/unit/native-watch-setup.test.ts); the block asks iOS for nothing itself.
-    assert.match(block, /<\/View>\s*\)\)\}\s*<Pressable testID="watch-open" accessibilityRole="button" onPress=\{\(\) => setup\.open\('bugs'\)\} style=\{\(\{ pressed \}\) => \[s\.go, \{ backgroundColor: p\.accent \}, pressed && s\.sunk\]\}>\s*<Text style=\{\[s\.goText, \{ color: p\.onInk \}\]\}>\{b\.button\}<\/Text>\s*<\/Pressable>\s*\{row && \(/);
+    assert.match(block, /<\/View>\s*\)\)\}\s*\{send && row \? <SendRow [^\n]*onSetup=\{\(\) => setup\.open\('bugs'\)\}[^\n]*\/> : \(<>\s*<Pressable testID="watch-open" accessibilityRole="button" onPress=\{\(\) => setup\.open\('bugs'\)\} style=\{\(\{ pressed \}\) => \[s\.go, \{ backgroundColor: p\.accent \}, pressed && s\.sunk\]\}>\s*<Text style=\{\[s\.goText, \{ color: p\.onInk \}\]\}>\{b\.button\}<\/Text>\s*<\/Pressable>\s*\{row && \(/);
     assert.equal(block.split('<Pressable').length, 3, 'one button that opens the setup, and COROS\'s row\'s (D354)');
     assert.equal(block.split('testID="watch-open"').length, 2);
     assert.match(block, /const setup = useContext\(SetupContext\);/);
