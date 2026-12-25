@@ -358,6 +358,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   **Amended 2026-12-24 by A2, after A1: the half marathon is ruled there and Mario concurred. Its rules reopen the other three plans.**
   **A3, the same day, proposes the marathon, 10K and 5K under those rules, and one change to the half: what to run with no hill in week 6.**
   **A4, the same day, answers Mario's notes on the half, and Mario concurred: weeks 1, 7, 10 and 11 get speed days of our own, and hills get three alternates.**
+  **Still owed: Mario reviews all four plans again before the App Store (A4, last lines).**
 - **The finding.** D270 meets neither goal. Measured at an 8:00 mile (`tests/measure/race-plans_review.md`,
   `race-plans_load.md`, `race-plans_entry.md`, `race-plans_pace-chart.md`; NRC is the engine at 1.6.0):
 
@@ -755,7 +756,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   copying it, so each needs a running reason or goes.
 - **Released:** not yet. Mario has not picked a bump; the build comes after the other plans are reviewed.
 
-### D357 A3: the marathon, 10K and 5K are NRC's plans with fixes too (PROPOSED 2026-12-24, awaiting Mario's review)
+### D357 A3: the marathon, 10K and 5K are NRC's plans with fixes too (good as they stand, Mario, 2026-12-24; he reviews all four again before the App Store; not built)
 
 - **Who:** Mario said "Redraw them first". Coach redrew the three from NRC's tables under the three rules in A2. The main session checked every number,
   sent back two faults (marathon weeks 15 and 16, the 5K's first two weeks) and coach fixed both. These grids replace A1's for the marathon, 10K and 5K.
@@ -889,3 +890,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   but it repeats week 7's shape. *6 × 4:00:* a minute less and shorter reps. *More short hill reps:* 13 or so of them copies the advanced athlete's other session in week 6. *Sprint or All Out for Best:* unsafe for a beginner. *7 miles or an easy hour in week 12:* above.
 - **Strongest counter:** NRC's pyramid holds 5K pace for five minutes twice and ours stops at four. If that is what the session is for, NRC's is slightly better, and rule 1 would keep it.
 - **Released:** not yet.
+- **Owed before the App Store: Mario's second review of all four plans** (2026-12-24: "im good on these runs just make a note that i will review them again later before we drop in the app store"). He read the half run by run. For the other three he
+  has seen the summary, the counts below and the compare page, and sent no notes. Speed days of our own for those three were offered and he said "lets hold off on that".
+- **What that review starts from,** one speed day, 8:00 mile. Whole weeks equal to NRC's, longer warm up and cool down aside: 3 of 48, the race weeks of the marathon, 10K and 5K. Main speed days that are NRC's workouts, in its week or moved: half 5 of 14, marathon 13 of 18, 10K 7 of 8, 5K 6 of 8,
+  so 31 of 48. Miles before race week at four runs a week, estimated: half 213 to 220 (up 3%), marathon 375 to 353 (down 6%), 10K 100 to 105 (up 5%), 5K 63 to 77 (up 21%, week 1 from 4.6 to 8.4).
