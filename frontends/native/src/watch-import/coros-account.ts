@@ -1,6 +1,6 @@
 // Sign in to COROS (D354 P-COROSTIME with Amendment 2, docs/decisions/watch-import.md): the athlete's own sign in on
-// COROS's page, the tokens it grants kept in the iOS Keychain alone, and the one read the import makes of COROS's
-// record (querySportRecords, through COROS's MCP endpoint).
+// COROS's page, the tokens it grants kept in the iOS Keychain alone, and the asking of COROS's tools through its MCP
+// endpoint.
 //
 // THE SIGN IN. The browser sign in with PKCE, as a public client (no client secret exists): The Asylum, registered at
 // COROS on 2026-12-19 with one return address, the page this repository serves at RETURN_PAGE, which hands the sign
@@ -10,8 +10,9 @@
 // wakes the app for runs with the phone locked): never in the app's store, a backup or the repo (CLAUDE.md,
 // Security). An access token near its end is refreshed; a refresh COROS refuses, or an answer of 401, signs the app
 // out. Sign out revokes both at COROS and deletes the item.
-// THE READ. initialize, initialized, then querySportRecords over the dates asked, running only. The answer is
-// COROS's text, read by core (corosRecords). Null when COROS does not answer.
+// THE ASKING. initialize, initialized, then the tools by name (corosAsk). The import's read is querySportRecords over
+// the dates asked, running only; the answer is COROS's text, read by core (corosRecords). Null when COROS does not
+// answer. Send to watch asks for its plans the same way (coros-send.ts, P-SENDTOWATCH).
 import type { CorosRecord } from '@ia/core';
 import { corosRecords } from '@ia/core';
 
@@ -141,12 +142,17 @@ async function accessOf(d: CorosDeps): Promise<string | 'out' | null> {
   } catch { return null; }
 }
 
-/** COROS's runs over two dates (YYYYMMDD). 'out' when not signed in, or signed out by COROS's refusal; null when COROS did not answer. */
-export async function corosRuns(d: CorosDeps, dates: { startDate: string; endDate: string }): Promise<CorosRecord[] | 'out' | null> {
+/** One of COROS's tools asked by its name: its text, `refused` where COROS says the call failed. */
+export type CorosTool = (name: string, args: object) => Promise<{ text: string; refused: boolean }>;
+/** COROS gave no answer: thrown by a tool's call and caught by corosAsk. */
+class CorosSilent extends Error {}
+
+/** One session with COROS's MCP endpoint, handed to `work`. 'out' when not signed in, or signed out by COROS's refusal; null when COROS did not answer. */
+export async function corosAsk<R>(d: CorosDeps, work: (tool: CorosTool) => Promise<R>): Promise<R | 'out' | null> {
   const access = await accessOf(d);
   if (access === 'out' || access === null) return access;
-  let session: string | null = null;
-  const rpc = async (body: object): Promise<{ status: number; json: { result?: { content?: { text?: string }[] }; error?: unknown } | null }> => {
+  let session: string | null = null, id = 1;
+  const rpc = async (body: object): Promise<{ status: number; json: { result?: { content?: { text?: string }[]; isError?: boolean }; error?: unknown } | null }> => {
     const headers: Record<string, string> = { authorization: 'Bearer ' + access, 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
     if (session) headers['mcp-session-id'] = session;
     const res = await d.fetch(COROS.mcp, { method: 'POST', headers, body: JSON.stringify(body) });
@@ -156,13 +162,20 @@ export async function corosRuns(d: CorosDeps, dates: { startDate: string; endDat
     try { return { status: res.status, json: JSON.parse(data) }; } catch { return { status: res.status, json: null }; }
   };
   try {
-    const init = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'The Asylum', version: '1' } } });
+    const init = await rpc({ jsonrpc: '2.0', id, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'The Asylum', version: '1' } } });
     if (init.status === 401) { await d.keys.del(COROS_ITEM); return 'out'; }
     if (init.status !== 200) return null;
     await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' });
-    const call = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'querySportRecords', arguments: { ...dates, sportTypeCodes: [...COROS_RUNS], limit: 100 } } });
-    const res = call.status === 200 && call.json && call.json.result;
-    if (!res) return null;
-    return corosRecords((res.content || []).map((c) => c.text || '').join('\n'));
+    return await work(async (name, args) => {
+      const call = await rpc({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name, arguments: args } });
+      const res = call.status === 200 && call.json && call.json.result;
+      if (!res) throw new CorosSilent();
+      return { text: (res.content || []).map((c) => c.text || '').join('\n'), refused: !!res.isError };
+    });
   } catch { return null; }
+}
+
+/** COROS's runs over two dates (YYYYMMDD). 'out' when not signed in, or signed out by COROS's refusal; null when COROS did not answer. */
+export async function corosRuns(d: CorosDeps, dates: { startDate: string; endDate: string }): Promise<CorosRecord[] | 'out' | null> {
+  return corosAsk(d, async (tool) => corosRecords((await tool('querySportRecords', { ...dates, sportTypeCodes: [...COROS_RUNS], limit: 100 })).text));
 }

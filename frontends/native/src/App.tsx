@@ -82,6 +82,9 @@ import { COROS_PHONE } from './watch-import/coros-phone';
 import { HEALTH } from './watch-import/health';
 import { type SetupFrom, SetupContext, type SetupShell } from './watch-import/setup-context';
 import { checkWatch } from './watch-import/watch-check';
+import { SendContext, useCorosSend } from './watch-import/send-context';
+import type { SendProgram } from './watch-import/coros-send';
+import { TakeOff } from './watch-import/TakeOff';
 import { WatchSetup } from './watch-import/WatchSetup';
 import type { WatchCheck } from './watch-import/watch-setup-model';
 import { allowWatch, programFor, tellWhenClear, watchReader } from './watch-import/watch-read';
@@ -347,6 +350,16 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
     health: !!HEALTH,
     asked: healthAsked !== false,
   }), [watchCheck, inviteOff, healthAsked]);
+  // ── Send to watch (P-SENDTOWATCH; ./watch-import/send-context) ──
+  // The program's runs kept on COROS once the athlete turns it on, on Your watch; the taps that take them off are a sheet.
+  const [takingOff, setTakingOff] = useState(false);
+  const sender = useCorosSend({
+    store: phoneStore, coros: COROS_PHONE, shown: tab === 'bugs', onTaps: () => setTakingOff(true),
+    program: () => programFor(phoneStore, hand.prog, Date.now()) as SendProgram | null, held: () => hand.prog as unknown as SendProgram | null,
+  });
+  // The plan gone from COROS closes its taps: whoever went there by hand comes back to the send button.
+  const toTake = sender.view.kind === 'on' || sender.view.kind === 'blocked';
+  useEffect(() => { if (!toTake) setTakingOff(false); }, [toTake]);
   // ── Random Workout (random-wildcard.ts; ./random-workout) ──
   // What a day's open leaves behind for the app's life (the page's currentDayKey, _unitLabel and stale warning): the
   // deck and the session sheet set it as they open, a program made active clears its day, and a Wildcard's cards
@@ -434,10 +447,12 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
           </WatchContext.Provider>
         </Animated.View>
       ) : tab === 'progress' ? <Progress key={'progress' + progressTaps} palette={p} store={phoneStore} state={progress} say={say} /> : (
+        <SendContext.Provider value={sender}>
         <Bugs palette={p} state={bugs} store={phoneStore} look={look} say={say} onAfresh={onAfresh} onRecorder={GPS ? () => setBench(true) : null}
           onLook={(l) => { setLook(phoneStore, l); setLookNow(readLook(phoneStore)); }}
           onWatch={HEALTH ? allowHealth : null} watchAsked={healthAsked !== false}
           inHand={() => ({ program: hand.prog as { name?: string; goal?: string; id?: string } | null, week: hand.own || 1 })} />
+        </SendContext.Provider>
       )}
       {/* The pill glides from tab to tab and the bar takes a drag (D266, ./tab-bar). */}
       <TabGlide>
@@ -486,6 +501,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
         <WatchSetup palette={p} store={phoneStore} from={setup} asked={healthAsked !== false} check={watchCheck}
           onAllow={allowHealth} onCheck={checkHealth} say={say} onClose={() => setSetup(null)} />
       )}
+      {takingOff && <TakeOff palette={p} calm={calm} onClose={() => setTakingOff(false)} />}
       {random && (
         <RandomWorkout key={'random' + random.n} palette={p} store={phoneStore} prog={random.prog} week={random.week} hand={inHand} opened={random.opened} state={randState} reset={randReset} calm={calm} say={say}
           onClose={() => setRandom(null)} onWrote={() => setWrites((n) => n + 1)}

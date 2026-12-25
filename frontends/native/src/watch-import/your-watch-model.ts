@@ -5,6 +5,7 @@
 import { METRES_PER_MILE } from '@ia/core';
 
 import { clock } from '../this-week/week-view-model';
+import type { SendView } from './coros-send';
 import { type WatchCheck, runsWord, setUp } from './watch-setup-model';
 import type { WatchRecord, WatchState, WatchWhy } from './watch-store';
 
@@ -25,6 +26,24 @@ export const WATCH_COPY = {
   corosIn: 'Signed in to COROS.',
   corosOut: 'Sign out',
   corosFailed: 'COROS did not sign you in. Try again.',
+} as const;
+
+/** Send to watch's words, on the COROS row and its sheet (P-SENDTOWATCH). */
+export const SEND_COPY = {
+  setup: 'Watch setup',
+  send: 'Send runs to COROS',
+  sending: 'Sending',
+  sendFailed: 'COROS did not take them. Try again.',
+  sent: 'Runs on COROS',
+  sentLater: (day: string): string => 'Runs go to COROS on ' + day,
+  takeOff: 'Take off COROS',
+  blocked: 'Exit your last plan in COROS first.',
+  showHow: 'Show me how',
+  other: 'Another plan is on COROS',
+  otherText: (name: string): string => name + ' covers the same days.',
+  otherSend: 'Send anyway',
+  otherKeep: 'Cancel',
+  openCoros: 'Open COROS',
 } as const;
 
 /** The quiet line under a run card's done row while its numbers are a watch's (FromWatch.tsx). */
@@ -110,4 +129,27 @@ export function corosRow(state: WatchState, asked: boolean, can: boolean, signed
   if (!can || signedIn === null || !setUp(state.since, asked) || state.source.trim().toLowerCase() !== 'coros') return null;
   if (signedIn) return { note: WATCH_COPY.corosIn, button: WATCH_COPY.corosOut, does: 'out' };
   return { note: failed ? WATCH_COPY.corosFailed : '', button: WATCH_COPY.coros, does: 'in' };
+}
+
+/** The taps that exit a plan in the COROS app: no tool of COROS's ends one (P-SENDTOWATCH item 8). */
+export const TAKE_OFF_TAPS = ['Training Calendar', 'The three dots', 'In Progress', 'Your plan', 'The three dots, then Exit'] as const;
+
+/** Send to watch on the COROS row, while signed in (P-SENDTOWATCH item 1). */
+export interface SendRow {
+  /** The quiet line, or empty. */
+  note: string;
+  /** The line beside the green dot once it is on, or empty. */
+  on: string;
+  button: string;
+  /** The one ink pill of the card. */
+  ink: boolean;
+  does: 'send' | 'off';
+}
+
+/** What the row draws, or null where there is nothing to send: the card is then as it was before Send to watch. */
+export function sendRow(view: SendView, busy = false, failed = false): SendRow | null {
+  if (view.kind === 'none') return null;
+  if (view.kind === 'offer') return { note: failed ? SEND_COPY.sendFailed : WATCH_COPY.corosIn, on: '', button: busy ? SEND_COPY.sending : SEND_COPY.send, ink: true, does: 'send' };
+  if (view.kind === 'blocked') return { note: SEND_COPY.blocked, on: '', button: SEND_COPY.showHow, ink: false, does: 'off' };
+  return { note: '', on: view.kind === 'later' ? SEND_COPY.sentLater(watchDay(view.on)) : SEND_COPY.sent, button: SEND_COPY.takeOff, ink: false, does: 'off' };
 }

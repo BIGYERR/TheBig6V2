@@ -651,7 +651,7 @@ const BREAKS = [
   [CA, 'a refreshed token is not kept', "    await d.keys.set(COROS_ITEM, JSON.stringify(n));\n    return n.access;", "    return n.access;"],
   [CA, 'a 401 keeps the tokens', "    if (init.status === 401) { await d.keys.del(COROS_ITEM); return 'out'; }", "    if (init.status === 401) return null;"],
   [CA, 'the session is not carried', "    if (session) headers['mcp-session-id'] = session;", "    if (session) headers['x-session'] = session;"],
-  [CA, 'the read is told of no dates', "arguments: { ...dates, sportTypeCodes: [...COROS_RUNS], limit: 100 } } });", "arguments: { sportTypeCodes: [...COROS_RUNS], limit: 100 } } });"],
+  [CA, 'the read is told of no dates', "{ ...dates, sportTypeCodes: [...COROS_RUNS], limit: 100 }", "{ sportTypeCodes: [...COROS_RUNS], limit: 100 }"],
   [RD, 'COROS is asked for every watch', "  if (!ask || state.source.trim().toLowerCase() !== 'coros') return runs;", "  if (!ask) return runs;"],
   [RD, 'COROS is asked for indoor runs', "  const fresh = freshRuns(state, runs).filter((r) => !r.indoor);", "  const fresh = freshRuns(state, runs);"],
   [RD, 'not signed in drops every run', "  if (got === 'out') return runs;", "  if (got === 'out') return [];"],

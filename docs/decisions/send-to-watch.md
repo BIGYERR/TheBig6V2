@@ -1,10 +1,10 @@
 # Send to watch
 
-## The next D-code — P-SENDTOWATCH: the app puts the program's runs on COROS and keeps them in step (2026-12-25, proposed)
+## D359 — P-SENDTOWATCH: the app puts the program's runs on COROS and keeps them in step (2026-12-25)
 
 - **Who:** Mario asked for it ("Building these workouts on the coros app specifically is annoying", 2026-12-20; "the goal is
   making it as easy as possible for a user"; "a user won't have you to add it", 2026-12-25). Coach and the main session
-  wrote this. Mario has not concurred yet. The hill day's rules are D357 A5's (`docs/decisions/race-plans.md`).
+  wrote this. **Mario concurred with it, its screens and MINOR 1.9.0 (2026-12-25: "ok lets build").** The hill day's rules are D357 A5's (`docs/decisions/race-plans.md`).
 - **Finding:** `tests/measure/send-to-watch_run-steps.md` (297 builds, 12,195 runs), and what COROS and the watch did:
   1. A plan made by hand through COROS's connector held 12 weeks of runs, took a changed day and a cleared day, and named
      itself as we wrote it. A run reaches the watch on its own day, not the day before (PACE 4).
@@ -51,7 +51,7 @@
 9. **Another program:** the same plan is rewritten from today on when the new program's runs fit in it; if not, the row asks
    the athlete to exit the old one first. Two plans of ours never run at once, but for the marathon's hand over.
 
-**The screens:** `docs/design/send-to-watch.html` (a mockup, 2026-12-25, not picked yet). On Profile the one ink pill is
+**The screens:** `docs/design/send-to-watch.html` (a mockup, picked by Mario 2026-12-25). On Profile the one ink pill is
 `Send runs to COROS`; today's `Open` becomes a quiet `Watch setup` beside `Sign out`.
 
 ### What does not change
@@ -80,4 +80,31 @@ for each day. No token goes in it.
 - **Recommendation:** build it as written.
 - **Counter:** the app must be opened for a change to reach the watch. It is opened to make the change, so only a change made
   with no signal waits.
-- **Release:** not built. Mario picks the bump.
+- **Release:** v1.9.0, MINOR (Mario, 2026-12-25). Built, and the write from the app seen on the simulator; his demo on the phone is still owed.
+
+### As built (2026-12-25)
+Core reads and compares (`core/src/watch/run-steps.ts`, `coros-plan.ts`); the phone asks COROS and keeps what it took
+(`frontends/native/src/watch-import/coros-send.ts`, `send-context.ts`, `SendRow.tsx`, `TakeOff.tsx`). What the build had
+to settle, none of it changing the ruling above:
+- **A range on a card takes its longer end:** a warm up of 10:00 to 15:00 is 15:00, a rest the top of its range.
+- **Recovery Pace inside a speed run goes by Zone 2,** as a recovery run does. A race goes by its exact distance (a
+  marathon is 42,195 m). The walk back after a stride is a step the athlete ends with the lap button.
+- **A card that disagrees with itself is not read.** The one kind found is a fartlek in the first week back from an
+  injury: its headline is cut and its line is not (30 of 18,936 runs, no uninjured program). It goes as one step with no
+  target. The card itself is an engine defect, noted in the handoff's section 12.
+- **An empty last week.** COROS wants a workout in a plan's last week. When a change empties it the plan is shortened; when
+  it cannot be (4 weeks is COROS's least, and an injury can empty everything), the last week's old run stays on COROS.
+- **A plan made whose answer never came** is found by its name at the next tap and taken up, never made twice.
+- **Another plan running on COROS over the same days,** which is not this app's, is named, and nothing is sent until the
+  athlete says Send anyway. COROS's own tools ask for this.
+- **When it looks:** as the app opens, on each return to the front, and within 10 seconds of a change made in the app. After
+  a failure it waits for the next return to the front.
+- **Asked by Mario, a pop-up over the COROS app to exit the plan:** iOS lets no app draw over another. COROS's website
+  (t.coros.com) might exit it on a page inside The Asylum; whether it can is only seen signed in, so it is not built.
+- **The order of work changed:** the whole feature was built before the app's own write was seen, on Mario's word to build.
+- **COROS takes the app's own write (2026-12-25, the simulator, a throwaway program; Mario signed in and tapped Send).** A 13
+  week plan went up and the days read back (the first 17) match the cards. A skipped run was off the calendar at the next
+  read. Mario exited the plan by the sheet's five taps; COROS cleared every run ahead, and the app turned itself off on its
+  return to the front. The sheet of taps stayed open there, so it now closes itself when the plan is gone.
+- **Not seen yet:** the Open COROS button (no COROS app on the simulator), and all of it on his phone. COROS also keeps a not
+  started copy of each plan in the plan library after it is exited; it is on no calendar, and no tool removes it.
