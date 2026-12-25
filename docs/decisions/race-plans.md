@@ -556,9 +556,6 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
     from today's chart where Daniels and Gilbert's averages 5.
   - *Folded out, found here:* the "Full Body, Lower" day can put 6 or more loaded leg sets on the eve of a 75 minute long run: 668 of 5,472 such
     runs today, 724 of 5,760 with these tables. It is a lifting rule on every table, so it gets its own measure and ruling.
-- **What a lawyer still has to answer:** whether plans built this way are clear of NRC's, what the common formats, the plan
-  lengths and the chart carry, what past versions and this repo's history mean, and the terms of use. The questions were
-  written out for Mario in chat and are kept out of this public repo. This entry is a coaching ruling, not a legal one.
 - **Recommendation:** concur, and build it as the next MINOR in place of D270, after P-EASYEFFORT lands. **Strongest counter:**
   NRC's plans have been run by a great many people and these by nobody. The principles are sound and the exact numbers are a coach's
   judgement; D270 would at least keep every session proven in use.
