@@ -65,3 +65,13 @@ speed limit, not by a target pace. Measure: the counts below, printed from core 
 - **Counter:** effort is easy to fool yourself on, and a printed pace is a guard rail. The limit stays as that guard, and
   on the watch the heart rate zone is a better one.
 - **Release:** not built. A build moves engine output, so it runs on Fable (Mario's model split); Mario picks the bump.
+- **Since v1.8.0 (noted 2026-12-24, before any build; not a re-ruling).** D357 rebuilt the four race plans after this was
+  measured, so the build measures again on the current release first: the run counts, HALF_MANNY's digest and the hand
+  values above are from 1.5.0.
+  1. *The race pace long runs* (half week 12, marathon week 15) carry the whole run's average in `tgt` and `cap`, and
+     their card names the last 2 miles at race pace. The long run line above does not fit them: it would drop the race
+     pace miles and print the average as the easy limit. Their text goes back to coach before the build.
+  2. *Lifting reads the long run's dose and its words.* `_longRunTier` (`core/src/engine/budget-engine-d.ts`) takes the
+     run's minutes from miles times `dose.tgt`, and calls a run tier A when its detail says "rehearsal". So `tgt` stays,
+     as ruled, and the new text must not lose that word where it is there today. The build adds a test that no lifting
+     moves on a long run day or the day before one, across the four plans.
