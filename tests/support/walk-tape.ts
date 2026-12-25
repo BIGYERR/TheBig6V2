@@ -423,6 +423,14 @@ export class Tape {
   pump(limit = Infinity): void {
     if (this.mode === 'record') return;
     const c = this.open();
+    // Pinning again, a walk that asks for its own next launch may have made fewer comparisons than the old record holds
+    // before it (a day with fewer cards): those are passed over, as they are before an input.
+    if (this.mode === 'repin' && limit !== Infinity) {
+      for (;;) {
+        if (c.rollIn) { c.rollIn = null; c.at++; } else if (isExpectation(c.old![c.at])) c.at++;
+        else break;
+      }
+    }
     for (let n = 0; n < limit; n++) {
       if (c.rollIn) return;
       const e = c.old![c.at];

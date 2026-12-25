@@ -640,6 +640,10 @@ const D109_SUPERSEDED: Supersession[] = [
   { ruling: 'D187', entry: 53,
     was: 'INT: Split moves ${swimPace._weeklyGain} seconds per 100 each week. That is the safe rate for your experience and age. Your full goal of ${_goalPhrase} needs more weeks than this block has. The target for this block is',
     now: 'INT: Split moves ${swimPace._weeklyGain} seconds per 100 each week. Your full goal of ${_goalPhrase} needs more weeks than this block has. The target for this block is' },
+  { ruling: 'D357', entry: 27, was: 'Pace stays the progression. This rehearses the routine, not the race.', now: 'Hold race pace only for the last miles.' },
+  // D357 A4: "Best" is Fast, and the card itself says what it means, so the note's line is retired: no copy of it stands.
+  { ruling: 'D357', entry: 35, n: 0, was: ' Best Pace is your call. It is the pace where you feel at your best. At the top of a ladder that means faster than Mile.',
+    now: ' Best Pace is your call. It is the pace where you feel at your best. At the top of a ladder that means faster than Mile.' },
 ];
 /** One entry of coach's table as it stands today. */
 export interface D109Entry {

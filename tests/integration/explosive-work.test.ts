@@ -54,7 +54,10 @@ describe('a day led by a hinge holds no explosive work', () => {
   });
 
   test('guards behaviour that must not change: power work still leads a day with no heavy hinge', () => {
-    assert.deepStrictEqual(card({}, 1, 'sat')[0], 'Power — explosive first: Kettlebell swing 4×10 — fast and crisp, 60s rest');
+    // An 8:00 mile: week 1's 6K (D357) is 3.7 x 10:30 = 39 minutes, under the 45 where a long run's day drops its power work
+    // (D18). At his own 10:30 it is 49.
+    const run = { ...HM.cardioGoals!.run, mileBestMins: '8', mileBestSecs: '00' };
+    assert.deepStrictEqual(card({ cardioGoals: { ...HM.cardioGoals, run } }, 1, 'sat')[0], 'Power — explosive first: Kettlebell swing 4×10 — fast and crisp, 60s rest');
   });
 });
 

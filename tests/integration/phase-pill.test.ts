@@ -24,9 +24,10 @@ const pills = (cfg: unknown): string[] => {
 const B = 'Phase 1 · Base', BU = 'Phase 2 · Build', PK = 'Phase 3 · Peak', REC = '↓ Recovery Week';
 
 describe('the phase pill reads the weeks the plan names (D355)', () => {
-  test('HALF_MANNY\'s 14 weeks: the lifting deloads of weeks 4 and 8 read their phase, the named cutback of week 12 reads Recovery Week', () => {
+  test('HALF_MANNY\'s 14 weeks: the lifting deloads of weeks 4 and 8 read their phase, the named cutback of week 10 reads Recovery Week', () => {
     // 14 weeks: (w − 1)/14 under 0.30 is Base (weeks 1 to 5), under 0.60 Build (6 to 9), under 0.82 Peak (10 to 12).
-    assert.deepStrictEqual(pills(byName('half-manny')), [B, B, B, B, B, BU, BU, BU, BU, PK, PK, REC, 'Race Taper', 'Race Week']);
+    // D357 swaps weeks 10 and 12: the cutback is week 10, and week 12 is the dress rehearsal, which reads its phase.
+    assert.deepStrictEqual(pills(byName('half-manny')), [B, B, B, B, B, BU, BU, BU, BU, REC, PK, PK, 'Race Taper', 'Race Week']);
   });
 
   test('the seeded marathon: weeks 4, 7, 8, 12, 13, 14, 15 and 16 as ruled', () => {

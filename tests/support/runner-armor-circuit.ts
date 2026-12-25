@@ -21,7 +21,7 @@ const FOURTH: Pair = ['Single-leg hip thrust', '2×6–10 each @ RPE 7'];
 const CALF_STR = 'YYY-----------';
 const CARRY_STR = 'YYY-----------';
 /** HALF_MANNY's weeks whose Thursday is a D273 maintenance day: the Saturday long run is 75 minutes or more. */
-const D273_WEEKS = [4, 5, 6, 7, 8, 9, 10, 11];
+const D273_WEEKS = [4, 5, 6, 7, 8, 9, 10, 11, 12];   // week 12 since D357: its long run is the 104-minute dress rehearsal
 const CIRCUIT_RE = /^Leg circuit — runner armor/;
 /** D254 (v0.249.0): the P-HIPEXT hip extension's own section, right after the circuit. */
 const GLUTE_RE = /^Glute — runner armor/;

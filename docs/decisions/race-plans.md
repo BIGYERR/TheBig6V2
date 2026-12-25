@@ -348,3 +348,570 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   every one is re-typed in the same release; the alternative, deriving three plans now and the half after Mario's December race, keeps
   the source's half in the engine for another month and ships the tables in two releases.
 - **Released:** not yet.
+
+## D357 P-RACEBUILD: our own sessions, race pace late, and an entry gate (PROPOSED 2026-12-21, awaiting Mario's concur; replaces D270 before it was built)
+
+- **Date:** 2026-12-21. **Ruled by:** the main session in the coach hat, on Mario's brief: review D270 before it is built
+  against two goals, the best race training for a hybrid athlete who also lifts, and plans that are really ours. D270
+  above stays as written and is not to be built. No engine edit, no version. The build waits on Mario's concur and bump.
+  **Amended the same day by A1, at the end of this entry: its grids replace the "new" columns here.**
+  **Amended 2026-12-24 by A2, after A1: the half marathon is ruled there and Mario concurred. Its rules reopen the other three plans.**
+  **A3, the same day, proposes the marathon, 10K and 5K under those rules, and one change to the half: what to run with no hill in week 6.**
+  **A4, the same day, answers Mario's notes on the half, and Mario concurred: weeks 1, 7, 10 and 11 get speed days of our own, and hills get three alternates.**
+  **Still owed: Mario reviews all four plans again before the App Store (A4, last lines).**
+- **The finding.** D270 meets neither goal. Measured at an 8:00 mile (`tests/measure/race-plans_review.md`,
+  `race-plans_load.md`, `race-plans_entry.md`, `race-plans_pace-chart.md`; NRC is the engine at 1.6.0):
+
+| One speed day, before race week | NRC | D270 | D357 |
+|---|---|---|---|
+| Half: minutes at tempo or half pace, weeks 1 to 8, then 9 to 13 | 33, 57 | 115, **0** | 72, **122** |
+| 10K: minutes at 10K pace, weeks 1 to 5, then 6 and 7 | 11, 0 | 25, 8 | 12, **39** |
+| 5K: minutes at 5K pace, weeks 1 to 5, then 6 and 7 | 9, 4 | 34, 4 | 40, **29** |
+| Marathon: minutes at marathon pace, the whole plan, long runs in | **0** | 8 | **210** |
+| Half: run cutbacks that land on a lifting deload (12 programs) | 12 of 24 | 12 of 36 | **36 of 36** |
+| Biggest rise in weekly time on feet, cutback rebounds left out: 5K, 10K, half, marathon | 59, 30, 29, 29% | 28, 30, 31, 20% | 22, 16, 19, 16% |
+| Time on feet before race week, 4 runs a week: 5K, 10K, half, marathon (minutes) | 647, 1028, 2183, 3884 | 594, 1089, 2397, 3935 | 640, 1088, 2458, 4031 |
+| Distinct sessions with the same efforts as one of NRC's | 39 of 39 | **39 of 39** | 3 of 35 |
+| Same session in the same week: 5K, 10K, half, marathon | | 5 of 15, 3 of 15, 9 of 27, 4 of 18 | **none** |
+| Same pair of sessions in any week | | the half's week 4 | none |
+| Same long run in the same week: 5K, 10K, half, marathon | | 0, 0, 3, 3 | 0, 0, 3, 3 |
+
+  Every number in the brief held. The half's 3 × 7:00 never reached a one speed day athlete under D270, because D252 saw
+  only that the 8K tempo was longer. D270 kept NRC's race week session on the 10K. It put the half's cutbacks on weeks 5
+  and 9 while the lifting deloads on 4 and 8, so the athlete never got one easy week in both.
+- **The ruling.**
+  1. **The sessions are written new, from a rule.** NRC's 39 leave the engine. A session is one pace, equal reps, and it
+     comes back longer: the half's threshold reps go 3 × 6:00, 3 × 8:00, 2 × 15:00, then 3 × 12:00 and 2 × 20:00 at half
+     pace. The athlete can see the plan working. The warm up is 10:00 easy and the cool down 5:00 easy on every speed day.
+     The rest follows the pace: half the rep at 5K pace, a third at 10K pace, a fifth at tempo and slower, rounded up to
+     the half minute, never under 1:00. Hills are 0:45 up and a walk down. Fartleks are 1:00 on, 1:00 off. 35 sessions
+     in all. Three still match one of NRC's (the 8 × 1:00 on 1:00 off fartlek, 5 × 4:00 and 3 × 7:00 at 5K pace). They are
+     common formats, they are where the progression puts them, and changing one only to look different is not coaching.
+  2. **The row names its main session; D252's pick retires.** The first session of a row is what the race needs that week,
+     and a one speed day athlete always gets it. The second is for the advanced athlete alone. D252 counted minutes, and
+     minutes cannot tell 3 × 7:00 from 10 × 2:00. D243 (who gets one speed day), D244 and D36 stand.
+  3. **Race pace lives in the last third of every plan, for everyone.** The order is threshold and 5K pace first, race pace last.
+     Where a second session exists it stops at the peak: cutback, peak and taper weeks have one speed day, and the
+     advanced athlete runs easy on the other. The race week session is a short one at race pace.
+  4. **3 × 7:00 at 5K pace is the half's week 7,** the last and longest of its 5K pace line (5 × 3:00, 5 × 4:00, 3 × 7:00), before the
+     plan turns to half pace. Not week 3, where NRC has it: 21 hard minutes in 7:00 pieces is not a third week session.
+  5. **Two plans put race pace in the long run.** Marathon: the last 4 of 13 miles in week 10, 6 of 16 in week 13, 6 of 14
+     in week 16. Half: the last 3 of the 9 mile rehearsal in week 12. The marathon's other marathon pace work is
+     2 × 15:00 in week 14 and 3 × 8:00 in week 17. The 18 and 20 mile runs stay easy throughout.
+     The card reads: "16 Mile Run: 10 miles easy, then the last 6 at Marathon Pace (9:45/mi). Easy means you can talk in
+     full sentences, no faster than 9:58/mi. At race pace you can still speak a short sentence. If you cannot, slow down."
+     P-EASYEFFORT (`chat/easy-effort`) governs the easy miles; its live speed limit goes quiet inside the block, by one
+     optional field on the dose. That ruling lands first or in the same build.
+  6. **Run cutbacks fall on lifting deloads:** weeks 4, 8 and 12 on the half and marathon, week 4 on the 5K and 10K (too
+     short for a lifting deload). Two thirds of the week before, as D270. Peaks stay three weeks out on the half and
+     marathon and two on the 5K and 10K. Easy runs stay in D270's ranges.
+  7. **The pace chart: replace it too, in its own ruling and its own release.** The chart is the one piece of NRC's left after
+     this. Its replacement can be computed from a published equation (Daniels and Gilbert, 1979): the race columns move at most 21
+     seconds a mile, and at an 8:00 mile not one moves more than 2. It also ends two defects: tempo at or slower than half
+     pace on 5 of 15 rows, and a half slower than the marathon at a 12:00 mile. But its easy column would slow by 10 to
+     65 seconds, and Progress reads that column backwards to guess a mile: an athlete running today's 10:30 easy pace would be
+     read as a 7:40 miler, not 8:00. The chart also paces the NSW goals. So: measured here, ruled next, after this ships.
+  8. **The entry gate.** At creation the program stores the week it opens on and the longest recent run the athlete typed
+     (`cfg._runOpen = {week, mi}`, optional, beside `_testWeek`). Nothing is read from today at a rebuild.
+     - *Climbing:* the long run is the table's or one step past the longest so far, whichever is shorter. A step is half a mile
+       on the 5K and a mile on the others, or 10% when that is more. The first time the table is within a step, the
+       table takes over for good. A cutback is two thirds of the week before.
+     - *Coming off a race:* weeks 1 and 2 are the table's, as recovery. From the third week until the peak, the long run holds at
+       two thirds of the longest recent run until the table passes it. After a half that is 4, 5, 8.5, 5.5, 8.5, 8.5, 9.
+     - *Too late:* when the longest run the plan can reach is under two thirds of the table's, the wizard says so: "Your longest run
+       will reach 8 miles before race day. A later race gives you more time to build." It warns, it never blocks.
+     - No answer typed, no gate. The question on the page does not change.
+     Today the first long run is more than 30% past the athlete's longest recent run in 46 of 94 late or light starts tried.
+  9. **A program underway moves to the new plan at its next untouched week.** Trained weeks stay as they were, to the byte;
+     that is what every release does already. The first launch stamps `_runOpen` once, with that week and the longest long
+     run of the four weeks before it (or the athlete's typed answer when that is longer and the plan is not yet four weeks old),
+     the way `_testWeek` was backfilled (D106a, D184), so the gate smooths the join. Ungated, the first long run would jump up
+     to 61% on the half, 94% on the 10K and double on the 5K. Gated, 0 of 40 switch weeks pass the step. The cost, with no
+     typed answer: switching in the half's weeks 2 to 4 peaks at 11 miles, not 12, and an early switch on the marathon at 16.5, not 20. NRC's tables are not kept for anyone.
+- **Coach, on the doctrine calls.**
+  - *On race pace:* "You race the pace you have practised, on legs that are already tired. A half plan whose last tempo is six
+    weeks out sends you to the line rehearsed for something else."
+  - *On the pick:* "Longer is not harder and harder is not better. The week has one job. Write the job down."
+  - *On lifting:* "If the running eases one week and the lifting eases the next, nobody recovers. Put them in the same week."
+  - *On the marathon:* "The 20 miler is there to be finished easy. Race pace goes in the shorter long runs, never the longest."
+- **Backing, graded.** *Read* means the paper's text was opened, *abstract* means only that.
+  - *A long run far past recent ones is a risk (supported, observational):* Frandsen et al. 2025, BJSM (read), 5,205 runners:
+    a run more than 10% past the longest of the last 30 days carried a hazard ratio of 1.64 at 10 to 30%, 2.28 past double. Week to
+    week totals showed no link. This is the gate's ground. **The table itself breaks that 10% line** in 4, 4, 6 and 7 weeks
+    of the four plans, as NRC's and D270's do in the same number: eight weeks to a race cannot be built at 10%.
+  - *Longer hard reps (supported, not settled):* Seiler and Sjursen 2004 (abstract), 12 trained runners: 3 to 5 minute reps
+    gave the best stimulus. Rosenblat et al. 2021 (abstract), 29 studies: time trial gains followed the length of the rep, not its
+    intensity. Franch et al. 1998 (abstract), 36 recreational runners: long intervals and steady hard running improved economy, short ones
+    less. Against: Rønnestad et al. 2015 (abstract), 30 second reps beat 5 minute reps in trained cyclists. No study
+    compares 3 × 7:00 with 10 × 2:00 at one pace, and 7:00 is past Seiler's range.
+  - *Tempo and mileage (associations):* Vickers and Vertosick 2016 (summary), 2,303 recreational runners: runners who do tempo runs race
+    faster at the half and marathon. *A steady taper (association):* Smyth and Lawlor 2021 (summary): three weeks of consecutive
+    decline went with a median 5:32 faster marathon. The marathon's 20, 14, 10 does that.
+  - *Mostly easy (convention):* Knopp et al. 2024 (abstract), 92 published marathon plans: mostly easy, then moderate, then hard. It
+    says so itself: this shows what plans do, not that they work.
+  - *Convention and coach's judgement, with no trial behind the exact numbers:* marathon pace inside long runs and its miles, race pace in the
+    last third, the rest fractions, the two thirds, cutbacks on lifting deloads, and the "too late" line.
+- **What it costs, plainly.** The 5K has fewer hard minutes for one speed day (85 against 110). The half and marathon ask for more
+  time on feet than D270 does, 2 to 3%: every speed day has a full 10:00 warm up and a 5:00 cool down. There is less variety: no ladders, no pyramids, nothing at mile pace. On the 5K the hardest speed day
+  still lands in the longest run week (it does today too; that long run is 3.5 miles). A slow marathoner still faces 20
+  miles by distance; a time cap stays with item 3 of the running engine review.
+- **Corrected the same day, before Mario's concur.** The two time on feet rows first left out this plan's warm up, cool down and hill
+  walks (the reader looked for "warm up", the new cards say "easy warm up"): 533, 980, 2259, 3768 minutes and 27, 18, 21, 17%. NRC's
+  and D270's uneven rests were counted as 1:00 each; they are now added up from each text (their totals moved by at most 1%). No
+  session, call or digest moves.
+- **Before and after.** c cutback, P peak, R rehearsal. "Speed day" is what a one speed day athlete is given. Easy runs in minutes.
+
+#### 5K (8 weeks)
+
+| Wk | Long run: NRC | D270 | new | Speed day: NRC | D270 | new | new, second speed day | Easy runs: NRC | D270 | new |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 1.5 | **1.5** | Mixed-pace ladder down to Best — 10:00 of work, 10 efforts | 8 × 1:00 at 5K Pace — 8:00 of work | **6 × 1:30 at 5K Pace — 9:00 of work** | 2 × 6:00 at Tempo Pace — 12:00 of work | 5, 7 | 10, 12 | 10, 12 |
+| 2 | 15 min | 2 | **2** | Descending Mile reps with 10K floats — 8:00 of work, 9 efforts | 15:00 fartlek — 1:00 hard, 1:00 easy | **2 × 6:00 at Tempo Pace — 12:00 of work** | 16:00 fartlek — 1:00 hard, 1:00 easy | 10, 12 | 12, 15 | 12, 15 |
+| 3 | 25 min | 2.5 | **2.5** | 15:00 fartlek — 1:00 hard, 1:00 easy | 3 rounds of 5K, Mile and two Best bursts — 10:30 of work | **6 × 2:00 at 5K Pace — 12:00 of work** | Hill workout — 8 × 0:45 uphill | 2 mi, 20 | 15, 20 | 15, 20 |
+| 4 | 30 min | 2 c | **2 c** | 3 rounds of 5K, Mile and two Best bursts — 10:30 of work | 20:00 tempo | **Hill workout — 6 × 0:45 uphill** | easy run | 25, 1 mi | 15, 15 | 15, 15, 10 |
+| 5 | 33 min | 3 | **3** | Out strong, back fast — 23:00 tempo | 5 × 4:00 at 5K Pace — 20:00 of work | **5 × 3:00 at 5K Pace — 15:00 of work** | 2 × 8:00 at Tempo Pace — 16:00 of work | 25, 25 | 20, 20 | 20, 20 |
+| 6 | 4 P | 3.5 P | **3.5 P** | 25:00 tempo | 25:00 tempo | **5 × 4:00 at 5K Pace — 20:00 of work** | easy run | 30, 31 | 20, 25 | 20, 25, 15 |
+| 7 | 3.1 | 3 | **3** | 10K bookends around 5K and Mile reps — 15:30 of work, 8 efforts | 5K bursts around a 3:00 10K rep — 8:00 of work, 11 efforts | **3 × 3:00 at 5K Pace — 9:00 of work** | easy run | 35, 25 | 20, 15 | 20, 15, 15 |
+| 8 | 3.1 | 3.1 | **3.1** | 15:00 progression tempo — Recovery Pace down to Best | Mile to 10K, then 7:00 easy — 9:00 of work | **4 × 1:00 at 5K Pace — 4:00 of work** | easy run | 3.1 mi, 25, 0.62 mi | 20, 15, 1 mi | 20, 15, 1 mi |
+
+#### 10K (8 weeks)
+
+| Wk | Long run: NRC | D270 | new | Speed day: NRC | D270 | new | new, second speed day | Easy runs: NRC | D270 | new |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 3.1 | 4 | **4** | Mixed-pace ladder down to Best — 10:00 of work, 10 efforts | 21:00 fartlek — 1:00 hard, 2:00 easy | **6 × 2:00 at 10K Pace — 12:00 of work** | 2 × 8:00 at Tempo Pace — 16:00 of work | 2 mi, 25 | 25, 25 | 25, 25 |
+| 2 | 3.1 | 5 | **5** | 10 × 2:00 at 5K Pace — 20:00 of work | 20:00 tempo | **5 × 3:00 at 5K Pace — 15:00 of work** | 16:00 fartlek — 1:00 hard, 1:00 easy | 25, 15 | 25, 30 | 25, 30 |
+| 3 | 4 | 6 | **6** | Descending ladder 10K → 5K → Mile → Best — 15:30 of work, 7 efforts | 5 × 5:00 at 10K Pace — 25:00 of work | **2 × 12:00 at Tempo Pace — 24:00 of work** | 6 × 2:00 at 5K Pace — 12:00 of work | 35, 35 | 30, 30 | 30, 30 |
+| 4 | 5 | 4.5 c | **4 c** | 25:00 tempo | Out strong, back fast — 23:00 tempo | **Hill workout — 8 × 0:45 uphill** | easy run | 40, 35 | 25, 25 | 25, 25, 20 |
+| 5 | 6.2 | 7 | **7** | Out strong, back fast — 23:00 tempo | 5K reps around a 10:00 tempo — 22:00 of work | **5 × 4:00 at 5K Pace — 20:00 of work** | 2 × 10:00 at Tempo Pace — 20:00 of work | 40, 30 | 30, 35 | 30, 35 |
+| 6 | 7 P | 8 P | **8 P** | 20:00 tempo | 8K tempo, bookended by 2K easy | **3 × 8:00 at 10K Pace — 24:00 of work** | easy run | 31, 50 | 35, 35 | 35, 35, 25 |
+| 7 | 6.2 | 6 | **6** | 3 × 7:00 at 5K Pace — 21:00 of work | 10K bookends around 5K and Mile reps — 15:30 of work, 8 efforts | **3 × 5:00 at 10K Pace — 15:00 of work** | easy run | 45, 30 | 30, 25 | 30, 25, 20 |
+| 8 | 6.2 | 6.2 | **6.2** | 15:00 progression tempo — Recovery Pace down to Best | 15:00 progression tempo — Recovery Pace down to Best | **4 × 2:00 at 10K Pace — 8:00 of work** | easy run | 3.1 mi, 25, 1 mi | 3 mi, 25, 1 mi | 25, 20, 2 mi |
+
+#### Half marathon (14 weeks)
+
+| Wk | Long run: NRC | D270 | new | Speed day: NRC | D270 | new | new, second speed day | Easy runs: NRC | D270 | new |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 3.1 | 4 | **4** | 21:00 fartlek — 1:00 hard, 2:00 easy | 21:00 fartlek — 1:00 hard, 2:00 easy | **3 × 6:00 at Tempo Pace — 18:00 of work** | 16:00 fartlek — 1:00 hard, 1:00 easy | 15, 25 | 25, 30 | 25, 30 |
+| 2 | 4 | 5 | **5** | 5K reps with a Mile-pace kicker — 15:00 of work, 10 efforts | 20:00 tempo | **5 × 3:00 at 5K Pace — 15:00 of work** | 2 × 8:00 at Tempo Pace — 16:00 of work | 15, 35 | 25, 30 | 25, 30 |
+| 3 | 5 | 6 | **6** | 3 × 7:00 at 5K Pace — 21:00 of work | 10 × 2:00 at 5K Pace — 20:00 of work | **3 × 8:00 at Tempo Pace — 24:00 of work** | 6 × 2:00 at 5K Pace — 12:00 of work | 15, 30 | 30, 35 | 30, 35 |
+| 4 | 6.2 | 7 | **4 c** | 25:00 tempo | 25:00 tempo | **Hill workout — 8 × 0:45 uphill** | easy run | 15, 40 | 30, 35 | 25, 30, 25 |
+| 5 | 6.2 | 5 c | **7** | 23:00 progression tempo — Marathon Pace to 10K Pace | Four blocks, each shifting straight into Mile Pace — 14:00 of work | **5 × 4:00 at 5K Pace — 20:00 of work** | 2 × 10:00 at Tempo Pace — 20:00 of work | 15, 30 | 25, 30 | 30, 35 |
+| 6 | 8 | 8 | **8** | 20 × 0:30 at Mile Pace — 10:00 of work | 5 × 5:00 at 10K Pace — 25:00 of work | **2 × 15:00 at Tempo Pace — 30:00 of work** | Hill workout — 10 × 0:45 uphill | 15, 45 | 30, 40 | 30, 40 |
+| 7 | 9.5 | 9 | **9** | Power pyramid — 22:00 of work, Mile to 10K and back | Out strong, back fast — 23:00 tempo | **3 × 7:00 at 5K Pace — 21:00 of work** | 2 × 10:00 at Tempo Pace — 20:00 of work | 15, 31 | 35, 40 | 35, 40 |
+| 8 | 10 | 10 | **6 c** | 10 × 2:00 at 5K Pace — 20:00 of work | 8K tempo, bookended by 2K easy | **20:00 fartlek — 1:00 hard, 1:00 easy** | easy run | 15, 35 | 35, 45 | 30, 35, 25 |
+| 9 | 10 | 7 c | **10** | 8K tempo, bookended by 2K easy | 21:00 fartlek — 2:00 hard, 1:00 easy | **3 × 12:00 at Half Marathon Pace — 36:00 of work** | Hill workout — 10 × 0:45 uphill | 15, 35 | 30, 35 | 35, 45 |
+| 10 | 8 R | 11 | **11** | 5K reps around a 10:00 tempo — 22:00 of work | 3 rounds of 10K → 5K → Mile — 42:00 of work | **2 × 20:00 at Half Marathon Pace — 40:00 of work** | 5 × 3:00 at 5K Pace — 15:00 of work | 15, 45 | 40, 45 | 40, 45 |
+| 11 | 12.5 P | 12 P | **12 P** | 5 × 5:00 at 10K Pace — 25:00 of work | Pyramid from 10K to Best and back — 18:00 of work, 8 efforts | **4 × 5:00 at 10K Pace — 20:00 of work** | easy run | 15, 45 | 40, 50 | 40, 50, 30 |
+| 12 | 60 min c | 9 R | **9 (last 3 at half pace) R** | 3 rounds of 10K → 5K → Mile — 42:00 of work | 15:00 progression tempo — Recovery Pace down to Best | **5 × 2:00 at 10K Pace — 10:00 of work** | easy run | 15, 60 | 30, 40 | 30, 40, 30 |
+| 13 | 7 | 7 | **7** | 3 rounds of a 5K rep and four Mile-pace bursts — 15:00 of work | 3 rounds of a 5K rep and three Mile-pace bursts — 11:15 of work | **3 × 6:00 at Half Marathon Pace — 18:00 of work** | easy run | 15, 3.1 mi | 30, 3 mi | 30, 35, 25 |
+| 14 | 13.1 | 13.1 | **13.1** | Race-week sharpener — 11:00 of work around 5:00 at race pace | Race-week sharpener — 11:00 of work around 5:00 at race pace | **3 × 4:00 at Half Marathon Pace — 12:00 of work** | easy run | 15, 25, 2 mi | 25, 20, 2 mi | 25, 20, 2 mi |
+
+#### Marathon (18 weeks, one speed day for everyone)
+
+| Wk | Long run: NRC | D270 | new | Speed day: NRC | D270 | new | Easy runs: NRC | D270 | new |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 5 | 6 | **6** | 8 × 1:00 at 5K Pace — 8:00 of work | 15:00 fartlek — 1:00 hard, 1:00 easy | **3 × 6:00 at Tempo Pace — 18:00 of work** | 10, 2 mi, 7 | 25, 30, 25 | 25, 30, 25 |
+| 2 | 6.2 | 7 | **7** | Mixed-pace ladder down to Best — 10:00 of work, 10 efforts | 8 × 1:00 at 5K Pace — 8:00 of work | **5 × 3:00 at 5K Pace — 15:00 of work** | 12, 3.1 mi, 1 mi | 30, 30, 30 | 30, 30, 30 |
+| 3 | 7 | 8 | **8** | 21:00 fartlek — 1:00 hard, 2:00 easy | 20:00 tempo | **3 × 8:00 at Tempo Pace — 24:00 of work** | 15, 3.1 mi, 25 | 30, 35, 30 | 30, 35, 30 |
+| 4 | 6.2 c | 6 c | **5.5 c** | Hill workout — 5 rounds of 10K effort into Best effort | Hill workout — 5 rounds of 10K effort into Best effort | **Hill workout — 8 × 0:45 uphill** | 20, 30, 35 | 25, 30, 25 | 25, 30, 25 |
+| 5 | 8 | 9 | **9** | 5K reps around a 10:00 tempo — 22:00 of work | Mixed-pace ladder down to Best — 10:00 of work, 10 efforts | **5 × 4:00 at 5K Pace — 20:00 of work** | 25, 40, 45 | 30, 40, 30 | 30, 40, 30 |
+| 6 | 10 | 10 | **10** | 3 rounds of a 5K rep and four Mile-pace bursts — 15:00 of work | 25:00 tempo | **2 × 15:00 at Tempo Pace — 30:00 of work** | 30, 35, 45 | 35, 40, 35 | 35, 40, 35 |
+| 7 | 9.32 c | 12 | **11** | 20:00 tempo | 5 × 5:00 at 10K Pace — 25:00 of work | **4 × 6:00 at 10K Pace — 24:00 of work** | 35, 30, 48 | 35, 45, 35 | 35, 45, 35 |
+| 8 | 12.5 | 8 c | **7.5 c** | 3 × 7:00 at 5K Pace — 21:00 of work | 21:00 fartlek — 1:00 hard, 2:00 easy | **20:00 fartlek — 1:00 hard, 1:00 easy** | 35, 25, 60 | 30, 35, 30 | 30, 35, 30 |
+| 9 | 13.1 | 13 | **12** | 25:00 tempo | 5K reps around a 10:00 tempo — 22:00 of work | **3 × 12:00 at Tempo Pace — 36:00 of work** | 45, 32, 33 | 40, 45, 40 | 40, 45, 40 |
+| 10 | 120 min | 14 | **13 (last 4 at marathon pace)** | 5 × 5:00 at 10K Pace — 25:00 of work | 8K tempo, bookended by 2K easy | **4 × 5:00 at 10K Pace — 20:00 of work** | 50, 60, 33 | 40, 50, 40 | 40, 50, 40 |
+| 11 | 14 | 16 | **15** | Out strong, back fast — 23:00 tempo | 3 × 7:00 at 5K Pace — 21:00 of work | **2 × 20:00 at Tempo Pace — 40:00 of work** | 40, 35, 30 | 45, 50, 45 | 40, 50, 40 |
+| 12 | 16 | 10 c | **10 c** | Hill workout — 3 rounds of 10K, 5K and Mile efforts | Hill workout — 3 rounds of 10K, 5K and Mile efforts | **Hill workout — 10 × 0:45 uphill** | 60, 30, 30 | 35, 40, 35 | 35, 40, 35 |
+| 13 | 90 min c | 17 | **16 (last 6 at marathon pace)** | 3 rounds of 10K → 5K → Mile — 42:00 of work | 23:00 progression tempo — Marathon Pace to 10K Pace | **5 × 3:00 at 5K Pace — 15:00 of work** | 65, 31, 30 | 45, 55, 45 | 45, 50, 45 |
+| 14 | 18 P | 18 | **18** | 21:00 fartlek — 2:00 hard, 1:00 easy | Out strong, back fast — 23:00 tempo | **2 × 15:00 at Marathon Pace — 30:00 of work** | 75, 25, 30 | 45, 60, 45 | 45, 55, 45 |
+| 15 | 15 | 20 P | **20 P** | Power pyramid — 22:00 of work, Mile to 10K and back | Power pyramid — 22:00 of work, Mile to 10K and back | **3 × 6:00 at Tempo Pace — 18:00 of work** | 45, 45, 25 | 45, 60, 45 | 45, 60, 45 |
+| 16 | 12 | 14 | **14 (last 6 at marathon pace)** | 8K tempo, bookended by 2K easy | 21:00 fartlek — 2:00 hard, 1:00 easy | **5 × 2:00 at 10K Pace — 10:00 of work** | 80, 25, 30 | 40, 45, 35 | 40, 45, 35 |
+| 17 | 10 | 10 | **10** | Mile to 10K, then 7:00 easy — 9:00 of work | Mile to 10K, then 7:00 easy — 9:00 of work | **3 × 8:00 at Marathon Pace — 24:00 of work** | 45, 4 mi, 60 | 35, 4 mi, 30 | 35, 40, 30 |
+| 18 | 26.2 | 26.2 | **26.2** | 15:00 progression tempo — Recovery Pace down to Best | Mixed-pace ladder — 9:00 of work, 5 efforts | **3 × 5:00 at Marathon Pace — 15:00 of work** | 3.1 mi, 25, 1 mi | 30, 3 mi, 1 mi | 30, 3 mi, 1 mi |
+
+- **Does not change:** plan lengths and floors; `raceAlignment` and the race week pin; D243, D244, D36, D273; the pace chart
+  (call 7); session types and the `nrc_*` names already stored; NSW goals; the 864-program lattice.
+- **Amends:** D270 (calls 1 and 2 replaced; its reasoning on miles throughout, the 5K for a first time runner and easy run sizes
+  carried here), D252 (retired), D6's rehearsal wording, D31 (moot: the session that carried it is gone).
+- **Expected digests** (the engine with these tables, no stored `_runOpen`; re-read the base before the build): half
+  `147f083be4e04e34` → `d2fdbff0186bbe81`, 5K `dd594b2ff2873fea` → `c434b3b120b5626e`, 10K `07a61b21dc381813` →
+  `9c61776e46638942`, marathon `a01b89a7f5dc45ff` → `4163bb64a5431185`.
+- **Blast radius:** with the new tables in a copy of the engine, 45 of the suite's unit and integration tests fail, in 12 files, all under
+  `tests/integration`: `run-names` 15, `run-week-layout` 10, `leg-day-volume` 6, `runner-armor-circuit` 4,
+  `easy-run-ceiling` 3, and one each in seven. Those read are oracles typed on the old rows (the leg day follows the long run's length, and
+  the long runs moved); the builder classifies each. The gate and the wizard line are not in that copy.
+- **Tests to hold:** the four grids above typed by hand; a one speed day prints the row's first session on every row, all
+  four plans; race pace minutes in the last third, by plan; every run cutback on a lifting deload where there is one;
+  the gate's sequences in `race-plans_entry.md` typed by hand; a program built on two different days is the same
+  program; a stored program from 1.6.0 keeps its trained weeks to the byte and gets one stamp, once; a backup without the
+  stamp restores; the rest rule, by session; the block's dose under P-EASYEFFORT. The running invariants (item 4 of the
+  running engine review) are written with this build, now that the plans are ours to hold to them.
+- **Rejected or folded, with the reason.**
+  - *The first fix drafted (3 × 7:00 to week 3, the 8K tempo to week 10):* trains well, but rebuilds three of NRC's pairs.
+  - *Keeping D270's library and moving rows again:* 39 of 39 sessions would still be NRC's.
+  - *The new chart in the same release:* call 7.
+  - *Letting a program underway finish on NRC's tables:* keeps them in the engine for up to 18 weeks.
+  - *A pick computed from a race pace score:* more machinery than writing the main session down.
+  - *Riegel's formula for the chart:* it gives race paces only, no tempo or easy pace, and its marathon averages 13 seconds a mile
+    from today's chart where Daniels and Gilbert's averages 5.
+  - *Folded out, found here:* the "Full Body, Lower" day can put 6 or more loaded leg sets on the eve of a 75 minute long run: 668 of 5,472 such
+    runs today, 724 of 5,760 with these tables. It is a lifting rule on every table, so it gets its own measure and ruling.
+- **Recommendation:** concur, and build it as the next MINOR in place of D270, after P-EASYEFFORT lands. **Strongest counter:**
+  NRC's plans have been run by a great many people and these by nobody. The principles are sound and the exact numbers are a coach's
+  judgement; D270 would at least keep every session proven in use.
+- **Released:** not yet.
+
+### D357 A1: the middle version (PROPOSED 2026-12-21, awaiting Mario's concur)
+
+- **Who:** Mario asked for coach to read the studies and find the smallest reasonable change, then asked what makes the plans ours without
+  costing the athlete, then "draft the middle version and have coach check it". The main session drafted it; coach checked every
+  week on his own and said ship with changes. His changes are in the grids below, which replace the "new" columns above.
+- **The finding.** The studies do not show D357's tables to be better than NRC's. Its marathon asked for 210 minutes at marathon pace where today's asks for none,
+  its half rose to a 260 minute week, and it took the unbroken tempo runs out of the 5K and 10K, the session Vickers and
+  Vertosick tie most strongly to short race times.
+- **What changes from D357.**
+  1. Unbroken tempo runs come back in all four plans, at our own lengths and in our own weeks.
+  2. Marathon pace before race week goes from 210 minutes to 102: the last 4 miles of the long run in weeks 13 and 16, and 3 × 8:00 in
+     week 17. Week 10's block and week 14's 2 × 15:00 go.
+  3. The half's longest run is 13 miles, three weeks out. On judgement: 13 miles is 20.9 km, so Fokkema's "over 21 km" group does not cover it.
+  4. Easy runs shorten, so total running sits within 7% of today's on every plan. The shortest easy run is 15 minutes on the 5K, 20 elsewhere.
+  5. **The long run gets a time limit on the marathon:** the table's miles or 3:30 at the athlete's easy pace, whichever is shorter, and
+     never under 16 miles. At a 12:00 mile the 20 miler is 290 minutes; the rule makes it 16 miles, 232 minutes. Today's 18 is 261.
+     It binds from a mile slower than 8:00. It is an engine rule, not in the tables, and it is judgement: no study read tests a time limit.
+  6. Marathon weeks 13 to 15 run 45, 30 and 30 easy minutes. Resting Sunday and Wednesday, the 45 is Tuesday and a 30 is the day before
+     the long run. Coach first asked for 50 and 55, then cut them: with rest on Friday, on Wednesday or on no day, the engine opens the week
+     with that run, the morning after the 16 and 18 milers. Putting it midweek on every calendar needs an engine rule, not ruled here.
+- **What stands from D357:** calls 1 to 4 and 6 to 9 (the session rule, the row names its main session, race pace late, the
+  cutbacks on lifting deloads, the entry gate, the switch at the next untouched week), except that 3 × 7:00 leaves the half and the chart's own ruling
+  must land with or before this one (the 12:00 row prints half pace slower than marathon pace, and these plans print half pace).
+
+| One speed day, before race week, 8:00 mile, 4 runs | Today | D357 | A1 |
+|---|---|---|---|
+| Time on feet: 5K, 10K, half, marathon (minutes) | 647, 1028, 2183, 3884 | 640, 1088, 2458, 4031 | 653, 1052, 2317, 3793 |
+| Biggest week (minutes) | 135, 182, 229, 320 | 125, 199, 260, 351 | 122, 194, 250, 321 |
+| Hard minutes, race pace in long runs included | 100, 135, 294, 322 | 82, 116, 296, 504 | 88, 119, 276, 400 |
+| Biggest weekly rise, cutback rebounds left out | 59, 30, 29, 29% | 22, 16, 19, 16% | 14, 18, 13, 14% |
+| Marathon pace (minutes) | 0 | 210 | 102 |
+| Distinct sessions with the same efforts as one of NRC's | 39 of 39 | 3 of 35 | 0 of 38 |
+| Same session in the same week, any plan | | none | none |
+| Same long run in the same week: 5K, 10K, half, marathon | | 0, 0, 3, 3 | 0, 0, 0, 3 |
+
+- **Coach:** "The draft is better than what we run today for the 10K, the half and the marathon, and about even for the 5K. I would not ship
+  it until the marathon long run has a time limit, because twenty miles is close to five hours for our slowest runner. The other
+  changes are small and none of them borrows a session."
+- **How sure:** moderate. Read in full: Fokkema 2020, Vickers and Vertosick 2016, Knopp 2024, Smyth and Lawlor 2021, Frandsen 2025. All are
+  associations in runners; none looked at people who lift five days. The marathon's average week, about 35 km, is under the 40 km Fokkema ties to slower
+  finishes, as today's is. The marathon pace dose, the time limit and the session weeks are judgement.
+- **The two late edits, shown to coach on Mario's word:** kept, both. The half's week 11 is 5 × 4:00 and not 4 × 5:00 at 10K Pace (the same 20:00 of
+  work, less like today's 5 × 5:00 that week). A five run marathoner's third easy run in weeks 13 to 15 is 30 minutes. In his words: "Both edits
+  hold up, and the shorter reps cost the athlete nothing. But on some calendars the 55 minute easy run falls the morning after
+  the 18 miler, so I would cap it at 45 until the engine can place it midweek." Six lifting days were not checked.
+- **Checked on the engine copy:** an advanced athlete's second speed day lands on the pull day in the nine programs printed (three
+  races, three rest patterns), as today.
+- **Not measured yet:** the digests, the blast radius, the entry gate's sequences and the 3:30 rule on these tables. The figures for them above are
+  D357's. They are printed before the build. `tests/measure/race-plans_middle-tables.mjs` writes the tables into a copy of the engine.
+- **Rejected or folded.** *Four small changes to NRC's own tables* (coach's first pick on training alone): they leave the plans NRC's arrangement.
+- **Strongest counter:** NRC's plans have been run by a great many people and these by nobody, and the real limit on the marathon is
+  four runs a week, which no table fixes.
+
+#### A1, 5K (8 weeks)
+
+| Wk | Long run | The speed day | Second speed day (advanced) | Easy runs |
+|---|---|---|---|---|
+| 1 | 1.5 mi | 6 × 1:30 at 5K Pace — 9:00 of work | 2 × 6:00 at Tempo Pace — 12:00 of work | 15 min, 15 min |
+| 2 | 2 mi | 5 × 2:00 at 5K Pace — 10:00 of work | 18:00 fartlek — 1:00 hard, 1:00 easy | 15 min, 15 min |
+| 3 | 2.5 mi | 15:00 tempo | Hill workout — 8 × 0:45 uphill | 15 min, 20 min |
+| 4 | 2 mi (cutback) | Hill workout — 6 × 0:45 uphill | none: easy run | 15 min, 15 min, 15 min |
+| 5 | 3 mi | 22:00 tempo | 6 × 2:00 at 5K Pace — 12:00 of work | 20 min, 20 min |
+| 6 | 3.5 mi (peak) | 6 × 3:00 at 5K Pace — 18:00 of work | none: easy run | 20 min, 25 min, 15 min |
+| 7 | 3 mi (taper) | 3 × 3:00 at 5K Pace — 9:00 of work | none: easy run | 20 min, 20 min, 15 min |
+| 8 | **3.1 mi, the race** | 4 × 1:00 at 5K Pace — 4:00 of work | none: easy run | 20 min, 15 min, 1 Mile |
+
+#### A1, 10K (8 weeks)
+
+| Wk | Long run | The speed day | Second speed day (advanced) | Easy runs |
+|---|---|---|---|---|
+| 1 | 4 mi | 6 × 2:00 at 10K Pace — 12:00 of work | 2 × 8:00 at Tempo Pace — 16:00 of work | 20 min, 25 min |
+| 2 | 5 mi | 18:00 tempo | 18:00 fartlek — 1:00 hard, 1:00 easy | 25 min, 30 min |
+| 3 | 6 mi | 6 × 3:00 at 5K Pace — 18:00 of work | 2 × 10:00 at Tempo Pace — 20:00 of work | 25 min, 30 min |
+| 4 | 4 mi (cutback) | Hill workout — 8 × 0:45 uphill | none: easy run | 20 min, 25 min, 20 min |
+| 5 | 7 mi | 26:00 tempo | 5 × 3:00 at 5K Pace — 15:00 of work | 30 min, 30 min |
+| 6 | 8 mi (peak) | 3 × 8:00 at 10K Pace — 24:00 of work | none: easy run | 30 min, 35 min, 25 min |
+| 7 | 6 mi (taper) | 3 × 5:00 at 10K Pace — 15:00 of work | none: easy run | 25 min, 25 min, 20 min |
+| 8 | **6.2 mi, the race** | 4 × 2:00 at 10K Pace — 8:00 of work | none: easy run | 25 min, 20 min, 2 Mile |
+
+#### A1, Half marathon (14 weeks)
+
+| Wk | Long run | The speed day | Second speed day (advanced) | Easy runs |
+|---|---|---|---|---|
+| 1 | 4 mi | 3 × 6:00 at Tempo Pace — 18:00 of work | 18:00 fartlek — 1:00 hard, 1:00 easy | 20 min, 25 min |
+| 2 | 5 mi | 5 × 3:00 at 5K Pace — 15:00 of work | 2 × 8:00 at Tempo Pace — 16:00 of work | 20 min, 30 min |
+| 3 | 6 mi | 18:00 tempo | 6 × 2:00 at 5K Pace — 12:00 of work | 25 min, 30 min |
+| 4 | 4.5 mi (cutback) | Hill workout — 8 × 0:45 uphill | none: easy run | 20 min, 25 min, 20 min |
+| 5 | 7 mi | 6 × 3:00 at 5K Pace — 18:00 of work | 2 × 10:00 at Tempo Pace — 20:00 of work | 25 min, 30 min |
+| 6 | 8.5 mi | 24:00 tempo | Hill workout — 10 × 0:45 uphill | 25 min, 35 min |
+| 7 | 10 mi | 4 × 5:00 at 5K Pace — 20:00 of work | 2 × 10:00 at Tempo Pace — 20:00 of work | 30 min, 35 min |
+| 8 | 6.5 mi (cutback) | 20:00 fartlek — 1:00 hard, 1:00 easy | none: easy run | 25 min, 30 min, 25 min |
+| 9 | 11 mi | 30:00 tempo | Hill workout — 10 × 0:45 uphill | 30 min, 35 min |
+| 10 | 12 mi | 2 × 20:00 at Half Marathon Pace — 40:00 of work | 5 × 3:00 at 5K Pace — 15:00 of work | 30 min, 35 min |
+| 11 | 13 mi (peak) | 5 × 4:00 at 10K Pace — 20:00 of work | none: easy run | 30 min, 35 min, 25 min |
+| 12 | 9 mi (cutback, rehearsal), last 3 at half pace | 5 × 2:00 at 10K Pace — 10:00 of work | none: easy run | 25 min, 30 min, 25 min |
+| 13 | 6.5 mi (taper) | 3 × 6:00 at Half Marathon Pace — 18:00 of work | none: easy run | 25 min, 30 min, 25 min |
+| 14 | **13.1 mi, the race** | 3 × 4:00 at Half Marathon Pace — 12:00 of work | none: easy run | 25 min, 20 min, 2 Mile |
+
+#### A1, Marathon (18 weeks)
+
+| Wk | Long run | The speed day | Second speed day (advanced) | Easy runs |
+|---|---|---|---|---|
+| 1 | 6 mi | 3 × 6:00 at Tempo Pace — 18:00 of work |  | 20 min, 25 min, 20 min |
+| 2 | 7 mi | 5 × 3:00 at 5K Pace — 15:00 of work |  | 25 min, 30 min, 25 min |
+| 3 | 8 mi | 18:00 tempo |  | 25 min, 30 min, 25 min |
+| 4 | 5.5 mi (cutback) | Hill workout — 8 × 0:45 uphill |  | 20 min, 25 min, 20 min |
+| 5 | 9 mi | 6 × 3:00 at 5K Pace — 18:00 of work |  | 30 min, 35 min, 30 min |
+| 6 | 10 mi | 24:00 tempo |  | 30 min, 35 min, 30 min |
+| 7 | 11 mi | 4 × 6:00 at 10K Pace — 24:00 of work |  | 30 min, 40 min, 30 min |
+| 8 | 7.5 mi (cutback) | 20:00 fartlek — 1:00 hard, 1:00 easy |  | 25 min, 30 min, 25 min |
+| 9 | 12 mi | 30:00 tempo |  | 35 min, 40 min, 35 min |
+| 10 | 13 mi | 2 × 20:00 at Tempo Pace — 40:00 of work |  | 35 min, 45 min, 35 min |
+| 11 | 15 mi | 4 × 5:00 at 10K Pace — 20:00 of work |  | 35 min, 45 min, 35 min |
+| 12 | 10 mi (cutback) | Hill workout — 10 × 0:45 uphill |  | 30 min, 35 min, 30 min |
+| 13 | 16 mi, last 4 at marathon pace | 5 × 3:00 at 5K Pace — 15:00 of work |  | 45 min, 30 min, 30 min |
+| 14 | 18 mi | 2 × 12:00 at Tempo Pace — 24:00 of work |  | 45 min, 30 min, 30 min |
+| 15 | 20 mi (peak) | 3 × 6:00 at Tempo Pace — 18:00 of work |  | 45 min, 30 min, 30 min |
+| 16 | 14 mi (taper), last 4 at marathon pace | 5 × 2:00 at 10K Pace — 10:00 of work |  | 35 min, 40 min, 30 min |
+| 17 | 10 mi (taper) | 3 × 8:00 at Marathon Pace — 24:00 of work |  | 30 min, 35 min, 30 min |
+| 18 | **26.2 mi, the race** | 3 × 5:00 at Marathon Pace — 15:00 of work |  | 30 min, 3 Mile, 1 Mile |
+
+### D357 A2: the half is NRC's plan with eleven fixes (CONCURRED by Mario, 2026-12-24; not built)
+
+- **Who:** Mario reviewed the half week by week. Coach ruled three times as his notes became rules; the third ruling is this one, and he said "I concur".
+- **Mario's rules, for every race plan from here on.**
+  1. **Good training decides.** "The absolute prerogative should be good training not making it ours." Being ours only breaks a tie. This replaces
+     D357's second goal, and A1's reason for rejecting a plan built on NRC's own table.
+  2. **The race leads and lifting plays second fiddle.** The two deloads are not married: lifting keeps its own clock (weeks 4, 8, 12, as the app
+     does today) and easy running weeks are placed for running alone. This replaces D357's call 6, cutbacks on lifting deloads.
+  3. **Stay near the doctrine and safe science.** For a race goal the doctrine is NRC's plan. Any change from it carries a training reason.
+- **The eleven differences from NRC, one speed day.**
+  1. The long run starts at 6K and climbs in smaller steps: week 6 rises 15%, not 29%.
+  2. Week 9 is 11 miles, not a second 10, so the peak rises 9%, not 25%.
+  3. The peak is 12 miles, not 12.5, inside the 10% line of Frandsen 2025.
+  4. Easy runs are 20 to 35 minutes, not 15 and up to 60.
+  5. Every speed day has 10:00 easy before and 5:00 after.
+  6. Week 2 is 3 × 6:00 at Tempo Pace: it leads into week 4's 25:00 tempo and keeps mile pace out of the second week.
+  7. Week 3 is 5 × 3:00 at 5K Pace, not 3 × 7:00: 21 minutes is most of a 5K race for this athlete.
+  8. Week 9 is a 30:00 tempo, not 8K, about 47 minutes: 25 to 30 is a step.
+  9. Week 12's speed day is 14 hard minutes, not 42: it follows the longest run, two weeks out.
+  10. Week 12's long run is 8 miles with the last 2 at half pace, then 6 in week 13, not 60 minutes then 7 miles.
+  11. Week 13 is 3 × 6:00 at Half Marathon Pace. Half pace on speed days and the long run goes from 13 minutes to 50.
+- **Easy running weeks are NRC's 10 and 12, with its repeat in week 5.** Coach calls nine weeks to the first easy one safe for an intermediate who lifts,
+  because running is under four hours a week. That is judgement: no trial found compares easy week schedules in runners.
+- **Week 6** prints NRC's hills, not its 20 × 0:30, so D252 (the longer session wins) does not pick it. D357's call 2, the row names its main session, stands.
+- **No hill in week 6:** the athlete runs NRC's other session that week, 20 × 0:30 at Mile Pace. The main session's call, put to Mario with the grid; coach has not checked it.
+- **On the card:** a tempo title prints its pace ("25:00 tempo at 9:25 a mile") and the speed day prints its whole length, warm up and cool down included.
+  Mario asked what pace "tempo" meant and whether the minutes held the warm up. Exact words at the build, under the copy rule.
+
+| One speed day, before race week, 8:00 mile, 4 runs | Today | A1 | A2 |
+|---|---|---|---|
+| Time on feet (minutes) | 2183 | 2317 | 2269 |
+| Biggest week (minutes) | 229 | 250 | 239 |
+| Hard minutes on speed days | 294 | 247 | 246 |
+| Longest run (miles) | 12.5 | 13 | 12 |
+| Biggest long run jump over the longest of the last four weeks | 29% | 25% | 22% |
+| Hard minutes in the week 12 speed day | 42 | 10 | 14 |
+
+#### A2, Half marathon (14 weeks)
+
+| Wk | Long run | The speed day | Second speed day (advanced) | Easy runs | Week, minutes (today) |
+|---|---|---|---|---|---|
+| 1 | 6K | 21:00 fartlek — 1:00 hard, 2:00 easy | 8 × 1:00 at 5K Pace — 8:00 of work | 20 min, 25 min | 120 (98) |
+| 2 | 4.5 mi | 3 × 6:00 at Tempo Pace — 18:00 of work | Mixed-pace ladder — 9:00 of work, 5 efforts | 20 min, 30 min | 133 (119) |
+| 3 | 5.5 mi | 5 × 3:00 at 5K Pace — 15:00 of work | Hill workout — 5 rounds of 10K effort into Best effort | 25 min, 30 min | 149 (128) |
+| 4 | 6.5 mi | 25:00 tempo | Descending ladder of Mile and 5K reps — 18:00 of work, 12 efforts | 25 min, 30 min | 163 (152) |
+| 5 | 6.5 mi (repeat) | 23:00 progression tempo — Marathon Pace to 10K Pace | 3 rounds of a 5K rep and three Mile-pace bursts — 11:15 of work | 25 min, 30 min | 161 (138) |
+| 6 | 7.5 mi | Hill workout — 3 rounds of 10K, 5K and Mile efforts | 20 × 0:30 at Mile Pace — 10:00 of work | 30 min, 35 min | 178 (178) |
+| 7 | 9 mi | Power pyramid — 22:00 of work, Mile to 10K and back | 2 × 10:00 at Tempo Pace — 20:00 of work | 25 min, 35 min | 200 (181) |
+| 8 | 10 mi | 10 × 2:00 at 5K Pace — 20:00 of work | 15:00 fartlek — 1:00 hard, 1:00 easy | 30 min, 35 min | 216 (191) |
+| 9 | 11 mi | 30:00 tempo | Pyramid from 10K to Best and back — 18:00 of work, 8 efforts | 30 min, 35 min | 226 (228) |
+| 10 | 8 mi (cutback) | 5K reps around a 10:00 tempo — 22:00 of work | none: easy run | 20 min, 30 min, 20 min | 178 (180) |
+| 11 | 12 mi (peak) | 5 × 5:00 at 10K Pace — 25:00 of work | 21:00 fartlek — 2:00 hard, 1:00 easy | 30 min, 35 min | 239 (229) |
+| 12 | 8 mi (cutback, rehearsal), last 2 at half pace | 2 rounds of 10K → 5K → Mile — 14:00 of work | none: easy run | 20 min, 25 min, 20 min | 162 (201) |
+| 13 | 6 mi (taper) | 3 × 6:00 at Half Marathon Pace — 18:00 of work | none: easy run | 20 min, 25 min, 20 min | 144 (158) |
+| 14 | **13.1 mi, the race** | Race-week sharpener — 11:00 of work around 5:00 at race pace | none: easy run | 20 min, 25 min, 2 Mile | race week |
+
+- **Coach:** "You were right about the easy weeks. Lifting can rest on its own clock. This is Nike's half with the rough spots fixed: smaller jumps
+  in the long run, a lighter week after your longest run, and real practice at race pace. Your fartlek, progression, pyramid and sharpener are all
+  back the way you liked them."
+- **How sure:** close to even with a rebuilt plan on training alone; rule 3 breaks the tie. Doses, session order and the week 12 size are judgement.
+- **Checked on an engine copy** (`tests/measure/race-plans_fixed-tables.mjs`): all 14 weeks print as above for an intermediate and an advanced athlete resting
+  Wednesday and Sunday; the lifting deloads stay on 4, 8 and 12; the slowest chart row keeps its two step progression in week 5.
+- **Not measured yet:** the digest, the blast radius, the entry gate and other rest patterns on this table. They are printed before the build.
+- **Rejected or folded.** *Easy weeks on 4, 8 and 12:* no safety reason for them once the lifting deload is not one. *Pairing the deloads:* Mario raised it, then
+  ruled them apart. *Our own pyramid, progression and sharpener, and the 1:00 on, 1:00 off fartlek:* no training reason to replace NRC's. *8 × 0:45 hills in week 4:* back to
+  NRC's 25:00 tempo there. *A 12.5 mile peak and a second 10 in week 9:* bigger jumps for the same training.
+- **Strongest counter:** weeks 6 to 9 rise four weeks running, where the usual habit is about three up and one down.
+- **The other three plans:** A1's tables stand as proposals only, and are reviewed under these three rules next. Their week 4 cutbacks came from the lifting deload rule or from
+  copying it, so each needs a running reason or goes.
+- **Released:** v1.8.0 (as built, A5).
+
+### D357 A3: the marathon, 10K and 5K are NRC's plans with fixes too (good as they stand, Mario, 2026-12-24; he reviews all four again before the App Store; not built)
+
+- **Who:** Mario said "Redraw them first". Coach redrew the three from NRC's tables under the three rules in A2. The main session checked every number,
+  sent back two faults (marathon weeks 15 and 16, the 5K's first two weeks) and coach fixed both. These grids replace A1's for the marathon, 10K and 5K.
+- **In all three:** every speed day has 10:00 easy before and 5:00 after, as the half. Only two sessions are not NRC's, 3 × 6:00 at Tempo Pace and
+  2 rounds of 10K → 5K → Mile, and both are already in the half. Race week is NRC's.
+- **Easy running weeks.** Marathon: NRC's 4, 7 and 13, week 7 deeper (22% down, not 6%) and week 13 much lighter (33% down, not 11%) because it sits between
+  the 16 and the 18. 10K: none, seven weeks at two to a little over three hours. 5K: none, but week 4 repeats 3 miles. Lifting deloads stay on 4, 8, 12 and 16
+  for the marathon and none on the 8 week plans, as today.
+- **The marathon, nine differences from NRC beside the frame.**
+  1. Weeks 1 to 3 step up: the gentle fartlek, 8 × 1:00, then 3 × 6:00 at Tempo Pace. NRC goes from 10 hard minutes at most to 22 with no tempo first.
+  2. The long run goes 8, 15K, 7, 11, 20K, not 8, 10, 15K, 20K, 13.1: two 25% jumps become 17 and 18%. Frandsen 2025: a run over 10% past the longest of
+     the last 30 days carried about 1.6 times the injury rate. Observational.
+  3. Weeks 7 and 13 are truly easy. Week 13's speed day is 14 hard minutes, not 42.
+  4. The power pyramid is in week 8, a build week, and not in week 15, the week after the longest run. It takes 3 × 7:00 at 5K Pace's place.
+  5. Week 11 is NRC's progression run, not "Out strong, back fast": the same 23 minutes, with 8:00 of it at marathon pace.
+  6. Week 15's long run ends with 2 miles at marathon pace, beside a light speed day. NRC has no marathon pace; this plan has 27.5 minutes.
+  7. Week 16 is a 20:00 tempo, not 8K (47 minutes) two weeks out.
+  8. Easy runs are 20 to 45 minutes, not 7 to 80. With some rest days the first one is the morning after the long run.
+  9. The long run stops at 3:30 at the athlete's easy pace, never under 16 miles, rounded down to the half mile. An engine rule. It touches week 14 alone: 18 miles to
+     a 9:00 mile, 17 at 9:30, 16 from 10:00. At a 12:00 mile that is 232 minutes, not 261. Judgement: no study read tests a time limit.
+- **The marathon's peak stays 18,** the low end of NRC's 18 to 22. Twenty would be a 25% jump in week 14, and nothing read shows it beats 18.
+- **The 10K, six differences beside the frame.** The long run climbs 5K, 6K, 4.5, 5.5, 10K, 7, so the biggest jump is 22%, not 29%. Week 2 is 3 × 6:00 at Tempo Pace, a step to week 4's
+  25:00 tempo. NRC's 10 × 2:00 moves from week 2 to 5. Week 6 is 5 × 5:00 at 10K Pace, NRC's from the half, and its hills become the second session: 10K pace before race
+  week goes from 11 minutes to 40. Week 7 is NRC's bookends, not 3 × 7:00 at 5K Pace, and has no second speed day. Easy runs are 20 to 40 minutes, not 15 to 50.
+- **The 5K, five differences beside the frame.** The long run starts at 2 miles, not 1, and grows half a mile at a time: NRC's first speed day is already longer than its first
+  long run, and its week 3 jumps 67%. Easy runs start at 15 minutes, not 5. The sessions climb in order, from the gentle fartlek to 25:00 of tempo, where NRC goes from 10.5 hard minutes to 23 in a
+  week. The hills leave the taper for week 5's second day, where an advanced athlete had 43 hard minutes in a week. Week 7 has no second speed day.
+- **No hill (all four plans).** Run the same session on the flat, or on a treadmill with an incline: same efforts at the matching pace, same rests. Coach's ruling. **It replaces A2's 20 × 0:30 at Mile Pace in the
+  half's week 6, so it needs Mario's yes:** that session is 10 hard minutes at mile pace against the hills' 6:45, and an advanced athlete already runs it that week.
+
+| One speed day, before race week, 8:00 mile, 4 runs (today in brackets) | Marathon | 10K | 5K |
+|---|---|---|---|
+| Time on feet (minutes) | 3664 (3884) | 1083 (1028) | 786 (647) |
+| Biggest week (minutes) | 305 (320) | 197 (182) | 137 (135) |
+| Hard minutes on speed days | 262 (322) | 127 (135) | 104 (100) |
+| Hard minutes in the hardest week, race pace in the long run included | 27.5 (46.8) | 25 (25) | 25 (25) |
+| Race pace (minutes) | 27.5 (0) | 40 (11) | 38 (13) |
+| Longest run (miles) | 18 (18) | 7 (7) | 4 (4) |
+| Biggest long run jump over the longest of the last four weeks | 24% (25%) | 22% (29%) | 25% (67%) |
+
+#### A3, Marathon (18 weeks)
+
+| Wk | Long run | The speed day | Easy runs | Week, minutes (today) |
+|---|---|---|---|---|
+| 1 | 5 mi | 21:00 fartlek — 1:00 hard, 2:00 easy | 20 min, 25 min, 20 min | 134 (104) |
+| 2 | 10K | 8 × 1:00 at 5K Pace — 8:00 of work | 25 min, 25 min, 20 min | 145 (134) |
+| 3 | 7 mi | 3 × 6:00 at Tempo Pace — 18:00 of work | 25 min, 30 min, 20 min | 165 (157) |
+| 4 | 10K (cutback) | Hill workout — 5 rounds of 10K effort into Best effort | 25 min, 25 min, 20 min | 144 (149) |
+| 5 | 8 mi | 5K reps around a 10:00 tempo — 22:00 of work | 30 min, 35 min, 25 min | 193 (205) |
+| 6 | 15K | 3 rounds of a 5K rep and four Mile-pace bursts — 15:00 of work | 35 min, 35 min, 25 min | 215 (222) |
+| 7 | 7 mi (cutback) | 20:00 tempo | 30 min, 30 min, 20 min | 169 (208) |
+| 8 | 11 mi | Power pyramid — 22:00 of work, Mile to 10K and back | 40 min, 40 min, 30 min | 241 (257) |
+| 9 | 20K | 25:00 tempo | 45 min, 40 min, 30 min | 256 (248) |
+| 10 | 120 min | 5 × 5:00 at 10K Pace — 25:00 of work | 45 min, 45 min, 30 min | 258 (268) |
+| 11 | 14 mi | 23:00 progression tempo — Marathon Pace to 10K Pace | 45 min, 40 min, 30 min | 270 (250) |
+| 12 | 16 mi | Hill workout — 3 rounds of 10K, 5K and Mile efforts | 45 min, 35 min, 30 min | 282 (282) |
+| 13 | 90 min (cutback) | 2 rounds of 10K → 5K → Mile — 14:00 of work | 30 min, 35 min, 25 min | 190 (252) |
+| 14 | 18 mi (peak) | 21:00 fartlek — 2:00 hard, 1:00 easy | 45 min, 35 min, 30 min | 305 (320) |
+| 15 | 15 mi (taper), last 2 at marathon pace | 8 × 1:00 at 5K Pace — 8:00 of work | 35 min, 35 min, 30 min | 256 (283) |
+| 16 | 12 mi (taper) | 20:00 tempo | 40 min, 35 min, 25 min | 236 (309) |
+| 17 | 10 mi (taper) | Mile to 10K, then 7:00 easy — 9:00 of work | 35 min, 30 min, 25 min | 206 (237) |
+| 18 | **26.2 mi, the race** | 15:00 progression tempo — Recovery Pace down to Best | 5K, 25 min, 1 Mile | race week |
+
+#### A3, 10K (8 weeks)
+
+| Wk | Long run | The speed day | Second speed day (advanced) | Easy runs | Week, minutes (today) |
+|---|---|---|---|---|---|
+| 1 | 5K | 8 × 1:00 at 5K Pace — 8:00 of work | Mixed-pace ladder down to Best — 10:00 of work, 10 efforts | 20 min, 25 min | 108 (103) |
+| 2 | 6K | 3 × 6:00 at Tempo Pace — 18:00 of work | Mile to 10K, then 7:00 easy — 9:00 of work | 25 min, 25 min | 125 (109) |
+| 3 | 4.5 mi | Descending ladder 10K → 5K → Mile → Best — 15:30 of work, 7 efforts | Fartlek, recovery equals the effort — 9:15 of work, 14 efforts | 30 min, 30 min | 147 (142) |
+| 4 | 5.5 mi | 25:00 tempo | 5K reps around a 10:00 tempo — 22:00 of work | 30 min, 35 min | 163 (160) |
+| 5 | 10K | 10 × 2:00 at 5K Pace — 20:00 of work | 3 rounds of 5K, Mile and two Best bursts — 10:30 of work | 35 min, 35 min | 181 (163) |
+| 6 | 7 mi (peak) | 5 × 5:00 at 10K Pace — 25:00 of work | Hill workout — 3 rounds of 10K, 5K and Mile efforts | 35 min, 40 min | 197 (182) |
+| 7 | 10K (taper) | 10K bookends around 5K and Mile reps — 15:30 of work, 8 efforts | none: easy run | 30 min, 30 min, 20 min | 163 (171) |
+| 8 | **6.2 mi, the race** | 15:00 progression tempo — Recovery Pace down to Best | none: easy run | 5K, 25 min, 1 Mile | race week |
+
+#### A3, 5K (8 weeks)
+
+| Wk | Long run | The speed day | Second speed day (advanced) | Easy runs | Week, minutes (today) |
+|---|---|---|---|---|---|
+| 1 | 2 mi | 21:00 fartlek — 1:00 hard, 2:00 easy | Mixed-pace ladder down to Best — 10:00 of work, 10 efforts | 15 min, 15 min | 87 (47) |
+| 2 | 2.5 mi | 8 × 1:00 at 5K Pace — 8:00 of work | Mile bursts between 5K and 10K reps — 6:00 of work, 7 efforts | 15 min, 20 min | 91 (54) |
+| 3 | 3 mi | 3 rounds of 5K, Mile and two Best bursts — 10:30 of work | Fartlek, recovery equals the effort — 9:15 of work, 14 efforts | 20 min, 20 min | 107 (86) |
+| 4 | 3 mi (repeat) | 3 × 6:00 at Tempo Pace — 18:00 of work | 5K bursts around a 3:00 10K rep — 8:00 of work, 11 efforts | 20 min, 25 min | 113 (91) |
+| 5 | 3.5 mi | 5 × 4:00 at 5K Pace — 20:00 of work | Hill workout — 5 rounds of 10K effort into Best effort | 25 min, 25 min | 131 (111) |
+| 6 | 4 mi (peak) | 25:00 tempo | Mile reps growing 0:30 → 1:30, each chased by 0:15 at Best — 6:15 of work | 25 min, 30 min | 137 (135) |
+| 7 | 5K (taper) | 10K bookends around 5K and Mile reps — 15:30 of work, 8 efforts | none: easy run | 25 min, 25 min, 20 min | 121 (124) |
+| 8 | **3.1 mi, the race** | 15:00 progression tempo — Recovery Pace down to Best | none: easy run | 5K, 25 min, 1K | race week |
+
+- **How sure:** the long run steps rest on one large observational study. The doses, the order of the sessions, the easy week sizes and the time limit are judgement.
+- **Checked on an engine copy** (`tests/measure/race-plans_fixed-tables.mjs`): 168 programs, the four plans at seven rest patterns, three experience levels, an 8:00 and a 12:00 mile.
+  Every week prints its long run, its speed session word for word and its easy runs. One thing to know, as today: with one speed day and five runs a week, a week that lists two easy runs
+  prints the first one twice. Lifting deloads are unchanged.
+- **Not measured yet:** the digests, the blast radius, the entry gate, the time limit inside the engine and six lifting days. They are printed before the build.
+- **Rejected or folded.** *A1's three tables:* made partly to look different; its easy run cap and time limit are kept. *A 20 mile peak:* above. *102 minutes of marathon pace, or 4 miles of it in week 15:*
+  61 hard minutes in the first taper week, against 25 in the build. *Marathon pace in the long runs of weeks 10 to 14:* it lands on a full speed day, the longest runs or the easy week. *Easy weeks on the 10K and 5K:* no running
+  reason in seven weeks. *An 8 mile 10K peak:* more load for no clear gain. *The 5K opening on 8 × 1:00:* week 2 would then need mile pace or 18 minutes of tempo.
+- **Strongest counters.** Marathon: 27.5 minutes of marathon pace is little for a marathon, and weeks 7 to 17 average about 38 km against 41 today, where Fokkema 2020 ties under 40 to slower finishes; a fifth run
+  is the cure, no table is. 10K: hills leave the main speed day, where NRC used them to keep the longest week light. 5K: week 1 goes from 47 to 87 minutes, which a true beginner will feel.
+- **Released:** v1.8.0 (as built, A5).
+
+### D357 A4: Mario's six notes on the half, and four speed days of our own (the half CONCURRED by Mario, 2026-12-24; not built)
+
+- **Who:** Mario went through the half a second time and sent six notes. Coach ruled on all six, then on week 7 again after the main session pushed back.
+  Mario: "ok looks good", but week 1's first day was still NRC's word for word. Coach ranked five versions of it, added its own, and Mario picked that one, "The builder".
+- **Changes A2:** the half's speed days in weeks 1, 7, 10 and 11, the no hill session in week 6, and two words. Long runs, easy runs, the other speed days, week totals and lifting stay as A2.
+- **Why ours is allowed here:** the four new sessions keep NRC's minutes at every pace and its rest, so training is close to a tie and rule 1 lets being ours break it.
+
+| Wk | NRC's, in A2 | Ours |
+|---|---|---|
+| 1 | 21:00 fartlek, 7 × 1:00 hard, 2:00 easy | **21:00 fartlek — 0:30 building to 1:30 hard, easy twice as long.** 2 × 0:30 (1:00), 3 × 1:00 (2:00), 2 × 1:30 (3:00), by feel: 7:00 hard, 14:00 easy. "Go by feel. Strong, never a sprint. Run the last surge as hard as the first." |
+| 7 | Power pyramid: 1:00 mile, 5:00 5K, 10:00 10K, 5:00 5K, 1:00 mile | **10:00 at 10K Pace, 5K Pace either side — 22:00 of work.** 1:00 at 5K (0:30), 4:00 at 5K (2:00), 10:00 at 10K (3:00), 4:00 at 5K (2:00), 1:00 at 5K (0:30), 1:00 at mile (0:30), 1:00 at mile |
+| 10 | 3 × 2:00 at 5K, 10:00 tempo, 3 × 2:00 at 5K | **10:00 tempo between 3:00 and 1:30 reps at 5K Pace — 22:00 of work.** 2 × 3:00 at 5K (1:30 after each), 10:00 at tempo (2:00), 4 × 1:30 at 5K (0:45 after each) |
+| 11 | 5 × 5:00 at 10K | **Countdown from 7:00 to 3:00 at 10K Pace — 25:00 of work.** 7:00, 6:00, 5:00, 4:00, 3:00 at 10K, 2:00 between |
+
+- **Week 1, 85% sure it trains as well as NRC's:** the short surges teach the effort and the 1:30s lean toward week 2's 6:00 tempo reps. Its counter: seven equal minutes are easier to follow, and short first surges tempt people to sprint.
+- **Week 7, about 70% sure it is a tie.** The unbroken 10:00 stays, with 5:00 of 5K work on each side, as NRC has it. Mile pace goes last, so nobody opens fast off an easy warm up. The longest 5K rep is 4:00, not 5:00.
+- **Week 10:** the long reps come while the legs are fresh and the short ones on tired legs, which suits an easy week. **Week 11:** the reps get shorter as the athlete tires, which helps the pace hold.
+- **No long hill (both hill sessions, all four plans).** It replaces A2's 20 × 0:30 and A3's one line. Same efforts, same rests, the athlete picks one:
+  1. *Treadmill:* 5% incline (4 to 6 is fine), the belt slowed until the effort matches. The 0:15 rep runs at Mile Effort, counted from when the belt is up to speed.
+  2. *Short hill:* run up it, then keep going on the flat at the top until the time is up. No flat at the top: start on the flat and finish on the hill. On a bridge, ease off before the downhill.
+  3. *Flat ground:* the same times at the matching pace. No extra work: Ferley 2013 (32 trained runners) had level intervals improve time to exhaustion more than uphill ones. Read as an abstract, not the paper.
+- **Words, all four plans.** 10K, 5K and mile pace, tempo and fartlek are ordinary running words and stay. "Power pyramid" is NRC's title and goes. "Best" becomes **Fast**: "0:30 at Fast Pace, just quicker than Mile Pace", "0:15 uphill at Fast Effort, strong but not a sprint",
+  said once a session. Race week changes in this word alone.
+- **Week 12 stays 8 miles, last 2 at half pace.** The long run is longer than NRC's hour (about 5.7 miles) but the week is 162 minutes against 201, with 14 hard minutes on the speed day against 42. The weeks fall 239, 162, 144. Coach would run 7 if the athlete ends week 11 sore, and calls 7 fair at a 12:00 mile.
+- **The other three plans (still proposed, not reviewed).** *Take ours:* marathon weeks 1, 8 and 10, 10K week 4's second session. *Keep NRC's:* marathon week 5, where only 1:00 reps at 5K pace come before it, and 10K week 6, where the longest 10K rep before it, with one speed day, is 3:30. *Its own:* 5K week 1 is 4 × 0:30 and 5 × 1:00, easy twice as long, the same 7:00 and 14:00, because week 2 there is 8 × 1:00.
+- **For the build.** The engine's "Best Pace is your call" line (`nrc-race-bike-swim.ts:335`) looks for the word Best, so it goes with the rename, on purpose: the card now says it. An alternate's line never starts "M:SS uphill at", because the engine counts hill minutes from that text.
+- **Checked on an engine copy** (`tests/measure/race-plans_fixed-tables.mjs`): minutes at each pace equal NRC's in all of them; the totals of all four plans are A2's and A3's; the same 168 programs as A3 print their long runs and speed days word for word and lifting deloads do not move.
+- **Not measured yet:** A2's and A3's lists stand. The hill choices are not in the engine copy, and nobody has run these sessions.
+- **Rejected or folded.** *Week 1 as 0:30, 1:00, 1:30, 1:00, 1:30, 1:00, 0:30, or as 1:00, 1:30, 2:00, 1:30, 1:00:* sound, offered to Mario, not picked. *14 × 0:30:* invites sprinting. *Surges to a landmark:* no fixed dose. *Easy with strides:* too light before week 2. *A week 7 of 1, 2, 3, 5, 5, 3, 2, 1:* it breaks the 10:00 in two. *Opening week 7 on the 10:00 and stepping down (coach's first ruling):* the 10:00 comes on fresh legs, and it is no pyramid. *1, 2, 3, 10, 3, 2, 1 (the main session's):* its 5K reps stop at 3:00. *4, 5, 7, 5, 4 in week 11:* near a tie,
+  but it repeats week 7's shape. *6 × 4:00:* a minute less and shorter reps. *More short hill reps:* 13 or so of them copies the advanced athlete's other session in week 6. *Sprint or All Out for Best:* unsafe for a beginner. *7 miles or an easy hour in week 12:* above.
+- **Strongest counter:** NRC's pyramid holds 5K pace for five minutes twice and ours stops at four. If that is what the session is for, NRC's is slightly better, and rule 1 would keep it.
+- **Released:** v1.8.0 (as built, A5).
+- **Owed before the App Store: Mario's second review of all four plans** (2026-12-24: "im good on these runs just make a note that i will review them again later before we drop in the app store"). He read the half run by run. For the other three he
+  has seen the summary, the counts below and the compare page, and sent no notes. Speed days of our own for those three were offered and he said "lets hold off on that".
+- **What that review starts from,** one speed day, 8:00 mile. Whole weeks equal to NRC's, longer warm up and cool down aside: 3 of 48, the race weeks of the marathon, 10K and 5K. Main speed days that are NRC's workouts, in its week or moved: half 5 of 14, marathon 13 of 18, 10K 7 of 8, 5K 6 of 8,
+  so 31 of 48. Miles before race week at four runs a week, estimated: half 213 to 220 (up 3%), marathon 375 to 353 (down 6%), 10K 100 to 105 (up 5%), 5K 63 to 77 (up 21%, week 1 from 4.6 to 8.4).
+
+### D357 A5: as built, and what a hill day is on a watch (2026-12-24)
+
+- **Who:** Mario: "the plans we just made lets push those out", and MINOR, 1.8.0. Siting and form are the main session's; no table of A2 to A4 changes.
+- **Built:** the four tables; the week's main session is the row's first (D251's and D252's picks retire); race pace over the last 2 miles of half week 12 and marathon week 15; the 3:30 limit; the hill choices; Fast; a plain tempo's pace in its title ("25:00 tempo at 9:25/mi"); each speed day's whole length on its last line ("Whole run about 40:00").
+- **Settled at the build:**
+  1. *The race pace run and the recorder.* A long run is judged on its average, so the dose's target and limit are the whole run's averages: the easy miles at their limit, the last 2 at race pace. With the easy limit alone, an athlete who ran the card exactly was told "Hold back next time" on 28 of 37 chart rows (half) and 37 of 37 (marathon); now 0 and 0. This takes the place of A1's extra field on the dose.
+  2. *The first week back from an injury* cut a fartlek's headline ("21:00") and not its lines. The builder is a set of reps, so that week it prints whole, with the note to do about half, as the other rep sessions do.
+  3. *The card is shorter than A4.* It leaves out "4 to 6 percent is fine", what to do with no flat at the top, and the bridge.
+- **Easy weeks and lifting deloads are not tied (Mario asked again, 2026-12-24).** Running eases in half weeks 10 and 12 and marathon weeks 4, 7 and 13; the 10K and 5K have none. Lifting eases every fourth week of the half and marathon. Half week 12 and marathon week 4 fall together by chance.
+- **Lifting does follow the length of the long run, as before (D18, D273).** Over 336 programs (four plans, seven rest patterns, three levels, two miles, two lifting goals) 528 of 21,564 lifting days move, each on a long run day or a leg day ahead of one. No deload week and no day role moves.
+- **HALF_MANNY** `e8275e5b7d7804f4` to `fa7963b859ae2954`: every week's runs. Its lifting moves on three days: week 1 Saturday loses its swings (a 49 minute long run, 41 before), week 12 Thursday its hip thrust and week 12 Saturday its two lifts (a 104 minute rehearsal, 60 before).
+- **On a watch (Mario: "how are them hills gonna show up on a watch? i dont think thatll be smooth").** The app sends no workout to a watch yet: it only reads finished runs. When Send to watch is ruled, a hill day follows these, checked against the format COROS's connector takes and not yet tried on a watch:
+  1. *One workout, whichever way it is run.* The hill, the treadmill, the short hill and the flat have the same times and rests, so the athlete picks on the day and the watch needs no answer.
+  2. *Timed steps in one repeat set:* 10:00 warm up, 5 × (0:45, 1:15, 0:15, 0:45) or 3 × (1:00, 2:00, 0:45, 1:30, 0:30, 1:00), 5:00 cool down. No set sits inside another, which COROS refuses.
+  3. *No pace target on the efforts.* They go by effort, and a pace target would nag the whole way up. The rests carry none either.
+  4. *A step holds a time and a target, no words,* so the watch cannot say "10K effort" on a step. The workout's description says it, first line first. Whether that reads well mid run is for the demo on Mario's wrist.
+  5. *The race pace long run* is two steps, the easy miles and the last 2 with a pace band. A week that puts a set inside a round ("3 rounds of a 5K rep and four bursts") is written out in full.
+- **Mid program:** an athlete already on a plan gets the new week at the next week they have not trained. Switching in weeks 2 to 4 of the half, 3 and 4 of the 10K, or 2 and 3 of the 5K can jump the long run by about 1 to 1.5 miles once; later, and anywhere in the marathon, the jump is no bigger than the old plan's own. The entry gate that would soften it (calls 8 and 9) is not in this release.
+- **"Just building fitness" still ends on the longest run** (unchanged): 11 weeks for the half, 14 for the marathon, no taper and no race. The half's dress rehearsal moved from week 10 to week 12, so that athlete no longer meets it; with no race there is nothing to rehearse.
+- **Not in this release:** the entry gate, P-EASYEFFORT, the pace chart, speed days of our own for the marathon, 10K and 5K beyond A4's, and the leg day on the eve of a long run.
+- **Found, not ruled:** on that same first week back, an alternating fartlek ("21:00 fartlek — 2:00 hard, 1:00 easy") is cut in its headline and keeps its old minutes in the line below. It did so before this release.
+- **Held by** `tests/integration/race-plans.test.ts`.
+- **Released:** v1.8.0.

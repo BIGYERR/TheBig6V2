@@ -335,6 +335,28 @@ describe('pinned again from the Expo app', () => {
     const N = tape(dir, 'repin', at); run(N); N.close();
     assert.equal(readFileSync(file(dir), 'utf8'), before);
   });
+  test('a day that draws fewer cards than the record holds still reaches the launch the walk makes itself, plain or rolled', () => {
+    for (const rolled of [false, true]) {
+      const dir = fresh(), at = { name: 't' };
+      const run = (T: Tape, cards: number): string[] => {
+        const seen: string[] = [];
+        T.on<string>('launch', (what) => { seen.push(what); T.same('the launch', what, () => what); });
+        for (let n = 1; n <= cards; n++) T.same('card ' + n, n, () => n);
+        if (T.mode === 'record') { T.mark('launch', 'morning'); seen.push('morning'); T.same('the launch', 'morning', () => 'morning'); }
+        T.pump(1);
+        seen.push('counted');
+        T.endSection(true);
+        return seen;
+      };
+      const P = tape(dir, 'record', at, rolled); run(P, 3); P.close();
+      const N = tape(dir, 'repin', at, rolled);
+      assert.deepStrictEqual(run(N, 1), ['morning', 'counted'], 'rolled ' + rolled);
+      N.close();
+      const R = tape(dir, 'replay', at, rolled);
+      assert.deepStrictEqual(run(R, 1), ['morning', 'counted'], 'rolled ' + rolled);
+      R.close();
+    }
+  });
 });
 
 describe('a rolled record, for a sweep', () => {

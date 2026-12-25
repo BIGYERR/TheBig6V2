@@ -30,12 +30,12 @@ const { clone, clean, DAYS } = SB;
 const C = SB.twice(null, fixtures.HALF_MANNY), N = SB.twice(SB.noHipExtA(), fixtures.HALF_MANNY);
 const p = C.prog, q = N.prog;
 
-test("HALF_MANNY's W1 to W12 leg day (Thursday since D243): a three-item circuit, then Single-leg hip thrust 2×6–10 each @ RPE 7 on its own (D254) on W1 to W3 and W12; on W4 to W11 (D273 maintenance days) the drills follow the circuit and the glute section is gone", () => {
+test("HALF_MANNY's W1 to W12 leg day (Thursday since D243): a three-item circuit, then Single-leg hip thrust 2×6–10 each @ RPE 7 on its own (D254) on W1 to W3; on W4 to W12 (D273 maintenance days) the drills follow the circuit and the glute section is gone", () => {
   // D195-A-a: a-tue (the fourth item and items 1 to 3). D243 (v0.243.0) moved his leg day from Tuesday to Thursday,
   // the card the same in all 14 weeks. D254 (v0.249.0): the fourth item is the section right after the circuit, recovery
-  // weeks (W4, W8, W12) included. D273 (v0.256.0): a leg day two days before a tier A long run (W4 to W11, 83 to 167
+  // weeks (W4, W8, W12) included. D273 (v0.256.0): a leg day two days before a tier A long run (W4 to W12, 87 to 160
   // minutes) keeps the squat and the circuit and loses every loaded block after them, the fourth item first among them;
-  // W1 to W3 (tier C and B) and W12 (the 60-minute cutback) keep it.
+  // W1 to W3 (tier B) keep it, and W12 lost it when D357 made its long run the 104-minute dress rehearsal.
   assert.ok(C.self && N.self);
   for (let w = 1; w <= 12; w++) {
     const day = JSON.parse(JSON.stringify(p.weeks[w].thu));
@@ -52,8 +52,8 @@ test("HALF_MANNY's W1 to W12 leg day (Thursday since D243): a three-item circuit
   }
 });
 
-test('without the fourth item every HALF_MANNY day is byte-identical: each W1 to W12 leg day (Thursday) less the glute section where it prints (W1 to W3, W12; D273 already took it on W4 to W11), and every other day whole', () => {
-  // D195-A-a: a-tue (the day otherwise unchanged), a-other (W13, W14 and every other day). D273 (v0.256.0): on W4 to W11
+test('without the fourth item every HALF_MANNY day is byte-identical: each W1 to W12 leg day (Thursday) less the glute section where it prints (W1 to W3; D273 already took it on W4 to W12), and every other day whole', () => {
+  // D195-A-a: a-tue (the day otherwise unchanged), a-other (W13, W14 and every other day). D273 (v0.256.0): on W4 to W12
   // the glute section is gone on both builds, so the Thursday is compared whole.
   assert.equal(SB.weekKeys(p).length, 14);
   let other = 0, spliced = 0;
@@ -67,7 +67,7 @@ test('without the fourth item every HALF_MANNY day is byte-identical: each W1 to
     assert.equal(SB.dayJ(a), SB.dayJ(q.weeks[w][d]), 'W' + w + ' ' + d);
   }
   assert.equal(other, 86);
-  assert.equal(spliced, 4);
+  assert.equal(spliced, 3);
 });
 
 test('the leg day\'s calf and carry strings (Thursday since D243) read YYY----------- over the 14 weeks (YYY-YYY-YYY--- until D273)', () => {
@@ -88,7 +88,7 @@ test("HALF_MANNY's swap universe is the 107 names, with the fourth item and with
   }
 });
 
-test('part A without part B is c0a948c01a850f02, part B without part A is 67a005cb63a9f469 (the ruling printed both, moved by D239, D241, D243, D251, D252, D254, D273 and D358)', () => {
+test('part A without part B is f17364724dace131, part B without part A is 955a449f5f78332c (the ruling printed both, moved by D239, D241, D243, D251, D252, D254, D273, D358 and D357)', () => {
   // D195-A-a: a-cfA, a-cfB. D239 (v0.241.0) moved both (were f5ed630033ebe3db, 0ac7da6b1691a8e1), D241 (v0.242.0) again
   // (were 3e88e365246858f3, b1b15c80f1a703f1): their draws reach his Tuesdays and his core days. D243 (v0.243.0) again
   // (were 93fd2d1d3a43f192, c17e854e54e86f57): one speed day moves his leg day to Thursday. D251 (v0.247.0) again
@@ -97,11 +97,12 @@ test('part A without part B is c0a948c01a850f02, part B without part A is 67a005
   // part A alone (was b443e538b40890bd): the fourth item left the circuit for its own section; part B alone has no
   // fourth item, so it stands. D273 (v0.256.0) moved both (were 5151533e6e85fd11, 7ed355470630a9c5): his W4 to W11
   // Thursdays are maintenance days on every build. D358 (v1.7.0) moved both (were 093dc6c47c697d03, 5d061b2ad525a435):
-  // seven of his Mondays lose the explosive move after the deadlift and the rows.
+  // seven of his Mondays lose the explosive move after the deadlift and the rows. D357 (v1.8.0) moved both (were
+  // c0a948c01a850f02, 67a005cb63a9f469): his runs are the new half plan's.
   const A = SB.twice(SB.noCostLens(), fixtures.HALF_MANNY);
   assert.ok(A.self);
-  assert.equal(A.dig, 'c0a948c01a850f02');
-  assert.equal(N.dig, '67a005cb63a9f469');
+  assert.equal(A.dig, 'f17364724dace131');
+  assert.equal(N.dig, '955a449f5f78332c');
   assert.equal(Array.from(A.prog._swapUniverse || []).length, 107);
 });
 

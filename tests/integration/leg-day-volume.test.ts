@@ -40,14 +40,16 @@ test('THE HALF MANNY and the two variants each equal themselves built twice', ()
   for (const c of [HM(), STR(), GAP3()]) assert.equal(progDigest(R.build(c)), progDigest(R.build(c)), c.liftingFocus + '/' + c.restDays.join('+'));
 });
 
-test('the long runs the leg day answers to: Saturdays of weeks 4 to 11 are 83 83 107 127 133 133 107 167 minutes (tier A); weeks 1 to 3 and 12 are 41 53 67 60 (tiers C B B B)', () => {
+test('the long runs the leg day answers to: Saturdays of weeks 4 to 12 are 87 87 100 120 133 147 107 160 104 minutes (tier A); weeks 1 to 3 are 49 60 73 (tier B) (D357)', () => {
   const m: number[] = [], t: (string | null)[] = [];
   for (let w = 1; w <= 12; w++) { const s = day('hm', w, 'sat'); m.push(minutes(s)); t.push(T.handTier(s.cardio)); }
-  assert.deepEqual(m, [41, 53, 67, 83, 83, 107, 127, 133, 133, 107, 167, 60]);
-  assert.equal(t.join(''), 'CBBAAAAAAAAB');
+  // D357's miles at his 13:20 recovery pace: 3.7 4.5 5.5 6.5 6.5 7.5 9 10 11 8 12, then 8 with the last 2 at half pace
+  // (12:10): 6 x 13:20 + 2 x 12:10 = 104.
+  assert.deepEqual(m, [49, 60, 73, 87, 87, 100, 120, 133, 147, 107, 160, 104]);
+  assert.equal(t.join(''), 'BBBAAAAAAAAA');
 });
 
-test('week 11 Thursday, two days before the 167-minute peak long run: the squat as written, the circuit, the drills, nothing else', () => {
+test('week 11 Thursday, two days before the 160-minute peak long run: the squat as written, the circuit, the drills, nothing else', () => {
   const y = day('hm', 11, 'thu');
   assert.equal(y.title, 'Leg Strength + Mobility');
   assert.equal(T.shape(y), '[Main — Back squat] Back squat ; [Leg circuit — runner armor] Goblet side lunge to knee drive, Wall sit, Kettlebell single-leg deadlift ; [Hip stability] Seated banded hip flexion, Hip airplane (light KB), Weighted 90/90 hip switch ; [Foot & ankle] Knee-to-wall ankle rocks, Single-leg bent-knee soleus raise');
@@ -85,7 +87,7 @@ test('Amendment 1: week 9 keeps its 3×8 squat whole and the circuit, nine loade
   assert.equal(loadedSets(w8), 9);
 });
 
-test('guard (passes on v0.255.2 too, must not change): weeks 1 to 3 (41, 53 and 67-minute long runs) keep the whole leg day: glute block, calf block and carry still print', () => {
+test('guard (passes on v0.255.2 too, must not change): weeks 1 to 3 (49, 60 and 73-minute long runs) keep the whole leg day: glute block, calf block and carry still print', () => {
   for (let w = 1; w <= 3; w++) {
     const l = labels(day('hm', w, 'thu'));
     assert.deepEqual(l, ['Main — ' + (w === 3 ? 'Back' : 'Front') + ' squat', 'Leg circuit — runner armor', 'Glute — runner armor', 'Calf — achilles armor', 'Hip stability', 'Foot & ankle', 'Loaded carry finisher'], 'W' + w);
@@ -93,8 +95,8 @@ test('guard (passes on v0.255.2 too, must not change): weeks 1 to 3 (41, 53 and 
   }
 });
 
-test('guard (passes on v0.255.2 too, must not change): week 12, the 60-minute cutback (tier B), keeps its deload leg day with the glute block; week 13, the taper primer, is untouched', () => {
-  assert.deepEqual(labels(day('hm', 12, 'thu')), ['Main — Back squat', 'Leg circuit — runner armor', 'Glute — runner armor', 'Hip stability', 'Foot & ankle']);
+test('week 12, two days before the 104-minute dress rehearsal (D357), is a deload leg day less the glute block; week 13, the taper primer, is untouched', () => {
+  assert.deepEqual(labels(day('hm', 12, 'thu')), ['Main — Back squat', 'Leg circuit — runner armor', 'Hip stability', 'Foot & ankle']);
   const w13 = day('hm', 13, 'thu');
   assert.deepEqual(labels(w13), ['Primer — Front squat', 'Taper', 'Foot & ankle']);
   assert.match(String(w13.sections![0].items![0].detail), /^3×12 — RPE 5–6 \(primer/);
@@ -114,7 +116,7 @@ test('on the support_strength template the first accessory block is Leg superset
   assert.equal(T.shape(y), '[Main — Back squat] Back squat ; [Leg superset A] Goblet side lunge to knee drive, Wall sit ; [Hip stability] Banded monster walks, Banded side steps, Pigeon lift-offs ; [Foot & ankle] Kettlebell tibialis raise (seated), Single-leg balance hold (eyes closed)');
   assert.match(String(y.sections![0].items![0].detail), /^4×3 — RPE 7 /);
   assert.equal(loadedSets(y), 4 + 4);
-  // Week 4's 67-minute long run is tier B: the whole day prints.
+  // Week 4's 73-minute long run (5.5 miles, D357) is tier B: the whole day prints.
   const w4 = labels(day('str', 4, 'thu'));
   assert.match(w4[0]!, /^Main — /);
   assert.deepEqual(w4.slice(1), ['Leg superset A', 'Leg superset B', 'Hip stability', 'Foot & ankle', 'Loaded carry finisher']);

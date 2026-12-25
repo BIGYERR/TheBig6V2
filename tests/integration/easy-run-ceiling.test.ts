@@ -66,7 +66,9 @@ const SWEEP = [
   // D243 (v0.243.0): a Fartlek sits only in Nike's second speed slot, which only an advanced athlete keeps.
   { label: 'run_half at 8:00, advanced (two speed days), race on the calendar', goal: 'run_half', row: ROWS[0], race: '2026-12-06', experience: 'advanced' as const },
 ];
-const seen = { speed: new Set(), raceDay: 0, timeTrial: 0, rec: 0, long: 0, speedRuns: 0 };
+/** Half Marathon Pace on the chart rows the half is swept at, typed by hand: 9:30 and 12:10. */
+const HALF_PACE: Record<string, number> = { '8:00': 570, '10:30': 730 };
+const seen = { speed: new Set(), block: 0, raceDay: 0, timeTrial: 0, rec: 0, long: 0, speedRuns: 0 };
 const CEILING = /faster than (\d+:[0-5]\d\/mi)\./;
 
 for (const S of SWEEP) {
@@ -89,6 +91,14 @@ for (const S of SWEEP) {
       assert.equal(c.dose && c.dose.cap, S.row.cap);
     }
     for (const c of easyLong) {
+      // D357: the half's dress rehearsal closes on 2 miles at race pace. Its easy miles print the same ceiling, and the
+      // dose, judged on the whole run's average, carries (6 x the ceiling + 2 x half pace) / 8, rounded down.
+      if (/Dress Rehearsal/.test(c.subtype)) {
+        seen.block++;
+        assert.ok(c.detail.includes(`no faster than ${S.row.capStr}. At race pace`), `rehearsal: ${c.detail}`);
+        assert.equal(c.dose && c.dose.cap, Math.floor((6 * S.row.cap + 2 * HALF_PACE[S.row.mile]!) / 8));
+        continue;
+      }
       assert.ok(String(c.detail).trim().endsWith(LONG_TAIL(S.row.capStr)), `long run: ${c.detail}`);
       assert.equal(c.dose && c.dose.cap, S.row.cap);
     }
@@ -107,6 +117,7 @@ for (const S of SWEEP) {
 
 test('the NRC sweep reached intervals, tempo, fartlek, hills, a race day, a time trial and enough of each card', () => {
   for (const t of ['Intervals', 'Tempo', 'Fartlek', 'Hills']) assert.ok(seen.speed.has(t), `${t} in ${[...seen.speed]}`);
+  assert.equal(seen.block, 3, 'one dress rehearsal on each half');
   assert.ok(seen.raceDay >= 1 && seen.timeTrial >= 1, `race day ${seen.raceDay}, time trial ${seen.timeTrial}`);
   assert.ok(seen.rec >= 20 && seen.long >= 10 && seen.speedRuns >= 20, JSON.stringify({ rec: seen.rec, long: seen.long, speed: seen.speedRuns }));
 });

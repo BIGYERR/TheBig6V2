@@ -60,7 +60,7 @@ describe('a day keeps its skips and adds until that day is restored from its sna
   test('once Saturday is trained and the app launched again, the day reads its snapshot and ia_edits_ no longer holds it', () => {
     for (const kind of ['skip', 'add'] as const) {
       const { P, last, name } = edited(kind);
-      P.logFirstLift(1, last, P.at(1, last, 21));
+      P.finish(1, last, P.at(1, last, 21));   // D357: week 1's 6K Saturday is a tier B day, dips and rows alone, with no load to log
       P.launch(P.at(1, last, 22));
       assert.equal(readDayEdits(P.store, P.id)['w1_' + last], undefined, kind + ': the store gave it up');
       const it = moveOn(P.day(1, last), name);
