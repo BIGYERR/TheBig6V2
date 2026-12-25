@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Send to watch screens</title>
+<meta name="claude:search" content="A mockup of a running app's Send runs to COROS feature: a storyboard of phone screens from the button on the Profile page, to runs on the calendar, a moved run, taking the plan off, and the watch on a hill day. Neutral paper and ink look, black at night. Also a UI storyboard, screen flow, app mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Mockup for docs/decisions/send-to-watch.md (P-SENDTOWATCH). The Your watch card is YourWatch.tsx's, in theme.ts's colors. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F3F3F1,#000);--surface:light-dark(#fff,#161616);--surface2:light-dark(#EDEDEA,#242424);--border:light-dark(#E3E3DF,#262626);
+  --border2:light-dark(#CFCFCA,#3C3C3C);--text:light-dark(#111,#fff);--muted:light-dark(#6E6E6A,#A3A3A3);--on:light-dark(#fff,#000);
+  --signal:light-dark(#CF4E1A,#E2622B);--run:light-dark(#5e8c54,#86B27A);--page:light-dark(#DEDED9,#1b1b1b);
+  --glow:light-dark(rgba(207,78,26,.26),rgba(226,98,43,.64));--nav:light-dark(rgba(255,255,255,.95),rgba(28,28,28,.95))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{max-width:1240px;margin:0 auto;padding:32px 16px 56px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
+.lede{margin:0 0 32px;max-width:62ch}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px 28px}
+figure{margin:0;display:flex;flex-direction:column;gap:14px;align-items:center}
+figcaption{width:100%;max-width:372px}
+figcaption b{display:block;font-size:19px;line-height:1.2;letter-spacing:-.01em;margin-bottom:3px}
+figcaption span{font-size:15px;color:var(--muted)}
+.phone{position:relative;overflow:hidden;width:100%;max-width:372px;height:660px;background:var(--bg);border-radius:42px;border:8px solid #111;padding:0 18px}
+.phone::before{content:"";position:absolute;inset:0 0 auto;height:240px;background:radial-gradient(120% 90% at 50% -10%,var(--glow),transparent 70%)}
+.phone>*{position:relative}
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:44px 0 16px}
+.top small{font-size:15px;font-weight:700;color:var(--muted);display:block}
+.top strong{font-size:38px;letter-spacing:-.04em;line-height:1.05}
+.gear{width:42px;height:42px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+.card{background:var(--surface);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.n{font-size:13px;line-height:18px;color:var(--muted)}
+.r{font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}.r i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.go,.q{border-radius:99px;font-size:15px;font-weight:700;line-height:18px;padding:12px 18px 14px;align-self:flex-start;border:1px solid transparent}
+.go{background:var(--text);color:var(--on)}.q{border-color:var(--muted)}
+.on{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.on::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--run)}
+.cut{border-top:1px solid var(--border);margin-top:4px;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.ghost{height:120px;border-radius:12px;border:1px solid var(--border2);background:var(--surface);padding:12px 14px;font-size:16px;color:var(--muted)}
+.tab{position:absolute!important;left:12px;right:12px;bottom:16px;display:flex;padding:6px;border-radius:32px;background:var(--nav);box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.tab span{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:9px 0;border-radius:26px}.tab .a{background:var(--surface2);color:var(--text)}
+.day{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--border);font-size:15px}
+.day:first-of-type{border:0}.day em{font-style:normal;font-weight:700;color:var(--muted)}.day.off{color:var(--muted)}
+.day.new b{display:inline-block;background:var(--surface2);border-radius:10px;padding:7px 11px;margin-left:-11px}
+.plain{padding-top:44px}.plain h2{font-size:22px;letter-spacing:-.02em;margin:0 0 10px}
+.dim{position:absolute!important;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end}
+.sheet{width:100%;background:var(--bg);border-radius:26px 26px 0 0;padding:22px 20px 30px;display:flex;flex-direction:column;gap:14px}
+.sheet h2{margin:0;font-size:24px;letter-spacing:-.03em}
+ol{margin:0;padding:0;list-style:none;counter-reset:s}li{counter-increment:s;display:flex;gap:12px;align-items:center;padding:9px 0;font-size:16px;font-weight:600}
+li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:13px}
+.wrist{width:100%;max-width:372px;height:660px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.w{position:relative;width:270px;height:270px;zoom:.88;border-radius:50%;background:#050505;color:#fff;border:14px solid #44474b;box-shadow:0 14px 34px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:0;text-align:center}
+.w::before{content:"";position:absolute;z-index:-1;width:120px;height:330px;border-radius:26px;background:#2c2e31;left:61px;top:-30px;height:302px;clip-path:polygon(0 0,100% 0,100% 40px,0 40px,0 262px,100% 262px,100% 100%,0 100%)}
+.w small{font-size:14px;color:#d5d5d5}.w strong{font-size:50px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}.w p{margin:4px 0 0;font-size:16.5px;white-space:nowrap}
+.bar{width:150px;height:11px;background:#123d12;margin:8px 0 12px}.bar i{display:block;width:60%;height:100%;background:#27dd27}
+.two{display:flex;gap:18px;font-size:24px;font-weight:600}
+.rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px;margin-top:20px}
+h2.s{font-size:28px;letter-spacing:-.03em;margin:56px 0 0}
+.rest p{margin:10px 0 0;font-size:15px;color:var(--muted)}.rest .card{margin:0;min-height:112px;justify-content:center}
+</style></head><body><main>
+<h1>Send to watch</h1>
+<p class="lede">What an athlete with a COROS sees, start to finish. A mockup with sample runs. None of it is built.</p>
+<div class="board" id="b"></div>
+<h2 class="s">The other moments</h2>
+<div class="rest">
+ <div><div class="card"><div class="n">Signed in to COROS.</div><div class="on">Runs go to COROS on Mon, Jan 11</div></div><p>The program starts more than two weeks out. The app sends it on that day.</p></div>
+ <div><div class="card"><div class="n">Exit your last plan in COROS first.</div><span class="q">Show me how</span></div><p>A new program does not fit in the plan already there. The button opens the taps in screen 4.</p></div>
+ <div><div class="card"><div class="n">Signed in to COROS.</div><span class="q">Sign out</span></div><p>Fewer than 4 weeks are left and nothing was sent. COROS takes no plan that short, so there is no send button.</p></div>
+</div>
+</main>
+<script>{
+const gear='<span class="gear"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>';
+const tab='<div class="tab"><span>Programs</span><span>This Week</span><span>Progress</span><span class="a">Profile</span></div>';
+const profile=(coros,over='')=>`<div class="phone"><div class="top"><div><small>The Asylum</small><strong>Profile</strong></div>${gear}</div>
+<div class="card"><div class="lbl">Your watch</div><div class="n">COROS through Apple Health.</div>
+<div class="r">Tue, Jan 5 · 2.1 mi · 22:40<i>On your run card.</i></div><div class="r">Sat, Jan 2 · 5 mi · 54:10<i>On your run card.</i></div>
+${coros}</div><div class="ghost">What went wrong?</div>${tab}${over}</div>`;
+const send='<div class="cut"><div class="n">Signed in to COROS.</div><span class="go">Send runs to COROS</span><div class="pills"><span class="q">Watch setup</span><span class="q">Sign out</span></div></div>';
+const sent='<div class="cut"><div class="on">Runs on COROS</div><div class="pills"><span class="q">Take off COROS</span><span class="q">Watch setup</span><span class="q">Sign out</span></div></div>';
+const day=(d,t,c='')=>`<div class="day ${c}"><em>${d}</em><b>${t}</b></div>`;
+const cal=(h,rows)=>`<div class="card"><div class="lbl">${h}</div>${rows}</div>`;
+const F=[
+['Tap once','The button sits under Your watch on Profile. Signing in to COROS works as it does today.',profile(send)],
+['It is on','Every run left in the program is on the COROS calendar. Nothing else to set.',profile(sent)],
+['Move a run and COROS follows','Move, skip or change a run in The Asylum. The next time COROS answers, its calendar matches. This is a sketch, not the COROS app\'s own screen.',
+ `<div class="phone"><div class="plain"><h2>What COROS shows</h2>${cal('Before',day('Mon','Intervals · 5 × 3:00')+day('Tue','Recovery run · 25 min')+day('Wed','Rest','off'))}${cal('After you move Tuesday',day('Mon','Intervals · 5 × 3:00')+day('Tue','Rest','off')+day('Wed','Recovery run · 25 min','new'))}</div></div>`],
+['Take it off','Only COROS can exit a plan, so the app names the taps and opens COROS. After that nothing is sent until the athlete taps Send again.',
+ profile(sent,'<div class="dim"><div class="sheet"><h2>Take off COROS</h2><ol><li>Training Calendar</li><li>The three dots</li><li>In Progress</li><li>Your plan</li><li>The three dots, then Exit</li></ol><span class="go" style="align-self:stretch;text-align:center">Open COROS</span></div></div>')],
+['On the wrist, a hill day','The name shows before the run. In an effort the watch shows the time and the round, so 0:45 means 10K effort and 0:15 means Fast.',
+ `<div class="wrist"><div class="w"><small>Training Calendar</small><strong>30:00</strong><p>Hills: 0:45 10K, 0:15 Fast</p></div><div class="w"><strong>00:25</strong><div class="bar"><i></i></div><div class="two"><span>9'10"</span><span>0.04</span></div><p>1/5 Training</p></div></div>`]];
+document.getElementById('b').innerHTML=F.map(([t,c,h],i)=>`<figure><figcaption><b>${i+1}. ${t}</b><span>${c}</span></figcaption>${h}</figure>`).join('');
+}</script></body></html>

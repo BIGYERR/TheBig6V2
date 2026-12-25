@@ -51,6 +51,9 @@
 9. **Another program:** the same plan is rewritten from today on when the new program's runs fit in it; if not, the row asks
    the athlete to exit the old one first. Two plans of ours never run at once, but for the marathon's hand over.
 
+**The screens:** `docs/design/send-to-watch.html` (a mockup, 2026-12-25, not picked yet). On Profile the one ink pill is
+`Send runs to COROS`; today's `Open` becomes a quiet `Watch setup` beside `Sign out`.
+
 ### What does not change
 What the engine prescribes, the cards' words, the log, the import of finished runs, the watches that are not COROS (the row
 is COROS's alone), rides and swims, stored keys that exist today. The app keeps one new key: the plan's id and what was sent
