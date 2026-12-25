@@ -108,3 +108,21 @@ to settle, none of it changing the ruling above:
   return to the front. The sheet of taps stayed open there, so it now closes itself when the plan is gone.
 - **Not seen yet:** the Open COROS button (no COROS app on the simulator), and all of it on his phone. COROS also keeps a not
   started copy of each plan in the plan library after it is exited; it is on no calendar, and no tool removes it.
+
+## Next, picked by Mario 2026-12-25 and not built
+1. **The button on the record screen, under Start, and the COROS dot** (`docs/design/send-to-watch-record.html`; the five
+   places he chose from, `send-to-watch-places.html`). `Send runs to watch` opens the pop-ups: sign in when signed out,
+   sending, `Your runs are on COROS`. Then the dot stands in its place: pulsing green while COROS answers, the athlete is
+   signed in and the runs match; gone out while COROS cannot be reached; red when COROS signed them out, a tap signing
+   back in. Asked as the screen opens and each minute on it. It says nothing of the watch, which COROS does not report.
+   Reduce Motion holds it still. **The Profile button stays.** After 1.9.0's demo; the bump is Mario's.
+   *To see in the demo first:* whether the watch's Training Calendar scrolls through about two weeks, as COROS's help
+   says; if so the last pop-up reads `Your watch shows the next two weeks.`
+2. **Apple Watch, after it** (Mario: "just make note"; nothing measured or ruled). Read in Apple's documents 2026-12-25:
+   WorkoutKit's `WorkoutScheduler` runs in the iPhone app on iOS 17 and up, asks one permission, syncs locally with no
+   account, and adds, removes and reads back single workouts. The most at once is 15, and the watch shows 7 days either
+   side. `core/src/watch/run-steps.ts` carries over; new are a Swift module (as `modules/ia-gps`), a sender that tops up the
+   15, and a gate, since the app still runs on iOS 16.4. Not confirmed: that it needs no entitlement of its own. Developers
+   report scheduled workouts missing on the watch on some iOS versions, so the first step is one run on a real watch:
+   the tester with an Apple Watch.
+3. **Garmin** needs Garmin's approval, which Mario would apply for; sources disagree on whether it takes new applications.
