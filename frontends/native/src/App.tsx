@@ -354,7 +354,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   // The program's runs kept on COROS once the athlete turns it on, on Your watch; the taps that take them off are a sheet.
   const [takingOff, setTakingOff] = useState(false);
   const sender = useCorosSend({
-    store: phoneStore, coros: COROS_PHONE, shown: tab === 'bugs', onTaps: () => setTakingOff(true),
+    store: phoneStore, coros: COROS_PHONE, shown: tab === 'bugs', tab, onTaps: () => setTakingOff(true),
     program: () => programFor(phoneStore, hand.prog, Date.now()) as SendProgram | null, held: () => hand.prog as unknown as SendProgram | null,
   });
   // The plan gone from COROS closes its taps: whoever went there by hand comes back to the send button.

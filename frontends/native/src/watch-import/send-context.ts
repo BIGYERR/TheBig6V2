@@ -1,16 +1,18 @@
 // Send to watch as the shell holds it (P-SENDTOWATCH, docs/decisions/send-to-watch.md), and how Your watch reaches it.
 //
-// WHEN COROS IS LOOKED AT, once the athlete has turned it on: as the app opens and on each return to the front. While
-// the app is in front the phone alone is read every few seconds for a day that differs from what was sent, whatever
-// screen changed it, and COROS is asked only when one does. An answer that did not come, or a refusal, waits for the
-// next return to the front, so a COROS that is down is not asked again and again.
+// WHEN COROS IS LOOKED AT, once the athlete has turned it on: as the app opens and on each return to the front. A change
+// made in the app is looked at from the write that made it, whatever screen it was on (send-when.ts, Amendment 1),
+// and as another tab opens: the phone alone is read for a day that differs from what was sent, and COROS is asked only
+// when one does. The same reading every few seconds is the net under it. An answer that did not come, or a refusal,
+// waits for the next return to the front, so a COROS that is down is not asked again and again.
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState } from 'react-native';
 import { localDay } from '@ia/core';
-import type { StateStore } from '@ia/core/engine/state-store.ts';
 
+import type { HeardStore } from '../store/heard-store';
 import type { CorosDeps } from './coros-account';
 import { type SendProgram, type SendView, readSend, sendDue, sendOff, sendView, syncSend } from './coros-send';
+import { sendWhen } from './send-when';
 import { SEND_COPY as W } from './your-watch-model';
 
 export interface SendShell {
@@ -24,21 +26,25 @@ export interface SendShell {
 }
 export const SendContext = createContext<SendShell>({ view: { kind: 'none' }, sending: false, failed: false, send: () => {}, takeOff: () => {} });
 
-/** How often the phone is read for a changed day while the app is in front. */
+/** How often the phone is read for a changed day while the app is in front, for a change no write told of. */
 export const SEND_LOOK_MS = 10 * 1000;
 
 /**
  * `program` hands back the active program as a launch does, `held` the one in hand without a launch, `shown` is
- * whether Profile is the tab shown: the row is read as it opens, and not before.
+ * whether Profile is the tab shown: the row is read as it opens, and not before. `tab` is the tab shown: This Week
+ * takes a program changed on another tab in hand as it opens.
  */
-export function useCorosSend(o: { store: StateStore; coros: CorosDeps | null; program: () => SendProgram | null; held: () => SendProgram | null; shown: boolean; onTaps: () => void }): SendShell {
-  const { store, coros, shown } = o;
+export function useCorosSend(o: { store: HeardStore; coros: CorosDeps | null; program: () => SendProgram | null; held: () => SendProgram | null; shown: boolean; tab: string; onTaps: () => void }): SendShell {
+  const { store, coros, shown, tab } = o;
   const ref = useRef(o);
   ref.current = o;
   const [view, setView] = useState<SendView>({ kind: 'none' });
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const running = useRef(false), waits = useRef(false);
+  // The held program is read, and COROS asked only for a day that differs from what it was sent.
+  const changed = useRef<() => void>(() => {});
+  const when = useMemo(() => sendWhen(() => changed.current(), () => running.current), []);
   const look = useCallback((): void => { if (coros && ref.current.shown) setView(sendView(store, ref.current.program(), localDay(new Date()))); }, [store, coros]);
   const run = useCallback((turnOn: boolean, anyway: boolean): void => {
     if (!coros || running.current) return;
@@ -50,18 +56,19 @@ export function useCorosSend(o: { store: StateStore; coros: CorosDeps | null; pr
       if (end.kind === 'other') {
         Alert.alert(W.other, W.otherText(end.name), [{ text: W.otherKeep, style: 'cancel' }, { text: W.otherSend, onPress: () => run(true, true) }]);
       } else setFailed(end.kind !== 'ok');
-    }, () => { waits.current = true; if (turnOn) setFailed(true); }).then(() => { running.current = false; setSending(false); look(); });
-  }, [store, coros, look]);
+    }, () => { waits.current = true; if (turnOn) setFailed(true); }).then(() => { running.current = false; setSending(false); look(); when.ended(); });
+  }, [store, coros, look, when]);
+  changed.current = (): void => { if (coros && !waits.current && !running.current && sendDue(store, ref.current.held(), Date.now())) run(false, false); };
   useEffect(() => {
     if (!coros) return;
     const front = (): void => { waits.current = false; if (readSend(store).on) run(false, false); };
     front();
-    const app = AppState.addEventListener('change', (s) => { if (s === 'active') front(); });
-    const every = setInterval(() => {
-      if (AppState.currentState === 'active' && !waits.current && !running.current && sendDue(store, ref.current.held(), Date.now())) run(false, false);
-    }, SEND_LOOK_MS);
-    return () => { app.remove(); clearInterval(every); };
-  }, [store, coros, run]);
+    const app = AppState.addEventListener('change', (s) => { if (s === 'active') front(); else when.leaving(); });
+    const deaf = store.heard(when.wrote);
+    const every = setInterval(() => { if (AppState.currentState === 'active') changed.current(); }, SEND_LOOK_MS);
+    return () => { app.remove(); deaf(); when.stop(); clearInterval(every); };
+  }, [store, coros, run, when]);
+  useEffect(() => { if (coros) when.soon(); }, [coros, when, tab]);
   useEffect(() => { look(); }, [look, shown]);
   const send = useCallback((): void => run(true, false), [run]);
   const takeOff = useCallback((): void => {

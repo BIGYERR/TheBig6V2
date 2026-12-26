@@ -120,6 +120,25 @@ to settle, none of it changing the ruling above:
 - **He noticed a lag** between a skip and COROS's calendar. The phone looks for a changed day every 10 seconds
   (`SEND_LOOK_MS`); what COROS's own answer and its app's refresh add is not timed.
 
+## D359 Amendment 1: a change goes from the tap that made it (Mario, 2026-12-25: "as instantious as possible"; PATCH 1.9.1)
+- **Finding.** A skip reached COROS's calendar late. The phone was read every 10 seconds, so a change waited up to 10; one
+  answer from COROS's server takes about 0.1 s on an open connection (0.33 s on a new one; what its own work on a plan
+  adds is not timed), and one look at a 56 run program takes 1.8 ms on the Mac.
+- **What changes.** The store tells of each write (`frontends/native/src/store/heard-store.ts`), and the look follows 0.3 s
+  after a tap's last one (`send-when.ts`), or as another tab opens. A change made while COROS is being asked is looked at
+  when that ends, so the last tap is what COROS ends on. Leaving the app right after a tap takes the look then and there.
+- **What does not.** COROS is asked only for a day that differs; the 10 second reading stays as the net; after a failure it
+  waits for the next return to the front; nothing starts without the athlete's tap; no stored key changes. When the COROS
+  app draws its calendar again is COROS's.
+
+## D359 Amendment 2: Open COROS opens COROS (Mario, 2026-12-25: "shouldn't it just open the coros app?"; PATCH 1.9.1)
+- **Finding.** `coros://` was a guess COROS does not answer, so the button fell to the App Store. The web links in COROS's
+  association file did not open it from Notes on his phone either (`/app_link/` on s, faq and www). COROS's own page
+  `s.coros.com/partner/` sends an iPhone to `gccomcoros796:`; typed in Safari on his phone, it opened COROS (2026-12-26).
+- **What changes.** `Open COROS` asks for `gccomcoros796://` (`frontends/native/src/watch-import/coros-app.ts`).
+- **What does not.** A phone without COROS gets its App Store page; the sheet and its taps are the same.
+- **The risk.** COROS documents this address nowhere and may change it. The button would then open the App Store again.
+
 ## Next, picked by Mario 2026-12-25 and not built
 1. **The button on the record screen, under Start, and the COROS dot** (`docs/design/send-to-watch-record.html`; the five
    places he chose from, `send-to-watch-places.html`). `Send runs to watch` opens the pop-ups: sign in when signed out,
@@ -127,7 +146,7 @@ to settle, none of it changing the ruling above:
    signed in and the runs match; gone out while COROS cannot be reached; red when COROS signed them out, a tap signing
    back in. Asked as the screen opens and each minute on it. It says nothing of the watch, which COROS does not report.
    Reduce Motion holds it still. **The Profile button stays.** After 1.9.0's demo; the bump is Mario's.
-   The last pop-up reads `Your watch shows the next week of runs.` With it: a change sent within a second or two of the tap.
+   The last pop-up reads `Your watch shows the next week of runs.`
 2. **Apple Watch, after it** (Mario: "just make note"; nothing measured or ruled). Read in Apple's documents 2026-12-25:
    WorkoutKit's `WorkoutScheduler` runs in the iPhone app on iOS 17 and up, asks one permission, syncs locally with no
    account, and adds, removes and reads back single workouts. The most at once is 15, and the watch shows 7 days either

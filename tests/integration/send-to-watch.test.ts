@@ -209,6 +209,20 @@ describe('Send to watch: a program put on COROS and kept in step', () => {
     await a.sync();
     assert.equal(a.same(), n);
   });
+  test('a skip taken back while COROS is being told of it (guards behaviour that must not change): the next look finds it, and COROS ends on the last tap', async () => {
+    const a = phone('run_half');
+    await a.sync(true);
+    const wk = a.prog.weeks['1'] as Built['weeks'][string], key = Object.keys(wk).find((k) => wk[k]!.cardio?.type === 'run')!, n = a.same();
+    const skip = (): void => skipDayPart(a.store, a.prog.id, 1, key, wk[key] as never, 'run', a.at());
+    skip();
+    const tool = a.coros.tool.bind(a.coros);
+    a.coros.tool = (name, args) => { if (name === 'updateTrainingPlan') { a.coros.tool = tool; skip(); } return tool(name, args); };
+    await a.sync();
+    assert.equal(sendDue(a.store, a.prog, a.at()), true);
+    await a.sync();
+    assert.equal(a.same(), n);
+    assert.equal(sendDue(a.store, a.prog, a.at()), false);
+  });
   test('an injury that empties every week ahead is sent once, and then there is nothing more to send', async () => {
     const a = phone('run_half');
     await a.sync(true);
