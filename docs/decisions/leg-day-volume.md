@@ -146,3 +146,25 @@ in D37 and D38. Measure: `tests/measure/leg-day-volume_peak-week.md`.
   seed 1013) week 5: Back squat 4×3 RPE 7 and Leg superset A (Goblet side lunge to knee drive / Wall sit); superset B,
   the hip drills' neighbours and the Farmer carry gone, 18 sets against 25. balanced week 5: Front squat 4×4 RPE 9 and
   Leg superset A (Step-downs / Spanish squat hold), 20 sets against 29.
+
+## D362 P-LEGEVE: no loaded leg work the day before a tier A long run, whatever the day is called (proposed, waits for Mario)
+
+- **Date:** 2026-12-26. **Ruled by:** coach, on the hole D357's chat found. **Mario has not concurred.** Not built.
+- **The finding** (1.10.0, `tests/measure/race-calves_near-long-run.md`; 28 rest patterns, 1,176 programs a race): D36 keeps
+  the leg day and the pull day off the eve of a long run, and D273 thins a leg day within two days of one. Both read the day's
+  role, and a Full Body day's role is `full`, so neither sees it. Six or more loaded leg sets land the day before a long run
+  of 75 minutes or more on 164 of 1,568 (10K), 1,071 of 8,624 (half) and 1,892 of 16,072 (marathon): 3,127 of 26,264, 12%.
+  The 5K has no such run. All seven focuses have it; 2,940 of the 3,127 are on one rest day a week. HALF_MANNY has none.
+- **What changes:** the day before a long run `_longRunTier` reads as A, a Full Body day prints no loaded leg work. A Lower
+  card is written as its Upper card; a plain Full Body card drops its Lower strength block. Upper and trunk work stay.
+- **Why nothing is lost:** all 3,127 of those weeks also hold their own leg day.
+- **What deliberately does not change:** a Full Body day two days out (none measured carries six leg sets there), D36, D273,
+  shorter long runs, the run itself.
+- **Before and after** (half, strength, bodyweight, beginner, rest Monday, 7:00 mile, week 7 Saturday). Before: Step-ups
+  (chair) 2 sets, Single-leg Romanian deadlift 2 sets, Single-leg hip thrust 2 sets, Pushups 2 sets, Broad jumps 2×12, Wall sit
+  2×30 sec. After: that program's own Full Body, Upper card.
+- **Tests to write:** that Saturday holds no loaded leg set and no jump; the same week's leg day is unchanged; a long run under
+  75 minutes leaves the card alone; HALF_MANNY's digest does not move.
+- **Recommendation:** build it before D361; it is the bigger load on the legs. **Counter:** an athlete on one rest day trains
+  legs once in those weeks instead of twice, and a strength focus pays for that in leg volume.
+- **Released:** not yet.
