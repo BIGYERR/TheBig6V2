@@ -47,7 +47,8 @@ test('the ten seeded programs: every swap sheet of the live grid at each stretch
   // tests/measure/native-deck-swap_writes.md counts 12,131 moves that offer a swap over these fifty launches, 46 of
   // them with no row to pick. The floors sit under what was measured when this was written.
   // D358 (v1.7.0) took the explosive moves off hinge days: 11,955 sheets.
-  assert.ok(S.sheets >= 11900 && S.rows >= 120000 && S.empty >= 40, 'every sheet: ' + JSON.stringify({ sheets: S.sheets, rows: S.rows, empty: S.empty }));
+  // D362 (v1.12.0) took the leg work off the marathon's Saturdays before a long run: 11,864 sheets, 123,077 rows.
+  assert.ok(S.sheets >= 11800 && S.rows >= 120000 && S.empty >= 40, 'every sheet: ' + JSON.stringify({ sheets: S.sheets, rows: S.rows, empty: S.empty }));
   assert.ok(C.days >= 100 && C.checks >= C.taps && C.picks >= 400 && C.unswaps >= 250 && C.nudges >= 30, 'the walk: ' + JSON.stringify(C));
   // The nudge answered on both apps, a core, trunk or carry move as any other (D291). Before D291 four of them had
   // to be left alone on their turn, and once the page the nudge was answered on held another program than a fresh

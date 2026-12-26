@@ -379,12 +379,15 @@ function beginnerMileLatticeCases(IA: App, progDigest: (p: any) => string, label
   for (const goal of ['run_5k', 'run_half']) {
     // Weeks 1 to 3: the half's week 1 speed day is a fartlek run by feel, which prints no pace, and since D357 (v1.8.0)
     // week 2's is at Tempo Pace, so its first 5K Pace label is week 3's 5 x 3:00.
-    out.push([`${label}: a beginner's 13:00 mile on ${goal} prints every week 1 to 3 labelled pace off the 12:00 chart row, 5K and Recovery included`, () => {
+    out.push([`${label}: a beginner's 13:00 mile on ${goal} prints every week 1 to 3 labelled pace off the 12:00 chart row, 5K included, and no easy run names one`, () => {
       for (const s of seeds) {
         const p = build(mileCfg(goal, 'beginner', s, 780));
         const labs = ([] as [string, string][]).concat(...w1Runs(p).concat(w1Runs(p, 2), w1Runs(p, 3)).filter((c) => /^Speed Run|^Recovery Run|^Long Run/.test(c.st)).map((c) => labeled(c.detail)));
         assert.deepEqual(labs.filter(([k, v]) => ROW_1200[k] !== v), [], `seed ${s}`);
-        assert.ok(labs.some(([k]) => k === '5K') && labs.some(([k]) => k === 'Recovery'), `seed ${s}: 5K and Recovery are on the week`);
+        assert.ok(labs.some(([k]) => k === '5K'), `seed ${s}: 5K is on the week`);
+        // D360: a recovery run and a long run go by effort under their limit, (815 + 870) / 2 = 842.5, so 14:03.
+        const easy = w1Runs(p).filter((c) => /^Recovery Run|^Long Run/.test(c.st)).map((c) => paceToks(c.detail).join());
+        assert.deepEqual([...new Set(easy)], ['14:03/mi'], `seed ${s}: an easy run prints its limit alone`);
       }
     }]);
   }

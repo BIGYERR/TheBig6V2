@@ -8,6 +8,7 @@
 //   _IAW_SPEC                             wheel-log.ts          _benchmarkEntryFor      set-logging.ts
 //   RPE_LABELS, cardioSwapNoteText,       log-entries.ts        cardioLogLabel          day-status.ts
 //   _fmtPaceMi, _parseClock, doseFromCardio, doseDerived
+import { runEffort } from '@ia/core';
 import { _clkMS } from '@ia/core/engine/clock-format.ts';
 import { isTrackableWeight } from '@ia/core/engine/exercise-kinds.ts';
 import { exStoreKey } from '@ia/core/engine/exercise-library.ts';
@@ -92,15 +93,18 @@ export function parseClock(t: unknown): number | null {
 }
 
 /** A day's cardio, as far as its dose is read. */
-export interface CardioDay { type?: string; subtype?: string; detail?: string; dose?: (Dose & { parsed?: boolean }) | null }
+export interface CardioDay { type?: string; subtype?: string; detail?: string; isNRC?: true; dose?: (Dose & { parsed?: boolean }) | null }
 
 /**
  * The page's doseFromCardio: the dose the session carries, else a parse of its detail. Run and bike only; a bike
- * interval never parses; a progression run carries no target pace.
+ * interval never parses; a progression run carries no target pace. A run that goes by effort says so on its dose.
  */
 export function doseFromCardio(c: CardioDay | null | undefined): (Dose & { parsed?: boolean }) | null {
   if (!c) return null;
-  if (c.dose && c.dose.k) return c.dose;
+  if (c.dose && c.dose.k) {
+    const effort = runEffort(c);
+    return effort ? { ...c.dose, effort } : c.dose;
+  }
   const t = (c.type || '').toLowerCase();
   if (t !== 'run' && t !== 'bike') return null;
   if (t === 'bike' && /interval/i.test(c.subtype || '')) return null;

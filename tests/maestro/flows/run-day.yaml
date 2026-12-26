@@ -30,8 +30,9 @@ appId: com.bigyerr.ironasylum
     timeout: 15000
 - assertVisible: "Run · Planned"
 # The plan's minutes, and the pace 1.5 miles in them makes, worked out here (mm:ss a mile).
+# An easy run's line names no pace to aim for (D360): "15 min" alone.
 - copyTextFrom:
-    text: "[0-9]+ min @ .*"
+    text: "[0-9]+ min"
 - evalScript: ${output.mins = parseInt(maestro.copiedText, 10)}
 - evalScript: ${output.pace = (function (s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '/mi'; })(Math.round(output.mins * 60 / 1.5))}
 - scrollUntilVisible:

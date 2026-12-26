@@ -159,3 +159,6 @@ what the app does when the logged runs disagree with it. Measure: `tests/measure
   the lift alone, done); a new test runs `afterLog` on a store (the screen reads both keys). On 1.1.0's tree the three
   are red and the other 13 green.
 - **What did not change:** D274's judge otherwise, the sheet, its words, every stored key.
+
+**Amended by D360 (v1.11.0, `easy-effort.md`):** two slow easy runs no longer offer a slower mile; two fast ones still offer
+a faster one, and the sheet names no target pace.

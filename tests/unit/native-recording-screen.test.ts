@@ -87,7 +87,7 @@ describe('native recording screen: its own words', () => {
     assert.deepStrictEqual(RECORDING_COPY, {
       minimize: 'Minimize', back: '‹ Back', totals: 'Totals only', totalsNote: 'A speed session records the whole run. Effort by effort comes later.',
       noSplits: 'Splits land here, one row a mile.', paused: 'Paused', guardPaused: 'Paused. The clock waits for you.', guardWaiting: 'Your pace shows here once you start.',
-      guardEasy: 'Easy, right where it should be. Keep talking.', doseDone: 'That is the dose. Finish when you are ready.', ready: 'Start when you are ready.',
+      guardEasy: 'Easy, right where it should be. Keep talking.', guardEffort: 'Start easy, finish a touch quicker.', guardFinish: 'Easy first. Race pace for the last miles.', doseDone: 'That is the dose. Finish when you are ready.', ready: 'Start when you are ready.',
       noSave: 'Kept on this phone. Log the reps by hand for now.', nothing: 'Nothing to log yet.', deleted: 'Run deleted.',
       effort: 'Effort', effortUnset: 'Not set', effortLow: '1 easy', effortHigh: '10 all out', effortLabel: 'Effort, 1 to 10',
     });
@@ -241,6 +241,35 @@ describe('native recording screen: the pace guard (D272 item 3, Amendment 3)', (
   test('a pace against the target reads signed, and the band holds a pace between 3 and 97', () => {
     assert.deepStrictEqual([vsTarget(806, 800), vsTarget(789, 800), vsTarget(800.4, 800), vsTarget(799.6, 800), vsTarget(865, 800), vsTarget(700, 800)], ['+0:06', '−0:11', '±0:00', '±0:00', '+1:05', '−1:40']);
     assert.deepStrictEqual([bandAt(800, 800), bandAt(760, 800), bandAt(840, 800), bandAt(600, 800), bandAt(1000, 800)], [50, 25, 75, 3, 97]);
+  });
+});
+
+// D360 P-EASYEFFORT: a race program's easy runs name no target. The limit is judged as before.
+describe('native recording screen: a run that goes by effort', () => {
+  const easy = (d: RecordDay, effort: 'easy' | 'finish'): RecordDay => ({ ...d, dose: { ...d.dose!, effort } });
+  const REC = easy(RECOVERY, 'easy'), LR = easy(LONG, 'easy'), RACE_PACE = easy(LONG, 'finish');
+  test('the band shows the limit and no target, and the mile in progress keeps its words', () => {
+    assert.deepStrictEqual(recordingView(going(800, 1000), live(1000), REC).guard, {
+      label: 'This mile · Mile 2', pace: '13:20', mark: 50, tgtAt: null, tgt: '', capAt: 25, cap: '12:40', fastWord: 'Too fast', easyWord: 'Easy',
+      line: 'Easy, right where it should be. Keep talking.',
+    });
+  });
+  test('faster than the limit it says the limit: 12:30 a mile under 12:40, and at 12:40 it is not too fast', () => {
+    for (const d of [REC, LR, RACE_PACE]) assert.equal(recordingView(going(750, 375), live(375), d).guard!.line, 'Too fast. Ease back to 12:40 or slower.');
+    assert.equal(recordingView(going(760, 380), live(380), REC).guard!.line, 'Easy, right where it should be. Keep talking.');
+  });
+  test('a long run is told how to run it, and one that ends at race pace is told where the pace belongs', () => {
+    assert.equal(recordingView(going(800, 100), live(100), LR).guard!.line, 'Start easy, finish a touch quicker.');
+    assert.equal(recordingView(going(800, 100), live(100), RACE_PACE).guard!.line, 'Easy first. Race pace for the last miles.');
+  });
+  test('the splits have no "vs", and a mile under the limit is still marked fast', () => {
+    const v = recordingView(finished(700, 1600), over, REC);
+    assert.equal(v.vsHead, '');
+    assert.deepStrictEqual(v.splits.map((r) => [r.name, r.time, r.vs, r.tone]), [['Mile 1', '11:40', '', 'fast'], ['Mile 2', '11:40', '', 'fast'], ['0.29 mi', '3:20', '11:40 pace', 'quiet']]);
+  });
+  test('guards behaviour that must not change: the finished lines are the limit\'s', () => {
+    assert.equal(recordingView(finished(800, 2400), over, REC).guard!.line, 'Every mile slower than 12:40. Easy, done right.');
+    assert.equal(recordingView(finished(700, 2100), over, LR).guard!.line, 'Averaged faster than 12:40. Hold back next time.');
   });
 });
 

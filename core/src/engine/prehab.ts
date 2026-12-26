@@ -1,4 +1,4 @@
-import { EXLIB, pick } from './exercise-library.ts';
+import { EXLIB, _swapUniverseAdd, pick } from './exercise-library.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 import type { Equipment, Item, Section } from '../domain/index.ts';
 
@@ -10,7 +10,58 @@ export interface CorePillars {
   rotational_power: { name: string; items: Item[] };
 }
 
-function buildHipSection(seed: number,bodyweight: boolean,keep?: (n: string) => boolean): Section{
+// ── A RACE GOAL'S LEG DAY (D361, P-RACECALVES) ───────────────────────────────
+// A racer met the calf, foot and hip drills by a draw of 2 in 11 once a week: the bent knee raise in under
+// one week in five. On the four race goals the first drill of each block turns by the program week instead,
+// and gives way when the leg day is `near`: a long run of 75 minutes or more one or two days on (D273's
+// test), or a taper week. engineD_synthesis reads both off the run schedule; every other goal passes nothing
+// and keeps its draw to the byte.
+export interface RacePrep {
+  /** The program week: odd and even turn the calf drill, thirds turn the second foot drill and the hip drill. */
+  week: number;
+  /** A tier A long run is one or two days on, or the week tapers. */
+  near: boolean;
+  /** How many times the bent knee raise has printed clear of a long run, this week's in: its rung. */
+  rung: number;
+  /** The tier owns bands: every one but bodyweight, as the pools below print them. */
+  bands: boolean;
+  /** The card already prints a loaded standing or split-stance calf raise. */
+  calfRaiseOn?: boolean;
+}
+const _RACE_CALF=/soleus raise|heel-raise hold|calf raise|tiptoe walk/i;
+const _SOLEUS_RUNGS=['2×12 each, slow','2×15 each, slow','2×20 each, slow'];   // reps climb, never load
+const _HOLD_ARMS=['band row','band press out','band lift up'];   // the arms work while the split squat holds
+
+/** The hip block's two stability drills on a race goal: the week's own first, then a draw outside its family. */
+function _raceHipPair(pool: string[],seed: number,race: RacePrep,keep: (n: string) => boolean): string[]{
+  _swapUniverseAdd(pool);if(race.bands)_swapUniverseAdd(EXLIB.race_hip.filter(keep));   // the universe sees the whole pool, always
+  const turn=race.week%3;
+  const fam=turn===1?/copenhagen/i:turn===2?/hip flexion|hip flexor raise/i:null;
+  // Near a long run the Copenhagens and the cross chop step are out of the block; the hip flexor stays.
+  const legal=race.near?pool.filter(n=>!/copenhagen/i.test(n)):pool;
+  const own=turn===0?(race.near||!race.bands?[]:EXLIB.race_hip.filter(keep))
+    :legal.filter(n=>fam!.test(n)&&!/long lever/i.test(n)&&(race.bands||!/band/i.test(n)));
+  const lead=own.length?pick(own,1,seed)[0]!:null;
+  const rest=lead&&fam?legal.filter(n=>!fam.test(n)):legal;
+  return lead?[lead,...pick(rest,1,seed)]:pick(rest,2,seed);
+}
+/** The foot block's two drills on a race goal: the week's calf work, then tibialis, balance or the rest in turn. */
+function _raceFootPair(pool: string[],seed: number,race: RacePrep,keep: (n: string) => boolean): Item[]{
+  _swapUniverseAdd(pool);_swapUniverseAdd(EXLIB.race_calf.filter(keep));
+  const odd=race.week%2===1, turn=race.week%3;
+  const calf=odd?'Single-leg bent-knee soleus raise':race.near?'Split-squat heel-raise hold':race.calfRaiseOn?null:EXLIB.race_calf[0]!;
+  const dose=odd?_SOLEUS_RUNGS[race.near?0:Math.min(Math.max(race.rung,1),_SOLEUS_RUNGS.length)-1]!
+    :race.near?'2×30 sec each'+(race.bands?', '+_HOLD_ARMS[(race.week/2+1)%3]:''):'2×12 each, slow';
+  const other=pool.filter(n=>!_RACE_CALF.test(n));
+  const tib=/tibialis raise/i, bal=/balance hold|pass-around/i;
+  const plain=other.filter(n=>!tib.test(n)&&!bal.test(n));
+  const own=turn===1?other.filter(n=>tib.test(n)):turn===2?other.filter(n=>bal.test(n)):plain;
+  const second=pick(own.length?own:other,1,seed)[0]!;
+  const first=calf&&keep(calf)?{name:calf,detail:dose}:{name:pick(plain.filter(n=>n!==second),1,seed+1)[0]!,detail:''};
+  return [first,{name:second,detail:''}];
+}
+
+function buildHipSection(seed: number,bodyweight: boolean,keep?: (n: string) => boolean,race?: RacePrep | null): Section{
   // Reliable stability dose: the section always draws 2 loaded/active glute-med drills plus
   // 1 mobility piece, so a leg day can never come up all-stretches with zero abductor work.
   // Bodyweight tier ("Room only") swaps banded drills for equipment-free glute-med equivalents.
@@ -19,7 +70,7 @@ function buildHipSection(seed: number,bodyweight: boolean,keep?: (n: string) => 
   const stabPool=(bodyweight
     ? ['Side-lying leg raises','Clamshells (bodyweight)','Fire hydrants','Standing hip abduction','Copenhagen plank (bent knee)','Side plank (top leg raised)','Glute bridge hold','Copenhagen plank (long lever)']
     : EXLIB.hip_stability).filter(_keep);
-  const stab=pick(stabPool,2,seed);
+  const stab=race?_raceHipPair(stabPool,seed,race,_keep):pick(stabPool,2,seed);   // D361
   const mob=pick(EXLIB.hip_mobility.filter(_keep),1,seed+7);
   const selected=[...stab,...mob];
   const details: Record<string, string>={
@@ -29,7 +80,7 @@ function buildHipSection(seed: number,bodyweight: boolean,keep?: (n: string) => 
     "Hip 90/90 stretch":"2×45 sec each","IT band stretch":"2×30 sec each","Worlds greatest stretch":"5 each side",
     "Copenhagen plank (bent knee)":"2×20 sec each","Side plank (top leg raised)":"2×20 sec each","Glute bridge hold":"2×30 sec",
     "Cossack squat shift":"2×6 each side, slow","Half-kneeling hip flexor stretch":"2×45 sec each","Pigeon lift-offs":"2×8 each",
-    "Copenhagen plank (long lever)":"2×20 sec each","Kettlebell hip flexor raise":"2×10 each"
+    "Copenhagen plank (long lever)":"2×20 sec each","Kettlebell hip flexor raise":"2×10 each","Cross chop step (band)":"2×10 each"
   };
   return {label:'Hip stability',hip:true,items:selected.map(n=>({name:n,detail:details[n]||'2×15'}))};
 }
@@ -38,7 +89,7 @@ function buildHipSection(seed: number,bodyweight: boolean,keep?: (n: string) => 
 // Two drills a day, fixed prescription, seeded off the hip section's seed so the two
 // prehab blocks never share a draw. Carries hip:true on purpose: every cap exemption,
 // injury-sweep protection and render rule keyed on that flag applies unchanged.
-function buildFootAnkleSection(seed: number,bodyweight: boolean,raceWeek?: boolean,keep?: (n: string) => boolean): Section{
+function buildFootAnkleSection(seed: number,bodyweight: boolean,raceWeek?: boolean,keep?: (n: string) => boolean,race?: RacePrep | null): Section{
   const details: Record<string, string>={
     'Tibialis raise (wall lean)':'2×20','Banded dorsiflexion':'2×15 each',
     'Single-leg bent-knee soleus raise':'2×12 each, slow','Standing ankle CARs':'2×5 each direction',
@@ -55,6 +106,7 @@ function buildFootAnkleSection(seed: number,bodyweight: boolean,raceWeek?: boole
     return {label:'Foot & ankle — mobility only',hip:true,items:rw.map(n=>({name:n,detail:details[n]}))};
   }
   const pool=(bodyweight?EXLIB.foot_ankle_bw:EXLIB.foot_ankle).filter(n=>!keep||keep(n));   // D239 Amendment 1
+  if(race) return {label:'Foot & ankle',hip:true,items:_raceFootPair(pool,seed+13,race,n=>!keep||keep(n)).map(it=>({name:it.name,detail:it.detail||details[it.name]||'2×15'}))};   // D361
   const sel=pick(pool,2,seed+13);
   return {label:'Foot & ankle',hip:true,items:sel.map(n=>({name:n,detail:details[n]||'2×15'}))};
 }

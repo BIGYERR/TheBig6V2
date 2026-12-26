@@ -340,6 +340,8 @@ Standing rule from the same exchange: every reject or fold is listed to Mario wi
 | 14 | Vertical jump to deep squat | B4 | rejected | the deep landing is a cue on `Jump squats`, a poor default for a runner's knee | a landing-skill block |
 | 15 | Bosu balance and squats, Bosu pistol squat to RDL, the Bosu balance holds | S5, B4, B5 | held | Bosu not modeled | the small-gear step (the pistol stays out on merit) |
 | 16 | Stir the pot | S2 | held | stability ball not modeled | the small-gear step |
+| 17 | Plantar roll | the race reel, 2026-12-26 (D361) | rejected | self-massage, not training, as #5 | a recovery-day slot beyond the foam roll |
+| 18 | Bosu lunge, Bosu step over | the race reel (D361) | held | Bosu not modeled | the small-gear step |
 
 The folds (a movement read as one already on the bench) are listed in P-BENCH-2 and P-BENCH-6; each can be split back
 out by a ruling.

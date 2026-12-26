@@ -160,6 +160,12 @@ describe('native cardio sheet: the readout under the fields (V148, V191 D40)', (
     // No target, nothing assumed: the pace alone.
     assert.deepStrictEqual(doseReadout({ k: 'dist', mi: 3 }, { log_run_dist: '3.00', log_run_mins: '27.00' }), [{ label: 'Your pace', value: '9:00/mi', small: '', empty: false, joined: false }]);
   });
+  test('a run that goes by effort (D360): no gap at its limit or slower, and the gap to the limit when faster', () => {
+    const small = (mins: string, effort: 'easy' | 'finish' = 'easy') => doseReadout({ k: 'time', mins: 25, tgt: 800, cap: 760, effort }, { log_run_dist: '3.00', log_run_mins: mins })[0]!.small;
+    // 3 miles in 41:30 is 13:50 a mile, in 38:00 it is 12:40, the limit itself; in 37:00 it is 12:20, in 34:00 11:20.
+    assert.deepStrictEqual(['41.50', '38.00', '37.00', '34.00'].map((m) => small(m)), ['', '', '20s/mi faster than your limit', '1:20/mi faster than your limit']);
+    assert.equal(small('37.00', 'finish'), '20s/mi faster than your limit');
+  });
   test('a rep session: the work done, and the pace under it with no rule between', () => {
     // 6 by 400 m is 2400 m, 1.49 miles. A 2:00 rep over 400 m is 8:03 a mile (120 s over 0.24855 mi is 482.8 s), 3 seconds off 8:00.
     assert.deepStrictEqual(doseReadout({ k: 'reps_dist', reps: 6, m: 400, tgt: 480 }, { log_run_reps: '6', log_run_rep_time: '2:00' }), [

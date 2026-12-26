@@ -167,6 +167,10 @@ describe('native progress: the run readers the page keeps (easyVsPrescribed, D26
     const runs = easyVsPrescribed({ w2_tue: { run_pace: '9:10/mi' }, w1_mon: { run_pace: '10:00' } }, hist, 12);
     assert.deepEqual(runs, [{ w: 1, sec: 600, tgt: 610, cap: 570, hot: false }, { w: 2, sec: 550, tgt: 600, cap: 560, hot: true }], 'by week');
   });
+  test('a race program\'s easy run is marked as going by effort (D360)', () => {
+    const hist = { w1_mon: { cardio: { type: 'run', isNRC: true, subtype: 'Recovery Run', dose: { tgt: 610, cap: 570 } } } } as Hist;
+    assert.deepEqual(easyVsPrescribed({ w1_mon: { run_pace: '10:00' } }, hist, 12), [{ w: 1, sec: 600, tgt: 610, cap: 570, hot: false, effort: true }]);
+  });
   test('a run with no target (even one frozen with a ceiling), a swapped one, another sport, a hard run, a week outside the program or an unread pace is left out', () => {
     const hist = { w1_mon: run('Recovery Run', {}), w1_tue: run('Recovery Run', { tgt: 600, cap: 560 }), w1_wed: run('Recovery Ride', { tgt: 600, cap: 560 }, 'bike'), w1_thu: run('Tempo Run', { tgt: 480, cap: 470 }), w9_mon: run('Easy Run', { tgt: 600, cap: 560 }), w1_fri: run('Easy Run', { tgt: 600, cap: 560 }), w1_sat: { sections: [] }, w2_mon: run('Easy Run', { cap: 560 }) } as Hist;
     const logs = { w1_mon: { run_pace: '10:00' }, w1_tue: { run_pace: '10:00', swapTo: 'bike' }, w1_wed: { run_pace: '10:00' }, w1_thu: { run_pace: '8:00' }, w9_mon: { run_pace: '10:00' }, w1_fri: { run_pace: 'fast' }, w1_sat: { run_pace: '10:00' }, w1_sun: { run_pace: '10:00' }, junk: { run_pace: '10:00' }, w2_mon: { run_pace: '10:00' } };

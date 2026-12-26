@@ -3,3 +3,4 @@ export * from './cfg.ts';
 export * from './program.ts';
 export * from './log.ts';
 export * from './shape.ts';
+export * from './easy-effort.ts';

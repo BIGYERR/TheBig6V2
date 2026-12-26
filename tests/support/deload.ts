@@ -78,9 +78,9 @@ const CLS_PROBE: [SnapSection, Klass][] = [
   [{ l: 'Pull superset A', p: [null, null] }, 'none'], [{ l: 'Pull superset B', p: [] }, 'none']];
 
 // ── the stage recorder ──────────────────────────────────────────────────────────────────────────────────────────────
-const ASSEMBLY = "      weeks[w][d]={title,dot:cardio?cardio.type:'lift',tags,cardio,sections:capRegionalFatigue((_s=>isRecoveryWeek(w)?recoveryDeload(_s,cardio):_s)(applyInjuryFilter(buildSections(role,w,{fullVariant,wantCarry:d===carryHost,cardio,hotNext}),cfg)),role,cardio,goal)};";
+const ASSEMBLY = "      weeks[w][d]={title,dot:cardio?cardio.type:'lift',tags,cardio,sections:capRegionalFatigue((_s=>isRecoveryWeek(w)?recoveryDeload(_s,cardio):_s)(applyInjuryFilter(buildSections(role,w,{fullVariant,wantCarry:d===carryHost,cardio,hotNext,legEve,race}),cfg)),role,cardio,goal)};";
 const ASSEMBLY_STAGED = [
-  '      var __p1=applyInjuryFilter(buildSections(role,w,{fullVariant,wantCarry:d===carryHost,cardio,hotNext}),cfg);',
+  '      var __p1=applyInjuryFilter(buildSections(role,w,{fullVariant,wantCarry:d===carryHost,cardio,hotNext,legEve,race}),cfg);',
   '      var __p2=isRecoveryWeek(w)?recoveryDeload(__p1,cardio):__p1;',
   '      var __p3=capRegionalFatigue(__p2,role,cardio,goal);',
   "      if(typeof globalThis!=='undefined'&&globalThis.__STAGES)globalThis.__STAGES.push({w:String(w),d:String(d),dl:!!isRecoveryWeek(w),p1:globalThis.__SNAP(__p1),p2:globalThis.__SNAP(__p2),p3:globalThis.__SNAP(__p3)});",

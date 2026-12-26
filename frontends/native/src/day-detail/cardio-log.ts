@@ -72,7 +72,8 @@ export interface ReadoutRow {
 /**
  * The page's updateDoseDerived, as a view: nothing on the generic form; the work done on a rep session; the pace with
  * what it assumed, its gap to the target (seconds under a minute, m:ss from there, on target inside five seconds) and
- * the work minutes; or the one row that says what to enter.
+ * the work minutes; or the one row that says what to enter. A run that goes by effort has no target: its gap shows only
+ * when it was faster than the limit (P-EASYEFFORT).
  */
 export function doseReadout(dose: Dose | null, nodes: Record<string, string>): ReadoutRow[] {
   if (!dose) return [];
@@ -83,10 +84,12 @@ export function doseReadout(dose: Dose | null, nodes: Record<string, string>): R
   if (d.vol) rows.push({ label: 'Work done', value: d.dist != null ? d.dist + ' mi' : '', small: d.vol, empty: false, joined: false });
   if (d.pace) {
     let delta = '';
-    if (d.tgt && d.sec) {
-      const df = Math.round(d.sec - d.tgt), ad = Math.abs(df);
+    const mark = dose.effort ? dose.cap : d.tgt;
+    if (mark && d.sec) {
+      const df = Math.round(d.sec - mark), ad = Math.abs(df);
       const mag = ad < 60 ? (ad + 's/mi') : (Math.floor(ad / 60) + ':' + String(ad % 60).padStart(2, '0') + '/mi');
-      delta = ad < 5 ? 'on target' : (mag + ' ' + (df < 0 ? 'faster than target' : 'slower than target'));
+      if (dose.effort) delta = df < 0 ? mag + ' faster than your limit' : '';
+      else delta = ad < 5 ? 'on target' : (mag + ' ' + (df < 0 ? 'faster than target' : 'slower than target'));
     }
     const note = [d.assumed, delta, (d.workMin ? ('over ' + d.workMin + ' work min') : null)].filter(Boolean).join(' · ');
     rows.push({ label: 'Your pace', value: d.pace, small: note, empty: false, joined: !!d.vol });

@@ -93,6 +93,10 @@ export interface Dose {
   m?: number;
   reps?: number;
   tgt?: number;
+  /** The limit: the fastest an easy run goes. */
+  cap?: number;
+  /** The run goes by effort under its limit, and no target is named (core's runEffort). */
+  effort?: 'easy' | 'finish';
   key?: string;
 }
 
@@ -138,7 +142,7 @@ export function planStrip(sport: string, dose: Dose, sub: string, r: FieldReads)
   else if (dose.k === 'dist') v = dose.mi + ' mi';
   else if (dose.k === 'reps_dist') v = dose.reps + ' × ' + dose.m + 'm';
   else if (dose.k === 'reps_time') v = dose.reps + ' × ' + dose.mins + ' min';
-  if (dose.tgt && sport === 'run') v += ' @ ' + r.pace(dose.tgt) + '/mi';
+  if (dose.tgt && !dose.effort && sport === 'run') v += ' @ ' + r.pace(dose.tgt) + '/mi';
   return { bike: sport === 'bike', label: (WORD[sport] || sport) + (code && code !== 'RUN' ? ' — ' + code : '') + ' · Planned', value: v };
 }
 

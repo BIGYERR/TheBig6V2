@@ -204,8 +204,9 @@ function sentenceSteps(text: string, sub: string): { parts: WatchPart[]; name: s
   }
   if ((m = /^[^:]+: ([\d.]+) mile run, run as a progression\./.exec(text))) return { parts: [{ ...easy, metres: metresOf(m[1]!) }], name: 'Long Run · ' + m[1] + ' mi' };
   if ((m = /^[^:]+: (\d+)-minute run, run as a progression\./.exec(text))) return { parts: [{ ...easy, secs: Number(m[1]) * 60 }], name: 'Long Run · ' + m[1] + ' min' };
-  if ((m = /^(\d+) min recovery run at Recovery Pace /.exec(text))) return { parts: [{ ...easy, secs: Number(m[1]) * 60 }], name: 'Recovery Run · ' + m[1] + ' min' };
-  if ((m = /^\S+(?: Mile)? recovery run\. ([\d.]+) mi at Recovery Pace /.exec(text))) return { parts: [{ ...easy, metres: metresOf(m[1]!) }], name: 'Recovery Run · ' + m[1] + ' mi' };
+  // A recovery run in today's words, and in the words a day kept from before them (P-EASYEFFORT).
+  if ((m = /^(\d+) min recovery run(?: at Recovery Pace |\. Easy, )/.exec(text))) return { parts: [{ ...easy, secs: Number(m[1]) * 60 }], name: 'Recovery Run · ' + m[1] + ' min' };
+  if ((m = /^\S+(?: Mile)? recovery run\. ([\d.]+) mi (?:at Recovery Pace |easy, )/.exec(text))) return { parts: [{ ...easy, metres: metresOf(m[1]!) }], name: 'Recovery Run · ' + m[1] + ' mi' };
   if ((m = /^([\d.]+) mi at Recovery Pace: \d+:\d\d\/mi \(Zone 2\)\./.exec(text))) return { parts: [{ ...easy, metres: metresOf(m[1]!) }], name: 'Easy Run · ' + m[1] + ' mi' };
   if ((m = /^(\d+) min easy and conversational /.exec(text))) {
     const parts: WatchPart[] = [{ ...easy, secs: Number(m[1]) * 60 }];

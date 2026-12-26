@@ -6,6 +6,7 @@
 //               long-run day itself are untouched;
 //   Amendment 1 the maintenance day keeps the main lift exactly as written (sets, reps, load, RPE) and the first
 //               accessory block after it, whole; every other loaded block goes whole.
+//   D362        P-LEGEVE: a Full Body day the day before a tier A long run prints no leg work, whatever the athlete's level.
 // The record is docs/decisions/leg-day-volume.md and the measure tests/measure/leg-day-volume_peak-week.md.
 //
 // Oracles are typed by hand from the ruling's after-cards and the v0.255.2 cards it was ruled against, never asked of
@@ -16,6 +17,7 @@ import type { Day, DayKey, Section } from '@ia/core';
 import { fixtures, progDigest } from '../support/core-engine.ts';
 import * as R from '../support/run-week-layout.ts';
 import * as T from '../support/long-run-day.ts';
+import { PROGRAMS } from '../support/programs.ts';
 
 /** Mario's live program: THE HALF MANNY, rest Sunday and Wednesday, the leg day on Thursday, the long run on Saturday. */
 const HM = () => R.clone(fixtures.HALF_MANNY);
@@ -49,10 +51,11 @@ test('the long runs the leg day answers to: Saturdays of weeks 4 to 12 are 87 87
   assert.equal(t.join(''), 'BBBAAAAAAAAA');
 });
 
+// D361 (v1.12.0) turned the hip and foot drills of the three cards typed below; their lifting blocks stand as D273 ruled them.
 test('week 11 Thursday, two days before the 160-minute peak long run: the squat as written, the circuit, the drills, nothing else', () => {
   const y = day('hm', 11, 'thu');
   assert.equal(y.title, 'Leg Strength + Mobility');
-  assert.equal(T.shape(y), '[Main — Back squat] Back squat ; [Leg circuit — runner armor] Goblet side lunge to knee drive, Wall sit, Kettlebell single-leg deadlift ; [Hip stability] Seated banded hip flexion, Hip airplane (light KB), Weighted 90/90 hip switch ; [Foot & ankle] Knee-to-wall ankle rocks, Single-leg bent-knee soleus raise');
+  assert.equal(T.shape(y), '[Main — Back squat] Back squat ; [Leg circuit — runner armor] Goblet side lunge to knee drive, Wall sit, Kettlebell single-leg deadlift ; [Hip stability] Kettlebell hip flexor raise, Side plank (top leg raised), Weighted 90/90 hip switch ; [Foot & ankle] Single-leg bent-knee soleus raise, Single-leg balance hold (eyes closed)');
   assert.match(String(y.sections![0].items![0].detail), /^2×8 — RPE 6\.5 /, 'the squat keeps its sets, reps and RPE');
   assert.equal(loadedSets(y), 8);
   assert.doesNotMatch(text(y), /carry|hip thrust|slow 3-sec lower/i);
@@ -79,10 +82,10 @@ test('weeks 4 to 11 Thursdays are maintenance days: the main squat whole, the ci
 
 test('Amendment 1: week 9 keeps its 3×8 squat whole and the circuit, nine loaded sets; the deload week 8 keeps its 3×13 recovery squat and the circuit, and the cap still takes the glute block', () => {
   const w9 = day('hm', 9, 'thu');
-  assert.equal(T.shape(w9), '[Main — Back squat] Back squat ; [Leg circuit — runner armor] Dumbbell goblet side lunge, Spanish squat hold (KB), Dumbbell split-stance deadlift ; [Hip stability] Clamshells w/ band, Banded monster walks, Cossack squat shift ; [Foot & ankle] Banded dorsiflexion, Split-squat heel-raise hold');
+  assert.equal(T.shape(w9), '[Main — Back squat] Back squat ; [Leg circuit — runner armor] Dumbbell goblet side lunge, Spanish squat hold (KB), Dumbbell split-stance deadlift ; [Hip stability] Clamshells w/ band, Banded monster walks, Cossack squat shift ; [Foot & ankle] Single-leg bent-knee soleus raise, Standing ankle CARs');
   assert.equal(loadedSets(w9), 9);
   const w8 = day('hm', 8, 'thu');
-  assert.equal(T.shape(w8), '[Main — Front squat] Front squat ; [Leg circuit — runner armor] Step-downs (KB), Wall sit, Kettlebell single-leg deadlift ; [Hip stability] Clamshells w/ band, Copenhagen plank (bent knee), Worlds greatest stretch ; [Foot & ankle] Standing ankle CARs, Knee-to-wall ankle rocks');
+  assert.equal(T.shape(w8), '[Main — Front squat] Front squat ; [Leg circuit — runner armor] Step-downs (KB), Wall sit, Kettlebell single-leg deadlift ; [Hip stability] Seated banded hip flexion, Clamshells w/ band, Worlds greatest stretch ; [Foot & ankle] Split-squat heel-raise hold, Single-leg balance hold (eyes closed)');
   assert.match(String(w8.sections![0].items![0].detail), /^3×13 — RPE 6 \(recovery — leave 4\+ reps in the tank\)/);
   assert.equal(loadedSets(w8), 9);
 });
@@ -113,7 +116,7 @@ test('guard (passes on v0.255.2 too, must not change): a leg day three days befo
 test('on the support_strength template the first accessory block is Leg superset A: week 5 Thursday keeps the 4×3 squat and superset A; superset B and the Farmer carry are gone', () => {
   const y = day('str', 5, 'thu');
   assert.equal(minutes(day('str', 5, 'sat')), 83);
-  assert.equal(T.shape(y), '[Main — Back squat] Back squat ; [Leg superset A] Goblet side lunge to knee drive, Wall sit ; [Hip stability] Banded monster walks, Banded side steps, Pigeon lift-offs ; [Foot & ankle] Kettlebell tibialis raise (seated), Single-leg balance hold (eyes closed)');
+  assert.equal(T.shape(y), '[Main — Back squat] Back squat ; [Leg superset A] Goblet side lunge to knee drive, Wall sit ; [Hip stability] Seated banded hip flexion, Banded monster walks, Pigeon lift-offs ; [Foot & ankle] Single-leg bent-knee soleus raise, Single-leg balance hold (eyes closed)');
   assert.match(String(y.sections![0].items![0].detail), /^4×3 — RPE 7 /);
   assert.equal(loadedSets(y), 4 + 4);
   // Week 4's 73-minute long run (5.5 miles, D357) is tier B: the whole day prints.
@@ -126,4 +129,52 @@ test('guard (passes on v0.255.2 too, must not change): the long-run day itself i
   const s = day('hm', 11, 'sat');
   assert.equal(s.title, 'Post-Run Mobility');
   assert.equal(T.shape(s), '[Post-run mobility] Standing calf stretch, Couch stretch, Hip 90/90 stretch, T-spine mobility, Foam roll');
+});
+
+// ── D362 (P-LEGEVE): the day before a long run of 75 minutes or more, on a Full Body day ───────────────────────────
+/** The ruling's example: half marathon, strength, beginner, rest Monday, a 7:00 mile; the long run is Sunday. */
+const EVE = (over: Record<string, unknown> = {}) => Object.assign(HM(), { liftingFocus: 'strength', primaryPath: 'body', experience: 'beginner',
+  equipment: 'bodyweight', restDays: ['mon'], cardioGoals: { run: { ...fixtures.HALF_MANNY.cardioGoals.run, mileBestMins: '7', mileBestSecs: '00' } } }, over);
+const names = (y: Day): string[] => T.items(y).map(i => String(i.name || ''));
+const LEG_WORK = /squat|lunge|step-?up|step-?down|deadlift|hip thrust|bridge|good morning|swing|jump|bound|hop|skater|wall sit|high knees|pogo|calf raise|leg press|leg curl|leg extension|hamstring|nordic|glute-ham|back extension|thruster|\bclean\b|snatch|burpee|sprawl/i;
+
+test('week 7 Saturday, the day before the long run: a Full Body, Upper card of one press and one row, no leg set and no jump', () => {
+  const p = R.build(EVE()), sat = p.weeks[7]!.sat as Day;
+  assert.equal(T.handTier((p.weeks[7]!.sun as Day).cardio), 'A');
+  assert.equal(sat.title, 'Full Body — Upper');
+  assert.deepEqual(names(sat), ['Pike pushups (feet elevated)', 'Feet-elevated inverted row (under a table)']);
+});
+
+test('guards behaviour that must not change (passes on 1.11.0 too): week 3 Saturday, before a long run under 75 minutes, keeps its Lower card with its lunge, bridge and jumps', () => {
+  const p = R.build(EVE()), sat = p.weeks[3]!.sat as Day;
+  assert.notEqual(T.handTier((p.weeks[3]!.sun as Day).cardio), 'A');
+  assert.equal(sat.title, 'Full Body — Lower');
+  assert.deepEqual(names(sat).slice(0, 2), ['Walking lunge', 'Single-leg glute bridge']);
+  assert.ok(names(sat).includes('Broad jumps'));
+});
+
+test('no exemption for the advanced: every level, gear tier, focus and race here has no leg work the day before, and still has its own leg day that week', () => {
+  let eves = 0, advanced = 0;
+  const ORDER: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  for (const id of ['run_10k', 'run_half', 'run_marathon']) for (const experience of ['beginner', 'advanced']) for (const equipment of ['bodyweight', 'commercial', 'crossfit'])
+    for (const liftingFocus of ['strength', 'balanced', 'support_athletic', 'support_prevention']) {
+      const p = R.build(EVE({ experience, equipment, liftingFocus, cardioGoals: { run: { ...fixtures.HALF_MANNY.cardioGoals.run, id } } }));
+      const flat = Object.keys(p.weeks).map(Number).sort((a, b) => a - b).flatMap(w => ORDER.map(d => ({ w, d, y: p.weeks[w]![d] as Day })));
+      flat.forEach(({ w, d, y }, i) => {
+        const next = flat[i + 1];
+        if (!/^Full Body/.test(String(y.title)) || !next || T.handTier(next.y.cardio) !== 'A') return;
+        const tag = [id, experience, equipment, liftingFocus, 'W' + w, d].join('/');
+        eves++; if (experience === 'advanced') advanced++;
+        assert.deepEqual(names(y).filter(n => LEG_WORK.test(n)), [], tag);
+        assert.doesNotMatch(String(y.title), /Lower/, tag);
+        assert.ok(ORDER.some(k => /leg/i.test(String((p.weeks[w]![k] as Day).title))), tag + ' has its own leg day');
+      });
+    }
+  assert.ok(eves > 200 && advanced > 100, eves + ' eves, ' + advanced + ' advanced');
+});
+
+test('upper body power stays: the crossfit marathon\'s week 5 Saturday keeps its plyo pushups, its pushups and its rows, and loses the box jumps', () => {
+  const p = R.build(R.clone(PROGRAMS['marathon, crossfit, athletic support, 36-45']!)), sat = p.weeks[5]!.sat as Day;
+  assert.equal(T.handTier((p.weeks[5]!.sun as Day).cardio), 'A');
+  assert.deepEqual(names(sat), ['Plyo pushups', 'Decline pushups', 'Inverted rows (rings)']);
 });

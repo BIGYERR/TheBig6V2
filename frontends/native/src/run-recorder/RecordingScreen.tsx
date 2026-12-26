@@ -288,8 +288,8 @@ function Guard({ g, p }: { g: GuardView; p: Palette }) {
           <View style={{ flex: 1, backgroundColor: tint(p.green, 0.18) }} />
         </View>
         {g.capAt !== null && <View style={[s.bandMark, { left: at(g.capAt) }]}><Text testID="rec-guard-cap" style={[s.bandText, { color: p.signal }]}>{g.cap}</Text></View>}
-        <View style={[s.bandMark, { left: at(g.tgtAt) }]}><Text testID="rec-guard-tgt" style={[s.bandText, { color: p.green }]}>{g.tgt}</Text></View>
-        <View style={[s.tick, { left: at(g.tgtAt), backgroundColor: p.green }]} />
+        {g.tgtAt !== null && <View style={[s.bandMark, { left: at(g.tgtAt) }]}><Text testID="rec-guard-tgt" style={[s.bandText, { color: p.green }]}>{g.tgt}</Text></View>}
+        {g.tgtAt !== null && <View style={[s.tick, { left: at(g.tgtAt), backgroundColor: p.green }]} />}
         {g.mark !== null && <View testID="rec-guard-mark" style={[s.dot, { left: at(g.mark), backgroundColor: p.text, borderColor: p.surface }]} />}
       </View>
       <View style={s.bandWords}>

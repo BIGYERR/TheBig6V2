@@ -41,6 +41,8 @@ const UNIVERSE = [
   'Standing ankle CARs', 'Standing band hip abduction', 'Step-ups (KB)', 'Suitcase carry', 'Sumo deadlift', 'Terminal knee extension (band)',
   'Tibialis raise (wall lean)', 'Trap bar deadlift', 'Walking lunge (KB)', 'Wall sit', 'Weighted 90/90 hip switch', 'Weighted chinups',
   'Worlds greatest stretch',
+  // D361 (v1.12.0): the race goal's calf raise and hip drill.
+  'Single-leg calf raise off a step', 'Cross chop step (band)',
   // D239 (v0.241.0): the thirteen prehab names its pools register.
   'Copenhagen plank (bent knee)', 'Side plank (top leg raised)', 'Glute bridge hold', 'Cossack squat shift', 'Half-kneeling hip flexor stretch',
   'Pigeon lift-offs', 'Single-leg balance hold (eyes closed)', 'Single-leg KB pass-around', 'Kettlebell tibialis raise (seated)',
@@ -124,8 +126,10 @@ const CARD_F1 = [
   'Glute — runner armor :: Single-leg hip thrust 2×6–10 each @ RPE 6–7',
   'Calf — achilles armor :: Dumbbell standing calf raise 2×12–15 each, slow 3-sec lower',
   // D239 (v0.241.0) moved the cell's two prehab blocks, nothing else.
-  'Hip stability :: Glute bridge hold 2×30 sec | Kettlebell hip flexor raise 2×10 each | IT band stretch 2×30 sec each',
-  'Foot & ankle :: Knee-to-wall ankle rocks 2×10 each | Towel scrunches 2×20 each foot',
+  // D361 (v1.12.0): week 2 of a race goal turns to a hip flexor and a balance drill; the card's standing calf raise is
+  // the step raise's work done, so a plain draw takes its place.
+  'Hip stability :: Seated banded hip flexion 2×15 each | Clamshells w/ band 2×15 each | IT band stretch 2×30 sec each',
+  'Foot & ankle :: Towel scrunches 2×20 each foot | Single-leg balance hold (eyes closed) 2×30 sec each',
   // D243 (v0.243.0) gave the beginner one speed day: the leg day moved from Tuesday to Thursday and its core block to
   // Monday's pull day, so the carry finisher the core had crowded out fits here now. Nothing else on the card moved.
   'Loaded carry finisher :: Farmer carry 3×40 yards, heavy',

@@ -1,14 +1,14 @@
 {
   "builds": 3528,
   "dayCells": 134946,
-  "legIsolationSections": 1948,
-  "sectionsWithAHarvestedName": 1764,
+  "legIsolationSections": 1950,
+  "sectionsWithAHarvestedName": 1766,
   "wallSitsInTheSection": 1386,
   "sameCardDuplicates": 0,
   "bodyweightSectionNames": {
     "Wall sit": 240,
     "Single-leg glute bridge": 66,
-    "Single-leg hip thrust": 36,
+    "Single-leg hip thrust": 38,
     "Nordic hamstring curl (anchored)": 70
   },
   "denials": {

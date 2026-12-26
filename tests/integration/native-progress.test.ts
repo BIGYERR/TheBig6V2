@@ -107,7 +107,8 @@ test('a run base program after three weeks draws the easy effort chart and where
   assert.ok(at('head') >= 20 && at('body') >= 5 && at('foot') >= 50 && at('picture') >= 60 && at('card with no picture') >= 5, 'heads, bodies, footers and pictures: ' + JSON.stringify(P));
   assert.ok(at('block') >= 45 && at('display block') >= 20 && at('block with a line height') >= 40 && at('block with a tracking') >= 20 && at('block with no room under it') >= 10, 'the blocks and what their styles name: ' + JSON.stringify(P));
   assert.ok(at('bold') >= 70 && at('bold in a colour') >= 55 && at('bold') - at('bold in a colour') >= 15, 'bold runs, in a colour and in none: ' + JSON.stringify(P));
-  assert.ok(at('line') >= 225 && at('rect') >= 245 && at('circle') >= 180 && at('path') >= 20 && at('polygon') >= 5 && at('text') >= 675 && at('text that names no face') >= 30, 'the six elements of a picture: ' + JSON.stringify(P));
+  // D360 took three lines and three labels a draw: the aim on both zone charts and the plan's on the recovery trend.
+  assert.ok(at('line') >= 210 && at('rect') >= 245 && at('circle') >= 180 && at('path') >= 20 && at('polygon') >= 5 && at('text') >= 660 && at('text that names no face') >= 20, 'the six elements of a picture: ' + JSON.stringify(P));
   for (const c of ['var(--run)', 'var(--red)', 'var(--muted)', 'var(--hip)']) assert.ok(at('card in ' + c) >= 5, 'a card in ' + c + ': ' + JSON.stringify(P));
 });
 

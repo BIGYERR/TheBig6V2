@@ -1,6 +1,7 @@
-// D274 P-ANCHORNUDGE (docs/decisions/mile-anchor.md): two easy runs in a row off the plan offer the mile pencil,
-// pre-filled. The judge and the sheet's words, kept apart from Angular so the app's node --test suite reads them as they
-// are. The app never writes the mile itself: the sheet only opens the pencil (D189) with the offer in its fields.
+// D274 P-ANCHORNUDGE (docs/decisions/mile-anchor.md): two easy runs in a row faster than the plan offer the mile
+// pencil, pre-filled. Slow ones offer nothing: the easy runs it reads are a race program's, which go by effort, and slower
+// is always fine (P-EASYEFFORT). The app never writes the mile itself: the sheet only opens the pencil (D189) with the
+// offer in its fields.
 import { mileLocked } from '../mile-sheet/mile-sheet-model.ts';
 
 /** A program week runs Monday to Sunday (the store's `w<week>_<day>` keys). */
@@ -98,8 +99,6 @@ export interface NudgeInput {
 export interface NudgeOffer {
   cards: [EasyCard, EasyCard];
   implied: [number, number];
-  /** +1: both runs slower than the plan; -1: both faster. */
-  dir: 1 | -1;
   anchor: number;
   offer: number;
   lockWeek: number;
@@ -156,14 +155,12 @@ export function judgeNudge(input: NudgeInput): NudgeOffer | null {
   if (!first) return null;
   const implied: [number, number] = [Math.round(input.implied(first.pace)), Math.round(input.implied(second.pace))];
   const off = implied.map((m) => m - input.anchor);
-  if (!off.every((d) => Math.abs(d) >= ROW_SEC)) return null;
-  if (Math.sign(off[0]) !== Math.sign(off[1])) return null;
+  if (!off.every((d) => d <= -ROW_SEC)) return null;
   const r = input.record;
   if (r && r.anchor === input.anchor && (r.cards.includes(first.key) || r.cards.includes(second.key))) return null;
   return {
     cards: [first, second],
     implied,
-    dir: off[0] > 0 ? 1 : -1,
     anchor: input.anchor,
     offer: offerSec(implied),
     lockWeek: input.totalWeeks - 2,
@@ -187,12 +184,11 @@ export interface NudgeText {
 
 export function nudgeText(o: NudgeOffer): NudgeText {
   const [a, b] = o.cards;
-  const against = a.tgt === b.tgt ? clock(a.tgt) : clock(a.tgt) + ' and ' + clock(b.tgt);
   return {
     label: 'Coach',
     title: 'Two easy runs in a row off the plan.',
     body:
-      clock(a.pace) + ' and ' + clock(b.pace) + ' a mile against ' + against + '. ' +
+      clock(a.pace) + ' and ' + clock(b.pace) + ' a mile on easy days. ' +
       'Your runs say your mile is nearer ' + clock(o.offer) + ' than ' + clock(o.anchor) + '. ' +
       'Change it and every run ahead of you rebuilds. ' +
       'The mile locks from week ' + o.lockWeek + '.',

@@ -242,6 +242,7 @@ const BREAKS = [
   [NSCREEN, "the pencil opens on the stored mile", "  return open && open.kind === 'edit' ? { ...open, ...offerFields(n.offer.offer) } : open;", "  return open;"],
   [NSCREEN, "the pencil holds the mile judged against", "...offerFields(n.offer.offer) }", "...offerFields(n.offer.anchor) }"],
   [NSCREEN, "the lock is given the offer's fields", "  return open && open.kind === 'edit' ? { ...open,", "  return open ? { ...open,"],
+  [NMODEL, "two slow easy runs offer a slower mile (D360)", "  if (!off.every((d) => d <= -ROW_SEC)) return null;\n", "  if (!off.every((d) => Math.abs(d) >= ROW_SEC)) return null;\n"],
   [NMODEL, "the nudge's model is not today's file", "title: 'Two easy runs in a row off the plan.',", "title: 'Two easy runs off the plan.',"],
   // ── The screens (RestSheet.tsx, MileNudge.tsx) ──
   [SHEET, "a closing tap says its toast before what is under the sheet is drawn", "leave(() => { onWrote(); if (r.toast) say(r.toast); });", "leave(() => { if (r.toast) say(r.toast); onWrote(); });"],

@@ -11,6 +11,7 @@
 // The jog's lines (restLogLines) are this-week/week-readers.ts's and the RPE's words day-detail/sheet-readers.ts's,
 // ported there with their own screens. tests/integration/native-progress.test.ts holds every one of these equal to
 // the page's on the same stored state.
+import { runEffort } from '@ia/core';
 import { _parseLocalDate, getWeekMonday } from '@ia/core/engine/calendar.ts';
 import { PACE_CHART } from '@ia/core/engine/cardio-progression.ts';
 import { exStoreKey } from '@ia/core/engine/exercise-library.ts';
@@ -213,7 +214,7 @@ export function easyVsPrescribed(logs: Record<string, { run_pace?: unknown; swap
     const sec = paceSeconds(e.run_pace); if (!sec) return;
     const cap = (+d.cap! > 0) ? +d.cap! : steadyCeilingFor(tgt);
     if (!(cap! > 0)) return;
-    runs.push({ w, sec, tgt, cap: cap!, hot: sec < cap! });       // fewer seconds = too fast
+    runs.push({ w, sec, tgt, cap: cap!, hot: sec < cap!, ...(runEffort(c as never) ? { effort: true } : {}) });       // fewer seconds = too fast
   });
   runs.sort((a, b) => a.w - b.w);
   return runs;

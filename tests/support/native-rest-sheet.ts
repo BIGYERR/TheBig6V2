@@ -574,7 +574,7 @@ export class TwoNudges {
     this.tape.sameStore(what + ': the judge writes nothing', held(this.store));
     this.n('nudge: judged');
     if (!mine) return null;
-    this.n(mine.dir > 0 ? 'nudge: an offer to go slower' : 'nudge: an offer to go faster');
+    this.n('nudge: an offer to go faster');
     this.n(mine.cards[0].tgt === mine.cards[1].tgt ? 'nudge: against one pace' : 'nudge: against two paces');
     return mine;
   }
@@ -598,10 +598,10 @@ export class TwoNudges {
 }
 
 /**
- * The nudge on the phone's program, from week `from`: the first two easy cards run 150 s a mile slow (no offer after
+ * The nudge on the phone's program, from week `from`: the first two easy cards run 150 s a mile fast (no offer after
  * one, the offer after two), Keep, and the judge shut on the same card; on phones of their own, both fast with
- * Update mile time, one slow and one fast (no offer), and both slow in the program's last three weeks (the pencil
- * locked: no offer). Returns how many easy cards the walk found (it needs two).
+ * Update mile time, both slow (no offer: an easy run goes by effort, D360), and both fast in the program's last three
+ * weeks (the pencil locked: no offer). Returns how many easy cards the walk found (it needs two).
  */
 export function nudgeWalk(S: Side, from: number, T: RestTally, what: string): number {
   // The program's easy cards from that week, as the page's grid holds them: the Expo app has not launched on it yet.
@@ -610,11 +610,10 @@ export function nudgeWalk(S: Side, from: number, T: RestTally, what: string): nu
   const [a, b] = [easy[0]!, easy[1]!];
   const bump = (k: string): void => { T[k] = (T[k] || 0) + 1; };
 
-  let two = new TwoNudges(S, T, what + ', both slow');
-  assert.equal(two.log(a.week, a.day, a.tgt, 150), null, what + ': one run off the plan offers nothing');
+  let two = new TwoNudges(S, T, what + ', both fast, Keep');
+  assert.equal(two.log(a.week, a.day, a.tgt, -150), null, what + ': one run off the plan offers nothing');
   bump('nudge: no offer, the first easy card');
-  const offer = two.log(b.week, b.day, b.tgt, 150);
-  assert.ok(offer && offer.dir === 1, what + ': two slow easy runs in a row offer a slower mile');
+  assert.ok(two.log(b.week, b.day, b.tgt, -150), what + ': two fast easy runs in a row offer a faster mile');
   two.answer(false);
   assert.equal(two.judge(b.week, b.day), null, what + ': the judge stays shut on a card it has answered');
   bump('nudge: no offer, a record in the way');
@@ -622,31 +621,31 @@ export function nudgeWalk(S: Side, from: number, T: RestTally, what: string): nu
   two = new TwoNudges(S, T, what + ', both fast');
   two.log(a.week, a.day, a.tgt, -150);
   const fast = two.log(b.week, b.day, b.tgt, -150);
-  assert.ok(fast && fast.dir === -1, what + ': two fast easy runs in a row offer a faster mile');
+  assert.ok(fast, what + ': two fast easy runs in a row offer a faster mile');
   const open = two.answer(true);
   assert.ok(open && open.kind === 'edit' && Number(open.mins) * 60 + Number(open.secs) === fast.offer, what + ': the pencil holds the offer');
 
-  two = new TwoNudges(S, T, what + ', one slow and one fast');
+  two = new TwoNudges(S, T, what + ', both slow');
   two.log(a.week, a.day, a.tgt, 150);
-  assert.equal(two.log(b.week, b.day, b.tgt, -150), null, what + ': runs off the plan in opposite ways offer nothing');
-  bump('nudge: no offer, off the plan in opposite ways');
+  assert.equal(two.log(b.week, b.day, b.tgt, 150), null, what + ': two slow easy runs offer nothing');
+  bump('nudge: no offer, two slow easy runs');
 
   // The mile moved between the two runs (the pencil, one row slower): the first card keeps the pace it was run
-  // against, the second is rebuilt off the new mile, and the sheet names both paces.
+  // against, the second is rebuilt off the new mile, and the offer still opens.
   two = new TwoNudges(S, T, what + ', two paces');
-  two.log(a.week, a.day, a.tgt, 150);
+  two.log(a.week, a.day, a.tgt, -150);
   const mile = two.anchor() + 30;
   two.mile(String(Math.floor(mile / 60)), String(mile % 60));
   const rebuilt = two.easyDays(b.week, 1).find((x) => x.day === b.day);
   assert.ok(rebuilt && rebuilt.tgt !== b.tgt, what + ': the second card is rebuilt off the new mile');
-  const both = two.log(b.week, b.day, rebuilt.tgt, 150);
+  const both = two.log(b.week, b.day, rebuilt.tgt, -150);
   assert.ok(both && both.cards[0].tgt !== both.cards[1].tgt, what + ': an offer against two paces');
   // The program's last three weeks: the pencil is locked, and the judge is silent.
   const late = S.T.input<EasyDay[]>('the easy cards of the program\'s last three weeks');
   if (late.length >= 2) {
     two = new TwoNudges(S, T, what + ', the pencil locked');
-    two.log(late[0]!.week, late[0]!.day, late[0]!.tgt, 150);
-    assert.equal(two.log(late[1]!.week, late[1]!.day, late[1]!.tgt, 150), null, what + ': no offer once the mile is locked');
+    two.log(late[0]!.week, late[0]!.day, late[0]!.tgt, -150);
+    assert.equal(two.log(late[1]!.week, late[1]!.day, late[1]!.tgt, -150), null, what + ': no offer once the mile is locked');
     bump('nudge: no offer, the pencil locked');
   }
   return easy.length;

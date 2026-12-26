@@ -63,8 +63,8 @@ describe('native rest sheet: The Half Manny', () => {
   test('the coach\'s mile nudge: no offer after one run, the offer after two, Keep, Update mile time, and the three silences', () => {
     assert.ok(nudgeWalk(S, week(), C, 'half manny, the nudge') >= 2, 'the program has two easy cards');
     if (process.env['IA_TALLY']) writeFileSync(process.env['IA_TALLY'], JSON.stringify(C, null, 1));
-    for (const k of ['nudge: an offer to go slower', 'nudge: an offer to go faster', 'nudge: against one pace', 'nudge: against two paces', 'nudge: Keep', 'nudge: Update mile time', 'nudge: the pencil opened on the offer',
-      'nudge: no offer, the first easy card', 'nudge: no offer, a record in the way', 'nudge: no offer, off the plan in opposite ways', 'nudge: no offer, the pencil locked']) assert.ok(at(k) > 0, k + ': ' + JSON.stringify(C));
+    for (const k of ['nudge: an offer to go faster', 'nudge: against one pace', 'nudge: against two paces', 'nudge: Keep', 'nudge: Update mile time', 'nudge: the pencil opened on the offer',
+      'nudge: no offer, the first easy card', 'nudge: no offer, a record in the way', 'nudge: no offer, two slow easy runs', 'nudge: no offer, the pencil locked']) assert.ok(at(k) > 0, k + ': ' + JSON.stringify(C));
   });
 });
 

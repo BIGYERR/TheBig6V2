@@ -10,6 +10,7 @@
 //
 // The three writes are progress-writes.ts's. Drawn: the chips and the archived bar, the empty states, the weekly dot
 // charts, the run cards, the Lift Ledger, the Session Journal and the estimator (DRAWN).
+import { runEffort } from '@ia/core';
 import { _clkMS } from '@ia/core/engine/clock-format.ts';
 import { asyIcon } from '@ia/core/engine/icons.ts';
 import { readDayHistory } from '@ia/core/engine/state-day-history.ts';
@@ -117,7 +118,8 @@ export function progressView(store: StateStore, st: ProgressState, now: number):
     easyVsPrescribed: (l, h, tw) => easyVsPrescribed(l as never, h as Hist, tw),
     runsByClass: (l, h, tw) => runPacesByClass(L(l), H(h), tw),
     easyEffortWeekly: (l, h, tw) => easyPaceByWeek(L(l), H(h), tw),
-    recoveryPaceWeekly: (l, h, tw) => recoveryPaceByWeek(L(l), H(h), tw),
+    // No Plan line where a recovery run went by effort (P-EASYEFFORT).
+    recoveryPaceWeekly: (l, h, tw) => ({ ...recoveryPaceByWeek(L(l), H(h), tw), ...(Object.values((h || {}) as NonNullable<Hist>).some((x) => runEffort(x?.cardio as never)) ? { tgt: null } : {}) }),
     plannedVsLogged: (l, h, tw, cut, skip1) => plannedAndLoggedMiles(L(l), H(h), tw, cut, skip1),
     exWeights: () => readLiftLog(store, vid),
     ledgerModel: (exw, h) => ledgerModel(exw as LedgerLog, h as Hist),

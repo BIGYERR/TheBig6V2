@@ -246,11 +246,8 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
       const _mi = isMarathon && L.unit === 'mi' ? Math.min(L.val, Math.max(16, Math.floor(12600 / chartRow.recovery * 2) / 2)) : L.val;
       const _label = _mi === L.val ? L.label : `${_mi} Mile Run`;
       const distStr = L.unit === 'min' ? `${L.val}-minute run` : `${_mi} mile run`;
-      // V171 (D6): Nike's progression-run definition — start slower than Recovery Pace,
-      // finish faster than it, AVERAGE Recovery Pace. The old copy built to race pace on
-      // every long run; Nike never puts race pace in a long run before race day.
-      detail = `${_label}: ${distStr}, run as a progression. Start slower than Recovery Pace, finish faster than it, and average Recovery Pace (${paces.recovery}) across the run. Comfortable the whole way. Average no faster than ${fmt(steadyCapSec(chartRow))}.`;
-      // The average is a real number now, so the log readout shows a delta against it.
+      // V171 (D6): Nike's progression run, never built to race pace. P-EASYEFFORT: by effort, its average under the limit.
+      detail = `${_label}: ${distStr}, run as a progression. Start easy, finish a touch quicker. A talking effort the whole way. Average no faster than ${fmt(steadyCapSec(chartRow))}.`;
       // Progress modules filter by subtype before reading tgt, so long runs stay out of
       // the recovery-pace and drift charts.
       _dose = L.unit === 'min' ? {k:'time', mins:L.val, tgt:Math.round(chartRow.recovery), cap:steadyCapSec(chartRow)} : {k:'dist', mi:_mi, tgt:Math.round(chartRow.recovery), cap:steadyCapSec(chartRow)};
@@ -312,15 +309,16 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
       : _entries.slice().sort((a,b) => b.min - a.min).slice(0, _n).sort((a,b) => a.i - b.i);
     const _pick = _kept.length ? _kept[_recIdx % _kept.length].r : 30;
     subtype = 'Recovery Run';
-    // V171 (D6): Nike runs recovery runs as progression runs too.
-    const _prog = 'Start a touch slower than that, finish a touch faster.';
+    // V171 (D6): Nike runs recovery runs as progression runs too. P-EASYEFFORT: by effort under the limit, no target pace;
+    // the watch reads these words (core/src/watch/run-steps.ts).
+    const _talk = 'You can talk in full sentences. Slower is always fine. Start easy, finish a touch quicker.';
     if(_pick && typeof _pick === 'object') {
       const _mi = +_pick.mi || 0;
-      detail = `${_pick.label} recovery run. ${_mi} mi at Recovery Pace (${paces.recovery}). 4–5/10 effort, easy enough to talk, laugh, or argue freely. ${_prog} Do not run faster than ${fmt(steadyCapSec(chartRow))}.`;
+      detail = `${_pick.label} recovery run. ${_mi} mi easy, 4 to 5 out of 10. ${_talk} Do not run faster than ${fmt(steadyCapSec(chartRow))}.`;
       _dose = {k:'dist', mi:_mi, tgt:Math.round(chartRow.recovery), cap:steadyCapSec(chartRow)};
     } else {
       const recMin = +_pick || 30;
-      detail = `${recMin} min recovery run at Recovery Pace (${paces.recovery}). 4–5/10 effort, easy enough to talk, laugh, or argue freely. ${_prog} Do not run faster than ${fmt(steadyCapSec(chartRow))}.`;
+      detail = `${recMin} min recovery run. Easy, 4 to 5 out of 10. ${_talk} Do not run faster than ${fmt(steadyCapSec(chartRow))}.`;
       _dose = {k:'time', mins:recMin, tgt:Math.round(chartRow.recovery), cap:steadyCapSec(chartRow)};
     }
     note = 'RECOVERY RUN: Just as important as the hard days. This is where your body absorbs the training. Going too fast here steals from your speed and long runs.';

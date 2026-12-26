@@ -78,6 +78,11 @@ describe('Send to watch: a card read as steps', () => {
   test('easy running goes by heart rate Zone 2; the race pace long run is two steps; a race holds its pace over its own distance', () => {
     const one = (subtype: string, detail: string) => steps({ type: 'run', subtype, detail });
     assert.deepStrictEqual(one('Recovery Run', '25 min recovery run at Recovery Pace (10:30/mi). 4–5/10 effort.').parts, [{ kind: 'work', zone: 2, secs: 1500 }]);
+    // The words a day kept from before D360, and today's, are the same steps under the same name. 2 mi is 3,219 m.
+    const both = (was: string, now: string) => { const a = steps({ type: 'run', subtype: 'Recovery Run', detail: now }), b = steps({ type: 'run', subtype: 'Recovery Run', detail: was }); assert.deepStrictEqual([a.name, a.parts, a.read], [b.name, b.parts, b.read]); return a; };
+    const timed = both('25 min recovery run at Recovery Pace (10:30/mi). 4–5/10 effort.', '25 min recovery run. Easy, 4 to 5 out of 10. You can talk in full sentences.');
+    const far = both('2 Mile recovery run. 2 mi at Recovery Pace (10:30/mi). 4–5/10 effort.', '2 Mile recovery run. 2 mi easy, 4 to 5 out of 10. You can talk in full sentences.');
+    assert.deepStrictEqual([timed.name, timed.parts, far.name, far.parts], ['Recovery Run · 25 min', [{ kind: 'work', zone: 2, secs: 1500 }], 'Recovery Run · 2 mi', [{ kind: 'work', zone: 2, metres: 3219 }]]);
     // 2.5 mi is 4,023 m.
     assert.deepStrictEqual(one('Long Run', '2.5 Mile Run: 2.5 mile run, run as a progression. Start slower.').parts, [{ kind: 'work', zone: 2, metres: 4023 }]);
     // 6 mi is 9,656 m, 2 mi is 3,219 m.

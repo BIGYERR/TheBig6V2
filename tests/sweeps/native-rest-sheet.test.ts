@@ -90,11 +90,11 @@ test('what the ten programs showed: every kind the sheet draws, every toast, eve
   for (const k of ['move: Already logged here', 'move: Nothing left to move', 'move: Log cardio instead', 'door opened on a double day', 'the session sheet drawn again']) floor(C, k, 30);
   assert.ok(seen.cardioWeeks === 30 && seen.both >= 5, JSON.stringify(seen));
   // The nudge: four of the ten programs prescribe two easy runs with a pace in their first three weeks. Each draws
-  // both offers, both answers, and each silence.
+  // the offer, both answers, and each silence.
   assert.ok(seen.nudged === 4 && seen.tooFewEasy === 6, JSON.stringify(seen));
-  // The slower offer is drawn twice a program: against one pace, and against two once the mile moved between the runs.
-  assert.ok(N['nudge: an offer to go slower'] === 8 && N['nudge: against one pace'] === 8 && N['nudge: against two paces'] === 4, JSON.stringify(N));
-  for (const k of ['nudge: an offer to go faster', 'nudge: Keep', 'nudge: Update mile time', 'nudge: the pencil opened on the offer',
-    'nudge: no offer, the first easy card', 'nudge: no offer, a record in the way', 'nudge: no offer, off the plan in opposite ways']) assert.equal(N[k], seen.nudged, k + ': ' + JSON.stringify(N));
+  // The offer is drawn three times a program: twice against one pace, and against two once the mile moved between the runs.
+  assert.ok(N['nudge: an offer to go faster'] === 12 && N['nudge: against one pace'] === 8 && N['nudge: against two paces'] === 4, JSON.stringify(N));
+  for (const k of ['nudge: Keep', 'nudge: Update mile time', 'nudge: the pencil opened on the offer',
+    'nudge: no offer, the first easy card', 'nudge: no offer, a record in the way', 'nudge: no offer, two slow easy runs']) assert.equal(N[k], seen.nudged, k + ': ' + JSON.stringify(N));
   floor(N, 'nudge: no offer, the pencil locked', 4);
 });
