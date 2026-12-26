@@ -5,8 +5,7 @@
 import { METRES_PER_MILE } from '@ia/core';
 
 import { clock } from '../this-week/week-view-model';
-import type { SendView } from './coros-send';
-import type { SendLink } from './send-context';
+import type { SendLink, SendView } from './coros-send';
 import { type WatchCheck, runsWord, setUp } from './watch-setup-model';
 import type { WatchRecord, WatchState, WatchWhy } from './watch-store';
 

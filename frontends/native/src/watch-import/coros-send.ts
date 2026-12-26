@@ -80,6 +80,12 @@ export const planName = (prog: SendProgram): string => ('The Asylum · ' + (prog
 /** What the row says (your-watch-model.ts sendRow). */
 export type SendView = { kind: 'none' } | { kind: 'offer' } | { kind: 'on' } | { kind: 'later'; on: string } | { kind: 'blocked' };
 
+/**
+ * What COROS last said, for the dot on the record screen (D359 Amendment 4). `asking`: nothing yet. `live`: it answered,
+ * signed in, and holds the runs. `silent`: no answer. `out`: signed out. `refused`: it answered and did not take a change.
+ */
+export type SendLink = 'asking' | 'live' | 'silent' | 'out' | 'refused';
+
 export function sendView(store: StateStore, prog: SendProgram | null, today: string): SendView {
   const s = readSend(store);
   if (s.on && s.blocked) return { kind: 'blocked' };

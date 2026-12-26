@@ -11,15 +11,9 @@ import { localDay } from '@ia/core';
 
 import type { HeardStore } from '../store/heard-store';
 import type { CorosDeps } from './coros-account';
-import { type SendProgram, type SendView, readSend, sendDue, sendOff, sendView, syncSend } from './coros-send';
+import { type SendLink, type SendProgram, type SendView, readSend, sendDue, sendOff, sendView, syncSend } from './coros-send';
 import { sendWhen } from './send-when';
 import { SEND_COPY as W } from './your-watch-model';
-
-/**
- * What COROS last said, for the dot on the record screen (D359 Amendment 4). `asking`: nothing yet. `live`: it answered,
- * signed in, and holds the runs. `silent`: no answer. `out`: signed out. `refused`: it answered and did not take a change.
- */
-export type SendLink = 'asking' | 'live' | 'silent' | 'out' | 'refused';
 
 export interface SendShell {
   view: SendView;
