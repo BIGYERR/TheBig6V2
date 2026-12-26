@@ -20,12 +20,14 @@ type AdjPair = [number, DayKey, number, DayKey, number];
 /** A day as the core injector reads and writes it: its sections, its tags and its cardio. */
 type CoreDayView = { sections?: Section[]; tags?: string[]; cardio?: Cardio | null; rest?: boolean };
 
+const _isCarryItem: (it: Item) => boolean = it=>/carry/i.test(it.name||'');
+
 // Build a core finisher block applying the PRIORITY + PLACEMENT rules.
 //  week           — weekly pillar/exercise rotation
 //  role           — today's lift role
 //  isHardRunToday — today carries a speed/interval run
 //  tomorrowHot    — next training day is a speed run or heavy dead/squat day
-function getDynamicCoreBlock(week: number, role: string, isHardRunToday: boolean, tomorrowHot: boolean, slot: number, equip?: Equipment, onCard?: Record<string, number> | null): Section{
+function getDynamicCoreBlock(week: number, role: string, isHardRunToday: boolean, tomorrowHot: boolean, slot: number, equip?: Equipment, onCard?: Record<string, number> | null, runEve?: boolean): Section{
   const P = CORE_PILLARS;
   // V193 (D44): CORE_PILLARS is injected at WEEK ASSEMBLY, downstream of the pool block,
   // so _gearOK never saw it and 'Landmine rotations' printed on home_basic and minimal —
@@ -143,6 +145,13 @@ function getDynamicCoreBlock(week: number, role: string, isHardRunToday: boolean
         : [rotOn(T3,_pi(key),T3), rotOn(T3,_pi(key),T3+1)].filter((v,i,a)=>a.indexOf(v)===i).slice(0,2);
     }
   }
+  // D363 (P-RUNEVE): the day before a long run of 75 minutes or more has no carry, as the long run day (D18) and a leg day
+  // near one (D273) have none. Each carry drawn gives its place to another member of its own pillar, so the trunk work
+  // stays; the swap reads the draw, so a block that drew no carry is the block it was.
+  if(runEve && items.some(_isCarryItem)){
+    const kept = items.filter(it=>!_isCarryItem(it)), free = _pi('anti_rotation').filter(it=>!_isCarryItem(it) && !kept.includes(it));
+    items = items.map(it=>_isCarryItem(it) && free.length ? free.splice(week%free.length,1)[0]! : it).filter(it=>!_isCarryItem(it));
+  }
   // v0.262.4 (D291, P-OWNITEMS): a copy of each member, never the table's own object. The table holds one object per
   // member, so the block used to put one Side plank on every day that drew it, and in every program built after: a
   // skip, a swap or a preference written to it on one day was written on them all, and to the table itself. The
@@ -167,7 +176,7 @@ function _coreTomorrowHot(weekObj: Record<string, CoreDayView>, dayRoles: DayRol
 }
 
 // Inject up to 2 deconflicted core finishers into one week's day map, in place.
-function injectDynamicCore(weekObj: Record<string, CoreDayView>, dayRoles: DayRoles, trainDays: DayKey[], week: number, equip: Equipment): void{
+function injectDynamicCore(weekObj: Record<string, CoreDayView>, dayRoles: DayRoles, trainDays: DayKey[], week: number, equip: Equipment, runEve?: (d: DayKey) => boolean): void{
   // The protect-tier rehab day builds its own full trunk block, so it is excluded here
   // rather than receiving a second 2-item finisher on top. Detected off the built
   // sections instead of re-deriving the injury plan, so the two can never disagree.
@@ -206,7 +215,7 @@ function injectDynamicCore(weekObj: Record<string, CoreDayView>, dayRoles: DayRo
     ((weekObj[day]&&weekObj[day].sections)||[]).forEach(function(sec){
       ((sec&&sec.items)||[]).forEach(function(it){ if(it&&it.name) _onCardNames[String(it.name).trim().toLowerCase()]=1; });
     });
-    const block=getDynamicCoreBlock(week, dayRoles[day], isHardRun(day), hot, slot, equip, _onCardNames);
+    const block=getDynamicCoreBlock(week, dayRoles[day], isHardRun(day), hot, slot, equip, _onCardNames, !!runEve && runEve(day));
     if(block) block.optional=true;
     if(weekObj[day] && Array.isArray(weekObj[day].sections)){
       weekObj[day].sections.push(block);

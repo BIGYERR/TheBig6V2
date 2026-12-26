@@ -178,3 +178,39 @@ in D37 and D38. Measure: `tests/measure/leg-day-volume_peak-week.md`.
 - **Released:** v1.12.0 (MINOR, Mario 2026-12-26), with D361. The same 1,176 programs a race now print no loaded leg set
   the day before such a run (4,693 of 26,264 before, any at all). A test goal's program moves only if its runs reach 75
   minutes: 15 of 420 on a 2,520-program lattice, and 0 of 420 on a running base.
+
+## D363 P-RUNEVE: the day before a tier A long run has no jumps, swings or carries, on every card (Mario concurred 2026-12-26)
+
+- **Date:** 2026-12-26. **Ruled by:** coach, on clash A of the workout laws' draft. **Mario:** "yes build it, dont keep
+  the climbers and ask coach about the carries".
+- **The finding** (1.12.0; 1,176 programs a race, 28 rest patterns): D362 reads the Full Body day alone. On the Push and
+  Push (light) cards the day before a run of 75 minutes or more, 2,024 of 26,264 print jumps, bounds, burpees, swings or
+  climbers: 139 of 1,568 (10K), 619 of 8,624 (half), 1,266 of 16,072 (marathon). All of them are the optional
+  Conditioning or Light finisher of the fat loss and athletic focuses, about 48 reps a card and 108 at most. 342 of
+  26,264 print a carry, all in the trunk block, on every focus; one is HALF_MANNY's, whose week 6 trunk block is two
+  carries.
+- **What the damage is, as Mario asked:** small. A hundred drop jumps did not move running economy at a moderate effort
+  (review, PMC3575608); jumps with lifting were gone from it within 24 hours in eight trained runners (Marcello 2017); a
+  hard run two days later was slower, 13.9 to 13.6 km/h (Marcora, in PMC9385928). The studies are few and small.
+  Keeping landings off the calf and Achilles the day before the week's biggest run is coach's judgment.
+- **What changes,** the day before a long run `_longRunTier` reads as A, whatever the day is called and for every goal:
+  1. The Conditioning and Light finishers lose every jump, bound, burpee, swing, climber and high knees. `Ball slams`,
+     the pool's one move for the trunk and arms, stays where the week drew it. An emptied finisher goes.
+  2. **Carries go, coach's call.** D18 bans them on the long run day and D273 takes them off the leg day within two days of
+     one; the day between was the hole. Another anti-rotation drill of the same table takes each one's place, so the
+     trunk work stays. The week's loaded carry finisher prints nothing that day.
+- **What deliberately does not change:** the push work, the trunk block's size, `Wall sit` in Chest + knee (a hold), every
+  other day, a long run under 75 minutes, D362's Full Body card, D273's leg day.
+- **What it costs:** in 1,895 of the 2,024 weeks another day still has a jump, a swing or a climber.
+- **Also seen:** the session clock spends some of the time given back. On 287 of 2,438 moved cards a press or an arm exercise it had
+  cut returns, on 251 a second trunk drill (`tests/measure/leg-day-volume_run-eve.md`).
+- **Before and after.** HALF_MANNY, week 6 Friday, the trunk block. Before: Farmer carry 3×40 yd, Suitcase carry 3×40 yd
+  each. After: two other anti-rotation drills. Athletic, bodyweight, rest Wednesday and Friday, 8:00 mile, week 6
+  Saturday. Before: Conditioning, Burpees 3×12 and High knees 3×10. After: no Conditioning block.
+- **Recommendation:** ship it. **Counter:** the harm is small, the finishers are optional, and those athletes chose a focus
+  that wants conditioning.
+- **Proof:** four tests in `tests/integration/leg-day-volume.test.ts`: the two cards above, every focus on every race here with no
+  such move and a whole trunk block, and a guard that a long run under 75 minutes leaves the card alone. 2,438 of 577,220
+  days moved between the releases, every one the day before such a run.
+- **Released, v1.13.0** (Mario: MINOR). HALF_MANNY `603a918357e7dac5` to `ee0aae78bb7bf232`: week 6 Friday's trunk block alone,
+  `Side plank` and `Pallof press` for the two carries.

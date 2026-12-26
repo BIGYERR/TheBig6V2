@@ -88,7 +88,7 @@ test("HALF_MANNY's swap universe is the 109 names, with the fourth item and with
   }
 });
 
-test('part A without part B is 2479ffe38d284454, part B without part A is 84acc86dfb0daf9a (the ruling printed both, moved by D239, D241, D243, D251, D252, D254, D273, D358, D357, D360 and D361)', () => {
+test('part A without part B is 02f12562d05537a6, part B without part A is 7ab47943e9040505 (the ruling printed both, moved by D239, D241, D243, D251, D252, D254, D273, D358, D357, D360, D361 and D363)', () => {
   // D195-A-a: a-cfA, a-cfB. D239 (v0.241.0) moved both (were f5ed630033ebe3db, 0ac7da6b1691a8e1), D241 (v0.242.0) again
   // (were 3e88e365246858f3, b1b15c80f1a703f1): their draws reach his Tuesdays and his core days. D243 (v0.243.0) again
   // (were 93fd2d1d3a43f192, c17e854e54e86f57): one speed day moves his leg day to Thursday. D251 (v0.247.0) again
@@ -103,8 +103,8 @@ test('part A without part B is 2479ffe38d284454, part B without part A is 84acc8
   // D361 (v1.12.0) moved both (were a9e5e0abfa83e3ae, 9cf6a5f541c24eed): his Thursdays' hip and foot drills.
   const A = SB.twice(SB.noCostLens(), fixtures.HALF_MANNY);
   assert.ok(A.self);
-  assert.equal(A.dig, '2479ffe38d284454');
-  assert.equal(N.dig, '84acc86dfb0daf9a');
+  assert.equal(A.dig, '02f12562d05537a6');
+  assert.equal(N.dig, '7ab47943e9040505');
   assert.equal(Array.from(A.prog._swapUniverse || []).length, 109);
 });
 
