@@ -4,7 +4,8 @@
 // (MIGRATION.md section 6, decision 11). The database opens on the first call, not at import.
 import { SQLiteStorage } from 'expo-sqlite/kv-store';
 
+import { heardStore } from './heard-store';
 import { sqliteStore } from './sqlite-store';
 
 export const DATABASE = 'iron-asylum-state';
-export const phoneStore = sqliteStore(new SQLiteStorage(DATABASE));
+export const phoneStore = heardStore(sqliteStore(new SQLiteStorage(DATABASE)));

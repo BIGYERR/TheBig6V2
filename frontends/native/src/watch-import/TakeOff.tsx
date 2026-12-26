@@ -5,10 +5,8 @@ import { Pressable } from '../press-feel/Pressable';
 
 import { SheetFrame } from '../program-list/SheetFrame';
 import { DISPLAY, type Palette } from '../theme';
+import { openCorosWith } from './coros-app';
 import { TAKE_OFF_TAPS, SEND_COPY as W } from './your-watch-model';
-
-/** The COROS app by its own scheme, or its App Store page, whose button opens it, where that scheme is not answered. */
-export const openCoros = (): void => { Linking.openURL('coros://').catch(() => Linking.openURL('https://apps.apple.com/app/id1277625343')).catch(() => { /* neither: the taps stay on screen */ }); };
 
 export function TakeOff({ palette: p, calm, onClose }: { palette: Palette; calm: boolean; onClose: () => void }) {
   return (
@@ -21,7 +19,7 @@ export function TakeOff({ palette: p, calm, onClose }: { palette: Palette; calm:
             <Text style={[s.words, { color: p.text }]}>{t}</Text>
           </View>
         ))}
-        <Pressable testID="take-off-open" accessibilityRole="button" onPress={() => { openCoros(); leave(); }} style={({ pressed }) => [s.go, { backgroundColor: p.accent }, pressed && s.sunk]}>
+        <Pressable testID="take-off-open" accessibilityRole="button" onPress={() => { void openCorosWith((url) => Linking.openURL(url)); leave(); }} style={({ pressed }) => [s.go, { backgroundColor: p.accent }, pressed && s.sunk]}>
           <Text style={[s.goText, { color: p.onInk }]}>{W.openCoros}</Text>
         </Pressable>
       </>)}

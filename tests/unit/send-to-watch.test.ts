@@ -4,9 +4,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, test } from 'vitest';
+import { afterEach, describe, test, vi } from 'vitest';
 import { type DatedRun, type SentPlan, corosCourse, courseMark, flatSteps, isSet, libraryPlans, planChange, planEnd, planMade, planToMake, planUpdated, planWeek, plansFor, runWorkout } from '@ia/core';
+import { memoryStore } from '@ia/core/engine/state-store.ts';
 
+import { openCorosWith } from '../../frontends/native/src/watch-import/coros-app.ts';
+import { heardStore } from '../../frontends/native/src/store/heard-store.ts';
+import { SEND_SOON_MS, sendWhen } from '../../frontends/native/src/watch-import/send-when.ts';
 import { TAKE_OFF_TAPS, SEND_COPY, sendRow } from '../../frontends/native/src/watch-import/your-watch-model.ts';
 
 const speed = (kind: string, ...lines: string[]) => ({ type: 'run', subtype: 'Speed Run — ' + kind, detail: lines.join('\n') });
@@ -221,6 +225,74 @@ describe('Send to watch: the row on Your watch', () => {
   });
 });
 
+describe('Send to watch: a change goes from the tap that made it', () => {
+  // `busy` is whether COROS is being asked; each entry is the millisecond a look was taken at.
+  const bench = () => {
+    vi.useFakeTimers({ now: 0 });
+    const at: number[] = [], s = { busy: false }, when = sendWhen(() => at.push(Date.now()), () => s.busy);
+    return { at, s, when, pass: (ms: number) => vi.advanceTimersByTime(ms) };
+  };
+  afterEach(() => { vi.useRealTimers(); });
+  test('one tap that writes three keys is looked at once, under half a second after the last', () => {
+    const b = bench();
+    b.when.wrote('ia_part_skips_p'); b.pass(100); b.when.wrote('ia_programs'); b.pass(100); b.when.wrote('ia_moves_p');
+    b.pass(5000);
+    assert.deepStrictEqual(b.at, [200 + SEND_SOON_MS]);
+    assert.ok(SEND_SOON_MS < 500);
+  });
+  test('the sending\'s own write brings no look', () => {
+    const b = bench();
+    b.when.wrote('ia_coros_send'); b.pass(5000);
+    assert.deepStrictEqual(b.at, []);
+  });
+  test('a skip taken back while COROS is still being asked is looked at once that ends, and only then', () => {
+    const b = bench();
+    b.s.busy = true; b.when.wrote('ia_part_skips_p'); b.pass(2000);
+    assert.deepStrictEqual(b.at, []);
+    b.s.busy = false; b.when.ended(); b.pass(5000);
+    assert.deepStrictEqual(b.at, [2000 + SEND_SOON_MS]);
+    b.when.ended(); b.pass(5000);
+    assert.equal(b.at.length, 1, 'nothing more is owed');
+  });
+  test('the app left right after a tap: the look is taken there and then, and not again', () => {
+    const b = bench();
+    b.when.wrote('ia_part_skips_p'); b.pass(50); b.when.leaving(); b.pass(5000);
+    assert.deepStrictEqual(b.at, [50]);
+    b.when.leaving();
+    assert.equal(b.at.length, 1, 'leaving with nothing waiting looks at nothing');
+  });
+  test('stopped, nothing is looked at', () => {
+    const b = bench();
+    b.when.wrote('ia_programs'); b.when.stop(); b.pass(5000);
+    assert.deepStrictEqual(b.at, []);
+  });
+  test('the store tells each write it took and no other, and one listener\'s failure is not the writer\'s', () => {
+    const under = memoryStore(), store = heardStore({ ...under, set: (k, v) => { if (k === 'full') throw new Error('full'); under.set(k, v); } }), keys: string[] = [];
+    store.heard(() => { throw new Error('a bad listener'); });
+    const stop = store.heard((k) => keys.push(k + ':' + under.get(k)));
+    store.set('a', '1'); store.get('a'); store.remove('a');
+    assert.throws(() => store.set('full', '1'), /full/);
+    stop(); store.set('b', '2');
+    assert.deepStrictEqual([keys, store.get('b'), store.keys()], [['a:1', 'a:null'], '2', ['b']]);
+  });
+});
+
+describe('Send to watch: Open COROS', () => {
+  // A phone that answers the addresses it is given and refuses the rest, as iOS does.
+  const phone = (...answers: string[]) => { const asked: string[] = []; return { asked, open: (url: string) => { asked.push(url); return answers.some((a) => url.startsWith(a)) ? Promise.resolve(true) : Promise.reject(new Error('no app')); } }; };
+  test('with COROS on the phone it opens COROS, and the App Store is never asked', async () => {
+    const p = phone('gccomcoros796:', 'https:');
+    await openCorosWith(p.open);
+    assert.deepStrictEqual(p.asked, ['gccomcoros796://']);
+  });
+  test('without it, its App Store page; with neither, nothing breaks', async () => {
+    const p = phone('https:'), none = phone();
+    await openCorosWith(p.open); await openCorosWith(none.open);
+    assert.deepStrictEqual(p.asked, ['gccomcoros796://', 'https://apps.apple.com/app/id1277625343']);
+    assert.deepStrictEqual(none.asked, p.asked);
+  });
+});
+
 describe('Send to watch: the wiring', () => {
   const src = (...p: string[]): string => readFileSync(join(__dirname, '..', '..', 'frontends', 'native', 'src', ...p), 'utf8');
   const app = src('App.tsx'), hook = src('watch-import', 'send-context.ts'), row = src('watch-import', 'SendRow.tsx'), off = src('watch-import', 'TakeOff.tsx');
@@ -235,12 +307,20 @@ describe('Send to watch: the wiring', () => {
   test('it looks at COROS on each return to the front only once it is on, one look at a time, and waits after a failure', () => {
     assert.match(hook, /const front = \(\): void => \{ waits\.current = false; if \(readSend\(store\)\.on\) run\(false, false\); \};/);
     assert.match(hook, /if \(!coros \|\| running\.current\) return;/);
-    assert.match(hook, /!waits\.current && !running\.current && sendDue\(/);
+    assert.match(hook, /changed\.current = \(\): void => \{ if \(coros && !waits\.current && !running\.current && sendDue\(/);
     assert.match(hook, /waits\.current = end\.kind !== 'ok';/);
+  });
+  test('the phone\'s store is the one that is heard, a tab opened is looked at, and leaving the app takes the look that waits', () => {
+    assert.match(src('store', 'phone-store.ts'), /export const phoneStore = heardStore\(sqliteStore\(/);
+    assert.match(hook, /const deaf = store\.heard\(when\.wrote\);/);
+    assert.match(hook, /if \(s === 'active'\) front\(\); else when\.leaving\(\);/);
+    assert.match(hook, /when\.ended\(\); \}\);/);
+    assert.match(hook, /when\.soon\(\); \}, \[coros, when, tab\]\);/);
+    assert.match(app, /useCorosSend\(\{\s*store: phoneStore, coros: COROS_PHONE, shown: tab === 'bugs', tab,/);
   });
   test('the row holds its send button, Watch setup and Sign out; the sheet its taps and the way to COROS', () => {
     for (const id of ['coros-send', 'watch-open', 'coros-button']) assert.equal(row.split("'" + id + "'").length, 2, id);
     assert.match(off, /TAKE_OFF_TAPS\.map/);
-    assert.match(off, /testID="take-off-open"/);
+    assert.match(off, /testID="take-off-open"[^\n]*openCorosWith\(\(url\) => Linking\.openURL\(url\)\); leave\(\);/);
   });
 });

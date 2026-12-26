@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Send runs from the record screen</title>
+<meta name="claude:search" content="A tappable mockup of a training app's record screen with a Send runs to watch button: the COROS sign in, the sending and the confirmation as pop-ups, then a pulsing green dot that says the runs are on COROS, goes out when COROS cannot be reached and turns red when the athlete must sign in again. Paper and ink look, black at night. Also a UI prototype, connection status light, app mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Mockup for docs/decisions/send-to-watch.md (D359): Mario's pick, the button on the record screen, and the COROS dot.
+   The screen is drawn from 1.9.0 on the simulator (a throwaway program), the colors are theme.ts's. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F3F3F1,#000);--surface:light-dark(#fff,#161616);--surface2:light-dark(#EDEDEA,#242424);--border:light-dark(#E3E3DF,#262626);
+  --border2:light-dark(#CFCFCA,#3C3C3C);--text:light-dark(#111,#fff);--muted:light-dark(#6E6E6A,#A3A3A3);--on:light-dark(#fff,#000);
+  --signal:light-dark(#CF4E1A,#E2622B);--run:light-dark(#4f7d46,#86B27A);--red:light-dark(#9e3328,#D9665A);--page:light-dark(#DEDED9,#1b1b1b);
+  --glow:light-dark(rgba(207,78,26,.2),rgba(226,98,43,.6));--nav:light-dark(rgba(255,255,255,.96),rgba(28,28,28,.96))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{max-width:1280px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
+.lede{margin:0;max-width:60ch}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+.switch{position:sticky;top:10px;z-index:5;display:flex;width:max-content;max-width:100%;margin:22px 0 28px;padding:4px;border-radius:99px;background:var(--surface);box-shadow:0 4px 18px rgba(0,0,0,.16)}
+.switch button{padding:0 18px;min-height:44px;border-radius:99px;font-weight:700;font-size:15px;color:var(--muted)}
+.switch [aria-pressed=true]{background:var(--text);color:var(--on)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:52px 28px}
+figure{margin:0;display:flex;flex-direction:column;gap:14px;align-items:center}
+figcaption{width:100%;max-width:386px;min-height:126px}
+figcaption h2{font-size:21px;line-height:1.2;letter-spacing:-.015em;margin:0 0 4px}
+figcaption p{margin:0;font-size:15px;line-height:1.45}figcaption p+p{color:var(--muted)}
+.pick{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:99px;background:var(--text);color:var(--on);font-size:13px;letter-spacing:0;vertical-align:2px}
+.phone{position:relative;overflow:hidden;width:100%;max-width:386px;height:800px;background:var(--bg);border-radius:48px;border:8px solid #111;padding:0 14px}
+.phone::before{content:"";position:absolute;inset:0 0 auto;height:170px;background:radial-gradient(120% 90% at 50% -10%,var(--glow),transparent 75%)}
+.phone>*{position:relative}
+.phone::after{content:"";position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#000}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+.head{padding:56px 4px 0}.head small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.head strong{display:block;font-size:44px;line-height:1.1;letter-spacing:-.045em}
+.head .p{font-size:36px}
+.race{display:flex;align-items:center;gap:14px;margin:14px 4px 18px;line-height:1.2}.race b{font-size:19px;letter-spacing:-.02em;display:block}.race span span{font-size:13px;color:var(--muted)}
+.race em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px;color:var(--signal);border:1.5px solid var(--signal);border-radius:99px;padding:8px 13px;white-space:nowrap}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface);border-radius:24px;padding:14px 8px 12px;text-align:center;font-weight:700;font-size:13px;margin-bottom:14px}
+.strip div{display:flex;flex-direction:column;align-items:center;color:var(--muted)}.strip b{width:36px;height:36px;margin:5px 0 3px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.strip small{font-size:9.5px;letter-spacing:.02em}.strip .a b{border:2px solid var(--text);color:var(--text)}.strip .g small{color:var(--run)}
+.card{background:var(--surface);border-radius:24px;padding:20px;margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.over{font-size:14.5px;font-weight:700;color:var(--muted)}
+.pill{border:1.5px solid var(--border2);border-radius:99px;padding:7px 14px;font-size:14px;font-weight:700;line-height:1.2}
+.card h3{font-size:32px;line-height:1.15;letter-spacing:-.04em;margin:8px 0 8px}
+.dose{font-size:14.5px;font-weight:700}.say{font-size:14px;line-height:1.4;color:var(--muted);margin:6px 0 16px}
+.big{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:54px;border-radius:99px;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.sig{background:var(--signal);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--signal) 30%,transparent)}
+.ink{background:var(--text);color:var(--on)}
+.line{border:1.5px solid var(--border2);height:48px;font-size:16px;margin-top:10px}
+.sent{display:flex;align-items:center;justify-content:center;gap:8px;min-height:24px;margin-top:14px;font-size:14.5px;font-weight:700}
+.sent::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--run)}
+.pair{display:flex;gap:10px}.round{flex:none;width:54px;height:54px;border-radius:50%;border:1.5px solid var(--border2);display:grid;place-items:center}.round svg{width:25px;height:25px}
+.round.ok{background:var(--run);border-color:var(--run);color:var(--on)}
+.tab{position:absolute!important;left:12px;right:12px;bottom:18px;display:flex;padding:6px;border-radius:36px;background:var(--nav);box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.tab span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);padding:9px 0;border-radius:30px}.tab .a{background:var(--surface2);color:var(--signal)}
+.prog{border:1.5px solid var(--signal);margin-top:26px}.prog h4{margin:0;font-size:20px;letter-spacing:-.02em}.meta{font-size:12.5px;line-height:1.5;color:var(--muted);margin:5px 0 12px}
+.prog .line{margin:0 0 10px;height:46px}.prog .sent{justify-content:flex-start;margin:0 0 14px}
+.two{display:flex;gap:8px}.two span{flex:1;text-align:center;border:1.5px solid var(--border);border-radius:99px;padding:8px;font-size:13px;font-weight:700;color:var(--muted)}.two span+span{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,transparent)}
+.dim{position:absolute!important;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.sheet{width:100%;background:var(--bg);border-radius:28px 28px 0 0;padding:26px 20px 34px;display:flex;flex-direction:column;gap:12px}
+.sheet h3{margin:0 0 8px;font-size:28px;line-height:1.1;letter-spacing:-.035em}.sheet .no{height:44px;font-weight:700;font-size:16px;color:var(--muted)}
+.toast{position:absolute!important;left:24px;right:24px;bottom:112px;background:var(--run);color:var(--on);border-radius:4px;padding:11px;text-align:center;font-weight:700;font-size:14.5px}
+.words{border:1.5px solid color-mix(in srgb,var(--run) 40%,transparent);padding:16px;font-size:14px;line-height:1.5}.words b{display:block;color:var(--run);margin-bottom:3px}
+.ring{width:196px;height:196px;margin:20px auto;border-radius:50%;border:11px solid var(--border);display:grid;place-items:center;font-size:50px;font-weight:700;letter-spacing:-.04em}
+.title{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:700;color:var(--muted);margin:14px 4px 12px}.title strong{font-size:29px;letter-spacing:-.035em;color:var(--text);line-height:1.1}
+.foot{display:block;margin:16px auto 0;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;width:max-content}
+
+.stage{display:grid;grid-template-columns:minmax(0,386px) minmax(0,1fr);gap:24px 56px;align-items:center;margin-top:28px}
+.steps{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0;max-width:520px}
+.steps button{display:block;width:100%;text-align:left;padding:14px 18px;border-radius:18px}
+.steps b{display:block;font-size:19px;line-height:1.25;letter-spacing:-.01em}.steps span{font-size:15px;line-height:1.4;color:var(--muted);display:block}
+.steps [aria-pressed=true]{background:var(--surface)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;position:relative;background:var(--run)}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--run);animation:beat 1.8s ease-out infinite}
+@keyframes beat{from{transform:scale(1);opacity:.65}to{transform:scale(3);opacity:0}}
+.out{background:none;border:2px solid var(--muted)}.bad{background:var(--red)}
+.link{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:48px;margin-top:10px;font-weight:700;font-size:15.5px}
+.link.warn{border:1.5px solid color-mix(in srgb,var(--red) 45%,transparent);border-radius:99px}.quiet{color:var(--muted)}
+.sheet p{margin:-8px 0 8px;font-size:16px;line-height:1.4;color:var(--muted)}.sheet .line{margin:0;background:none}
+.web{align-self:stretch;height:88%;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:20px;display:flex;flex-direction:column;gap:14px;color-scheme:light}
+.web small{font-size:13px;color:#666;text-align:center}.web h3{margin:60px 0 8px;font-size:30px;text-align:center}.web i{height:48px;border-radius:10px;background:#eee}.web .big{background:#111;color:#fff}
+.busy{opacity:.55}
+.dots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:20px}
+.dots div.c{background:var(--surface);border-radius:24px;padding:18px 20px 22px}.dots .link{margin:0 0 12px;background:var(--bg);border-radius:99px}.dots .link.warn{background:var(--bg)}
+.dots b.t{display:block;font-size:19px;letter-spacing:-.01em}.dots p{margin:3px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+h2.s{font-size:30px;letter-spacing:-.03em;line-height:1.1;margin:60px 0 8px}.lede+.lede{margin-top:8px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}.steps{max-width:386px;width:100%}}
+@media(prefers-reduced-motion:reduce){.live::after{animation:none;transform:scale(1.8);opacity:.25}}
+</style></head><body><main>
+<h1>Send runs from the record screen</h1>
+<p class="lede">Tap through it on the phone, or jump to a step. A mockup with a sample run.</p>
+<div class="stage"><div class="phone" id="phone"></div><ol class="steps" id="steps"></ol></div>
+<h2 class="s">What the dot tells you</h2>
+<p class="lede">The app asks COROS when you open this screen, then again every minute while you are on it.</p>
+<div class="dots">
+<div class="c"><div class="link"><i class="dot live"></i>Runs on COROS</div><b class="t">Pulsing green</b><p>COROS answered, you are signed in, and your runs there match the app.</p></div>
+<div class="c"><div class="link quiet"><i class="dot out"></i>Can’t reach COROS</div><b class="t">Gone out</b><p>No signal, or COROS is down. Runs already sent are still there. It comes back by itself.</p></div>
+<div class="c"><div class="link warn"><i class="dot bad"></i>Sign in to COROS again</div><b class="t">Red</b><p>COROS signed you out, so changes are not reaching it. Tap it to sign back in.</p></div>
+</div>
+<h2 class="s">What it can’t tell you</h2>
+<p class="lede">The dot is the link between this app and COROS. COROS does not tell us whether your watch has picked the run up yet.</p>
+</main>
+<script>{
+const I=(d)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const watch=I('<circle cx="12" cy="12" r="6.5"/><path d="M9 6l.6-3.5h4.8L15 6M9 18l.6 3.5h4.8L15 18M12 9.5V12l1.6 1.2"/>');
+const go=(to,cls,t)=>`<button class="${cls}" data-to="${to}">${t}</button>`;
+const screen=(foot)=>`<div class="row" style="padding:58px 4px 0"><span class="pill">‹ Back</span><span class="pill" style="border-color:transparent;background:color-mix(in srgb,var(--run) 16%,transparent);color:var(--run)">Ready</span></div><div class="title"><strong>Long Run</strong>GPS is ready.</div><div class="card words"><b>Run · Long Run</b>4.5 mile run, run as a progression. Start slower than Recovery Pace, finish faster than it. Average no faster than 12:40/mi.</div><div class="ring">0:00</div><div class="big sig">Start</div>${foot}<span class="foot" style="margin-top:12px">Ran without the phone?</span>`;
+const send=go(1,'big line',watch+'Send runs to watch');
+const over=(h)=>`<div class="dim">${h}</div>`;
+const on=go(5,'link','<i class="dot live"></i>Runs on COROS');
+const S=[
+['Tap Send runs to watch','It sits under Start.',screen(send)],
+['Sign in to COROS','Only the first time. If you are signed in, it goes straight to sending.',screen(send)+over(`<div class="sheet"><h3>Send your runs to COROS</h3><p>Every run left in your program.</p>${go(2,'big ink','Sign in to COROS')}${go(0,'no','Not now')}</div>`)],
+['COROS asks for your login','This is COROS’s own page. The app never sees your password.',screen(send)+over(`<div class="web"><small>COROS’s page, sketched</small><h3>COROS</h3><i></i><i></i>${go(3,'big','Log in')}</div>`)],
+['Sending','The button says so while COROS takes them.',screen(`<div class="big line busy" role="status">Sending</div>`)],
+['Done','One pop-up says where they are.',screen(`<div class="link"><i class="dot live"></i>Runs on COROS</div>`)+over(`<div class="sheet"><h3>Your runs are on COROS</h3><p>Each one shows on your watch on its day.</p>${go('home','big ink','Done')}${go('home','big line','Open COROS')}</div>`)],
+['After that, just the dot','Tap it any time to open COROS or take your runs off.',screen(on)+over(`<div class="sheet"><h3>Runs on COROS</h3>${go('home','big ink','Open COROS')}${go('home','big line','Take off COROS')}${go('home','no','Close')}</div>`)]];
+const phone=document.getElementById('phone'),steps=document.getElementById('steps');
+let at=0,timer=0;
+steps.innerHTML=S.map(([t,c],i)=>`<li><button data-to="${i}"><b>${i+1}. ${t}</b><span>${c}</span></button></li>`).join('');
+const show=(to,byList)=>{clearTimeout(timer);const home=to==='home';at=home?5:+to;phone.innerHTML=home||(at===5&&byList)?screen(on):S[at][2];
+ steps.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===at));
+ if(at===3&&!byList)timer=setTimeout(()=>show(4),1400);};
+phone.addEventListener('click',(e)=>{const b=e.target.closest('[data-to]');if(b)show(b.dataset.to);});
+steps.addEventListener('click',(e)=>{const b=e.target.closest('[data-to]');if(b)show(b.dataset.to,true);});
+show(+(location.hash.match(/^#step-([1-6])$/)||[0,1])[1]-1,true);
+}</script></body></html>
