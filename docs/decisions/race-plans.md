@@ -359,6 +359,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   **A3, the same day, proposes the marathon, 10K and 5K under those rules, and one change to the half: what to run with no hill in week 6.**
   **A4, the same day, answers Mario's notes on the half, and Mario concurred: weeks 1, 7, 10 and 11 get speed days of our own, and hills get three alternates.**
   **Still owed: Mario reviews all four plans again before the App Store (A4, last lines).**
+  **A6, 2026-12-26, proposes a simpler entry gate in place of calls 8 and 9.**
 - **The finding.** D270 meets neither goal. Measured at an 8:00 mile (`tests/measure/race-plans_review.md`,
   `race-plans_load.md`, `race-plans_entry.md`, `race-plans_pace-chart.md`; NRC is the engine at 1.6.0):
 
@@ -915,3 +916,65 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Found, not ruled:** on that same first week back, an alternating fartlek ("21:00 fartlek — 2:00 hard, 1:00 easy") is cut in its headline and keeps its old minutes in the line below. It did so before this release.
 - **Held by** `tests/integration/race-plans.test.ts`.
 - **Released:** v1.8.0.
+
+### D357 A6: the entry gate, one rule (PROPOSED 2026-12-26, waits for Mario; replaces calls 8 and 9; not built)
+
+- **Who:** the main session, measuring, then in the coach hat. Measured on 1.13.0 (`tests/measure/race-plans_entry-gate.md`, `.ts`).
+- **The finding.**
+  1. *The app asks and does not listen.* A race goal asks "How far can you currently run? (optional)" and stores the answer. No race plan reads it: with the answer blank, 1, 5 or 12 miles, all four
+     plans print the same weeks. The source plans let a runner join late only if they "can comfortably run and complete the programmed workouts". The app never checks.
+  2. *Late or light starts, on openings the app takes with no warning:* the first long run is more than double the longest recent run in 13 of 80, and over 30% past it in 38 of 80.
+     A 5 mile athlete who opens the half in week 8 starts on 10 miles. Under the floor, where the app warns and builds the plan anyway, it is more than double in 33 of 82.
+  3. *Moving the race date forward does the same thing,* which calls 8 and 9 never covered: the next long run is over 30% past the longest so far in 129 of 216 cases, and more than double in 32.
+  4. *Mid program:* the switch to the new tables jumps more than staying did, and over 10%, in 5K weeks 2 to 5, 10K weeks 2 to 4 and half weeks 2 to 4 (4 of 6, 3 of 6, 3 of 12), and never on the marathon (0 of 16). The most is 45% on the half and 10K, and 150% on the 5K, from 1 mile to 2.5.
+- **The injury study, read again** (Frandsen 2025, PMC12421110, 5,205 runners; its page read through a summary): against runs up to 10% past the longest of 30 days, the rate was 1.64 times at 10 to 30%, 1.52 at 30 to 100% and 2.28 past double.
+  So 40% is not shown to be worse than 20%. **What it backs is stopping the doubles.** No table keeps a 10% line either: 4 of 7 weeks break it on the 5K, 5 of 7 on the 10K, 6 of 13 on the half and 9 of 17 on the marathon.
+- **Call 8 no longer fits.** It was tried on tables that never shipped. On the shipped ones it moves 89 of 352 athletes who are exactly on schedule, and it makes a late starter's easy week a 2.5 mile run.
+- **The ruling.**
+  1. **A long run is never more than a mile past the longest so far (half a mile on the 5K), or the share the plan itself rises that week when that is more.** It is never longer than the plan's own.
+     Rounded down to the half mile. The longest so far starts at the athlete's answer. The step is the plans' own: every rise of the 5K is half a mile, and a mile is the half's usual one.
+  2. **On schedule, nothing moves:** 0 of 352. No long run is more than double, at any opening, any answer from 1 to 20 miles and any chart row (93,600 long runs).
+  3. **Only the long run is held.** Speed days, easy runs and race week are the calendar week's. The race pace miles of half week 12 and marathon week 15 stay, inside the shorter run.
+  4. **The card tells the truth.** A held run prints its own miles. "Cutback", "Hold" and "Peak" print only when they are true of the held runs. A run given in minutes prints miles when it is held.
+  5. **The question, on race goals only:** "Longest run in the last month (optional)". Same field, same length. It is what the study measured, and someone who ran 10 miles last year should not type 10. No answer, no gate.
+  6. **Stored once,** `cfg._runOpen = {week, mi}`, optional, when the program is made: the first week whose long run is still ahead, and the answer. It is written again when the race date moves, with the longest long run done when that is more. The engine reads nothing from today.
+  7. **A program underway keeps its plan** (replaces call 9). A program made before this release with no day trained yet is stamped as if new. One with a trained day is left alone.
+     The switch jump passes in the first week trained after opening 1.8.0 or later. Only someone who skipped every release from 1.8.0 on could still meet it.
+- **A fresh install:** types 5, opens the half in week 8, gets 6, 7, 8, 9, 8, 6 and the race, not 10, 11, 8, 12, 8, 6. **An athlete updating mid plan:** nothing changes, and nothing is asked.
+
+| Starts | Long runs today | With the gate |
+|---|---|---|
+| 5K, opens week 4, longest 1 mi | 3, 3.5, 4, 5K | **1.5, 2, 2.5, 3** |
+| 10K, opens week 4, longest 3 mi | 5.5, 10K, 7, 10K | **4, 5, 6**, 10K |
+| Half, opens week 1, longest 3 to 6 mi | 6K, 4.5, 5.5, 6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6 | the same |
+| Half, opens week 5, longest 4 mi | 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6 | **5, 6, 7, 8, 9**, 8, **10**, 8, 6 |
+| Half, opens week 8, longest 5 mi | 10, 11, 8, 12, 8, 6 | **6, 7**, 8, **9**, 8, 6 |
+| Marathon, opens week 6, longest 6 mi | 15K, 7, 11, 20K, 120 min, 14, 16, 90 min, 18, 15, 12, 10 | **7**, 7, **8, 9, 10, 11, 12.5**, 90 min, **14**, 15, 12, 10 |
+| Marathon, opens week 6, longest 10 mi | 15K, 7, 11, 20K, 120 min, 14, 16, 90 min, 18, 15, 12, 10 | the same |
+
+| First long run, openings with no warning today | Starts | Over 30% past, today | with the gate | More than double, today | with the gate | Shortest peak with the gate |
+|---|---|---|---|---|---|---|
+| 5K | 12 | 6 | 4 | 3 | 0 | 3 of 4 mi |
+| 10K | 12 | 7 | 6 | 2 | 0 | 6 of 7 mi |
+| Half | 32 | 18 | 7 | 7 | 0 | 8 of 12 mi |
+| Marathon | 24 | 7 | 0 | 1 | 0 | 13 of 18 mi |
+
+- **Coach:** "Start from what you have run, not from what week it is. Add a mile a week and get to the line healthy. You will be less ready than someone who had fourteen weeks. That is the late start, not the plan."
+- **What it costs.** A late starter reaches the race with a shorter longest run: 9 miles, not 12, in the half case above. A mile on 2 or 3 miles is still 33 to 50%, which is why the over 30% column is not zero.
+- **Does not change:** the four tables; plan lengths and floors, `raceAlignment` and its warning; NSW goals; any program with no answer. HALF_MANNY holds: it opens in week 1 with an answer of 5 miles, past the table's first run.
+- **Lifting follows by itself.** It reads the long run's length (D18, D273, D361 to D363), so a shorter run leaves it a little more room that week. The rules do not move; the days that do are counted at the build.
+- **Tests to hold:** the seven rows above typed by hand; blank answer, today's weeks; on schedule, no move; the half opened in week 8 with 5 miles, week 10 reads 8 miles and not "Cutback"; opened on a day after that week's long run,
+  the first step is the next one; a race date moved forward is held and one moved back is not; a stored program from 1.13.0 with a trained day is the same to the byte and gets no stamp; one with none gets one stamp, once; a backup without the stamp restores; built on two different days, the same program.
+- **Rejected or folded, with the reason.**
+  - *Call 8's easier weeks at two thirds, and its "table takes over":* they move on schedule athletes, above.
+  - *Call 8's "coming off a race" part, more miles for someone who types 13:* it adds load, and no jump here needs it. It belongs with the after a race plan, still to be ruled.
+  - *Call 8's "too late" line:* it would fire on 44 of 162 starts, and all 44 already get today's warning about the floor.
+  - *Call 9's stamp for a program underway:* above.
+  - *Holding the whole week, speed day and easy runs too, at the row that fits the long run:* it prints the same speed day two weeks running in 40 of 162 starts, and the first speed day is still over the longest run in 46 of 49 cases.
+  - *A 10% limit:* the plans themselves break it.
+  - *Making the question required:* a block for everyone, to help a few.
+- **Found, not ruled:** the first speed day is longer than the longest recent run, by over 10%, in 20 of 21 5K starts from 1 to 3 miles. It is 36 minutes with its walks and jogs. No gate on the long run touches that; A3 named the same cost.
+- **Not measured yet:** the gate inside the engine, the lifting days that move, and how many athletes leave the question blank.
+- **Recommendation:** concur, and build it as MINOR, since it changes what a program prescribes. **Strongest counter:** the study did not find 90% worse than 20%, so bigger steps would get a late starter closer to the race distance for no more risk than the
+  plans already take. The mile stays because these athletes also lift, and because it is the step the plans use.
+- **Released:** not yet.
