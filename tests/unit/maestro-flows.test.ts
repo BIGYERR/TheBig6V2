@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
+import { appPid, jsThread, threadsLine } from '../maestro/app-threads.mjs';
 import { driverFault } from '../maestro/driver-fault.mjs';
 import { reasonOf, twice, warningOf } from '../maestro/second-try.mjs';
 import { startOf } from '../maestro/flow-start.mjs';
@@ -190,5 +191,73 @@ describe('a flow run again', () => {
     assert.equal(driverFault(result('maestro.DeviceUnreachableException: Device became unreachable during deviceInfo')), true);
     assert.equal(driverFault(result('xcuitest.installer.LocalXCTestInstaller$IOSDriverTimeoutException: iOS driver not ready in time')), true);
     assert.equal(driverFault(result('Caused by: maestro.utils.network.XCUITestServerError$Unreachable: Transport unreachable while processing deviceInfo')), true);
+  });
+});
+
+describe('a failed flow\'s app, read while it is stuck', () => {
+  // Typed from two `sample` reports of the app on the simulator: a thread is a header line and its frames, each
+  // deeper frame two columns further in, a second branch back at the column it parted from.
+  const report = (js: string[]): string => [
+    'Call graph:',
+    '    1751 Thread_1   DispatchQueue_1: com.apple.main-thread  (serial)',
+    '    + 1751 start  (in dyld) + 6992  [0x1030f3e00]',
+    '    +   1751 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x103474b70]',
+    '    1751 Thread_2: com.facebook.react.runtime.JavaScript',
+    ...js,
+    '    1751 Thread_3: hades',
+    '    + 1751 thread_start  (in libsystem_pthread.dylib) + 8  [0x1034e1a34]',
+  ].join('\n');
+
+  test('a JavaScript thread that waits for work in every sample is idle', () => {
+    assert.deepEqual(jsThread(report([
+      '    + 1751 +[RCTJSThreadManager runRunLoop]  (in React) + 252  [0x105cd5674]',
+      '    +   1751 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]',
+      '    +     1751 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]',
+      '    +       1751 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x103474b70]',
+    ])), { state: 'idle', at: null });
+  });
+
+  test('a thread held on a lock is named by its innermost frame', () => {
+    assert.deepEqual(jsThread(report([
+      '    + 1751 __CFRunLoopRun  (in CoreFoundation) + 840  [0x180421978]',
+      '    +   1751 facebook::react::ShadowTree::commit(x) const  (in React) + 88  [0x105cd5674]',
+      '    +     1751 __psynch_mutexwait  (in libsystem_kernel.dylib) + 8  [0x103474b70]',
+    ])), { state: 'in', at: '__psynch_mutexwait (libsystem_kernel.dylib), 1751 of 1751 samples' });
+  });
+
+  test('a thread busy part of the time is not idle, and its busiest stack is the one named', () => {
+    assert.deepEqual(jsThread(report([
+      '    + 1751 __CFRunLoopRun  (in CoreFoundation) + 840  [0x180421978]',
+      '    +   1200 hermes::vm::Interpreter::run()  (in hermes) + 88  [0x105cd5674]',
+      '    +   551 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]',
+      '    +     551 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x103474b70]',
+    ])), { state: 'in', at: 'hermes::vm::Interpreter::run() (hermes), 1200 of 1751 samples' });
+  });
+
+  test('a report without the thread says so, and is never read as idle', () => {
+    assert.deepEqual(jsThread(''), { state: 'missing', at: null });
+    assert.deepEqual(jsThread(report([]).replace('com.facebook.react.runtime.JavaScript', 'other')), { state: 'missing', at: null });
+  });
+
+  test('the app read is the one on the flow\'s own simulator', () => {
+    const at = (udid: string, bin: string): string => '/Users/x/Library/Developer/CoreSimulator/Devices/' + udid + '/data/Containers/Bundle/Application/A-1/TheAsylum.app/' + bin;
+    const ps = ['  11 ' + at('AAAA-1', 'TheAsylum'), '  12 ' + at('BBBB-2', 'PlugIns/RestTimerWidget.appex/RestTimerWidget'), '  13 grep ' + at('BBBB-2', 'TheAsylum'), ' 14 ' + at('BBBB-2', 'TheAsylum')].join('\n');
+    assert.equal(appPid(ps, 'AAAA-1'), 11);
+    assert.equal(appPid(ps, 'BBBB-2'), 14);
+    assert.equal(appPid(ps, 'CCCC-3'), null);
+  });
+
+  test('one line says what the thread was doing at each read', () => {
+    assert.equal(threadsLine('first-program, first try', [{ state: 'idle', at: null }, { state: 'idle', at: null }]),
+      'maestro: first-program, first try: the JavaScript thread was idle, then idle');
+    assert.equal(threadsLine('f, second try', [{ state: 'in', at: 'x (React), 3 of 3 samples' }, { state: 'missing', at: null }]),
+      'maestro: f, second try: the JavaScript thread was in x (React), 3 of 3 samples, then not in the report');
+    assert.equal(threadsLine('f, first try', []), 'maestro: f, first try: the app was not running, its threads were not read');
+  });
+
+  test('the runner reads them on a failed try alone, before the app is started afresh', () => {
+    const src = readFileSync(join(import.meta.dirname, '..', 'maestro', 'run.mjs'), 'utf8');
+    assert.match(src, /const ok = runFlow\(file, tag, start\);\n[^\n]*\n\s+if \(!ok\) readThreads\(\{ device, out, tag, which: n === 1 \? 'first' : 'second' \}\);/);
+    assert.equal(src.split('readThreads(').length - 1, 1);
   });
 });
