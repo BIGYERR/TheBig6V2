@@ -354,7 +354,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   // The program's runs kept on COROS once the athlete turns it on, on Your watch; the taps that take them off are a sheet.
   const [takingOff, setTakingOff] = useState(false);
   const sender = useCorosSend({
-    store: phoneStore, coros: COROS_PHONE, shown: tab === 'bugs', tab, onTaps: () => setTakingOff(true),
+    store: phoneStore, coros: COROS_PHONE, shown: tab === 'bugs' || !!record, tab, onTaps: () => setTakingOff(true),
     program: () => programFor(phoneStore, hand.prog, Date.now()) as SendProgram | null, held: () => hand.prog as unknown as SendProgram | null,
   });
   // The plan gone from COROS closes its taps: whoever went there by hand comes back to the send button.
@@ -471,10 +471,12 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
         <DeckOpening palette={p} store={phoneStore} open={deck.open} from={deck.from} calm={calm} under={under} onClose={() => setDeck(null)} onProgram={setHeld} onOver={setOver} say={say}
           onDone={(prog, week, dayKey) => { setDeck(null); complete({ store: phoneStore, prog } as unknown as PopSession, week, dayKey); }} />
       )}
+      <SendContext.Provider value={sender}>
       {record && GPS && (
         <RecordOpening palette={p} gps={GPS} store={phoneStore} rec={record.rec} from={record.from} calm={calm} under={under} onClose={() => setRecord(null)}
           onAfter={(after) => { say(after.toast); if (after.logged) logged(after.logged.prog, after.logged.week, after.logged.key); }} />
       )}
+      </SendContext.Provider>
       {fromBar && GPS && (
         <BarOpening palette={p} gps={GPS} store={phoneStore} rec={fromBar} box={barBox(vw, vh, insets.bottom)} calm={calm} under={under} onClose={() => setFromBar(null)}
           into={(done) => cardPlaceNow(tab === 'week' ? places.ask : null, { prog: fromBar.prog.id, week: fromBar.week, key: fromBar.key }, { vw, vh, scale: weekUnder() }, done)}

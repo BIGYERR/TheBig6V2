@@ -11,7 +11,7 @@ import { memoryStore } from '@ia/core/engine/state-store.ts';
 import { openCorosWith } from '../../frontends/native/src/watch-import/coros-app.ts';
 import { heardStore } from '../../frontends/native/src/store/heard-store.ts';
 import { SEND_SOON_MS, sendWhen } from '../../frontends/native/src/watch-import/send-when.ts';
-import { TAKE_OFF_TAPS, SEND_COPY, sendRow } from '../../frontends/native/src/watch-import/your-watch-model.ts';
+import { TAKE_OFF_TAPS, SEND_COPY, corosWatch, sendFoot, sendRow } from '../../frontends/native/src/watch-import/your-watch-model.ts';
 
 const speed = (kind: string, ...lines: string[]) => ({ type: 'run', subtype: 'Speed Run — ' + kind, detail: lines.join('\n') });
 const NB = '\u00a0\u00a0';
@@ -123,19 +123,30 @@ const run = (date: string, name = 'Run'): DatedRun => ({ date, course: { sportTy
 
 describe('Send to watch: the plans a program needs', () => {
   test('14 weeks are one plan; 18 are one of 14 and one of 4, opening on a Monday; 3 are none', () => {
-    assert.deepStrictEqual(plansFor(weekly('2027-01-09', 14), '2027-01-04'), { kind: 'plans', spans: [{ start: '2027-01-04', weeks: 14 }] });
+    assert.deepStrictEqual(plansFor(weekly('2027-01-09', 14), '2027-01-04', '2027-01-04'), { kind: 'plans', spans: [{ start: '2027-01-04', weeks: 14 }] });
     // 14 weeks from Monday January 4 end on Sunday April 11.
-    assert.deepStrictEqual(plansFor(weekly('2027-01-09', 18), '2027-01-04'), { kind: 'plans', spans: [{ start: '2027-01-04', weeks: 14 }, { start: '2027-04-12', weeks: 4 }] });
-    assert.deepStrictEqual(plansFor(weekly('2027-01-09', 3), '2027-01-04'), { kind: 'none' });
-    assert.deepStrictEqual(plansFor([], '2027-01-04'), { kind: 'none' });
+    assert.deepStrictEqual(plansFor(weekly('2027-01-09', 18), '2027-01-04', '2027-01-04'), { kind: 'plans', spans: [{ start: '2027-01-04', weeks: 14 }, { start: '2027-04-12', weeks: 4 }] });
+    assert.deepStrictEqual(plansFor(weekly('2027-01-09', 3), '2027-01-04', '2027-01-04'), { kind: 'none' });
+    assert.deepStrictEqual(plansFor([], '2027-01-04', '2027-01-04'), { kind: 'none' });
   });
   test('sent in the middle of a week, the plan starts that day and the week counts as one', () => {
-    assert.deepStrictEqual(plansFor(weekly('2027-01-09', 5), '2027-01-07'), { kind: 'plans', spans: [{ start: '2027-01-07', weeks: 5 }] });
+    assert.deepStrictEqual(plansFor(weekly('2027-01-09', 5), '2027-01-07', '2027-01-04'), { kind: 'plans', spans: [{ start: '2027-01-07', weeks: 5 }] });
     assert.deepStrictEqual([planEnd('2027-01-07', 5), planWeek('2027-01-07', '2027-01-10'), planWeek('2027-01-07', '2027-01-11')], ['2027-02-07', 1, 2]);
   });
   test('a program that starts more than 14 days off waits for the day COROS will take it', () => {
-    assert.deepStrictEqual(plansFor(weekly('2027-01-30', 8), '2027-01-04'), { kind: 'later', on: '2027-01-11' }, 'week 1 opens Monday January 25');
-    assert.deepStrictEqual(plansFor(weekly('2027-01-30', 8), '2027-01-11'), { kind: 'plans', spans: [{ start: '2027-01-25', weeks: 8 }] });
+    assert.deepStrictEqual(plansFor(weekly('2027-01-30', 8), '2027-01-04', '2027-01-25'), { kind: 'later', on: '2027-01-11' }, 'week 1 opens Monday January 25');
+    assert.deepStrictEqual(plansFor(weekly('2027-01-30', 8), '2027-01-11', '2027-01-25'), { kind: 'plans', spans: [{ start: '2027-01-25', weeks: 8 }] });
+  });
+  test('with this week\'s runs all skipped the plan still starts today, so one brought back has its day', () => {
+    // Saturday January 9, the next run Monday January 11, a program that began on January 4: 5 weeks from the 11th, and this one.
+    assert.deepStrictEqual(plansFor(weekly('2027-01-11', 5), '2027-01-09', '2027-01-04'), { kind: 'plans', spans: [{ start: '2027-01-09', weeks: 6 }] });
+  });
+  test('ahead of its start with week 1 skipped, the plan starts on the program\'s own Monday', () => {
+    assert.deepStrictEqual(plansFor(weekly('2027-01-19', 5), '2027-01-04', '2027-01-11'), { kind: 'plans', spans: [{ start: '2027-01-11', weeks: 6 }] });
+  });
+  test('two plans\' worth with not one run in the first (guards behaviour that must not change): the plan opens on the first run, since COROS holds no empty plan', () => {
+    // Opened January 4 it is 18 weeks to May 9, the first plan 14 of them, to April 11: the four runs are all after it.
+    assert.deepStrictEqual(plansFor(weekly('2027-04-13', 4), '2027-01-04', '2027-01-04'), { kind: 'later', on: '2027-03-29' });
   });
 });
 
@@ -222,6 +233,32 @@ describe('Send to watch: the row on Your watch', () => {
   test('with nothing to send there is no row, and the card stays as it was', () => assert.equal(sendRow({ kind: 'none' }), null));
   test('no dash in what the athlete reads', () => {
     for (const w of [...TAKE_OFF_TAPS, ...Object.values(SEND_COPY).map((x) => (typeof x === 'function' ? x('Mon, Jan 11') : x))]) assert.equal(/ [-–—] /.test(w), false, w);
+  });
+});
+
+describe('Send to watch: what stands under Start on the record screen', () => {
+  const on = { kind: 'on' } as const;
+  test('a button before the runs are on COROS, which says so while it sends and when COROS did not take them', () => {
+    assert.deepStrictEqual(sendFoot({ kind: 'offer' }, 'asking'), { look: 'button', dot: null, word: 'Send runs to watch', note: '', does: 'send' });
+    assert.equal(sendFoot({ kind: 'offer' }, 'asking', true)!.word, 'Sending');
+    assert.equal(sendFoot({ kind: 'offer' }, 'silent', false, true)!.note, 'COROS did not take them. Try again.');
+  });
+  test('the dot is green only on COROS\'s own answer: gray before it, a ring with none, red when signed out', () => {
+    const at = (link: Parameters<typeof sendFoot>[1]) => { const f = sendFoot(on, link)!; return [f.dot, f.word, f.does]; };
+    assert.deepStrictEqual(at('live'), ['beat', 'Runs on COROS', 'menu']);
+    assert.deepStrictEqual(at('asking'), ['gray', 'Runs on COROS', 'menu']);
+    assert.deepStrictEqual(at('silent'), ['ring', 'Can\'t reach COROS', 'menu']);
+    assert.deepStrictEqual(at('out'), ['red', 'Sign in to COROS again', 'signIn']);
+    assert.deepStrictEqual(at('refused'), ['ring', 'COROS did not take them. Try again.', 'send']);
+  });
+  test('waiting for its day it names the day; a plan in the way leads to the taps; nothing to send, nothing there', () => {
+    assert.deepStrictEqual([sendFoot({ kind: 'later', on: '2027-01-11' }, 'live')!.word, sendFoot({ kind: 'later', on: '2027-01-11' }, 'live')!.dot], ['Runs go to COROS on Mon, Jan 11', 'beat']);
+    assert.deepStrictEqual([sendFoot({ kind: 'blocked' }, 'live')!.word, sendFoot({ kind: 'blocked' }, 'live')!.does], ['Exit your last plan in COROS first.', 'takeOff']);
+    assert.equal(sendFoot({ kind: 'none' }, 'live'), null);
+  });
+  test('only the athlete whose watch is COROS and set up is shown it', () => {
+    const w = (source: string, since: string | null) => ({ since, source, last: null, ids: [], runs: [] });
+    assert.deepStrictEqual([corosWatch(w('COROS', '2027-01-01'), true), corosWatch(w('COROS', null), true), corosWatch(w('COROS', '2027-01-01'), false), corosWatch(w('Garmin Connect', '2027-01-01'), true)], [true, false, false, false]);
   });
 });
 
@@ -316,7 +353,24 @@ describe('Send to watch: the wiring', () => {
     assert.match(hook, /if \(s === 'active'\) front\(\); else when\.leaving\(\);/);
     assert.match(hook, /when\.ended\(\); \}\);/);
     assert.match(hook, /when\.soon\(\); \}, \[coros, when, tab\]\);/);
-    assert.match(app, /useCorosSend\(\{\s*store: phoneStore, coros: COROS_PHONE, shown: tab === 'bugs', tab,/);
+    assert.match(app, /useCorosSend\(\{\s*store: phoneStore, coros: COROS_PHONE, shown: tab === 'bugs' \|\| !!record, tab,/);
+  });
+  test('the record screen: the button and the dot stand before Start alone, COROS is asked as they show and each minute, and the pop-ups sign in, send, open COROS and take off', () => {
+    const rec = src('run-recorder', 'RecordingScreen.tsx'), foot = src('watch-import', 'SendFoot.tsx'), sheet = src('watch-import', 'SendSheet.tsx');
+    assert.match(app, /<SendContext\.Provider value=\{sender\}>\s*\{record && GPS && \(\s*<RecordOpening /);
+    assert.match(rec, /\{offersHandLog\(st, heading\) && <SendFoot palette=\{p\} store=\{store\} calm=\{calm\} onPop=\{setPop\} \/>\}/);
+    assert.match(rec, /\{pop && <SendSheet key=\{pop\} palette=\{p\} pop=\{pop\} calm=\{calm\} onClose=\{\(\) => setPop\(null\)\} \/>\}/);
+    assert.match(foot, /export const SEND_BEAT_MS = 60 \* 1000;/);
+    assert.match(foot, /check\(\);\s*const every = setInterval\(\(\) => \{ if \(AppState\.currentState === 'active'\) check\(\); \}, SEND_BEAT_MS\);\s*return \(\) => clearInterval\(every\);/);
+    assert.match(foot, /if \(yes\) sender\.send\(\); else onPop\('ask'\);/);
+    assert.match(foot, /const beats = kind === 'beat' && !calm;/);
+    assert.match(sheet, /if \(ok\) leave\(sender\.send\); else setFailed\(true\);/);
+    assert.match(sheet, /button\('take-off', W\.takeOff, 'line', \(\) => leave\(sender\.takeOff\)\)/);
+  });
+  test('the dot is told what COROS said: its answer, none within 8 seconds, or signed out', () => {
+    assert.match(hook, /setLink\(end\.kind === 'ok' \|\| end\.kind === 'other' \? 'live' : end\.kind\);/);
+    assert.match(hook, /export const SEND_LINK_MS = 8 \* 1000;/);
+    assert.match(hook, /setTimeout\(\(\) => \{ if \(running\.current\) setLink\('silent'\); \}, SEND_LINK_MS\);/);
   });
   test('the row holds its send button, Watch setup and Sign out; the sheet its taps and the way to COROS', () => {
     for (const id of ['coros-send', 'watch-open', 'coros-button']) assert.equal(row.split("'" + id + "'").length, 2, id);

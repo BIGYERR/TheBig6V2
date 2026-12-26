@@ -223,6 +223,47 @@ describe('Send to watch: a program put on COROS and kept in step', () => {
     assert.equal(a.same(), n);
     assert.equal(sendDue(a.store, a.prog, a.at()), false);
   });
+  /** Every run of week 1 skipped, or brought back. */
+  const skipWeek = (a: ReturnType<typeof phone>): void => {
+    const wk = a.prog.weeks['1'] as Built['weeks'][string];
+    for (const k of Object.keys(wk)) if (wk[k]!.cardio?.type === 'run') skipDayPart(a.store, a.prog.id, 1, k, wk[k] as never, 'run', a.at());
+  };
+  test('sent while the rest of this week is skipped: a run brought back lands on its day', async () => {
+    const a = phone('run_half');
+    a.on('2027-01-07');
+    skipWeek(a);
+    await a.sync(true);
+    assert.equal(a.coros.plans[0]!.start, '2027-01-07');
+    const n = a.same();
+    skipWeek(a);
+    assert.equal(sendDue(a.store, a.prog, a.at()), true);
+    await a.sync();
+    assert.ok(a.same() > n);
+  });
+  test('sent before the program starts with week 1 skipped: a run brought back lands on its day', async () => {
+    const a = phone('run_half', { start: '2027-01-11' });
+    skipWeek(a);
+    await a.sync(true);
+    const n = a.same();
+    skipWeek(a);
+    await a.sync();
+    assert.ok(a.same() > n);
+  });
+  test('a run due before the running plan opens is not passed over in silence: the row asks for the plan to be exited, and the next one starts today', async () => {
+    const a = phone('run_half');
+    await a.sync(true);
+    // As 1.9.1 left it: the same plan, opened on the Monday after.
+    const s = readSend(a.store), late = '2027-01-11', p = a.coros.plans[0]!;
+    p.start = late; for (const d of [...p.days.keys()]) if (d < late) p.days.delete(d);
+    p.weeks--;
+    a.store.set(SEND_KEY, JSON.stringify({ ...s, plans: [{ ...s.plans[0]!, start: late, weeks: p.weeks, sent: Object.fromEntries(Object.entries(s.plans[0]!.sent).filter(([d]) => d >= late)) }] }));
+    await a.sync();
+    assert.deepStrictEqual([a.view(), a.coros.writes()], [{ kind: 'blocked' }, ['createTrainingPlan']]);
+    p.running = false; await a.sync();
+    assert.deepStrictEqual(a.view(), { kind: 'offer' });
+    await a.sync(true);
+    a.same();
+  });
   test('an injury that empties every week ahead is sent once, and then there is nothing more to send', async () => {
     const a = phone('run_half');
     await a.sync(true);

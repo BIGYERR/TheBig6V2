@@ -6,6 +6,7 @@ import { METRES_PER_MILE } from '@ia/core';
 
 import { clock } from '../this-week/week-view-model';
 import type { SendView } from './coros-send';
+import type { SendLink } from './send-context';
 import { type WatchCheck, runsWord, setUp } from './watch-setup-model';
 import type { WatchRecord, WatchState, WatchWhy } from './watch-store';
 
@@ -44,6 +45,17 @@ export const SEND_COPY = {
   otherSend: 'Send anyway',
   otherKeep: 'Cancel',
   openCoros: 'Open COROS',
+  // The record screen (D359 Amendment 4).
+  toWatch: 'Send runs to watch',
+  lost: 'Can\'t reach COROS',
+  again: 'Sign in to COROS again',
+  askTitle: 'Send your runs to COROS',
+  askText: 'Every run left in your program.',
+  notNow: 'Not now',
+  doneTitle: 'Your runs are on COROS',
+  doneText: 'Your watch shows the next week of runs.',
+  done: 'Done',
+  close: 'Close',
 } as const;
 
 /** The quiet line under a run card's done row while its numbers are a watch's (FromWatch.tsx). */
@@ -111,6 +123,9 @@ export function watchBlock(state: WatchState, asked = true, check: WatchCheck | 
   return { note: state.source + WATCH_COPY.via + found, button: WATCH_COPY.open, runs };
 }
 
+/** COROS is the watch, and the watch is set up. */
+export const corosWatch = (state: WatchState, asked: boolean): boolean => setUp(state.since, asked) && state.source.trim().toLowerCase() === 'coros';
+
 /** The COROS row under the block (D354): Sign in to COROS, or signed in with Sign out. */
 export interface CorosRow {
   /** The line beside the button: signed in, or the last sign in failed. Empty with neither. */
@@ -126,7 +141,7 @@ export interface CorosRow {
  * until the Keychain has answered: no row until then. `failed` is the last sign in's word.
  */
 export function corosRow(state: WatchState, asked: boolean, can: boolean, signedIn: boolean | null, failed = false): CorosRow | null {
-  if (!can || signedIn === null || !setUp(state.since, asked) || state.source.trim().toLowerCase() !== 'coros') return null;
+  if (!can || signedIn === null || !corosWatch(state, asked)) return null;
   if (signedIn) return { note: WATCH_COPY.corosIn, button: WATCH_COPY.corosOut, does: 'out' };
   return { note: failed ? WATCH_COPY.corosFailed : '', button: WATCH_COPY.coros, does: 'in' };
 }
@@ -152,4 +167,27 @@ export function sendRow(view: SendView, busy = false, failed = false): SendRow |
   if (view.kind === 'offer') return { note: failed ? SEND_COPY.sendFailed : WATCH_COPY.corosIn, on: '', button: busy ? SEND_COPY.sending : SEND_COPY.send, ink: true, does: 'send' };
   if (view.kind === 'blocked') return { note: SEND_COPY.blocked, on: '', button: SEND_COPY.showHow, ink: false, does: 'off' };
   return { note: '', on: view.kind === 'later' ? SEND_COPY.sentLater(watchDay(view.on)) : SEND_COPY.sent, button: SEND_COPY.takeOff, ink: false, does: 'off' };
+}
+
+/** Send to watch on the record screen, under Start (D359 Amendment 4, docs/design/send-to-watch-record.html). */
+export interface SendFoot {
+  /** The button before the runs are on COROS, the bare line with the dot after, the red pill when COROS signed the athlete out. */
+  look: 'button' | 'line' | 'warn';
+  /** `beat` pulses green, `ring` is gone out, `red` is signed out, `gray` waits for COROS's first answer. */
+  dot: 'beat' | 'ring' | 'red' | 'gray' | null;
+  word: string;
+  /** A quiet line over it, or empty. */
+  note: string;
+  does: 'send' | 'menu' | 'signIn' | 'takeOff';
+}
+
+/** What stands under Start, or null where there is nothing to send. */
+export function sendFoot(view: SendView, link: SendLink, busy = false, failed = false): SendFoot | null {
+  if (view.kind === 'none') return null;
+  if (view.kind === 'offer') return { look: 'button', dot: null, word: busy ? SEND_COPY.sending : SEND_COPY.toWatch, note: failed ? SEND_COPY.sendFailed : '', does: 'send' };
+  if (link === 'out') return { look: 'warn', dot: 'red', word: SEND_COPY.again, note: '', does: 'signIn' };
+  if (view.kind === 'blocked') return { look: 'line', dot: null, word: SEND_COPY.blocked, note: '', does: 'takeOff' };
+  if (link === 'refused') return { look: 'line', dot: 'ring', word: SEND_COPY.sendFailed, note: '', does: 'send' };
+  if (link === 'silent') return { look: 'line', dot: 'ring', word: SEND_COPY.lost, note: '', does: 'menu' };
+  return { look: 'line', dot: link === 'live' ? 'beat' : 'gray', word: view.kind === 'later' ? SEND_COPY.sentLater(watchDay(view.on)) : SEND_COPY.sent, note: '', does: 'menu' };
 }

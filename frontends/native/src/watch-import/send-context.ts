@@ -15,8 +15,17 @@ import { type SendProgram, type SendView, readSend, sendDue, sendOff, sendView, 
 import { sendWhen } from './send-when';
 import { SEND_COPY as W } from './your-watch-model';
 
+/**
+ * What COROS last said, for the dot on the record screen (D359 Amendment 4). `asking`: nothing yet. `live`: it answered,
+ * signed in, and holds the runs. `silent`: no answer. `out`: signed out. `refused`: it answered and did not take a change.
+ */
+export type SendLink = 'asking' | 'live' | 'silent' | 'out' | 'refused';
+
 export interface SendShell {
   view: SendView;
+  link: SendLink;
+  /** Ask COROS now, and send what differs. Nothing while it is not on. */
+  check: () => void;
   sending: boolean;
   failed: boolean;
   /** The athlete's tap: the runs go. */
@@ -24,14 +33,16 @@ export interface SendShell {
   /** Take off COROS: the taps, or off at once where nothing is on COROS yet. */
   takeOff: () => void;
 }
-export const SendContext = createContext<SendShell>({ view: { kind: 'none' }, sending: false, failed: false, send: () => {}, takeOff: () => {} });
+export const SendContext = createContext<SendShell>({ view: { kind: 'none' }, link: 'asking', check: () => {}, sending: false, failed: false, send: () => {}, takeOff: () => {} });
 
 /** How often the phone is read for a changed day while the app is in front, for a change no write told of. */
 export const SEND_LOOK_MS = 10 * 1000;
+/** How long COROS has to answer the dot before it goes out. A later answer still lights it. */
+export const SEND_LINK_MS = 8 * 1000;
 
 /**
  * `program` hands back the active program as a launch does, `held` the one in hand without a launch, `shown` is
- * whether Profile is the tab shown: the row is read as it opens, and not before. `tab` is the tab shown: This Week
+ * whether Profile or the record screen is shown: the row is read as it opens, and not before. `tab` is the tab shown: This Week
  * takes a program changed on another tab in hand as it opens.
  */
 export function useCorosSend(o: { store: HeardStore; coros: CorosDeps | null; program: () => SendProgram | null; held: () => SendProgram | null; shown: boolean; tab: string; onTaps: () => void }): SendShell {
@@ -41,6 +52,7 @@ export function useCorosSend(o: { store: HeardStore; coros: CorosDeps | null; pr
   const [view, setView] = useState<SendView>({ kind: 'none' });
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [link, setLink] = useState<SendLink>('asking');
   const running = useRef(false), waits = useRef(false);
   // The held program is read, and COROS asked only for a day that differs from what it was sent.
   const changed = useRef<() => void>(() => {});
@@ -52,11 +64,12 @@ export function useCorosSend(o: { store: HeardStore; coros: CorosDeps | null; pr
     if (turnOn) { setSending(true); setFailed(false); }
     syncSend(coros, store, ref.current.program(), Date.now(), turnOn, anyway).then((end) => {
       waits.current = end.kind !== 'ok';
+      setLink(end.kind === 'ok' || end.kind === 'other' ? 'live' : end.kind);
       if (!turnOn) return;
       if (end.kind === 'other') {
         Alert.alert(W.other, W.otherText(end.name), [{ text: W.otherKeep, style: 'cancel' }, { text: W.otherSend, onPress: () => run(true, true) }]);
       } else setFailed(end.kind !== 'ok');
-    }, () => { waits.current = true; if (turnOn) setFailed(true); }).then(() => { running.current = false; setSending(false); look(); when.ended(); });
+    }, () => { waits.current = true; setLink('silent'); if (turnOn) setFailed(true); }).then(() => { running.current = false; setSending(false); look(); when.ended(); });
   }, [store, coros, look, when]);
   changed.current = (): void => { if (coros && !waits.current && !running.current && sendDue(store, ref.current.held(), Date.now())) run(false, false); };
   useEffect(() => {
@@ -70,10 +83,19 @@ export function useCorosSend(o: { store: HeardStore; coros: CorosDeps | null; pr
   }, [store, coros, run, when]);
   useEffect(() => { if (coros) when.soon(); }, [coros, when, tab]);
   useEffect(() => { look(); }, [look, shown]);
+  const late = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (late.current) clearTimeout(late.current); }, []);
+  const check = useCallback((): void => {
+    if (!readSend(store).on) return;
+    waits.current = false;
+    run(false, false);
+    if (late.current) clearTimeout(late.current);
+    late.current = setTimeout(() => { if (running.current) setLink('silent'); }, SEND_LINK_MS);
+  }, [store, run]);
   const send = useCallback((): void => run(true, false), [run]);
   const takeOff = useCallback((): void => {
     if (readSend(store).plans.length) ref.current.onTaps();
     else { sendOff(store); look(); }
   }, [store, look]);
-  return useMemo(() => ({ view, sending, failed, send, takeOff }), [view, sending, failed, send, takeOff]);
+  return useMemo(() => ({ view, link, check, sending, failed, send, takeOff }), [view, link, check, sending, failed, send, takeOff]);
 }
