@@ -75,3 +75,28 @@ speed limit, not by a target pace. Measure: the counts below, printed from core 
      run's minutes from miles times `dose.tgt`, and calls a run tier A when its detail says "rehearsal". So `tgt` stays,
      as ruled, and the new text must not lose that word where it is there today. The build adds a test that no lifting
      moves on a long run day or the day before one, across the four plans.
+
+## P-EASYEFFORT Amendment 1: measured again on 1.10.0, and what the race pace long run and the watch need (2026-12-26, the main session in the coach hat; put to Mario, not built)
+
+- **Measured** (`tests/measure/easy-effort_recount.md`, 576 programs). The ruling's words move no lifting and nothing else
+  of a program, 0 of 576, and 0 of 24 with an injury. The counts for HALF_MANNY's half: 28 recovery runs, 12 easy long
+  runs and 1 race pace long run, of 56.
+- **The race pace long run keeps its card.** It already leads with effort and names a pace only for the race pace miles:
+  `6 miles easy, then the last 2 at Half Marathon Pace (12:10/mi).` What goes is the average the screens print as a target
+  (`13:02/mi` in HALF_MANNY's week 12), a pace the run never holds. Its limit stays on the average. The recorder's quiet
+  line there reads `Easy first. Race pace for the last miles.`
+- **The watch reads both wordings.** Send to watch finds a recovery run by "recovery run at Recovery Pace", so the new words
+  alone would send 12,828 of 12,828 recovery runs with no steps. The reader learns the new words in the same build and
+  keeps the old, which frozen days hold. The steps do not move: the run's time or distance, in the athlete's Zone 2.
+  Point 5 of the ruling is already so, by D359.
+- **The log readout says `<n>s/mi faster than your limit`,** not "easy limit": on the race pace long run it is an average.
+- **Race programs alone.** The NSW easy runs carry a target and a limit too and share the recorder's and the log's
+  readers, so the screens tell the two apart by the race program's mark, never by the dose.
+- **Hand values on `fixtures.HALF_MANNY`, replacing the ruling's:** W3 Tuesday `25 min recovery run. Easy, 4 to 5 out of 10.
+  You can talk in full sentences. Slower is always fine. Start easy, finish a touch quicker. Do not run faster than
+  12:40/mi.`; W3 Saturday `5.5 Mile Run: 5.5 mile run, run as a progression. Start easy, finish a touch quicker. A talking
+  effort the whole way. Average no faster than 12:40/mi.`; W14 Saturday `2 Mile recovery run. 2 mi easy, 4 to 5 out of 10.
+  …`; W12 Saturday and race day unchanged. Each recovery run's watch steps equal today's.
+- **Recommendation:** ship the ruling with this. **Counter:** the race pace long run loses its one overall number, and an
+  athlete who likes one has only the limit; the two paces on the card are the ones to run.
+- **Release:** MINOR recommended (it changes what a program prescribes); Mario picks.
