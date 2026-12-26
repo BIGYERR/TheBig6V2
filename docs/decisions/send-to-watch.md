@@ -109,6 +109,17 @@ to settle, none of it changing the ruling above:
 - **Not seen yet:** the Open COROS button (no COROS app on the simulator), and all of it on his phone. COROS also keeps a not
   started copy of each plan in the plan library after it is exited; it is on no calendar, and no tool removes it.
 
+### The demo on Mario's phone (2026-12-25, 1.9.0 build 157, from the app alone): passed, one defect
+- **Worked:** sign in and send, the runs on the COROS calendar and today's among them, a run skipped and brought back
+  followed there, the plan taken off by the sheet's taps ("Yep all that worked!"), and sent again.
+- **Defect: `Open COROS` opens the App Store with COROS installed.** `coros://` was a guess and COROS does not answer it.
+  COROS lists web links that open its app (`/app_link/*`, `/coros/*` and others, for `com.coros.coros`) in the association
+  file on coros.com, www, us, s and faq; which of those sites the app listens to is not known. Next: read the app's own
+  Info.plist and entitlements off the iPhone app installed on a Mac. A PATCH.
+- **The watch scrolls about a week ahead,** not the two weeks COROS's help gives.
+- **He noticed a lag** between a skip and COROS's calendar. The phone looks for a changed day every 10 seconds
+  (`SEND_LOOK_MS`); what COROS's own answer and its app's refresh add is not timed.
+
 ## Next, picked by Mario 2026-12-25 and not built
 1. **The button on the record screen, under Start, and the COROS dot** (`docs/design/send-to-watch-record.html`; the five
    places he chose from, `send-to-watch-places.html`). `Send runs to watch` opens the pop-ups: sign in when signed out,
@@ -116,8 +127,7 @@ to settle, none of it changing the ruling above:
    signed in and the runs match; gone out while COROS cannot be reached; red when COROS signed them out, a tap signing
    back in. Asked as the screen opens and each minute on it. It says nothing of the watch, which COROS does not report.
    Reduce Motion holds it still. **The Profile button stays.** After 1.9.0's demo; the bump is Mario's.
-   *To see in the demo first:* whether the watch's Training Calendar scrolls through about two weeks, as COROS's help
-   says; if so the last pop-up reads `Your watch shows the next two weeks.`
+   The last pop-up reads `Your watch shows the next week of runs.` With it: a change sent within a second or two of the tap.
 2. **Apple Watch, after it** (Mario: "just make note"; nothing measured or ruled). Read in Apple's documents 2026-12-25:
    WorkoutKit's `WorkoutScheduler` runs in the iPhone app on iOS 17 and up, asks one permission, syncs locally with no
    account, and adds, removes and reads back single workouts. The most at once is 15, and the watch shows 7 days either
