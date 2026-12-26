@@ -108,7 +108,8 @@ test('on the 49-config lattice no cell moves since D241 (HALF_MANNY W11 Monday d
   assert.equal(CFGS.length, 49);
   assert.equal(L.lines, 1798);
   assert.equal(L.lenMismatch, 0);
-  assert.equal(L.pallof, 35, 'cells carrying Pallof press without the clause');
+  // 35 until D363 (v1.13.0): HALF_MANNY's week 6 Friday, the day before a long run, takes one in a carry's place.
+  assert.equal(L.pallof, 36, 'cells carrying Pallof press without the clause');
   assert.deepEqual(L.changed, []);
   assert.deepEqual(L.other, []);
   assert.equal(L.coreLost, 0);

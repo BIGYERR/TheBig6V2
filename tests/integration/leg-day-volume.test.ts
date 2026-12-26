@@ -7,6 +7,7 @@
 //   Amendment 1 the maintenance day keeps the main lift exactly as written (sets, reps, load, RPE) and the first
 //               accessory block after it, whole; every other loaded block goes whole.
 //   D362        P-LEGEVE: a Full Body day the day before a tier A long run prints no leg work, whatever the athlete's level.
+//   D363        P-RUNEVE: no card the day before one prints a jump, a swing, a climber or a carry, whatever it is called.
 // The record is docs/decisions/leg-day-volume.md and the measure tests/measure/leg-day-volume_peak-week.md.
 //
 // Oracles are typed by hand from the ruling's after-cards and the v0.255.2 cards it was ruled against, never asked of
@@ -177,4 +178,54 @@ test('upper body power stays: the crossfit marathon\'s week 5 Saturday keeps its
   const p = R.build(R.clone(PROGRAMS['marathon, crossfit, athletic support, 36-45']!)), sat = p.weeks[5]!.sat as Day;
   assert.equal(T.handTier((p.weeks[5]!.sun as Day).cardio), 'A');
   assert.deepEqual(names(sat), ['Plyo pushups', 'Decline pushups', 'Inverted rows (rings)']);
+});
+
+// ── D363 (P-RUNEVE): the same day, on every card ───────────────────────────────────────────────────────────────────
+/** The ruling's example: athletic, bodyweight, rest Wednesday and Friday, an 8:00 mile; the long run is Sunday. */
+const ATH = (over: Record<string, unknown> = {}) => Object.assign(HM(), { liftingFocus: 'support_athletic', equipment: 'bodyweight', restDays: ['wed', 'fri'],
+  seed: 1013, cardioGoals: { run: { ...fixtures.HALF_MANNY.cardioGoals.run, mileBestMins: '8', mileBestSecs: '00' } } }, over);
+const LEG_COND = /swing|burpee|jump|bound|climber|high knees/i;
+/** Table anti_rotation (core/src/engine/prehab.ts), its members that are not carries, typed by hand. */
+const ANTI_ROTATION = ['Bird dogs', 'Side plank', 'Plank shoulder taps', 'Pallof press', 'Dumbbell renegade rows'];
+const ISO: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const flatOf = (p: any): { w: number; d: DayKey; y: Day }[] => Object.keys(p.weeks).map(Number).sort((a, b) => a - b).flatMap(w => ISO.map(d => ({ w, d, y: p.weeks[w][d] as Day })));
+
+test('D363: the athletic Push card of week 6 Saturday, the day before the long run, has no Conditioning block and keeps the rest', () => {
+  const p = R.build(ATH()), sat = p.weeks[6]!.sat as Day;
+  assert.equal(T.handTier((p.weeks[6]!.sun as Day).cardio), 'A');
+  assert.equal(sat.title, 'Push');
+  assert.deepEqual(labels(sat), ['Main — Pushups (slow 3s eccentric)', 'Chest + knee']);
+});
+
+test('D363 guards behaviour that must not change (passes on 1.12.0 too): before a long run under 75 minutes the athletic Push card keeps its Conditioning', () => {
+  const p = R.build(ATH()), kept = flatOf(p).filter((x, i, a) => x.y.title === 'Push' && a[i + 1] && T.handTier(a[i + 1]!.y.cardio) === 'B' && labels(x.y).includes('Conditioning'));
+  assert.ok(kept.length >= 1, 'a Push card before a 45 to 74 minute long run keeps its finisher');
+  for (const k of kept) assert.ok(names(k.y).some(n => LEG_COND.test(n)), 'W' + k.w);
+});
+
+test('D363: THE HALF MANNY, week 6 Friday: the two carries give their places to two other trunk drills', () => {
+  const core = Array.from(day('hm', 6, 'fri').sections || []).filter((s: Section) => /^Core/.test(String(s.coreHeader || '')));
+  assert.equal(core.length, 1);
+  assert.equal(core[0]!.coreHeader, 'Core — Anti-Rotation');
+  const n = Array.from(core[0]!.items || []).map(i => String(i.name));
+  assert.equal(new Set(n).size, 2);
+  for (const x of n) assert.ok(ANTI_ROTATION.includes(x), x);
+});
+
+test('D363: every focus, gear tier and race here: the day before has no jump, swing, climber or carry, its trunk block still has two drills, and Ball slams may stay', () => {
+  let eves = 0, trunk = 0, slams = 0;
+  for (const id of ['run_10k', 'run_half', 'run_marathon']) for (const equipment of ['bodyweight', 'minimal', 'commercial', 'crossfit'])
+    for (const liftingFocus of ['strength', 'fatloss', 'support_athletic', 'support_prevention']) for (const restDays of [['wed', 'fri'], ['sun', 'wed'], ['mon', 'thu']]) {
+      const p = R.build(ATH({ equipment, liftingFocus, restDays, cardioGoals: { run: { ...fixtures.HALF_MANNY.cardioGoals.run, id } } }));
+      flatOf(p).forEach(({ w, d, y }, i, a) => {
+        const next = a[i + 1];
+        if (!next || y.rest || T.handTier(next.y.cardio) !== 'A') return;
+        const tag = [id, equipment, liftingFocus, restDays.join('+'), 'W' + w, d].join('/');
+        eves++;
+        assert.deepEqual(names(y).filter(n => LEG_COND.test(n) || /carry/i.test(n)), [], tag);
+        if (names(y).includes('Ball slams')) slams++;
+        for (const s of Array.from(y.sections || []) as Section[]) if (s.coreHeader === 'Core — Anti-Rotation') { trunk++; assert.equal((s.items || []).length, 2, tag); }
+      });
+    }
+  assert.ok(eves > 200 && trunk > 20 && slams > 0, eves + ' eves, ' + trunk + ' trunk blocks, ' + slams + ' with slams');
 });

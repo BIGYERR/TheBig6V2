@@ -581,7 +581,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
       let fullVariant='upper';
       if(role==='full'){ fullVariant=(fullSeen%2===0)?'upper':'lower'; fullSeen++; }
       const cardio=cardioSchedule[w]?.[d] as Cardio||null;
-      const legEve=role==='full'&&_bigRunIn(w,d,1);   // D362
+      const legEve=_bigRunIn(w,d,1);   // D362 on a Full Body day, D363 on every card
       let race: RacePrep | null=null;
       if(role==='legs'&&_raceGoal){
         const near=inTaper(w)||_bigRunIn(w,d,1)||_bigRunIn(w,d,2);
@@ -615,7 +615,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
       const _nw=_di===_ISO_ORDER.length-1?w+1:w, _ndk=_ISO_ORDER[(_di+1)%7];
       const _nc=cardioSchedule[_nw]?.[_ndk]||null;
       const hotNext=!!(_nc&&_nc.legLoad);
-      weeks[w][d]={title,dot:cardio?cardio.type:'lift',tags,cardio,sections:capRegionalFatigue((_s=>isRecoveryWeek(w)?recoveryDeload(_s,cardio):_s)(applyInjuryFilter(buildSections(role,w,{fullVariant,wantCarry:d===carryHost,cardio,hotNext,legEve,race}),cfg)),role,cardio,goal)};
+      weeks[w][d]={title,dot:cardio?cardio.type:'lift',tags,cardio,sections:capRegionalFatigue((_s=>isRecoveryWeek(w)?recoveryDeload(_s,cardio):_s)(applyInjuryFilter(buildSections(role,w,{fullVariant,wantCarry:d===carryHost&&!legEve,cardio,hotNext,legEve,race}),cfg)),role,cardio,goal)};
       if(_twTag && goal==='strength'){
         weeks[w][d].testLift = role==='push'?'bench':role==='legs'?'squat':'deadlift';
         weeks[w][d].note='This is what the block built toward. Test it, log it, and the next block anchors off the number you hit.';
@@ -628,7 +628,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
     // Taper weeks strip to the big-3 primer — no core finishers.
     // Recovery weeks skip core finishers too — the deload ruling is main + one
     // accessory + hip prehab, nothing else. Taper already strips to the primer.
-    if(includeCore && !inTaper(w) && !isRecoveryWeek(w)) injectDynamicCore(weeks[w], dayRoles, trainDays, w, cfg.equipment||'home_full');
+    if(includeCore && !inTaper(w) && !isRecoveryWeek(w)) injectDynamicCore(weeks[w], dayRoles, trainDays, w, cfg.equipment||'home_full', d=>_bigRunIn(w,d,1));
     // Dynamic core lands AFTER the per-day injury filter, so injured programs get one
     // more pass over the finished week — spine-safe swaps and drops apply to injected
     // finishers too. applyInjuryFilter is idempotent (RPE-note append is guarded), so

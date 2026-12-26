@@ -10,7 +10,7 @@ import { _isExplosive, _powerAllowed, _powerPrescribe } from './power-accessory.
 import { TEST_RX_TEXT, _ankleLike, _injViewName, injuryPlan } from './injury.ts';
 import { _auxFamily, _auxGearOK, _cardioInterference, _isUnilateralRow, _pattern, _repFloor } from './region-caps.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
-import type { Cfg, Goal, Section } from '../domain/index.ts';
+import type { Cfg, Goal, Item, Section } from '../domain/index.ts';
 import type { CardioSession } from './nsw-cardio.ts';
 import type { RacePrep } from './prehab.ts';
 
@@ -26,6 +26,11 @@ export interface BuildSectionsOpts { fullVariant?: string; hotNext?: boolean; wa
 export interface EngineC { buildSections(role: string, w: number, opts?: BuildSectionsOpts | null): Section[]; gearOK(n: string | null | undefined): boolean }
 /** One week's movements, drawn per rotation block (getEx). */
 interface WeekExercises { chestMain: string; chestAcc: string[]; backMain: string; backRow: (string | null)[]; backPull: string; shoulder: string[]; squat: string; lunge: string[]; hinge: string[]; hipExt: string | null; kneeStab: string; core: string[]; cond: string[]; carry: string[]; fullPush: string; fullPull: string }
+
+// D363 (P-RUNEVE): the day before a long run of 75 minutes or more a finisher keeps nothing the legs do. Of the
+// conditioning pools that leaves Ball slams.
+const _EVE_LEG_COND=/swing|burpee|jump|bound|climber|high knees/i;
+function _eveFinisher(items: Item[], eve: boolean | undefined): Item[]{ return eve?items.filter(it=>!_EVE_LEG_COND.test(it.name||'')):items; }
 
 // ── ENGINE C — KINEMATIC POOL FILTER (exercise selection + RPE prescription) ─
 // Pure-RPE coaching (scheme()/rpeFromWave()) over Engine-A's wave resolver and
@@ -961,8 +966,10 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
         const lightTri=pick(_bw(['Bench dips (chair)','Close-grip pushups','Diamond pushups'],_gear(EXLIB.triceps)),1,blockSeed(w)+41)[0];
         s.push({label:'Main — '+lightPress,items:[{name:lightPress,detail:vsets(3)+'×12 — RPE 6–7, leave 3+ in reserve'+restNote},{name:ex.shoulder[1],detail:vsets(3)+'×12'+(_isOneArmPress(ex.shoulder[1])?' each':'')}]});
         s.push({label:'Pump',superset:true,rounds:vsets(3),items:[{name:ex.chestAcc[1],detail:vsets(3)+'×15'+(_isOneArmPress(ex.chestAcc[1])?' each':'')},{name:lightTri,detail:vsets(3)+'×15'}]});
-        if((goal==='fatloss'||goal==='athletic')&&!strengthSupport)
-          s.push({label:'Light finisher',optional:true,superset:true,rounds:vsets(3),items:[{name:ex.cond[2],detail:vsets(3)+'×15'},{name:ex.cond[3],detail:vsets(3)+'×12'}]});
+        if((goal==='fatloss'||goal==='athletic')&&!strengthSupport){
+          const _fin=_eveFinisher([{name:ex.cond[2],detail:vsets(3)+'×15'},{name:ex.cond[3],detail:vsets(3)+'×12'}],opts.legEve);
+          if(_fin.length)s.push({label:'Light finisher',optional:true,superset:true,rounds:vsets(3),items:_fin});
+        }
         else {
           // V193 (same-card, slice 5): the LATER SECTION YIELDS, third use of the shape.
           // ex.shoulder[1] is printed in the Main pairing two lines up and is drawn from
@@ -1063,7 +1070,10 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
         return null;
       };
       s.push({label:'Main — '+ex.chestMain,items:[{name:ex.chestMain,detail:det},{name:ex.shoulder[0],detail:vsets(3)+'×8'+(_isOneArmPress(ex.shoulder[0])?' each':'')}]});
-      if((goal==='fatloss'||goal==='athletic')&&!strengthSupport)s.push({label:'Conditioning',optional:true,superset:true,rounds:vsets(3),items:[{name:ex.cond[0],detail:vsets(3)+'×12'},{name:ex.cond[1],detail:vsets(3)+'×10'}]});
+      if((goal==='fatloss'||goal==='athletic')&&!strengthSupport){
+        const _fin=_eveFinisher([{name:ex.cond[0],detail:vsets(3)+'×12'},{name:ex.cond[1],detail:vsets(3)+'×10'}],opts.legEve);
+        if(_fin.length)s.push({label:'Conditioning',optional:true,superset:true,rounds:vsets(3),items:_fin});
+      }
       else {
         // V164 station rule: b-walk over the unselected shoulder pool (shoulder[0] is
         // the Main pairing at the site above — protected); chestAcc[0..1] are both

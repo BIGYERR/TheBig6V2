@@ -128,15 +128,16 @@ describe('the session log the app writes has the LogEntry shape', () => {
 // drew two members of a pillar and handed back the table's own objects, so one Suitcase carry stood on three days of
 // Mario's program and in every program built after it. Identity only: what each item holds is the golden files'.
 describe('D291: every item of a built program is an object of its own', () => {
-  test('HALF_MANNY: Suitcase carry stands in the core block of three days, as three objects with one name and dose', () => {
+  test('HALF_MANNY: Suitcase carry stands in the core block of two days, as two objects with one name and dose', () => {
     const p = IA.buildProgram(fixtures.HALF_MANNY) as { weeks: Record<string, Record<string, { sections: { items: { name: string; detail: string }[] }[] }>> };
-    // Read off the build (tests/measure/day-edits_shared-items.md): week 1 Tuesday, week 6 Friday, week 7 Tuesday.
-    const three = [p.weeks['1']!['tue']!.sections[3]!.items[0]!, p.weeks['6']!['fri']!.sections[2]!.items[1]!, p.weeks['7']!['tue']!.sections[3]!.items[1]!];
-    assert.deepEqual(three.map((it) => [it.name, it.detail]), [['Suitcase carry', '3×40 yd each'], ['Suitcase carry', '3×40 yd each'], ['Suitcase carry', '3×40 yd each']]);
-    assert.equal(new Set(three).size, 3, 'three days, three objects');
+    // Read off the build (tests/measure/day-edits_shared-items.md): week 1 Tuesday and week 7 Tuesday. Week 6 Friday held
+    // the third until D363 (v1.13.0): it is the day before a long run of 100 minutes, which prints no carry.
+    const both = [p.weeks['1']!['tue']!.sections[3]!.items[0]!, p.weeks['7']!['tue']!.sections[3]!.items[1]!];
+    assert.deepEqual(both.map((it) => [it.name, it.detail]), [['Suitcase carry', '3×40 yd each'], ['Suitcase carry', '3×40 yd each']]);
+    assert.equal(new Set(both).size, 2, 'two days, two objects');
     // A mark made on one is on that one alone.
-    (three[0] as { _skipped?: boolean })._skipped = true;
-    assert.deepEqual(three.map((it) => !!(it as { _skipped?: boolean })._skipped), [true, false, false]);
+    (both[0] as { _skipped?: boolean })._skipped = true;
+    assert.deepEqual(both.map((it) => !!(it as { _skipped?: boolean })._skipped), [true, false]);
     // And the next build of the same config does not carry it: the engine's table was not written to.
     const again = IA.buildProgram(fixtures.HALF_MANNY) as typeof p;
     assert.equal((again.weeks['1']!['tue']!.sections[3]!.items[0] as { _skipped?: boolean })._skipped, undefined);
