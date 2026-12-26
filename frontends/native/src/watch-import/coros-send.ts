@@ -64,18 +64,34 @@ export function runsAhead(store: StateStore, prog: SendProgram, today: string): 
   return out.sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
+/** The program's first day, YYYY-MM-DD, rest and skipped days among them: where a plan for it opens. Today with no dates. */
+function firstDay(prog: SendProgram, today: string): string {
+  let first: string | null = null;
+  for (const [week, days] of Object.entries(prog.weeks || {})) for (const key of Object.keys(days || {})) {
+    const at = _progDayDate(prog, Number(week), key), date = at && localDay(at);
+    if (date && (!first || date < first)) first = date;
+  }
+  return first || today;
+}
+
 /** The plan's name on COROS, which is also how a plan is found again. 90 characters is COROS's most. */
 export const planName = (prog: SendProgram): string => ('The Asylum · ' + (prog.name || 'Program')).slice(0, 90);
 
 /** What the row says (your-watch-model.ts sendRow). */
 export type SendView = { kind: 'none' } | { kind: 'offer' } | { kind: 'on' } | { kind: 'later'; on: string } | { kind: 'blocked' };
 
+/**
+ * What COROS last said, for the dot on the record screen (D359 Amendment 4). `asking`: nothing yet. `live`: it answered,
+ * signed in, and holds the runs. `silent`: no answer. `out`: signed out. `refused`: it answered and did not take a change.
+ */
+export type SendLink = 'asking' | 'live' | 'silent' | 'out' | 'refused';
+
 export function sendView(store: StateStore, prog: SendProgram | null, today: string): SendView {
   const s = readSend(store);
   if (s.on && s.blocked) return { kind: 'blocked' };
   if (s.on && s.plans.some((p) => planEnd(p.start, p.weeks) >= today)) return { kind: 'on' };
   if (!prog) return { kind: 'none' };
-  const ask = plansFor(runsAhead(store, prog, today).map((r) => r.date), today);
+  const ask = plansFor(runsAhead(store, prog, today).map((r) => r.date), today, firstDay(prog, today));
   if (ask.kind === 'none') return { kind: 'none' };
   return s.on && ask.kind === 'later' ? { kind: 'later', on: ask.on } : { kind: 'offer' };
 }
@@ -140,7 +156,7 @@ async function sync(tool: CorosTool, store: StateStore, prog: SendProgram, today
   const reach = daysOn(today, COROS_AHEAD_DAYS);
 
   if (!s.plans.length) {
-    const ask = plansFor(runs.map((r) => r.date), today);
+    const ask = plansFor(runs.map((r) => r.date), today, firstDay(prog, today));
     if (ask.kind === 'none') { if (wasOn) writeSend(store, off()); return { kind: 'ok' }; }
     if (ask.kind === 'later') { s.prog = prog.id; save(); return { kind: 'ok' }; }
     const last = ask.spans[ask.spans.length - 1]!, end = planEnd(last.start, last.weeks);
@@ -153,6 +169,8 @@ async function sync(tool: CorosTool, store: StateStore, prog: SendProgram, today
   const blocked = (): SendEnd => { s.blocked = true; save(); return { kind: 'ok' }; };
   const moved = s.prog !== prog.id;
   if (moved && s.plans.length > 1) return blocked();
+  // A run due before the plan opens has no day on COROS, and no tool moves a plan's start.
+  if (runs.length && runs[0]!.date < s.plans[0]!.start) return blocked();
   const { until, second } = handOver(s.plans, runs, today);
   for (const [i, p] of s.plans.entries()) {
     const c = planChange(p, runs, today, i === 0 ? until : null);

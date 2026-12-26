@@ -22,6 +22,8 @@ import { Cardio, Slider } from '../day-detail/SessionSheet';
 import { doseFromCardio } from '../day-detail/sheet-readers';
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import { Glow, Play } from '../this-week/marks';
+import { SendFoot } from '../watch-import/SendFoot';
+import { type SendPop, SendSheet } from '../watch-import/SendSheet';
 import type { AppGps } from './gps-bridge';
 import { LiveContext } from './LiveBar';
 import { type RecordFrom, type Share, newRecorderState, offersHandLog, recorderGone, recorderPress, recorderResync } from './recorder-screen';
@@ -65,6 +67,8 @@ export function RecordingScreen({ palette: p, gps, store, rec, calm, onClose, on
   const [now, setNow] = useState(() => Date.now());
   // The effort as the athlete set it, or null while the slider is untouched: untouched stores nothing (D219).
   const [effort, setEffort] = useState<number | null>(null);
+  // Send to watch's pop-up over this screen, from the button and the dot under Start (D359 Amendment 4).
+  const [pop, setPop] = useState<SendPop | null>(null);
   // As it starts to close the screen tells the app whether its run is still going (D272 Amendment 4): Minimize
   // hands over the run's lines for the live bar and the card's button; Back from any other screen, Save and Delete
   // hand over none.
@@ -237,12 +241,14 @@ export function RecordingScreen({ palette: p, gps, store, rec, calm, onClose, on
             );
           })}
         </View>
+        {offersHandLog(st, heading) && <SendFoot palette={p} store={store} calm={calm} onPop={setPop} />}
         {offersHandLog(st, heading) && (
           <Pressable testID="rec-nophone" accessibilityRole="button" onPress={onHandLog} style={s.nophone}>
             <Text style={[s.nophoneText, { color: p.muted, textDecorationColor: p.border2 }]}>{RECORDER_COPY.noPhone}</Text>
           </Pressable>
         )}
       </View>
+      {pop && <SendSheet key={pop} palette={p} pop={pop} calm={calm} onClose={() => setPop(null)} />}
     </View>
   );
 }

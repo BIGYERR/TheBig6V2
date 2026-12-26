@@ -67,15 +67,17 @@ export interface PlanSpan { start: string; weeks: number }
 export type PlanAsk = { kind: 'none' } | { kind: 'later'; on: string } | { kind: 'plans'; spans: PlanSpan[] };
 
 /**
- * The plans a program needs, from today or its first run, whichever is later. Longer than 16 weeks goes as two, the
- * second always 4 weeks, the shortest COROS takes; it starts on a Monday. `none` with fewer than 4 weeks left.
+ * The plans a program needs, from today, or from the Monday of `opens` where that is ahead: the program's own first
+ * day, whatever is skipped, since no tool moves a plan's start and a run brought back needs a day to go on (D359
+ * Amendment 3). Longer than 16 weeks goes as two, the second always 4 weeks, the shortest COROS takes; it starts on a
+ * Monday. `none` with fewer than 4 weeks left.
  */
-export function plansFor(dates: readonly string[], today: string): PlanAsk {
+export function plansFor(dates: readonly string[], today: string, opens: string): PlanAsk {
   const ahead = dates.filter((d) => d >= today).sort();
   if (!ahead.length) return { kind: 'none' };
   const first = ahead[0]!, last = ahead[ahead.length - 1]!;
-  // A program under way starts its plan today; one ahead starts it on the Monday of its first run.
-  const mon = isoOf(monday(first)), start = mon > today ? mon : today;
+  // A program under way starts its plan today; one ahead starts it on its first Monday.
+  const mon = isoOf(monday(opens < first ? opens : first)), start = mon > today ? mon : today;
   const weeks = planWeek(start, last);
   if (weeks < COROS_WEEKS.least) return { kind: 'none' };
   if (num(start) - num(today) > COROS_AHEAD_DAYS) return { kind: 'later', on: isoOf(num(start) - COROS_AHEAD_DAYS) };
@@ -84,6 +86,8 @@ export function plansFor(dates: readonly string[], today: string): PlanAsk {
   if (one > COROS_WEEKS.most) return { kind: 'none' };
   // The first plan ends on its last week that holds a run; the second opens on the Monday it always would.
   const cut = planEnd(start, one), held = ahead.filter((d) => d <= cut);
+  // Not one run in the first plan's weeks: COROS will not hold a plan that empty, so it opens on the first run there is.
+  if (!held.length) return plansFor(dates, today, first);
   return { kind: 'plans', spans: [{ start, weeks: Math.max(COROS_WEEKS.least, planWeek(start, held[held.length - 1]!)) }, { start: daysOn(cut, 1), weeks: second }] };
 }
 

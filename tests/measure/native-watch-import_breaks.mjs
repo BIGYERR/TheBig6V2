@@ -660,8 +660,8 @@ const BREAKS = [
   [RD, 'a run already handled takes COROS\'s time', "    if (!ids.has(r.id)) return r;", "    if (false) return r;"],
   [RD, 'COROS\'s time is not taken', "    return t === null ? r : { ...r, seconds: t };", "    return r;"],
   [RD, 'the pass is handed Health\'s times', "  const runs = await withCorosTimes(state, read, d.coros, d.now());", "  const runs = read;"],
-  [YM, 'the row shows for every watch', "  if (!can || signedIn === null || !setUp(state.since, asked) || state.source.trim().toLowerCase() !== 'coros') return null;", "  if (!can || signedIn === null || !setUp(state.since, asked)) return null;"],
-  [YM, 'the row shows before the Keychain answers', "  if (!can || signedIn === null || !setUp(state.since, asked) ||", "  if (!can || !setUp(state.since, asked) ||"],
+  [YM, 'the row shows for every watch', "setUp(state.since, asked) && state.source.trim().toLowerCase() === 'coros';", "setUp(state.since, asked);"],
+  [YM, 'the row shows before the Keychain answers', "  if (!can || signedIn === null || !corosWatch(state, asked)) return null;", "  if (!can || !corosWatch(state, asked)) return null;"],
   [YM, 'a failed sign in is not said', "  return { note: failed ? WATCH_COPY.corosFailed : '', button: WATCH_COPY.coros, does: 'in' };", "  return { note: '', button: WATCH_COPY.coros, does: 'in' };"],
   [YM, 'signed in offers Sign in', "  if (signedIn) return { note: WATCH_COPY.corosIn, button: WATCH_COPY.corosOut, does: 'out' };", "  if (signedIn) return { note: WATCH_COPY.corosIn, button: WATCH_COPY.coros, does: 'in' };"],
 ];

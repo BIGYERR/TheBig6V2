@@ -139,14 +139,31 @@ to settle, none of it changing the ruling above:
 - **What does not.** A phone without COROS gets its App Store page; the sheet and its taps are the same.
 - **The risk.** COROS documents this address nowhere and may change it. The button would then open the App Store again.
 
+## D359 Amendment 3: a plan starts today when the program is under way (Mario, 2026-12-26: "I got a Saturday run that won't update"; MINOR 1.10.0)
+- **Seen on 1.9.1 (158).** `Open COROS` opened COROS. A run brought back that morning never reached the calendar.
+- **Finding.** A plan opened on the first run that was not skipped. Sent while the rest of the week was skipped, it opened
+  the Monday after, and COROS takes no change to a plan's start, so a run brought back into this week had no day to go on
+  and nothing said so. Reproduced on the stand-in COROS. His plan was made with Saturday's run most likely skipped. Taken
+  off and sent again, it opened that day with the run on it.
+- **What changes.** A plan opens today once the program has begun, and on the program's own first Monday before that,
+  whatever is skipped. A run due before the running plan opens (a plan sent before this release, or a start date moved
+  earlier) is no longer passed over in silence: the row says `Exit your last plan in COROS first.` with the taps.
+- **What does not.** 4 to 16 weeks, the marathon's two plans, and the wait of 14 days.
+
+## D359 Amendment 4: the button on the record screen, and the COROS dot (Mario, 2026-12-25 and 26, "yes ship it as minor"; MINOR 1.10.0)
+Built as `docs/design/send-to-watch-record.html`, which he picked, under Start and gone once a run starts.
+- **The button.** `Send runs to watch`. Signed out, a pop-up signs in to COROS and then sends; signed in, it sends. Then
+  `Your runs are on COROS`, with `Your watch shows the next week of runs.` The Profile button stays.
+- **The dot, once the runs are on COROS.** Pulsing green: COROS answered, the athlete is signed in and the runs there are the
+  app's. A ring, `Can't reach COROS`: no answer within 8 seconds. Red, `Sign in to COROS again`: a tap signs in. Gray until the
+  first answer. A tap on the first two opens `Open COROS` and `Take off COROS`.
+- **When it is asked.** As the screen opens and each minute on it, never while a run is recorded. The asking is the same
+  look at COROS as on a return to the front, so it also sends what differs.
+- **Who sees it.** The athlete whose watch is COROS and set up, as on Profile. A Garmin or an Apple Watch sees nothing new.
+- **What it does not say.** Whether the watch has the run: COROS does not report it. Reduce Motion holds the dot still.
+
 ## Next, picked by Mario 2026-12-25 and not built
-1. **The button on the record screen, under Start, and the COROS dot** (`docs/design/send-to-watch-record.html`; the five
-   places he chose from, `send-to-watch-places.html`). `Send runs to watch` opens the pop-ups: sign in when signed out,
-   sending, `Your runs are on COROS`. Then the dot stands in its place: pulsing green while COROS answers, the athlete is
-   signed in and the runs match; gone out while COROS cannot be reached; red when COROS signed them out, a tap signing
-   back in. Asked as the screen opens and each minute on it. It says nothing of the watch, which COROS does not report.
-   Reduce Motion holds it still. **The Profile button stays.** After 1.9.0's demo; the bump is Mario's.
-   The last pop-up reads `Your watch shows the next week of runs.`
+1. The button on the record screen and the COROS dot: built as 1.10.0, Amendment 4.
 2. **Apple Watch, after it** (Mario: "just make note"; nothing measured or ruled). Read in Apple's documents 2026-12-25:
    WorkoutKit's `WorkoutScheduler` runs in the iPhone app on iOS 17 and up, asks one permission, syncs locally with no
    account, and adds, removes and reads back single workouts. The most at once is 15, and the watch shows 7 days either
