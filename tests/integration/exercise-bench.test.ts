@@ -42,7 +42,7 @@ const HIP_MOB = ['Cossack squat shift', 'Half-kneeling hip flexor stretch', 'Pig
 const KB = ['Single-leg KB pass-around', 'Kettlebell tibialis raise (seated)'];
 const TIERS: Equipment[] = ['bodyweight', 'minimal', 'home_basic', 'home_full', 'commercial', 'crossfit'];
 const FOCUSES: LiftingFocus[] = ['support_prevention', 'hypertrophy', 'balanced'];
-const SEEDS = [1013, 3039, 76308];
+const SEEDS = [1013, 3039, 76308, 4242];   // the fourth since D361: a base program is shorter than the half, so it draws less
 
 const cfgOf = (over: Partial<Cfg>, bike = false): Cfg => {
   const c: Cfg = { ...JSON.parse(JSON.stringify(fixtures.HALF_MANNY)), ...over };
@@ -57,12 +57,14 @@ const items = (prog: any): [string, string, string][] => {
   }
   return out;
 };
+/** A runner with no race: the draw D239 ruled. A race goal's drills turn by the week since D361 (race-calves.test.ts). */
+const BASE_RUN: Partial<Cfg> = { cardioGoals: { run: { ...fixtures.HALF_MANNY.cardioGoals.run, id: 'run_base', label: 'Base' } } as Cfg['cardioGoals'], eventTargeted: false, raceDate: '' };
 /** How often each new name prints, per tier, over the runner lattice; and every print whose dose is not the ruled one. */
 const census = (bike: boolean, injury: Cfg['injury'] = null) => {
   const prints: Record<string, Record<string, number>> = {};
   const wrongDose: string[] = [];
   for (const equipment of TIERS) for (const liftingFocus of FOCUSES) for (const seed of SEEDS) {
-    const prog = IA.buildProgram(cfgOf({ equipment, liftingFocus, seed, experience: 'intermediate', injury }, bike));
+    const prog = IA.buildProgram(cfgOf({ ...BASE_RUN, equipment, liftingFocus, seed, experience: 'intermediate', injury }, bike));
     for (const [n, det, lab] of items(prog)) {
       if (!(n in DOSE)) continue;
       ((prints[n] = prints[n] || {})[equipment] = (prints[n][equipment] || 0) + 1);
@@ -107,7 +109,7 @@ test('THE HALF MANNY: the taper week draws from the new pool, and race week keep
   // His leg day carries the foot & ankle block: Thursday since D243 (v0.243.0), Tuesday before.
   const block = (w: number, re: RegExp) => ((p.weeks as any)[w].thu.sections || []).find((s: any) => re.test(s.label || ''));
   const w13 = block(13, /^Foot & ankle$/);
-  assert.deepEqual(Array.from(w13.items, (i: any) => clean(i.name) + ' ' + i.detail), ['Split-squat heel-raise hold 2×30 sec each', 'Kettlebell tibialis raise (seated) 2×15']);
+  assert.deepEqual(Array.from(w13.items, (i: any) => clean(i.name) + ' ' + i.detail), ['Single-leg bent-knee soleus raise 2×12 each, slow', 'Kettlebell tibialis raise (seated) 2×15']);   // D361: week 13 is odd
   let raceWeek: any = null;
   for (const w of Object.keys(p.weeks)) for (const d of Object.keys((p.weeks as any)[w])) {
     for (const s of ((p.weeks as any)[w][d] && (p.weeks as any)[w][d].sections) || []) if (/mobility only/.test(s.label || '')) raceWeek = s;

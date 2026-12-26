@@ -98,6 +98,10 @@ const EXLIB: Record<string, string[]>={
   // tib raise, the split-squat calf isometric, dorsiflexion range, foot intrinsics and calf
   // endurance in gait. The two KB names are loaded-tier only.
   foot_ankle:['Tibialis raise (wall lean)','Banded dorsiflexion','Single-leg bent-knee soleus raise','Standing ankle CARs','Single-leg balance hold (eyes closed)','Single-leg KB pass-around','Kettlebell tibialis raise (seated)','Split-squat heel-raise hold','Knee-to-wall ankle rocks','Towel scrunches','Tiptoe walks'],
+  // D361 (P-RACECALVES): the two movements only a race goal's leg day draws (buildFootAnkleSection and
+  // buildHipSection, prehab.ts). Pools of their own, so no other goal's draw of 2 moves.
+  race_calf:['Single-leg calf raise off a step'],
+  race_hip:['Cross chop step (band)'],
   foot_ankle_bw:['Tibialis raise (wall lean)','Single-leg bent-knee soleus raise','Standing ankle CARs','Single-leg balance hold (eyes closed)','Split-squat heel-raise hold','Knee-to-wall ankle rocks','Towel scrunches','Tiptoe walks'],
   // Cuff / scapular rehab. Pain-free-range external rotation, low-load horizontal
   // abduction and scapular control — the drills that actually rehabilitate a protect-

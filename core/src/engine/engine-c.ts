@@ -12,6 +12,7 @@ import { _auxFamily, _auxGearOK, _cardioInterference, _isUnilateralRow, _pattern
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 import type { Cfg, Goal, Section } from '../domain/index.ts';
 import type { CardioSession } from './nsw-cardio.ts';
+import type { RacePrep } from './prehab.ts';
 
 /** One week of a lifting wave: sets, reps (a count, or a range like '8–12'), the load as a share of the 1RM, and the taper or deload it carries. */
 export interface WaveEntry { s: number | string; r: string | number; p: number; _taper?: boolean; _deload?: boolean }
@@ -20,7 +21,7 @@ export interface EngineATimeline { goal: Goal; seed: number; denseHypertrophy: b
 /** What Engine C reads of Engine B's cardio (engineB_cardio). */
 export interface EngineBCardio { includeHip: boolean }
 /** What a day's sections are built with: the full-body variant, the hard day after, the carry, the day's cardio. */
-export interface BuildSectionsOpts { fullVariant?: string; hotNext?: boolean; wantCarry?: boolean; cardio?: CardioSession | null }
+export interface BuildSectionsOpts { fullVariant?: string; hotNext?: boolean; wantCarry?: boolean; cardio?: CardioSession | null; legEve?: boolean; race?: RacePrep | null }
 /** Engine C: a day's sections by role and week, and the gear lens its pools read. */
 export interface EngineC { buildSections(role: string, w: number, opts?: BuildSectionsOpts | null): Section[]; gearOK(n: string | null | undefined): boolean }
 /** One week's movements, drawn per rotation block (getEx). */
@@ -851,7 +852,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
       // 2×20 tibialis raises; what the block buys in weeks 13–14 is tissue readiness in the
       // structures that fail late in a half. Hip stability stays dropped: banded abduction
       // carries real glute-med fatigue and dropping it here was a deliberate call.
-      if(role==='legs'&&includeHip&&(cfg.cardioTypes||[]).indexOf('run')>=0&&!_ankleLike(cfg.injury))s.push(buildFootAnkleSection(seed+w,isBW,isRace,_prehabKeep));   // v0.245.0 (D245): a protected calf steps it aside too
+      if(role==='legs'&&includeHip&&(cfg.cardioTypes||[]).indexOf('run')>=0&&!_ankleLike(cfg.injury))s.push(buildFootAnkleSection(seed+w,isBW,isRace,_prehabKeep,opts.race));   // v0.245.0 (D245): a protected calf steps it aside too
       return s;
     }
     if(role==='push'||role==='push_light'){
@@ -1246,10 +1247,11 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
         s.push({label:'Calves',items:[{name:calf,detail:hsets+'×15–20'}]});
         s.push({label:'Leg isolation',superset:_laItems.length>1,rounds:hsets,items:_laItems});
       }
-      if(includeHip)s.push(buildHipSection(seed+w,isBW,_prehabKeep));
+      if(includeHip)s.push(buildHipSection(seed+w,isBW,_prehabKeep,opts.race));
       // V178 (D3): foot & ankle rides with hip stability for runners. An ankle-region injury
       // plan owns that joint through the rehab section, so the prehab block steps aside.
-      if(includeHip&&(cfg.cardioTypes||[]).indexOf('run')>=0&&!_ankleLike(cfg.injury))s.push(buildFootAnkleSection(seed+w,isBW,false,_prehabKeep));   // v0.245.0 (D245)
+      if(includeHip&&(cfg.cardioTypes||[]).indexOf('run')>=0&&!_ankleLike(cfg.injury))s.push(buildFootAnkleSection(seed+w,isBW,false,_prehabKeep,
+        opts.race?{...opts.race,calfRaiseOn:s.some(sec=>!sec.hip&&(sec.items||[]).some(it=>/calf raise/i.test(it.name)&&!/seated/i.test(it.name)))}:null));   // v0.245.0 (D245); D361: a loaded straight-knee raise on the card is the step raise's work done
       // Loaded carry surfaces beyond the full day: a grip/posterior/core finisher on legs day,
       // a fresh pick so it doesn't echo the full day's carry. Gated on session length to respect
       // shorter workouts.
@@ -1306,7 +1308,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
         const _rdl=pick([...hingePool,...hipExtPool].filter(_noBar),1,blockSeed(w)+31+_fo)[0]||hipExtPool[0];
         const _press=pick(EXLIB.chest_acc.filter(n=>/dumbbell|dips/i.test(n)),1,blockSeed(w)+32+_fo)[0];
         const _row=pick(rowPool.filter(_noBar),1,blockSeed(w)+33+_fo)[0]||rowPool[0];
-        s.push({label:'Lower strength',superset:true,rounds:vsets(3),items:[
+        if(!opts.legEve)s.push({label:'Lower strength',superset:true,rounds:vsets(3),items:[   // D362
           {name:_lead,detail:vsets(3)+'×'+_lo+' each @ RPE '+_rpe},
           {name:_rdl,detail:vsets(3)+'×'+_lo+' @ RPE '+_rpe}]});
         s.push({label:'Upper superset',superset:true,rounds:vsets(3),items:[
@@ -1335,7 +1337,19 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
       // (single-leg + hinge lead, calisthenic upper underneath). Both stay barbell-free — the
       // comp squat/bench/row live on the dedicated legs/push/pull days, so this never stacks a
       // third heavy compound of any pattern into the week.
-      if(fullVariant==='lower'){
+      if(opts.legEve){
+        // D362 (P-LEGEVE, Mario: "no leg work for everyone"): tomorrow is a long run of 75 minutes or more. The day
+        // keeps its upper pair and its trunk and prints no leg work at all: no Lower strength, no hip extension, no
+        // jump, swing or finisher. Of the week's power draw only the plyo pushup, the pool's one upper-body move, stays.
+        // The Lower card keeps its own push, so a week's two full days still differ.
+        const _low=fullVariant==='lower';
+        const _evePush=_low?(pick(fullPushPool.filter(x=>x!==ex.fullPush),1,blockSeed(w)+19)[0]||ex.fullPush):ex.fullPush;
+        if(explosiveLead && !_powerBlocked){
+          const _upPw=pick(_powerLegal,2,blockSeed(w)+(_low?18:15)).filter(n=>/plyo pushup/i.test(n));
+          if(_upPw.length)s.push({label:'Power — explosive first',items:_upPw.map(n=>({name:n,detail:_powerPrescribe(n,3,cfg.experience,cfg.ageBracket)}))});
+        }
+        s.push({label:'Strength',superset:true,rounds:vsets(3),items:[{name:_evePush,detail:vsets(3)+'×10–12 @ RPE 7'+(explosiveLead?'':' — full ROM, controlled')},{name:ex.fullPull,detail:vsets(3)+'×8–12'}]});
+      } else if(fullVariant==='lower'){
         const lowerLead=pick(lungePool,2,blockSeed(w)+16);
         const lowerHinge=pick(hingePool,1,blockSeed(w)+17)[0];
         const _lhe0=pick(hipExtBW,1,blockSeed(w)+20)[0];const lowerHipExt=(_lhe0===lowerHinge)?(pick(hipExtBW.filter(x=>x!==lowerHinge),1,blockSeed(w)+20)[0]||_lhe0):_lhe0;

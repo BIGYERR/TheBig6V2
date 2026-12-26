@@ -178,7 +178,7 @@ function _pattern(name: string | null | undefined): Pattern | null{
   // D239 (P-BENCH): the slice 1 prehab names. Three of them would otherwise be read as training
   // patterns: 'Split-squat heel-raise hold' and 'Cossack squat shift' by the /squat/ catch-all,
   // 'Glute bridge hold' by the hip_ext rule. The two new planks already left at the core line.
-  if(/renegade|hip airplane|hip flexion|tibialis|dorsiflex|soleus raise|ankle car|90\/90|balance hold|pass-around|heel-raise hold|ankle rock|towel scrunch|tiptoe walk|glute bridge hold|cossack|hip flexor stretch|pigeon|hip flexor raise/.test(N)) return null;
+  if(/renegade|hip airplane|hip flexion|tibialis|dorsiflex|soleus raise|ankle car|90\/90|balance hold|pass-around|heel-raise hold|ankle rock|towel scrunch|tiptoe walk|glute bridge hold|cossack|hip flexor stretch|pigeon|hip flexor raise|calf raise off a step|cross chop step/.test(N)) return null;   // D361: the race goal's two
   // Wall slides are scap/rear-delt work, not a press. Classified on introduction (V127) so
   // the movement is never invisible to capRegionalFatigue or deconflictAdjacentDupes — the
   // mistake Ball slams is still living with. Must precede the wall-walk rule: both contain

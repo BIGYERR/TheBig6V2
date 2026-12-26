@@ -1,19 +1,19 @@
 {
   "D91 lattice counts": {
-    "zero-posterior weeks on the shipped card": 396,
-    "zero-posterior weeks that are not deload weeks": 396,
+    "zero-posterior weeks on the shipped card": 372,
+    "zero-posterior weeks that are not deload weeks": 372,
     "zero-posterior deload weeks with the deload off": 48,
     "deload weeks byte-identical with the deload off": 18,
     "Leg superset B sections the regional cap removes": 0,
     "deload day builds that ship zero posterior where the deload-off arm ships some": 28,
-    "posterior items entering the deload": 12498,
-    "posterior items leaving the deload, tier B long-run days excluded": 9665,
+    "posterior items entering the deload": 12522,
+    "posterior items leaving the deload, tier B long-run days excluded": 9689,
     "deload day builds taken from some posterior to none, tier B long-run days excluded": 52,
     "sections holding the posterior on those days": {
       "Explosive finisher": 52
     },
     "Leg isolation blocks the deload drops": 1275
   },
-  "half-manny deload-off digest": "7bd03c298853994b",
+  "half-manny deload-off digest": "e929f10c22ffc3db",
   "pull lattice positive-limb cards": 138
 }

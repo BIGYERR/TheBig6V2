@@ -41,7 +41,9 @@ describe('the spacing warning leaves out the day the session leaves (D309)', () 
   // 159 naming only the leaving day (tests/measure/day-edits_native-recheck.md, D309). 204 less 159 is 45.
   // D358 (v1.7.0) makes it 43: marathon week 11's deadlift Tuesday lost its jump, so it reads as the pull day it is and no
   // longer as a second leg day beside Friday's (read off both releases, move by move: two warnings go, none comes).
-  test('every rest day of every week of the ten programs, against every training day of its week with a region: 719 moves, 43 warned, none naming the leaving day', () => {
+  // D362 (v1.12.0) makes it 715 and 41: the crossfit marathon's Saturdays of weeks 13 and 14, the day before a long run,
+  // are one press and one row, which is no region (it takes two of one). Two moves a week go; one of each two had warned.
+  test('every rest day of every week of the ten programs, against every training day of its week with a region: 715 moves, 41 warned, none naming the leaving day', () => {
     let moves = 0, warned = 0, leaving = 0;
     for (const c of Object.values(PROGRAMS)) {
       const P = new Phone(c);
@@ -61,7 +63,7 @@ describe('the spacing warning leaves out the day the session leaves (D309)', () 
         }
       }
     }
-    assert.deepStrictEqual({ moves, warned, leaving }, { moves: 719, warned: 43, leaving: 0 });
+    assert.deepStrictEqual({ moves, warned, leaving }, { moves: 715, warned: 41, leaving: 0 });
   });
 
   test('on the sheet: Tuesday\'s session picked onto HALF_MANNY\'s Wednesday names no Tuesday', () => {

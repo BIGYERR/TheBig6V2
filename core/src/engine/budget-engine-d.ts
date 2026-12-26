@@ -2,7 +2,7 @@ import { EXLIB, _swapUniverseAdd, _swapUniverseList, _swapUniverseReset } from '
 import { isTrackableWeight } from './exercise-kinds.ts';
 import { _ISO_ORDER } from './calendar.ts';
 import { _fmtMileAnchor } from './clock-format.ts';
-import { PACE_GOALS } from './nrc-race-bike-swim.ts';
+import { NRC_GOALS, PACE_GOALS } from './nrc-race-bike-swim.ts';
 import { runAnchorInfo } from './cardio-progression.ts';
 import { _BW_GEAR, _BW_SUBS } from './prehab.ts';
 import {
@@ -22,6 +22,7 @@ import type { Cardio, Cfg, DayKey, DayTag, Item, Program, Section, Week, WeekGri
 import type { EngineCfg } from './cardio-progression.ts';
 import type { CalendarPlan, DayRoles, EngineA, EngineB } from './engine-a-b-calendar.ts';
 import type { EngineC } from './engine-c.ts';
+import type { RacePrep } from './prehab.ts';
 
 declare global {
   // The tests' switches for the caps (tests/support): each turns one pass off when set on globalThis.
@@ -229,7 +230,7 @@ function capSessionBudget(sections: Section[], cardio: SessionView | null | unde
   // D239: the hip block's mobility piece stays free; the Cossack shift and pigeon lift-offs are mobility pieces.
   const _isStretch: (n: string | null | undefined) => boolean=n=>/stretch|mobility|90\/90|foam|worlds greatest|cossack|pigeon/i.test(n||'');
   const _isHalf: (n: string | null | undefined) => boolean=n=>/carry|wall sit|\bhold\b|plank|pallof|dead bug|bird dog|hang|l-sit|wiper|hollow|clamshell|side steps|side-lying|leg raises|sit-up|v-up|russian twist|farmer march|torso rotation/i.test(n||'');
-  const _prehabHalf=new Set([].concat(EXLIB.hip_stability,EXLIB.knee_stability,EXLIB.foot_ankle,EXLIB.foot_ankle_bw)); const _cost: (it: Item) => number=it=>{ if(!it||_isStretch(it.name)) return 0; const s=_setCount(it.detail); return (_isHalf(it.name)||_prehabHalf.has(it.name))?s*0.5:s; };
+  const _prehabHalf=new Set([].concat(EXLIB.hip_stability,EXLIB.knee_stability,EXLIB.foot_ankle,EXLIB.foot_ankle_bw,EXLIB.race_calf,EXLIB.race_hip)); const _cost: (it: Item) => number=it=>{ if(!it||_isStretch(it.name)) return 0; const s=_setCount(it.detail); return (_isHalf(it.name)||_prehabHalf.has(it.name))?s*0.5:s; };
   const _total: (list: Section[]) => number=list=>list.reduce((a,s)=>a+((s&&s.items)||[]).reduce((b,it)=>b+_cost(it),0),0);
   const cap=Math.max(12, SESSION_SET_BUDGET - Math.round(_cardioInterference(cardio)*2));
   if(_total(sections)<=cap) return sections;
@@ -549,6 +550,11 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
   const { buildSections, gearOK } = C;
   const includeCore=true;
   const weeks: Weeks={};
+  // D361, D362: a tier A long run k days after day d of week w, read off the run schedule before the day is written
+  // (the week turns on Sunday night, the way d273PeakLegsPass reads it off the finished grid).
+  const _bigRunIn: (w: number, d: DayKey, k: number) => boolean=(w,d,k)=>{ const i=_ISO_ORDER.indexOf(d)+k; return _longRunTier(cardioSchedule[w+Math.floor(i/7)]?.[_ISO_ORDER[i%7]!] as Cardio||null)==='A'; };
+  const _raceGoal=cardioTypes.indexOf('run')>=0&&NRC_GOALS.has(cardioGoals?.run?.id);
+  let _calfRung=0;   // D361: the bent knee raise climbs a rung each time it prints clear of a long run
   for(let w=1;w<=totalWeeks;w++){
     weeks[w]={} as Week;
     // Lifting keys off the TRUE program week (not a cycled 1-6 index) so the wave
@@ -575,6 +581,13 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
       let fullVariant='upper';
       if(role==='full'){ fullVariant=(fullSeen%2===0)?'upper':'lower'; fullSeen++; }
       const cardio=cardioSchedule[w]?.[d] as Cardio||null;
+      const legEve=role==='full'&&_bigRunIn(w,d,1);   // D362
+      let race: RacePrep | null=null;
+      if(role==='legs'&&_raceGoal){
+        const near=inTaper(w)||_bigRunIn(w,d,1)||_bigRunIn(w,d,2);
+        if(w%2===1&&!near)_calfRung++;
+        race={week:w,near,rung:_calfRung,bands:cfg.equipment!=='bodyweight'};
+      }
       const roleLabels: Record<string, string>={push:'Push',pull:'Pull',legs:'Legs',push_light:'Push (light)',full:'Full Body',active:'Active Recovery'};
       const isEndurance=goal==='endurance';
       const roleLabelMap: Record<string, string>=isEndurance?{push:'Strength Support',pull:'Posterior Chain',legs:'Leg Strength + Mobility',push_light:'Recovery Lift',full:'Full Body Support',active:'Active Recovery'}:{push:'Push',pull:'Pull',legs:'Legs',push_light:'Push (light)',full:'Full Body',active:'Active Recovery'};
@@ -590,7 +603,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
       if(_twTag && goal==='strength') tags.push('test');
       if(_twTag && goal==='hypertrophy') tags.push('peak');
       let title=roleLabelMap[role]||'Workout';
-      if(role==='full'&&fullTotal>1)title+=(fullVariant==='lower'?' — Lower':' — Upper');
+      if(role==='full'&&fullTotal>1)title+=(fullVariant==='lower'&&!legEve?' — Lower':' — Upper');
       // Injury protect tier renames the repurposed day so the athlete reads intent,
       // not a gutted card ("Posterior Chain", not a thin "Legs").
       const _injTitle=injuryDayTitle(role,cfg); if(_injTitle) title=_injTitle;
@@ -602,7 +615,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
       const _nw=_di===_ISO_ORDER.length-1?w+1:w, _ndk=_ISO_ORDER[(_di+1)%7];
       const _nc=cardioSchedule[_nw]?.[_ndk]||null;
       const hotNext=!!(_nc&&_nc.legLoad);
-      weeks[w][d]={title,dot:cardio?cardio.type:'lift',tags,cardio,sections:capRegionalFatigue((_s=>isRecoveryWeek(w)?recoveryDeload(_s,cardio):_s)(applyInjuryFilter(buildSections(role,w,{fullVariant,wantCarry:d===carryHost,cardio,hotNext}),cfg)),role,cardio,goal)};
+      weeks[w][d]={title,dot:cardio?cardio.type:'lift',tags,cardio,sections:capRegionalFatigue((_s=>isRecoveryWeek(w)?recoveryDeload(_s,cardio):_s)(applyInjuryFilter(buildSections(role,w,{fullVariant,wantCarry:d===carryHost,cardio,hotNext,legEve,race}),cfg)),role,cardio,goal)};
       if(_twTag && goal==='strength'){
         weeks[w][d].testLift = role==='push'?'bench':role==='legs'?'squat':'deadlift';
         weeks[w][d].note='This is what the block built toward. Test it, log it, and the next block anchors off the number you hit.';

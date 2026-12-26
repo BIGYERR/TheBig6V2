@@ -8,8 +8,8 @@ blocks. The blocks are `buildHipSection` and `buildFootAnkleSection` (`core/src/
 ## D361 P-RACECALVES: a racer's calf work is on every leg day, and shrinks near a long run
 
 - **Date:** 2026-12-26. **Ruled by:** coach, on a runner's strength reel Mario brought (16 movements, his physical
-  therapist's routine). **Mario concurred 2026-12-26** ("God to go", race goals only). **Released:** not built; the bump
-  is not asked yet (it changes what a program prescribes).
+  therapist's routine). **Mario concurred 2026-12-26** ("God to go", race goals only). **Released:** v1.12.0 (MINOR, Mario
+  2026-12-26), built with D362.
 - **The finding** (1.10.0). Most of the reel is on the bench already; a racer gets it by a draw of 2 in 11, once a week.
   - 378 programs a race, seven focuses: five focuses print no calf raise block in any program (54 of 54 each). The bent
     knee (soleus) raise prints in 14 to 20% of weeks, the Copenhagen in 17 to 24%.
@@ -70,8 +70,8 @@ blocks. The blocks are `buildHipSection` and `buildFootAnkleSection` (`core/src/
   near week holds no Copenhagen, cross chop step or step raise; a clear week after a near one takes the next rung, not
   two; bodyweight prints no band; a card with a standing calf raise prints no step raise; a worked-around calf prints
   none of the three; a test goal's program is unchanged. The new HALF_MANNY digest is printed before the snapshots move.
-- **For the builder:** near is known only once the week's runs are placed, so the drills settle beside
-  `d273PeakLegsPass`, on the card as it ships. `_pattern`, the region caps, the session budget's half price and the
+- **As built:** the runs are placed before the lifting is written, so `engineD_synthesis` reads near, the rung and the
+  bands off the run schedule and hands them to `buildHipSection` and `buildFootAnkleSection` (`RacePrep`, `prehab.ts`). `_pattern`, the region caps, the session budget's half price and the
   swap sheet each read these names: `row`, `step` and `chop` must not file a drill as training volume.
 - **The reel's other movements:** already in: wall tibialis raise, supine bridge, hip flexor pulls, band stepping,
   lateral lunge, bent knee calf raise, single-leg balance, Copenhagen. Out: the plantar roll (self-massage) and the
@@ -79,3 +79,15 @@ blocks. The blocks are `buildHipSection` and `buildFootAnkleSection` (`core/src/
   minutes, twice a week) is not copied: a racer already lifts and runs.
 - **Counter:** one runner's routine is not evidence that it prevents injury, and the calves are trimmed in the weeks
   they work hardest. The strength is built before those weeks. The cross chop step is the first to go if one must.
+- **Golden files moved under this ruling and D362:** the program files, the deload, leg accessory, trim order and session
+  budget censuses, the engine check's digests and the walk records. The trim order's `overCap` rises 5,567 to 5,820 on
+  that test's own older cost rule, which prices a raise in full; in the app's budget the drills cost 0.016 of a set a
+  day more, and their count is the same.
+- **Released, v1.12.0.** HALF_MANNY `b29c1c138a685c0b` (1.11.0) to `603a918357e7dac5`: thirteen Thursdays, their hip and foot
+  blocks and nothing else. Of the ten seeded programs the four races move and the six others do not. A hand-typed walk of
+  its thirteen weeks is `tests/integration/race-calves.test.ts`. Four things the build found:
+  - A hurt knee's plan swaps the runs for the bike, so no week is near and the step raise prints on every even week.
+  - The two names cost half in the session budget, like the rest of the pool. On 3 of 28,248 days that room gave a
+    bodyweight, hypertrophy leg day back one item the budget had cut.
+  - A trip set to the Minimal kit has bands too, as the drill pools already print them there, so its drills carry them.
+  - A race goal no longer draws `Tiptoe walks`: the week's calf drill has its place. Every other runner still does.

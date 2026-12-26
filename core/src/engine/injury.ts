@@ -113,7 +113,7 @@ function injuryPlan(cfg: Cfg | null | undefined): InjuryPlan | null{
       P.cardioMode='noimpact';
     } else {
       P.drop=new Set(['calf_iso']);
-      P.dropNames=/soleus raise|heel-raise hold|tiptoe walk/i;
+      P.dropNames=/soleus raise|heel-raise hold|tiptoe walk|calf raise off a step/i;   // D361: the race goal's step raise
       P.cardioMode='reduce';
     }
   } else if(R==='hip'){
@@ -121,12 +121,12 @@ function injuryPlan(cfg: Cfg | null | undefined): InjuryPlan | null{
       P.drop=new Set(['hinge','lunge','hip_ext']);
       P.cap=new Set(['squat']);
       // D239: the prehab block's adductor plank, end-range Cossack and bridge hold sit out with hip extension.
-      P.dropNames=/swing|pull-through|pull through|copenhagen|cossack|glute bridge hold|hip flexor raise/i;
+      P.dropNames=/swing|pull-through|pull through|copenhagen|cossack|glute bridge hold|hip flexor raise|cross chop step/i;
       P.cardioMode='noimpact_swim';
     } else {
       P.cap=new Set(['hinge','lunge','hip_ext','squat']);
       // D239: the adductor is the likeliest injured tissue in a hip plan, so the Copenhagen sits out here too.
-      P.dropNames=/swing|copenhagen/i;
+      P.dropNames=/swing|copenhagen|cross chop step/i;
       P.cardioMode='easy';
     }
   } else if(R==='lowback'){

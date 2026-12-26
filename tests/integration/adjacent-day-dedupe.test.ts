@@ -110,8 +110,9 @@ test('the legacy walk moves only Sundays and Mondays, or a licensed cascade, and
   assert.deepEqual(T.h.unlicensed, []);
 });
 
-test('no hinge before a leg-load day keeps RPE 8, final Saturday included (D171, sample)', () => {
-  assert.ok(T.t.finalSat > 0, 'the sample holds a final-Saturday hinge before a leg-load Sunday');
+test('no hinge before a leg-load day keeps RPE 8 (D171, sample; the sweep holds the final Saturdays)', () => {
+  // D362 took the hinges off the sample's final Saturdays (Full Body days before a long run); the sweep still holds some.
+  assert.ok(T.t.eveHinge > 0, 'the sample holds a hinge the day before a leg-load day');
   assert.deepEqual(T.t.unclamped, []);
 });
 

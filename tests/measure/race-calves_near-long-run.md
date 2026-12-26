@@ -65,3 +65,8 @@ programs that ever reach 2x20: 620/1176; 2x15 or more: 620/1176; ever get the st
   e.g. Full Body: Lower strength [Walking lunge (KB) 3×8–10 each @ RPE 7; Dumbbell split-stance deadlift 3×8–10 @ RPE 7] | Upper superset [Dips 3 sets — RPE 7 (leave 3 or more in reserve); Dumbbell row 3×8–10 @ RPE 7] | Arms finisher [Dumbbell curl 3×10–12 @ RPE 7; Bench dips 3×10–12 @ RPE 7]
 
 ```
+
+## After the build (v1.12.0)
+
+The same run on the built engine: loaded leg sets the day before a long run of 75 minutes or more, any at all, went from
+4,693 of 26,264 to 0. The leg days, the weeks near a long run and what each rung reaches read as above.

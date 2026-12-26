@@ -17,7 +17,7 @@
         },
         "shoulder/protect": {
           "coreSec": 747,
-          "thinCore": 477,
+          "thinCore": 476,
           "coreOffLongRun": 648
         },
         "lowback/protect": {
@@ -27,17 +27,17 @@
         },
         "elbow/protect": {
           "coreSec": 744,
-          "thinCore": 373,
+          "thinCore": 372,
           "coreOffLongRun": 600
         }
       },
       "tiers": {
         "bodyweight": {
           "sections": 10111,
-          "items": 17542,
+          "items": 17547,
           "coreSections": 686,
-          "thinCore": 323,
-          "prehab": 4014,
+          "thinCore": 321,
+          "prehab": 4017,
           "prehabInHipSections": 3072,
           "prehabOutsideD85Names": 336
         },
@@ -238,9 +238,9 @@
   "costLens": {
     "configs": 650,
     "dayCells": 37240,
-    "budgetOffDiffers": 3364,
-    "changedByLens": 1710,
-    "itemsAdded": 2353,
+    "budgetOffDiffers": 3417,
+    "changedByLens": 1763,
+    "itemsAdded": 2413,
     "itemsRemoved": 0,
     "detailChanges": 1
   }

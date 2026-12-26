@@ -352,10 +352,10 @@ test('no tier prints, keeps in its swap universe or offers on its swap sheet a t
   assert.equal(IS.sheet.crash, 0);
 });
 
-test('HALF_MANNY\'s swap universe holds 107 names: commercial owns everything, so the lens removes none', () => {
+test('HALF_MANNY\'s swap universe holds 109 names: commercial owns everything, so the lens removes none', () => {
   // 86 until D239 added the thirteen prehab names (v0.241.0), 99 until D241 added the eight its pools draw (v0.242.0);
-  // HALF_MANNY is CrossFit, which owns them all.
-  assert.equal((IA.buildProgram(fixtures.HALF_MANNY)._swapUniverse || []).length, 107);
+  // 107 until D361 (v1.12.0) added the race goal's two drills. HALF_MANNY is CrossFit, which owns them all.
+  assert.equal((IA.buildProgram(fixtures.HALF_MANNY)._swapUniverse || []).length, 109);
 });
 
 test('the swap sheet withholds the front squat under every shoulder and elbow plan, and offers it with none', () => {
