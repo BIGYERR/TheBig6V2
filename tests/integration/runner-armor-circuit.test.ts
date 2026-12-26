@@ -88,7 +88,7 @@ test("HALF_MANNY's swap universe is the 107 names, with the fourth item and with
   }
 });
 
-test('part A without part B is f17364724dace131, part B without part A is 955a449f5f78332c (the ruling printed both, moved by D239, D241, D243, D251, D252, D254, D273, D358 and D357)', () => {
+test('part A without part B is a9e5e0abfa83e3ae, part B without part A is 9cf6a5f541c24eed (the ruling printed both, moved by D239, D241, D243, D251, D252, D254, D273, D358, D357 and D360)', () => {
   // D195-A-a: a-cfA, a-cfB. D239 (v0.241.0) moved both (were f5ed630033ebe3db, 0ac7da6b1691a8e1), D241 (v0.242.0) again
   // (were 3e88e365246858f3, b1b15c80f1a703f1): their draws reach his Tuesdays and his core days. D243 (v0.243.0) again
   // (were 93fd2d1d3a43f192, c17e854e54e86f57): one speed day moves his leg day to Thursday. D251 (v0.247.0) again
@@ -98,11 +98,12 @@ test('part A without part B is f17364724dace131, part B without part A is 955a44
   // fourth item, so it stands. D273 (v0.256.0) moved both (were 5151533e6e85fd11, 7ed355470630a9c5): his W4 to W11
   // Thursdays are maintenance days on every build. D358 (v1.7.0) moved both (were 093dc6c47c697d03, 5d061b2ad525a435):
   // seven of his Mondays lose the explosive move after the deadlift and the rows. D357 (v1.8.0) moved both (were
-  // c0a948c01a850f02, 67a005cb63a9f469): his runs are the new half plan's.
+  // c0a948c01a850f02, 67a005cb63a9f469): his runs are the new half plan's. D360 (v1.11.0) moved both
+  // (were f17364724dace131, 955a449f5f78332c): the words of his recovery and long runs, and nothing else.
   const A = SB.twice(SB.noCostLens(), fixtures.HALF_MANNY);
   assert.ok(A.self);
-  assert.equal(A.dig, 'f17364724dace131');
-  assert.equal(N.dig, '955a449f5f78332c');
+  assert.equal(A.dig, 'a9e5e0abfa83e3ae');
+  assert.equal(N.dig, '9cf6a5f541c24eed');
   assert.equal(Array.from(A.prog._swapUniverse || []).length, 107);
 });
 

@@ -641,6 +641,13 @@ const D109_SUPERSEDED: Supersession[] = [
     was: 'INT: Split moves ${swimPace._weeklyGain} seconds per 100 each week. That is the safe rate for your experience and age. Your full goal of ${_goalPhrase} needs more weeks than this block has. The target for this block is',
     now: 'INT: Split moves ${swimPace._weeklyGain} seconds per 100 each week. Your full goal of ${_goalPhrase} needs more weeks than this block has. The target for this block is' },
   { ruling: 'D357', entry: 27, was: 'Pace stays the progression. This rehearses the routine, not the race.', now: 'Hold race pace only for the last miles.' },
+  { ruling: 'D360', entry: 26, was: 'run as a progression. Start slower than Recovery Pace', now: 'run as a progression. Start easy, finish a touch quicker. A talking effort the whole way.' },
+  { ruling: 'D360', entry: 36,
+    was: '${_pick.label} recovery run. ${_mi} mi at Recovery Pace (${paces.recovery}). 4–5/10 effort, easy enough to talk, laugh, or argue freely.',
+    now: '${_pick.label} recovery run. ${_mi} mi easy, 4 to 5 out of 10.' },
+  { ruling: 'D360', entry: 37,
+    was: '${recMin} min recovery run at Recovery Pace (${paces.recovery}). 4–5/10 effort, easy enough to talk, laugh, or argue freely.',
+    now: '${recMin} min recovery run. Easy, 4 to 5 out of 10.' },
   // D357 A4: "Best" is Fast, and the card itself says what it means, so the note's line is retired: no copy of it stands.
   { ruling: 'D357', entry: 35, n: 0, was: ' Best Pace is your call. It is the pace where you feel at your best. At the top of a ladder that means faster than Mile.',
     now: ' Best Pace is your call. It is the pace where you feel at your best. At the top of a ladder that means faster than Mile.' },

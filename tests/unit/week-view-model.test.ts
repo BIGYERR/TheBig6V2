@@ -156,6 +156,9 @@ describe('This Week', () => {
     const s = weekView(input({ prog: strength, today, gps: true }), deps()).days!.cards;
     assert.deepEqual(s.map((k) => [k.kind, k.label, k.button && k.button.text, k.button && k.button.glow]), [['lift', 'Today · Friday', 'Start lift', true], ['run', 'Then run', 'Record run', false]]);
     assert.equal(s[1]!.meta, '30 min · 10:00/mi');
+    // A race program's recovery run names no pace to aim for (D360).
+    const race: WeekProgram = { ...PROG, weeks: { 1: { ...PROG.weeks[1]!, fri: { title: 'Easy', cardio: { type: 'run', isNRC: true, subtype: 'Recovery Run', dose: { k: 'time', mins: 25, tgt: 800, cap: 760 } } } } } };
+    assert.equal(weekView(input({ prog: race, today }), deps()).days!.cards[0]!.meta, '25 min');
     const event = weekView(input({ prog: { ...strength, primaryPath: 'event' }, today, gps: true }), deps()).days!.cards;
     assert.deepEqual(event.map((k) => [k.kind, k.label]), [['run', 'Today · Friday'], ['lift', 'Then lift']]);
     const ride: WeekProgram = { ...PROG, weeks: { 1: { ...PROG.weeks[1]!, fri: { title: 'Ride', cardio: { type: 'bike', subtype: 'Sweet Spot (CHI)' } } } } };

@@ -1,3 +1,4 @@
+// Run on 1.10.0, before the build: since v1.11.0 the engine holds these words itself.
 // Easy effort (P-EASYEFFORT, docs/decisions/easy-effort.md): the ruling's counts on the engine as it stands, and what its
 // new words would move. Read only. cd tests && node --no-warnings measure/easy-effort_recount.ts [--cards]
 //

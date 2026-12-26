@@ -62,7 +62,8 @@ test('what the ten programs showed: every kind of chart, the ledger\'s three car
   assert.ok(at('head') >= 45 && at('body') >= 50 && at('foot') >= 185 && at('picture') >= 220 && at('card with no picture') >= 50, 'heads, bodies, footers and pictures: ' + JSON.stringify(P));
   assert.ok(at('block') >= 140 && at('display block') >= 45 && at('block with a line height') >= 135 && at('block with a tracking') >= 45 && at('block with no room under it') >= 55, 'the blocks: ' + JSON.stringify(P));
   assert.ok(at('bold') >= 375 && at('bold in a colour') >= 315 && at('bold') - at('bold in a colour') >= 60, 'bold runs, in a colour and in none: ' + JSON.stringify(P));
-  assert.ok(at('line') >= 780 && at('rect') >= 1115 && at('circle') >= 340 && at('path') >= 40 && at('polygon') >= 5 && at('text') >= 2185 && at('text that names no face') >= 105, 'the six elements: ' + JSON.stringify(P));
+  // D360 took the aim off the zone charts and the plan's line off the recovery trend: 50 lines, 50 labels.
+  assert.ok(at('line') >= 730 && at('rect') >= 1115 && at('circle') >= 340 && at('path') >= 40 && at('polygon') >= 5 && at('text') >= 2135 && at('text that names no face') >= 70, 'the six elements: ' + JSON.stringify(P));
   assert.ok(at('card in var(--run)') >= 200 && at('card in var(--red)') >= 15 && at('card in var(--muted)') >= 50 && at('card in var(--hip)') >= 5, 'a card in each colour: ' + JSON.stringify(P));
   assert.ok(R.swaps >= 30 && R.jogs >= 100 && R.notes >= 30, 'the journal\'s swap, jog and note lines: ' + JSON.stringify(R));
   assert.ok(C.restores === 10 && C.deletes === 10 && C.confirms === 20 && C.warned >= 2 && C.removed >= 100 && C.chips >= 200 && C.bars >= 50, 'the chips, the bar and the two writes: ' + JSON.stringify(C));

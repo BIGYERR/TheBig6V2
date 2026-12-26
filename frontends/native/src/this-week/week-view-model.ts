@@ -4,6 +4,7 @@
 // screen shows. D276 P-WEEKSCREEN (docs/decisions/this-week.md): the week title strip, the day strip Sunday first with
 // a last title, one word per day, the race row, and D272's run and lift cards (docs/decisions/gps-recording.md).
 
+import { runEffort } from '@ia/core';
 import { PACE_GOALS } from '@ia/core/engine/nrc-race-bike-swim.ts';
 
 /** One scheduled day of a week, as far as the screen reads it. */
@@ -24,6 +25,7 @@ export interface Cardio {
   subtype?: string;
   detail?: string;
   note?: string;
+  isNRC?: true;
   dose?: { k?: string; mins?: number; mi?: number; tgt?: number; cap?: number; key?: string } | null;
 }
 
@@ -358,7 +360,7 @@ export function runName(day: WeekDay): string {
   return t === 'bike' ? 'Ride' : t === 'swim' ? 'Swim' : 'Run';
 }
 
-/** The run's meta line: its kind (Intervals, Peak), its dose (45 min, 12.5 mi, or the work of a speed session) and its target pace. */
+/** The run's meta line: its kind (Intervals, Peak), its dose (45 min, 12.5 mi, or the work of a speed session) and its target pace, where it has one to aim for. */
 export function runMeta(c: Cardio): string {
   const parts: string[] = [];
   const tag = String(c.subtype || '').split(' — ')[1];
@@ -370,7 +372,7 @@ export function runMeta(c: Cardio): string {
     const work = /(\d+:\d\d) of work/.exec(String(c.detail || ''));
     if (work) parts.push(work[1] + ' of work');
   }
-  if (dose && dose.tgt && sportOf(c) === 'run') parts.push(clock(dose.tgt) + '/mi');
+  if (dose && dose.tgt && sportOf(c) === 'run' && !runEffort(c)) parts.push(clock(dose.tgt) + '/mi');
   return parts.join(' · ');
 }
 

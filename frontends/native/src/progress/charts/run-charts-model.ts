@@ -249,6 +249,8 @@ export interface ZoneRun {
   tgt: number;
   cap: number;
   hot: boolean;
+  /** The run goes by effort: the chart names the ceiling and no aim (P-EASYEFFORT). */
+  effort?: boolean;
 }
 
 const headHtml = (col: string, head: string, sub: string) =>
@@ -263,10 +265,11 @@ export function easyZoneChart(runs: ZoneRun[], d: RunChartDeps): CardSpec | null
   const col = ok ? 'var(--run)' : 'var(--red)';
   const tgt = Math.round(runs.reduce((a, r) => a + r.tgt, 0) / runs.length);
   const cap = Math.round(runs.reduce((a, r) => a + r.cap, 0) / runs.length);
+  const aim = !runs.some((r) => r.effort);
   const head = ok ? 'Yes — every one' : hot.length + ' of ' + runs.length + ' were too fast';
   const sub = ok
     ? 'Every easy run came in at or below the ceiling the plan set. Nothing to fix.'
-    : 'The plan asks for ' + d.pace(tgt) + '/mi and sets a ceiling at ' + d.pace(cap) + '/mi. '
+    : (aim ? 'The plan asks for ' + d.pace(tgt) + '/mi and sets a ceiling at ' : 'The plan sets a ceiling at ') + d.pace(cap) + '/mi. '
       + hot.length + ' run' + (hot.length > 1 ? 's' : '') + ' came in under it — faster than easy is meant to be, which '
       + 'costs the recovery those days exist for.';
   const W = 320, H = 150, padL = 40, padR = 10, padT = 22, padB = 26;
@@ -287,7 +290,7 @@ export function easyZoneChart(runs: ZoneRun[], d: RunChartDeps): CardSpec | null
   s.push(svgEl('line', { x1: padL, y1: capY.toFixed(1), x2: W - padR, y2: capY.toFixed(1), stroke: 'var(--red)', 'stroke-width': '1.2', 'stroke-dasharray': '4,3', opacity: '0.75' }));
   s.push(axTx(padL + 2, padT + 9, 'too fast', 8, 'start', 'var(--red)', '700'));
   s.push(axTx(W - padR, capY - 5, 'Ceiling ' + d.pace(cap), 8, 'end', 'var(--red)', '700'));
-  if (tgtY > capY + 14 && tgtY < padT + plotH) {
+  if (aim && tgtY > capY + 14 && tgtY < padT + plotH) {
     s.push(svgEl('line', { x1: padL, y1: tgtY.toFixed(1), x2: W - padR, y2: tgtY.toFixed(1), stroke: 'var(--run)', 'stroke-width': '1', 'stroke-dasharray': '2,3', opacity: '0.7' }));
     s.push(axTx(W - padR, tgtY + 12, 'aim ' + d.pace(tgt), 8, 'end', 'var(--run)', '700'));
   }
@@ -396,6 +399,6 @@ export function paceChart(title: string, weeks: number[], data: (number | null)[
     if (i % xLabelStep !== 0) return;
     s.push(svgEl('text', { x: (padL + i * xStep).toFixed(1), y: H - padB + 14, 'font-size': '8', fill: 'rgba(var(--ink-rgb),0.35)', 'text-anchor': 'middle', 'font-family': 'Helvetica Neue,Helvetica,Geist,sans-serif' }, 'W' + w));
   });
-  s.push(svgEl('text', { x: (padL + plotW / 2).toFixed(1), y: H - 4, 'font-size': '8', fill: 'rgba(var(--ink-rgb),0.45)', 'text-anchor': 'middle' }, 'higher = faster easy pace · dashed = plan target'));
+  s.push(svgEl('text', { x: (padL + plotW / 2).toFixed(1), y: H - 4, 'font-size': '8', fill: 'rgba(var(--ink-rgb),0.45)', 'text-anchor': 'middle' }, 'higher = faster easy pace' + (tgt ? ' · dashed = plan target' : '')));
   return { title, color, titleGap: 10, head: null, svg: plain(W, H, s), body: null, foot: null };
 }

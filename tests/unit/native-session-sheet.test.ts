@@ -143,6 +143,16 @@ describe('native session sheet: the run\'s dose and what a log derives from it',
     assert.deepStrictEqual(doseFromCardio({ type: 'run', detail: '30 minutes easy, conversational.' }), { k: 'time', mins: 30, tgt: null, parsed: true });
     assert.deepStrictEqual(doseFromCardio({ type: 'run', detail: '3 miles at 9:00/mi' }), { k: 'dist', mi: 3, tgt: 540, parsed: true });
   });
+  test('a race program\'s easy run says it goes by effort (D360); a run with no limit, race day, a speed run and an NSW easy run do not', () => {
+    const dose = { k: 'time', mins: 25, tgt: 800, cap: 760 };
+    const of = (subtype: string, more: object = {}) => doseFromCardio({ type: 'run', isNRC: true, subtype, detail: '', dose, ...more })?.effort;
+    assert.deepStrictEqual(['Recovery Run', 'Long Run', 'Long Run — Peak', 'Easy Run (protected)'].map((s) => of(s)), ['easy', 'easy', 'easy', 'easy']);
+    assert.equal(of('Long Run — Dress Rehearsal', { detail: '8 Mile Dress Rehearsal: 6 miles easy, then the last 2 at Half Marathon Pace (12:10/mi).' }), 'finish');
+    assert.deepStrictEqual(['Long Run — RACE DAY', 'Long Run — TIME TRIAL', 'Speed Run — Tempo'].map((s) => of(s)), [undefined, undefined, undefined]);
+    assert.equal(of('Recovery Run', { dose: { k: 'time', mins: 25, tgt: 800 } }), undefined, 'a day kept from before the limit reads as it did');
+    assert.equal(doseFromCardio({ type: 'run', subtype: 'Easy Run', dose }), dose, 'an NSW easy run is handed back as it is');
+    assert.deepStrictEqual(dose, { k: 'time', mins: 25, tgt: 800, cap: 760 }, 'the stored dose is not written to');
+  });
   test('a progression run carries no target pace; a bike interval and a swim are never read; no session, no dose', () => {
     assert.deepStrictEqual(doseFromCardio({ type: 'run', detail: '5 miles as a progression, from 10:00/mi down' }), { k: 'dist', mi: 5, tgt: null, parsed: true });
     assert.equal(doseFromCardio({ type: 'bike', subtype: 'Intervals', detail: '8 x 45s hard, 3 min easy warmup' }), null);

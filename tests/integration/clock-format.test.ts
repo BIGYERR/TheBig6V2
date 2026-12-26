@@ -147,7 +147,8 @@ test('an interval note quotes a 2 mi goal of 13:59 (419.5 s/mi) as 7:00/mi (the 
 test('the NRC half plan at an 8:00 mile prints exactly the chart row and its steady ceiling, and nothing else per mile', () => {
   // doctrine/nikerunclub5k.txt, the 8:00 row: 5K 8:40 = 520, 10K 9:00 = 540, tempo 9:25 = 565, half 9:30 = 570,
   // marathon 9:45 = 585, recovery 10:30 = 630. The steady ceiling is (565 + 630) / 2 = 597.5 -> 598 -> 9:58.
-  const ROW = { mile: '8:00', fiveK: '8:40', tenK: '9:00', tempo: '9:25', half: '9:30', marathon: '9:45', recovery: '10:30' };
+  const ROW = { mile: '8:00', fiveK: '8:40', tenK: '9:00', tempo: '9:25', half: '9:30', marathon: '9:45' };
+  const RECOVERY = '10:30'; // no easy run names it since D360: they go by effort under the ceiling
   const CEILING = '9:58';
   const c = clone(fixtures.HALF_MANNY);
   Object.assign(c, { experience: 'intermediate', seed: 76308 });
@@ -156,6 +157,7 @@ test('the NRC half plan at an 8:00 mile prints exactly the chart row and its ste
   let text = '';
   for (const { s } of sessions(build(c))) text += [s.detail, s.note, s.subtype].map((x) => String(x || '')).join('\n') + '\n';
   for (const [col, clock] of Object.entries(ROW)) assert.ok(text.includes(clock + '/mi'), `the ${col} column prints as ${clock}/mi`);
+  assert.ok(!text.includes(RECOVERY + '/mi'), 'no card names Recovery Pace');
   assert.ok(text.includes(CEILING + '/mi'), 'the steady ceiling prints as 9:58/mi');
   const allowed = new Set(Object.values(ROW).concat([CEILING]).map((x) => x + '/mi'));
   const stray = [...new Set(text.match(/\d+:\d+\/mi/g) || [])].filter((t) => !allowed.has(t));

@@ -52,6 +52,8 @@ export const RECORDING_COPY = {
   guardPaused: 'Paused. The clock waits for you.',
   guardWaiting: 'Your pace shows here once you start.',
   guardEasy: 'Easy, right where it should be. Keep talking.',
+  guardEffort: 'Start easy, finish a touch quicker.',
+  guardFinish: 'Easy first. Race pace for the last miles.',
   doseDone: 'That is the dose. Finish when you are ready.',
   ready: 'Start when you are ready.',
   noSave: 'Kept on this phone. Log the reps by hand for now.',
@@ -85,8 +87,8 @@ export interface GuardView {
   pace: string;
   /** Where the pace sits along the band, 3 to 97 (percent), or null with no pace yet. */
   mark: number | null;
-  /** The target's place on the band, and its pace over it. */
-  tgtAt: number;
+  /** The target's place on the band, and its pace over it: null and empty on a run that goes by effort (P-EASYEFFORT). */
+  tgtAt: number | null;
   tgt: string;
   /** The ceiling's place and pace: null with no ceiling, and then the band has no fast end. */
   capAt: number | null;
@@ -103,7 +105,7 @@ export interface SplitRow {
   time: string;
   /** The barometer's net change across a full mile ("+10 ft", D296), or empty. */
   climb: string;
-  /** Against the target ("+0:06"), the live mile's pace ("13:05 pace") or "Paused"; empty with no target. */
+  /** Against the target ("+0:06"), the live mile's pace ("13:05 pace") or "Paused"; empty with no target to aim for. */
   vs: string;
   /** How the third column is coloured: against the ceiling, on the live mile, or quiet. */
   tone: 'fast' | 'easy' | 'live' | 'quiet';
@@ -208,7 +210,7 @@ function guardView(g: RunGuard, day: RecordDay, run: GpsSummary, state: Recordin
   const cap = g.cap;
   // Judged on the whole second the screen shows, so a pace that reads as the ceiling is never called too fast.
   const tooFast = (x: number): boolean => cap !== null && Math.round(x) < cap;
-  const t = formatClock(g.tgt);
+  const t = formatClock(g.tgt), effort = day.dose?.effort;
   let line: string;
   if (done) {
     if (sec === null) line = '';
@@ -220,7 +222,9 @@ function guardView(g: RunGuard, day: RecordDay, run: GpsSummary, state: Recordin
     } else line = 'Your average against the ' + t + ' target.';
   } else if (state === 'paused') line = RECORDING_COPY.guardPaused;
   else if (sec === null) line = RECORDING_COPY.guardWaiting;
-  else if (tooFast(sec)) line = 'Too fast. Ease back toward ' + t + '.';
+  else if (tooFast(sec)) line = effort ? 'Too fast. Ease back to ' + formatClock(cap!) + ' or slower.' : 'Too fast. Ease back toward ' + t + '.';
+  else if (effort === 'finish') line = RECORDING_COPY.guardFinish;
+  else if (effort && g.kind === 'avg') line = RECORDING_COPY.guardEffort;
   else if (g.kind === 'avg') line = 'Start slower, finish faster. Average ' + t + '.';
   else if (g.kind === 'tgt') line = 'Hold ' + t + '.' + (day.race ? ' Run your own race.' : '');
   else line = RECORDING_COPY.guardEasy;
@@ -228,8 +232,8 @@ function guardView(g: RunGuard, day: RecordDay, run: GpsSummary, state: Recordin
     label: done || g.kind !== 'mile' ? 'Your average' : 'This mile · Mile ' + (run.splits.length + 1),
     pace: sec === null ? BLANK : formatClock(sec),
     mark: sec === null ? null : bandAt(sec, g.tgt),
-    tgtAt: bandAt(g.tgt, g.tgt),
-    tgt: t,
+    tgtAt: effort ? null : bandAt(g.tgt, g.tgt),
+    tgt: effort ? '' : t,
     capAt: cap === null ? null : bandAt(cap, g.tgt),
     cap: cap === null ? '' : formatClock(cap),
     fastWord: cap === null ? 'Faster' : 'Too fast',
@@ -238,13 +242,13 @@ function guardView(g: RunGuard, day: RecordDay, run: GpsSummary, state: Recordin
   };
 }
 
-function splitRows(g: RunGuard | null, run: GpsSummary, state: RecordingState): SplitRow[] {
+function splitRows(g: RunGuard | null, aim: boolean, run: GpsSummary, state: RecordingState): SplitRow[] {
   const cap = g ? g.cap : null;
   const rows: SplitRow[] = run.splits.map((sp) => ({
     name: 'Mile ' + sp.mile,
     time: formatClock(sp.seconds),
     climb: formatFeetChange(sp.climbM),
-    vs: g ? vsTarget(sp.seconds, g.tgt) : '',
+    vs: g && aim ? vsTarget(sp.seconds, g.tgt) : '',
     tone: cap !== null && Math.round(sp.seconds) < cap ? 'fast' : 'easy',
     live: false,
     progress: 0,
@@ -281,7 +285,7 @@ export function recordingView(lines: readonly GpsLine[], ctx: RecordingContext, 
     : !ctx.live ? 'finished' : run.state === 'paused' ? 'paused' : 'recording';
   const done = state === 'finished';
   const active = state === 'recording' || state === 'paused';
-  const g = dayGuard(day);
+  const g = dayGuard(day), aim = !day.dose?.effort;
   const ring = ringDose(day.dose);
   const filled = ring ? ring.done(run) : 0;
   const saves = runSaves(day.dose as RunDose | null);
@@ -305,8 +309,8 @@ export function recordingView(lines: readonly GpsLine[], ctx: RecordingContext, 
     avgPace: avg === null ? BLANK : formatClock(avg),
     guard: g ? guardView(g, day, run, state) : null,
     totalsOnly: !ring && !g,
-    vsHead: g ? 'vs ' + formatClock(g.tgt) : '',
-    splits: splitRows(g, run, state),
+    vsHead: g && aim ? 'vs ' + formatClock(g.tgt) : '',
+    splits: splitRows(g, aim, run, state),
     climb: formatFeet(run.climbM),
     cadence: formatCadence(run.cadenceSpm),
     steps: formatSteps(run.steps),

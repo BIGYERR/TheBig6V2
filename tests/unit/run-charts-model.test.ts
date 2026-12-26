@@ -72,6 +72,10 @@ describe('the run charts', () => {
     assert.deepEqual([c.color, c.head!.includes('>2 of 5 were too fast<')], ['var(--red)', true]);
     assert.match(c.head!, /The plan asks for 11:40\/mi and sets a ceiling at 10:00\/mi\. 2 runs came in under it/);
     assert.deepEqual(texts(c.svg!.els).slice(0, 3), ['too fast', 'Ceiling 10:00', 'aim 11:40']);
+    // Runs that go by effort: the ceiling alone (D360). One run with an aim among them keeps none either.
+    const e = easyZoneChart([...[560, 650, 680].map((sec) => ({ ...run(1, sec), effort: true })), run(2, 650)], d)!;
+    assert.match(e.head!, /The plan sets a ceiling at 10:00\/mi\. 1 run came in under it/);
+    assert.deepEqual([texts(e.svg!.els).includes('Ceiling 10:00'), texts(e.svg!.els).some((x) => x!.startsWith('aim'))], [true, false]);
     assert.equal(easyZoneChart([run(1, 650), run(2, 650), run(3, 650)], d), null, 'three runs are too few');
   });
 
@@ -90,6 +94,9 @@ describe('the run charts', () => {
     assert.deepEqual([c.titleGap, c.foot, c.head], [10, null, null]);
     const t = texts(c.svg!.els);
     assert.ok(t.includes('Plan 10:45/mi') && t.includes('10:30') && t.includes('higher = faster easy pace · dashed = plan target'));
+    // With no plan pace (easy runs by effort, D360) there is no dashed line to explain.
+    const e = texts(paceChart('t', [1, 2], [650, 640], null, 'var(--run)', d)!.svg!.els);
+    assert.ok(e.includes('higher = faster easy pace') && !e.some((x) => /Plan|dashed/.test(x!)));
     assert.equal(paceChart('t', [1, 2], [600, null], 610, 'var(--run)', d), null, 'one dot is not a trend');
   });
 });

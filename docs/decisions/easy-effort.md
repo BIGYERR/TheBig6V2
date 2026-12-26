@@ -3,7 +3,7 @@
 How a race program's easy runs (its recovery runs and its long runs before race day) are prescribed: by effort, with a
 speed limit, not by a target pace. Measure: the counts below, printed from core on dev 03dc0dd (1.5.0).
 
-## The next D-code, P-EASYEFFORT: race programs' easy runs go by effort, under a speed limit (Mario concurred 2026-12-20)
+## D360 P-EASYEFFORT: race programs' easy runs go by effort, under a speed limit (Mario concurred 2026-12-20; built v1.11.0 as Amendment 1 has it)
 
 - **Date:** 2026-12-20. **Ruled by:** the main session in the coach hat; Mario: "1 concur" to the direction (effort, keep
   the speed limit, drop the target pace, the watch takes the athlete's own Zone 2).
@@ -76,7 +76,7 @@ speed limit, not by a target pace. Measure: the counts below, printed from core 
      as ruled, and the new text must not lose that word where it is there today. The build adds a test that no lifting
      moves on a long run day or the day before one, across the four plans.
 
-## P-EASYEFFORT Amendment 1: measured again on 1.10.0, and what the race pace long run and the watch need (2026-12-26, the main session in the coach hat; put to Mario, not built)
+## D360 Amendment 1: measured again on 1.10.0, and what the race pace long run and the watch need (2026-12-26, the main session in the coach hat, concurred by Mario: "Yeah take out that average")
 
 - **Measured** (`tests/measure/easy-effort_recount.md`, 576 programs). The ruling's words move no lifting and nothing else
   of a program, 0 of 576, and 0 of 24 with an injury. The counts for HALF_MANNY's half: 28 recovery runs, 12 easy long
@@ -99,4 +99,15 @@ speed limit, not by a target pace. Measure: the counts below, printed from core 
   …`; W12 Saturday and race day unchanged. Each recovery run's watch steps equal today's.
 - **Recommendation:** ship the ruling with this. **Counter:** the race pace long run loses its one overall number, and an
   athlete who likes one has only the limit; the two paces on the card are the ones to run.
-- **Release:** MINOR recommended (it changes what a program prescribes); Mario picks.
+- **Release:** v1.11.0 (MINOR, Mario 2026-12-26). As built:
+  1. *One question, one place.* `runEffort` (`core/src/domain/easy-effort.ts`) says whether a run goes by effort, and
+     whether it finishes at race pace; `doseFromCardio` puts the answer on the dose it hands the screens and never on the
+     stored one. A run with no limit (a day kept from before D117) reads as it did.
+  2. *An injury's easy run on a race program goes by effort too* (`Easy Run (protected)`): it stands in for one of these.
+  3. *D274 is silent on slow runs outright.* The runs it reads, "Recovery Run" and "Long Run", are a race program's alone.
+     Its words name no target: `9:20 and 9:25 a mile on easy days. Your runs say your mile is nearer 7:30 than 8:00.`
+  4. *Progress:* both easy charts lose the aim, and the recovery trend its plan line and that line's caption.
+  5. *The recorder's line past the limit reads* `Too fast. Ease back to 12:40 or slower.` The ruling's `Ease back under 12:40`
+     says the opposite to a runner, for whom under 12:40 is faster; seen on the simulator before release.
+  6. HALF_MANNY `fa7963b859ae2954` to `b29c1c138a685c0b`, the digest measured before the build. Every value that moved on
+     the 205 screen walks, read against 1.10.0's: the ruling's words, a target gone, or the limit's own line.

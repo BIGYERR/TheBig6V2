@@ -57,7 +57,7 @@ describe('what the check builds', () => {
     assert.equal(cases[0]!.tag, 'Half Manny');
     assert.equal(cases[0]!.manny, true);
     assert.deepEqual(cases[0]!.cfg, fixtures.HALF_MANNY);
-    assert.equal(ENGINE_CHECK_MANNY_DIGEST, 'fa7963b859ae2954');
+    assert.equal(ENGINE_CHECK_MANNY_DIGEST, 'b29c1c138a685c0b');
     assert.equal(cases[0]!.digest, GOLDEN_PROGRAMS.programs['half-manny (Mario, NRC half, crossfit)']!.digest);
   });
 

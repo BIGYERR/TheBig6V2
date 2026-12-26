@@ -34,6 +34,8 @@ describe('the cardio fields', () => {
 
   it('heads a planned session with its strip: the sport and code, the planned amount, and a run\'s pace', () => {
     assert.deepEqual(planStrip('run', { k: 'time', mins: 25, tgt: 800 }, 'Recovery Run', READS), { bike: false, label: 'Run · Planned', value: '25 min @ <800>/mi' });
+    // A run that goes by effort names no pace (D360).
+    assert.deepEqual(planStrip('run', { k: 'time', mins: 25, tgt: 800, cap: 760, effort: 'easy' }, 'Recovery Run', READS), { bike: false, label: 'Run · Planned', value: '25 min' });
     assert.deepEqual(planStrip('run', { k: 'reps_dist', reps: 8, m: 400 }, 'Speed Run — Intervals', READS), { bike: false, label: 'Run — INT · Planned', value: '8 × 400m' });
     assert.deepEqual(planStrip('bike', { k: 'time', mins: 45, tgt: 800 }, '', READS), { bike: true, label: 'Bike · Planned', value: '45 min' });
   });
