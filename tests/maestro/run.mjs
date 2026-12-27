@@ -26,6 +26,9 @@
 // The run that follows (`--boot --await-warm`) installs the app as soon as the simulator is up, waits for the warm
 // run to end, and starts the driver itself only when the warm run did not.
 //
+// A flow that fails has the app's threads read twice before anything restarts the app (maestro/app-threads.mjs), into
+// `<flow>.<first|second>-try.threads-<1|2>.txt`: what a button that takes a tap and does nothing is waiting on.
+//
 // Each flow's result is a JUnit file and Maestro's own log in `--out` (default ../temp/maestro). Exit 0 when every
 // flow passes, 1 when any fails.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -36,6 +39,7 @@ import { startOf } from './flow-start.mjs';
 import { driverFault } from './driver-fault.mjs';
 import { shardOf } from './shard.mjs';
 import { reasonOf, twice, warningOf } from './second-try.mjs';
+import { readThreads } from './app-threads.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TESTS = resolve(HERE, '..');
@@ -145,7 +149,12 @@ for (const name of names) {
   const start = startOf(readFileSync(file, 'utf8'));
   const tag = basename(file, '.yaml');
   const r = twice(
-    () => { const ok = runFlow(file, tag, start); return { ok, reason: ok ? '' : reasonOf(junitOf(tag)) }; },
+    (n) => {
+      const ok = runFlow(file, tag, start);
+      // Before anything starts the app afresh: a stuck app is read while it is stuck (maestro/app-threads.mjs).
+      if (!ok) readThreads({ device, out, tag, which: n === 1 ? 'first' : 'second' });
+      return { ok, reason: ok ? '' : reasonOf(junitOf(tag)) };
+    },
     (first) => {
       const driver = driverFault(junitOf(tag));
       if (existsSync(join(out, tag + '.xml'))) renameSync(join(out, tag + '.xml'), join(out, tag + '.first-try.xml'));

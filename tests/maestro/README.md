@@ -51,6 +51,12 @@ one of the driver's errors, `driver-fault.mjs`), the driver is started again bef
 run (pipeline run 49206424893) the driver's first start outlasted Maestro's own wait, and the next flow found it
 gone; neither flow had run a step.
 
+A flow that fails also has the app's threads read, twice, before anything restarts the app (`app-threads.mjs`): the
+reports are `<flow>.<first|second>-try.threads-<1|2>.txt` in the run log, and one line in the job's log says whether the
+JavaScript thread was idle or what held it. A tapped button that stays drawn pressed in and does nothing is what it is
+for (pipeline runs 49953498952, 51717449377 and 52010047646; not seen on a developer's Mac): idle means the release
+never reached it, anything else names what it waits on.
+
 A flow types through `subflows/type.yaml`, which clears the field, types, and reads the field back, typing again at
 most twice more until it holds the text: on CI's Mac the keyboard can still be rising when the first key is sent, and
 that key is lost (pipeline run 49213734984: lift-day typed 135 and the deck logged 35). A wait in a flow is 15 seconds,
