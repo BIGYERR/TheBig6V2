@@ -23,6 +23,7 @@ import { _isoOf } from '@ia/core/engine/calendar.ts';
 import { buildProgram } from '@ia/core/engine/budget-engine-d.ts';
 import { LIFTING_FOCUS_TO_GOAL } from '@ia/core/engine/exercise-library.ts';
 import { raceAlignment } from '@ia/core/engine/nrc-race-bike-swim.ts';
+import { type OpeningProgram, runOpenOf } from '@ia/core/engine/state-run-open.ts';
 import { calcProgramLength } from '@ia/core/engine/nsw-cardio.ts';
 import { readPrograms, writePrograms } from '@ia/core/engine/state-programs.ts';
 import { type RefreshReport, progTestPin } from '@ia/core/engine/state-refresh.ts';
@@ -92,7 +93,7 @@ export function beginGenerate(d: Draft, now: Date): { weeks: number; first: stri
 }
 
 /** A built program, as far as its start goes. */
-interface BuiltProgram { id: string; totalWeeks: number; startDate?: string | null; blockOpen?: string; cfg?: Record<string, unknown> | null }
+interface BuiltProgram { id: string; totalWeeks: number; weeks?: unknown; startDate?: string | null; blockOpen?: string; cfg?: Record<string, unknown> | null }
 
 /**
  * The page's _applyWizardStart: the program's start is the resolved one. A run race goal with a race date counts
@@ -121,6 +122,13 @@ export function applyWizardStart(prog: BuiltProgram, d: Draft, now: Date): void 
 export function finishGenerate(store: StateStore, d: Draft, now: number, failed: RefreshReport): { prog: ScreenProgram; ready: string } {
   const prog = buildProgram(d as never) as unknown as BuiltProgram;
   applyWizardStart(prog, d, new Date(now));
+  // D357 A6: a race plan is held to what the athlete has run. Where they join is known only once the start is, so the
+  // weeks are built again on the stamp and the stored grid is the one they train.
+  const open = runOpenOf(store, prog as unknown as OpeningProgram, now);
+  if (open && prog.cfg) {
+    prog.cfg['_runOpen'] = open;
+    prog.weeks = (buildProgram(prog.cfg as never) as unknown as BuiltProgram).weeks;
+  }
   const programs = readPrograms(store) as unknown as BuiltProgram[];
   programs.push(prog);
   writePrograms(store, programs as never);

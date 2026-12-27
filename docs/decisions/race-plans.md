@@ -917,7 +917,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Held by** `tests/integration/race-plans.test.ts`.
 - **Released:** v1.8.0.
 
-### D357 A6: the entry gate (CONCURRED by Mario, 2026-12-26; replaces calls 8 and 9; not built)
+### D357 A6: the entry gate (CONCURRED by Mario, 2026-12-26; replaces calls 8 and 9; built, v1.14.0)
 
 - **Who:** the main session, measuring, then in the coach hat. Measured on 1.13.0 (`tests/measure/race-plans_entry-gate.md`, `race-plans_entry-week.md`, `race-plans_entry-marathon.md`, `race-plans_levels.md`).
   Mario, the same day: ask "whats the longest they have ran in the past month" (ruled, call 5), and measure whether speed work should scale back too, "open to push back" (calls 3 and 8), then "anyway to make it better for the marathon?" (the marathon's step in call 1, and call 9), then "what do our edge cases look like? do all the plans work for those?" (the mile in call 1, the lines in call 9, and the edges below).
@@ -1017,7 +1017,18 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Concurred:** Mario, "Concur, push all", the same day. The bump is his to pick at the build.
 - **Recommendation:** build it as MINOR, since it changes what a program prescribes. **Strongest counter:** the study did not find 90% worse than 20%, so bigger steps would get a late starter closer to the race distance for no more risk than the
   plans already take. The step stays because these athletes also lift, and because it is the one each plan uses.
-- **Released:** not yet.
+- **As built (v1.14.0; Mario picked MINOR, the gate alone, 2026-12-26).** `runGate` in `nrc-race-bike-swim.ts` works the held plan out from the stamp; `state-run-open.ts` writes the stamp. What the build settled:
+  - *The stamp carries a third number, `ease`,* the first week whose speed day is still ahead, so a program made on a Friday does not spend an eased session on a Monday that has passed. A moved race after training writes none: that is not a new start.
+  - *"Taper" is held to call 4 as well:* it prints only when the run is shorter than the longest so far. A held 10K that ends 6, then 10K says neither Peak nor Taper.
+  - *Race pace never takes more than half of a held run,* so a 3 mile rehearsal is 1.5 easy and 1.5 at race pace.
+  - *Switching the run goal drops the stamp.* A switch stores the new goal with no answer, and no answer is no gate (call 5). So a late starter who switches from the marathon to the half by the goal sheet runs the half's own weeks. The wizard's link to a shorter plan keeps the answer. Not ruled further here.
+  - *A program made before 1.14.0 with nobody trained in* is stamped at its first launch. A week that then goes by untrained shows the run the program was made with, as every week gone by does (V133).
+- **The lifting, counted** (`race-plans_entry-lifting.md`, 1,530 held starts): the lifts move on 158 of 3,069 training days on the 5K, 602 of 5,643 on the 10K, 5,109 of 32,967 on the half and 1,620 of 41,976 on the marathon. No rest day moves.
+  Sets a week go up a little, as the ruling said they would: 66.4 to 66.7, 61.1 to 63.5, 56.0 to 58.4 and 58.5 to 59.3.
+- **Proof:** `tests/integration/entry-gate.test.ts`, 37 tests, 35 of them red on 1.13.0 and two that guard what must not change. The recorded walks move by this ruling: with the stamp switched off in a copy, the wizard's walk alone differs, by the question and the reach line.
+- **Seen in the simulator** (iPhone 17, a fresh install, 2026-12-26): a half six weeks out with a longest run of 5 miles says "Your longest run will reach 9 miles before race day." and stores 6, 7, 8, 9, an 8 mile rehearsal, 6 and the race. Not seen on a phone.
+- **Found on the way, not changed:** This Week opens on week 1 right after Generate (`landingTitle`, the old page's rule), so an athlete who joins in week 8 lands on an empty "No sessions" week until the app is opened again.
+- **Released:** v1.14.0.
 
 ### D357 A7: more miles for an athlete who already runs more (CONCURRED by Mario, 2026-12-26; not built)
 

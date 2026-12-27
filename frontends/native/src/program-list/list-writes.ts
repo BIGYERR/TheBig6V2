@@ -172,6 +172,7 @@ export function commitGoalChange(store: StateStore, draft: GoalDraft, activeId: 
     if (g.id === 'run_pace_goal') { next.targetDist = i.targetDist; next.paceUnit = i.paceUnit || 'mi'; }
   }
   p.cfg = { ...cfg, cardioGoals: { ...(cfg.cardioGoals || {}), [sport]: next } };
+  if (sport === 'run') delete (p.cfg as { _runOpen?: unknown })._runOpen;   // D357 A6: the new goal starts with no answer, so the old one's gate goes with it
   save(store, programs);
   const toast = 'Goal switched. Program rebuilt from this week.';
   return activeId === draft.progId ? { toast, prog: refresh(store, p, now, failed) } : { toast };

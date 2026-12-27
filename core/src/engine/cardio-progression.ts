@@ -2,7 +2,7 @@ import { ALL_DAYS_ORDER, _ISO_ORDER } from './calendar.ts';
 import { _clkMS } from './clock-format.ts';
 import { buildRunSession, isCardioCutbackWeek, paceGoalTarget } from './nsw-cardio.ts';
 import {
-  NRC_GOALS, PACE_GOALS, buildBikeSession, buildNRCSession, buildSwimSession, getNRCSessionTypes,
+  NRC_GOALS, PACE_GOALS, buildBikeSession, buildNRCSession, buildSwimSession, getNRCSessionTypes, runGate,
 } from './nrc-race-bike-swim.ts';
 import { injuryPlan } from './injury.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
@@ -1176,7 +1176,8 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
             _runGoalId, w, tw, assignedType,
             cfg.experience||'intermediate', _mileBestSecs, _recIdx,
             sportSessionTypes[type + '_recSlots'] || 0, !!sportSessionTypes[type + '_hasSpeed2'],
-            (typeof _recIdxAll === 'number') ? _recIdxAll : undefined, cfg.eventTargeted !== false
+            (typeof _recIdxAll === 'number') ? _recIdxAll : undefined, cfg.eventTargeted !== false,
+            runGate(_runGoalId, cfg._runOpen, cfg.experience||'intermediate', _mileBestSecs)   // D357 A6
           );
         } else {
           // NSW engine: pace goals, 1.5-mile, mile time, base (V186: test → NSW)
