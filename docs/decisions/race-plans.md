@@ -919,8 +919,8 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 
 ### D357 A6: the entry gate (PROPOSED 2026-12-26, waits for Mario; replaces calls 8 and 9; not built)
 
-- **Who:** the main session, measuring, then in the coach hat. Measured on 1.13.0 (`tests/measure/race-plans_entry-gate.md`, `race-plans_entry-week.md`, `race-plans_entry-marathon.md`).
-  Mario, the same day: ask "whats the longest they have ran in the past month" (ruled, call 5), and measure whether speed work should scale back too, "open to push back" (calls 3 and 8), then "anyway to make it better for the marathon?" (the marathon's step in call 1, and call 9).
+- **Who:** the main session, measuring, then in the coach hat. Measured on 1.13.0 (`tests/measure/race-plans_entry-gate.md`, `race-plans_entry-week.md`, `race-plans_entry-marathon.md`, `race-plans_levels.md`).
+  Mario, the same day: ask "whats the longest they have ran in the past month" (ruled, call 5), and measure whether speed work should scale back too, "open to push back" (calls 3 and 8), then "anyway to make it better for the marathon?" (the marathon's step in call 1, and call 9), then "what do our edge cases look like? do all the plans work for those?" (the mile in call 1, the lines in call 9, and the edges below).
 - **The finding.**
   1. *The app asks and does not listen.* A race goal asks "How far can you currently run? (optional)" and stores the answer. No race plan reads it: with the answer blank, 1, 5 or 12 miles, all four
      plans print the same weeks. The source plans let a runner join late only if they "can comfortably run and complete the programmed workouts". The app never checks.
@@ -933,7 +933,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Call 8 no longer fits.** It was tried on tables that never shipped. On the shipped ones it moves 89 of 352 athletes who are exactly on schedule, and it makes a late starter's easy week a 2.5 mile run.
 - **The ruling.**
   1. **A long run is never more than one step past the longest so far, or the share the plan itself rises that week when that is more.** A step is half a mile on the 5K, a mile on the 10K and half, a mile and a half on the marathon.
-     It is never longer than the plan's own, and never more than double.
+     It is never longer than the plan's own, never more than double, and never under a mile: without that last part an answer of 0 made every long run 0 miles.
      Rounded down to the half mile. The longest so far starts at the athlete's answer. The step is each plan's own middle rise: 0.5 on the 5K, 0.8 on the 10K, 1 on the half, 1.5 on the marathon.
   2. **On schedule, nothing moves:** 0 of 352. No long run is more than double, at any opening, any answer from 1 to 20 miles and any chart row (93,600 long runs).
   3. **Speed work is eased in at the start, not shrunk all the way through.** While the long run is held, a start's first two speed days are the plan's own week 1 and week 2 sessions, when those hold less hard work. Never in the taper.
@@ -944,8 +944,9 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   7. **A program underway keeps its plan** (replaces call 9). A program made before this release with no day trained yet is stamped as if new. One with a trained day is left alone.
      The switch jump passes in the first week trained after opening 1.8.0 or later. Only someone who skipped every release from 1.8.0 on could still meet it.
   8. **An advanced athlete runs one speed day while the long run is held,** and an easy run in the second one's place. The second comes back the week the long run meets the plan. **Easy runs do not change.**
-  9. **On the marathon, the app says when the half is the better race.** When the held plan never reaches 16 miles, the least longest run A3 allows, the card under the race date adds "Your longest run will reach 15.5 miles before race day." and the line and link it
-     already has: "The half marathon plan fits this window better." It never blocks. It speaks for a longest run under 7 miles opening in week 6, 5.5 in week 5, 4 in week 4 and 2.5 in week 3. Today the card looks at the date alone and says nothing on any of these.
+  9. **On the marathon and the half, the app says how far the long run gets, and when a shorter race is the better one.** When the held plan stops short of its own longest run, the card under the race date adds "Your longest run will reach 15.5 miles before race day."
+     Under 15 miles on the marathon, or 8 on the half, it also adds the line and link it already has: "The half marathon plan fits this window better." It never blocks. With no floor warning that is 3 of 72 marathon starts (a mile or less opening in week 6) and 9 of 96 half
+     starts (2.5 miles or less in week 8, 1.5 in week 7, 0.5 in week 6). The first draft's line was 16 miles and spoke to 36 of 72, a 6 mile runner twelve weeks out among them, who reaches 15.5: too strict. Fifteen and eight are judgement.
 - **Why the marathon steps further.** The first draft gave it the half's mile. Its own table rises 1.5 at the middle, and up to 2. With a mile, a 4 mile runner twelve weeks out reached 13 miles; with a mile and a half, 15.5. Starts with no warning that never see 16 miles go from 18 to 8 of 36.
   A runner at 3 miles in week 1 runs the whole plan to 18, not 15. The price: rises over 30% go from 6 to 17 of 522 long runs, all while the long run is short (4 to 5.5 miles is 38%), and the study's middle band says that is no worse than 20%.
 - **Why speed is eased and not shrunk (Mario's question).**
@@ -989,11 +990,18 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **What it costs.** A late starter reaches the race with a shorter longest run: 9 miles, not 12, in the half case above. A mile on 2 or 3 miles is still 33 to 50%, which is why the over 30% column is not zero.
 - **Does not change:** the four tables; plan lengths and floors, `raceAlignment` and its warning; NSW goals; any program with no answer. HALF_MANNY holds: it opens in week 1 with an answer of 5 miles, past the table's first run.
 - **Lifting follows by itself.** It reads the long run's length (D18, D273, D361 to D363), so a shorter run leaves it a little more room that week. The rules do not move; the days that do are counted at the build.
-- **Tests to hold:** the rows of both start tables typed by hand; no eased speed day in the taper; one speed day for an advanced athlete until the long run meets the plan, two after; easy runs unmoved; blank answer, today's weeks; on schedule, no move; a 4 mile runner opening the marathon in week 6 reads 5.5, 7, 8.5, 10, 120 min, 12.5, 14, 90 min, 15.5, 15, 12, 10 and the half marathon line; an 8 mile one reads the plan and no line; the half opened in week 8 with 5 miles, week 10 reads 8 miles and not "Cutback"; opened on a day after that week's long run,
+- **Tests to hold:** the rows of both start tables typed by hand; no eased speed day in the taper; one speed day for an advanced athlete until the long run meets the plan, two after; easy runs unmoved; blank answer, today's weeks; on schedule, no move; a 4 mile runner opening the marathon in week 6 reads 5.5, 7, 8.5, 10, 120 min, 12.5, 14, 90 min, 15.5, 15, 12, 10 and the 15.5 mile line with no link, a 1 mile one reads the link too; an answer of 0 opens on 1 mile; an 8 mile one reads the plan and no line; the half opened in week 8 with 5 miles, week 10 reads 8 miles and not "Cutback"; opened on a day after that week's long run,
   the first step is the next one; a race date moved forward is held and one moved back is not; a stored program from 1.13.0 with a trained day is the same to the byte and gets no stamp; one with none gets one stamp, once; a backup without the stamp restores; built on two different days, the same program.
+- **The edges, every plan at every level** (`race-plans_levels.md`, read off built programs).
+  - *New runners, starting in week 1:* sound. From one mile the gate reaches the 5K's and 10K's whole long run, 11 of 12 on the half and 16.5 of 18 on the marathon. From two miles, all of it on all four.
+  - *Slow runners:* sound to a 12:00 mile, at a cost. The longest run there is 2:54 on the half and 3:52 on the marathon, where A3's 16 miles outranks its 3:30.
+  - *Past a 12:00 mile the pace chart ends,* and everyone gets the 12:00 row. Easy pace stays 14:30, so a 15:00 miler is told to run easy faster than their best mile. The wizard takes a mile up to 20 minutes. Older than this ruling, on every run goal that reads the chart; not ruled here.
+  - *Fit runners: the plans hold them back.* Miles do not follow fitness. An 8:00 miler's biggest week is 15 miles on the 5K, 22 on the 10K, 26 on the half and 32 on the marathon, with five runs, whatever they ran before, and "advanced" moves it by a mile at most.
+    Someone whose longest run is 10 miles waits until week 8 of the marathon to see 10 again. Someone at 13 miles never sees it on the half. Safe, but not their best plan. The gate only ever holds a run down. Not ruled here: it needs weekly miles asked, and its own measure.
+  - *Four runs, with a lifting goal:* the longest run is 62% of its week on the marathon and 53% on the half. That is the price of lifting as well, and A3 took it knowingly.
 - **Rejected or folded, with the reason.**
   - *Call 8's easier weeks at two thirds, and its "table takes over":* they move on schedule athletes, above.
-  - *Call 8's "coming off a race" part, more miles for someone who types 13:* it adds load, and no jump here needs it. It belongs with the after a race plan, still to be ruled.
+  - *Call 8's "coming off a race" part, more miles for someone who types 13:* it adds load, and no jump here needs it. It belongs with more miles for fit runners, above, still to be ruled.
   - *Call 8's "too late" line:* it would fire on 36 of 162 starts, and all 36 already get today's warning about the floor. Call 9 keeps the idea for the marathon, on a line that matters.
   - *Call 9's stamp for a program underway:* above.
   - *The speed day of the row that fits the long run:* it drops 29% of the 5K's hard work and prints one session two weeks running in 6 of its 13 held starts, and keeps half the 10K's race pace.
