@@ -6,14 +6,14 @@
 //   node --no-warnings tests/measure/race-plans_entry-week.ts [--weeks]
 import * as L from './race-plans_lib.mjs';
 const T = L.readTables('core/src/engine/nrc-race-bike-swim.ts') as Record<string, any[]>, EASY = L.ROW8.recovery / 60;
-const PL: Record<string, { floor: number; step: number; bases: number[] }> = { '5K': { floor: 4, step: 0.5, bases: [1, 2, 3] }, '10K': { floor: 4, step: 1, bases: [2, 3, 4] }, HALF: { floor: 6, step: 1, bases: [3, 4, 5, 6] }, MARATHON: { floor: 12, step: 1, bases: [4, 6, 8, 10] } };
+const PL: Record<string, { floor: number; step: number; bases: number[] }> = { '5K': { floor: 4, step: 0.5, bases: [1, 2, 3] }, '10K': { floor: 4, step: 1, bases: [2, 3, 4] }, HALF: { floor: 6, step: 1, bases: [3, 4, 5, 6] }, MARATHON: { floor: 12, step: 1.5, bases: [4, 6, 8, 10] } };
 type S = { name: string; hard: number; whole: number; race: number };
 const half = (x: number): number => Math.floor(x * 2 + 1e-9) / 2, sum = (a: number[]): number => a.reduce((x, y) => x + y, 0), pct = (x: number): string => Math.round(x * 100) + '%', r0 = Math.round;
 /** A hill day's no hill choices repeat the same efforts: the reader takes the hill's lines alone. */
 const session = (s: any, plan: string): S => { const c = { ...s, detail: s.detail.split('\n').filter((l: string) => !/^(Flat ground|Treadmill|Short hill)/.test(l)).join('\n') }; const whole = +/Whole run about (\d+)/.exec(s.detail)![1]!; return { name: L.head(s), hard: L.workMin(c), whole, race: L.minutesAt(c, [(L.RACE as any)[plan]]) }; };
 const R = Object.fromEntries(L.PLANS.map((p: string) => [p, T[p]!.map((w) => ({ mi: w.unit === 'min' ? w.val / EASY : w.val, sp: w.speed.map((s: any) => session(s, p)) as S[], taper: w.flags.some((f: string) => f === 'taper' || f === 'rehearsal'), easy: [...w.rec].map((r: any) => (typeof r === 'number' ? r : r.mi * EASY)).sort((a, b) => b - a) }))]));
 // A6's long run.
-const gate = (t: number[], o: number, base: number, step: number): number[] => { let far = base; const out: number[] = []; for (let i = o - 1; i < t.length; i++) { const top = Math.max(far + step, far * Math.max(1, t[i]! / Math.max(...t.slice(0, Math.max(1, i))))); const v = t[i]! <= top + 0.01 ? t[i]! : half(top); far = Math.max(far, v); out.push(v); } return out; };
+const gate = (t: number[], o: number, base: number, step: number): number[] => { let far = base; const out: number[] = []; for (let i = o - 1; i < t.length; i++) { const top = Math.min(far * 2, Math.max(far + step, far * Math.max(1, t[i]! / Math.max(...t.slice(0, Math.max(1, i)))))); const v = t[i]! <= top + 0.01 ? t[i]! : half(top); far = Math.max(far, v); out.push(v); } return out; };
 type Wk = { long: number; plan: number; speed: S[]; easy: number[]; held: boolean };
 type Ease = 'plan' | 'fit row' | 'fewer reps' | 'ramp';
 /** Easy runs in a held week: as the plan has them; never longer than the long run; or cut by the long run's share, to 5 minutes, never under 15. */

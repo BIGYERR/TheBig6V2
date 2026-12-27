@@ -15,7 +15,7 @@ const PLANS: Record<string, { id: string; tw: number; floor: number; race: strin
   '5K': { id: 'run_5k', tw: 8, floor: 4, race: '2026-09-27', bases: [1, 2, 3], step: 0.5, want: [2, 2.5, 3, 3, 3.5, 4, 3.1] },
   '10K': { id: 'run_10k', tw: 8, floor: 4, race: '2026-09-27', bases: [2, 3, 4], step: 1, want: [3.1, 3.7, 4.5, 5.5, 6.2, 7, 6.2] },
   HALF: { id: 'run_half', tw: 14, floor: 6, race: '2026-11-08', bases: [3, 4, 5, 6], step: 1, want: [3.7, 4.5, 5.5, 6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6] },
-  MARATHON: { id: 'run_marathon', tw: 18, floor: 12, race: '2026-12-06', bases: [4, 6, 8, 10], step: 1, want: [5, 6.2, 7, 6.2, 8, 9.32, 7, 11, 12.5, 120, 14, 16, 90, 18, 15, 12, 10] },
+  MARATHON: { id: 'run_marathon', tw: 18, floor: 12, race: '2026-12-06', bases: [4, 6, 8, 10], step: 1.5, want: [5, 6.2, 7, 6.2, 8, 9.32, 7, 11, 12.5, 120, 14, 16, 90, 18, 15, 12, 10] },
 };
 const cfg = (id: string, race: string, base: string, mile = 8): any => ({
   name: 'ENTRY', primaryPath: 'event', cardioTypes: ['run'], cardioGoals: { run: { id, label: id, mileBestMins: String(mile), mileBestSecs: '00', ...(base ? { baselineDist: base, baseline: base + 'mi' } : {}) } },
@@ -39,9 +39,9 @@ const CUTS: Record<string, number[]> = { '5K': [], '10K': [], HALF: [10, 12], MA
 const cutsOf = (p: string): boolean[] => Array.from({ length: PLANS[p]!.tw }, (_, i) => CUTS[p]!.includes(i + 1));
 const none: Gate = (t, o) => t.slice(o - 1);
 /** Call 8 as proposed, its climbing half (race-plans_entry.mjs's gate, read in miles): a step a week, two thirds on a cutback, the table for good once it is within a step. */
-const call8: Gate = (t, o, base, s, cut) => { const up = (x: number): number => Math.max(x + s, half(x * 1.1)); let built = base, last = base, met = false; const out: number[] = []; for (let i = o - 1; i < t.length; i++) { let v: number; if (cut[i]) v = met && last <= (t[i - 1] ?? 0) + 0.01 ? t[i]! : Math.min(Math.max(t[i]!, last > t[i]! ? half(last * 2 / 3) : 0), half(Math.max(last, built) * 2 / 3)); else { if (!met && t[i]! <= up(built) + 0.01) met = true; v = met ? t[i]! : up(built); built = i === o - 1 && base > v ? base : Math.max(met ? 0 : built, v); } out.push(v); last = v; } return out; };
-/** The simple gate: never more past the longest so far than a step, or the share the table itself rises that week. */
-const simple: Gate = (t, o, base, s) => { let built = base; const out: number[] = []; for (let i = o - 1; i < t.length; i++) { const was = i ? Math.max(...t.slice(0, i)) : t[0]!; const top = Math.max(built + s, built * Math.max(1, t[i]! / was)); const v = t[i]! <= top + 0.01 ? t[i]! : half(top); built = Math.max(built, v); out.push(v); } return out; };
+const call8: Gate = (t, o, base, step, cut) => { const s = Math.min(step, 1); const up = (x: number): number => Math.max(x + s, half(x * 1.1)); let built = base, last = base, met = false; const out: number[] = []; for (let i = o - 1; i < t.length; i++) { let v: number; if (cut[i]) v = met && last <= (t[i - 1] ?? 0) + 0.01 ? t[i]! : Math.min(Math.max(t[i]!, last > t[i]! ? half(last * 2 / 3) : 0), half(Math.max(last, built) * 2 / 3)); else { if (!met && t[i]! <= up(built) + 0.01) met = true; v = met ? t[i]! : up(built); built = i === o - 1 && base > v ? base : Math.max(met ? 0 : built, v); } out.push(v); last = v; } return out; };
+/** The simple gate (A6): never more than double, nor more past the longest so far than a step, or the share the table itself rises that week. */
+const simple: Gate = (t, o, base, s) => { let built = base; const out: number[] = []; for (let i = o - 1; i < t.length; i++) { const was = i ? Math.max(...t.slice(0, i)) : t[0]!; const top = Math.min(built * 2, Math.max(built + s, built * Math.max(1, t[i]! / was))); const v = t[i]! <= top + 0.01 ? t[i]! : half(top); built = Math.max(built, v); out.push(v); } return out; };
 /** The steepest rise over the longest run of the four weeks before (the typed answer counts for the first four). */
 const steepest = (g: number[], base: number): number => Math.max(...g.map((v, i) => v / Math.max(...g.slice(Math.max(0, i - 4), i), i < 4 ? base : 0) - 1));
 

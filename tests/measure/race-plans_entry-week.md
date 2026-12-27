@@ -22,7 +22,7 @@ MARATHON: 1: 7 (36), 2: 8 (30), 3: 18 (36), 4: 5 (29), 5: 22 (44), 6: 15 (47), 7
 | 10K | advanced, two speed days | 16 | 16 to 47, middle 31 | 18, 27 | 27% | 31% | 6 of 38 | 13 of 38 | 3 of 38 |
 | HALF | one speed day | 39 | 7 to 30, middle 22 | 7, 18 | 15% | 20% | 25 of 133 | 5 of 133 | 0 of 133 |
 | HALF | advanced, two speed days | 39 | 14 to 48, middle 28 | 15, 27 | 23% | 29% | 20 of 133 | 7 of 133 | 0 of 133 |
-| MARATHON | one speed day | 44 | 5 to 25, middle 20 | 7, 8 | 12% | 14% | 18 of 205 | 0 of 205 | 0 of 205 |
+| MARATHON | one speed day | 43 | 5 to 25, middle 18 | 7, 8 | 12% | 14% | 10 of 166 | 0 of 166 | 0 of 166 |
 
 ## 3. Four ways to run the speed day of a held start, one speed day
 | Plan | way | first speed day, hard minutes: most | second: most | hard share of the week: most | weeks over the plan's own most | hard minutes before race week, against the calendar's | race pace minutes kept | same session two weeks running |
@@ -39,10 +39,10 @@ MARATHON: 1: 7 (36), 2: 8 (30), 3: 18 (36), 4: 5 (29), 5: 22 (44), 6: 15 (47), 7
 |  | fit row | 23 | 23 | 15% | 0 of 233 | 86% | 116% | 0 of 39 |
 |  | fewer reps | 23 | 23 | 15% | 0 of 233 | 83% | 97% | 0 of 39 |
 |  | ramp | 18 | 23 | 17% | 7 of 233 | 87% | 95% | 0 of 39 |
-| MARATHON | plan | 25 | 25 | 14% | 18 of 305 | 100% | 100% | 0 of 44 |
-|  | fit row | 22 | 25 | 12% | 0 of 305 | 111% | 52% | 29 of 44 |
-|  | fewer reps | 24 | 25 | 12% | 0 of 305 | 80% | 70% | 0 of 44 |
-|  | ramp | 20 | 25 | 13% | 4 of 305 | 87% | 65% | 2 of 44 |
+| MARATHON | plan | 25 | 25 | 14% | 10 of 297 | 100% | 100% | 0 of 43 |
+|  | fit row | 22 | 25 | 12% | 0 of 297 | 112% | 100% | 0 of 43 |
+|  | fewer reps | 23 | 25 | 12% | 0 of 297 | 86% | 79% | 0 of 43 |
+|  | ramp | 20 | 25 | 12% | 0 of 297 | 88% | 68% | 2 of 43 |
 
 ## 4. The advanced athlete's second speed day while the long run is held: kept, or an easy run instead
 5K kept: hard minutes in a held week, most 31, average 18; hard share, most 26% (on schedule, most 23%); held weeks over it 4 of 32
@@ -64,9 +64,9 @@ HALF easy run instead: hard minutes in a held week, most 30, average 17; hard sh
 | HALF | plan | 0 of 39 | 19% | 3 of 194 | 23% (13%) | 100% |
 |  | no longer | 0 of 39 | 19% | 3 of 194 | 23% (13%) | 100% |
 |  | share | 0 of 39 | 7% | 5 of 194 | 24% (13%) | 95% |
-| MARATHON | plan | 8 of 44 | 34% | 6 of 261 | 27% (17%) | 100% |
-|  | no longer | 8 of 44 | 34% | 6 of 261 | 27% (17%) | 100% |
-|  | share | 0 of 44 | 4% | 25 of 261 | 36% (17%) | 93% |
+| MARATHON | plan | 11 of 43 | 38% | 7 of 254 | 28% (17%) | 100% |
+|  | no longer | 11 of 43 | 38% | 7 of 254 | 28% (17%) | 100% |
+|  | share | 0 of 43 | 9% | 27 of 254 | 40% (17%) | 95% |
 
 ## 6. The ramp by itself: starts it touches, and the sessions it moves, on openings with no warning and under the floor
 5K no warning: 6 held starts; one session moves in 1, two in 4; hard minutes kept 88%, race pace minutes kept 82%
@@ -75,8 +75,8 @@ HALF easy run instead: hard minutes in a held week, most 30, average 17; hard sh
 10K under the floor: 9 held starts; one session moves in 3, two in 3; hard minutes kept 69%, race pace minutes kept 32%
 HALF no warning: 21 held starts; one session moves in 9, two in 12; hard minutes kept 91%, race pace minutes kept 91%
 HALF under the floor: 18 held starts; one session moves in 5, two in 7; hard minutes kept 77%, race pace minutes kept 100%
-MARATHON no warning: 7 held starts; one session moves in 3, two in 4; hard minutes kept 93%, race pace minutes kept 100%
-MARATHON under the floor: 37 held starts; one session moves in 11, two in 13; hard minutes kept 83%, race pace minutes kept 50%
+MARATHON no warning: 7 held starts; one session moves in 5, two in 2; hard minutes kept 95%, race pace minutes kept 100%
+MARATHON under the floor: 36 held starts; one session moves in 10, two in 12; hard minutes kept 84%, race pace minutes kept 53%
 
 HALF opens week 4, longest 3 mi
   plan       4/25h/137m  5/23h/146m  6/7h/162m  7/22h/180m  8/20h/195m  9/30h/205m  8/22h/178m  10/25h/218m  8/14h/164m  6/18h/144m
@@ -121,8 +121,8 @@ HALF opens week 8, longest 3 mi
   fit row    1.5/7h/97m  2/7h/107m  2.5/8h/111m  3/18h/118m
 
 MARATHON opens week 6, longest 6 mi
-  plan       7/15h/191m  7/20h/169m  8/22h/210m  9/25h/220m  10/25h/243m  11/23h/239m  12.5/7h/245m  8.6/14h/190m  14/14h/263m  15/8h/258m  12/20h/236m  10/9h/206m
-  ramp       7/7h/180m  7/20h/169m  8/22h/210m  9/25h/220m  10/25h/243m  11/23h/239m  12.5/7h/245m  8.6/14h/190m  14/14h/263m  15/8h/258m  12/20h/236m  10/9h/206m
-  fewer reps 7/11h/183m  7/20h/169m  8/16h/202m  9/18h/213m  10/22h/239m  11/18h/234m  12.5/5h/241m  8.6/14h/190m  14/11h/258m  15/8h/258m  12/20h/236m  10/9h/206m
-  fit row    7/18h/180m  7/20h/169m  8/22h/208m  9/22h/224m  10/15h/242m  11/22h/247m  12.5/25h/251m  8.6/14h/190m  14/23h/265m  15/8h/258m  12/20h/236m  10/9h/206m
+  plan       7.5/15h/196m  7/20h/169m  9/22h/221m  10.5/25h/235m  11.4/25h/258m  12.5/23h/254m  14/7h/261m  8.6/14h/190m  15.5/14h/279m  15/8h/258m  12/20h/236m  10/9h/206m
+  ramp       7.5/7h/185m  7/20h/169m  9/22h/221m  10.5/25h/235m  11.4/25h/258m  12.5/23h/254m  14/7h/261m  8.6/14h/190m  15.5/14h/279m  15/8h/258m  12/20h/236m  10/9h/206m
+  fewer reps 7.5/12h/190m  7/20h/169m  9/18h/215m  10.5/21h/231m  11.4/25h/258m  12.5/21h/252m  14/6h/259m  8.6/14h/190m  15.5/12h/276m  15/8h/258m  12/20h/236m  10/9h/206m
+  fit row    7.5/18h/185m  7/20h/169m  9/22h/219m  10.5/15h/242m  11.4/25h/258m  12.5/25h/256m  14/23h/265m  8.6/14h/190m  15.5/23h/281m  15/8h/258m  12/20h/236m  10/9h/206m
 ```

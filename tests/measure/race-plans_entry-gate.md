@@ -28,7 +28,7 @@ the same answer on a base building goal (it must move): moves
 |  |  | simple | 23 | 7 | 0 | +33% (week 2, 3 mi athlete, 4 mi) | +33% | 8 of 12 |
 | MARATHON | weeks 1 to 6 x 4/6/8/10 mi = 24 | today | 10 | 7 | 1 | +133% (week 6, 4 mi athlete, 9.3 mi) | +133% | 18 of 18 |
 |  |  | call 8 | 9 | 0 | 0 | +25% (week 1, 4 mi athlete, 5 mi) | +25% | 12 of 18 |
-|  |  | simple | 10 | 0 | 0 | +25% (week 1, 4 mi athlete, 5 mi) | +25% | 13 of 18 |
+|  |  | simple | 10 | 5 | 0 | +38% (week 2, 4 mi athlete, 5.5 mi) | +38% | 15.5 of 18 |
 
 ## 1. The first long run against the longest recent run: openings under the floor, warned today
 | Plan | openings x athletes | gate | over 10% | over 30% | more than double | steepest first run | steepest later | longest run: least, of the table's |
@@ -44,7 +44,7 @@ the same answer on a base building goal (it must move): moves
 |  |  | simple | 19 | 5 | 0 | +33% (week 9, 3 mi athlete, 4 mi) | +33% | 4 of 12 |
 | MARATHON | weeks 7 to 17 x 4/6/8/10 mi = 44 | today | 38 | 33 | 16 | +350% (week 14, 4 mi athlete, 18 mi) | +350% | 10 of 18 |
 |  |  | call 8 | 27 | 0 | 0 | +25% (week 8, 4 mi athlete, 5 mi) | +25% | 5 of 18 |
-|  |  | simple | 31 | 0 | 0 | +25% (week 7, 4 mi athlete, 5 mi) | +25% | 5 of 18 |
+|  |  | simple | 38 | 11 | 0 | +38% (week 7, 4 mi athlete, 5.5 mi) | +38% | 5.5 of 18 |
 
 ## 2. The table's own steepest rise, for scale
 5K: +25%; weeks over 10%: 4 of 7
@@ -135,8 +135,8 @@ HALF opens week 11, longest recent run 5
 MARATHON opens week 1, longest recent run 3
   today   5, 6.2, 7, 6.2, 8, 9.3, 7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  4, 5, 6, 4, 7, 8, 5, 9, 10, 11, 12, 13, 8.5, 14, 15, 12, 10 | longest 15
-  simple  4, 5, 6, 6.2, 7, 8, 7, 9, 10, 11, 12, 13.5, 8.6, 15, 15, 12, 10 | longest 15
-  rows    1, 1, 1, 4, 3, 5, 7, 5, 6, 8, 8, 9, 13, 11, 15, 16, 17  (a row twice running)
+  simple  4.5, 6, 7, 6.2, 8, 9.3, 7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
+  rows    1, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17  (a row twice running)
 MARATHON opens week 1, longest recent run 4
   today   5, 6.2, 7, 6.2, 8, 9.3, 7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  5, 6.2, 7, 6.2, 8, 9.3, 7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
@@ -145,13 +145,13 @@ MARATHON opens week 1, longest recent run 4
 MARATHON opens week 5, longest recent run 5
   today   8, 9.3, 7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  6, 7, 4.5, 8, 9, 10, 11, 12, 8, 13, 14, 12, 10 | longest 14
-  simple  6, 7, 7, 8, 9, 10, 11, 12.5, 8.6, 14, 15, 12, 10 | longest 15
-  rows    1, 3, 7, 5, 5, 6, 8, 9, 13, 11, 15, 16, 17  (a row twice running)
+  simple  6.5, 8, 7, 9.5, 11, 11.4, 12.5, 14, 8.6, 15.5, 15, 12, 10 | longest 15.5
+  rows    2, 5, 7, 6, 8, 10, 9, 11, 13, 11, 15, 16, 17
 MARATHON opens week 6, longest recent run 6
   today   9.3, 7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  7, 4.5, 8, 9, 10, 11, 12, 8, 13, 14, 12, 10 | longest 14
-  simple  7, 7, 8, 9, 10, 11, 12.5, 8.6, 14, 15, 12, 10 | longest 15
-  rows    3, 7, 5, 5, 6, 8, 9, 13, 11, 15, 16, 17  (a row twice running)
+  simple  7.5, 7, 9, 10.5, 11.4, 12.5, 14, 8.6, 15.5, 15, 12, 10 | longest 15.5
+  rows    3, 7, 5, 6, 10, 9, 11, 13, 11, 15, 16, 17
 MARATHON opens week 6, longest recent run 10
   today   9.3, 7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  9.3, 7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
@@ -160,13 +160,13 @@ MARATHON opens week 6, longest recent run 10
 MARATHON opens week 7, longest recent run 4
   today   7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  2.5, 5, 6, 7, 8, 9, 6, 10, 11, 12, 10 | longest 12
-  simple  5, 6, 7, 8, 9, 10, 8.6, 11, 12, 12, 10 | longest 12
-  rows    1, 1, 3, 5, 5, 6, 13, 8, 8, 16, 17  (a row twice running)
+  simple  5.5, 7, 8.5, 10, 11.5, 13, 8.6, 14.5, 15, 12, 10 | longest 15
+  rows    1, 3, 5, 6, 8, 9, 13, 11, 15, 16, 17
 MARATHON opens week 7, longest recent run 6
   today   7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  4, 7, 8, 9, 10, 11, 7, 12, 13, 12, 10 | longest 13
-  simple  7, 8, 9, 10, 11, 12.5, 8.6, 14, 15, 12, 10 | longest 15
-  rows    7, 5, 5, 6, 8, 9, 13, 11, 15, 16, 17  (a row twice running)
+  simple  7, 8.5, 10, 11.4, 12.5, 14, 8.6, 15.5, 15, 12, 10 | longest 15.5
+  rows    7, 5, 6, 10, 9, 11, 13, 11, 15, 16, 17
 MARATHON opens week 7, longest recent run 10
   today   7, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  6.5, 11, 12.5, 11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
@@ -175,9 +175,9 @@ MARATHON opens week 7, longest recent run 10
 MARATHON opens week 10, longest recent run 6
   today   11.4, 14, 16, 8.6, 18, 15, 12, 10 | longest 18
   call 8  7, 8, 9, 6, 10, 11, 12, 10 | longest 12
-  simple  7, 8, 9, 8.6, 10, 11, 12, 10 | longest 12
-  rows    3, 5, 5, 13, 6, 8, 16, 17  (a row twice running)
-the simple gate changes 117 of 162 starts; a row runs twice in a row in 40 of 162
+  simple  7.5, 9, 10.5, 8.6, 12, 13.5, 12, 10 | longest 13.5
+  rows    3, 5, 6, 13, 8, 9, 16, 17
+the simple gate changes 117 of 162 starts; a row runs twice in a row in 6 of 162
 
 ## 5. On the table at the start: does a gate leave an athlete on schedule alone, at every opening and chart row
 call 8: moved 89 of 352
@@ -193,9 +193,9 @@ MARATHON: 0 of 16 switch weeks steeper than staying and over 10%.
 5K: over 30% in 9 of 15, more than double in 0; steepest +100% (week 2, 4 weeks sooner); under the gate +25%
 10K: over 30% in 12 of 15, more than double in 1; steepest +126% (week 2, 4 weeks sooner); under the gate +29%
 HALF: over 30% in 40 of 66, more than double in 11; steepest +224% (week 2, 9 weeks sooner); under the gate +22%
-MARATHON: over 30% in 68 of 120, more than double in 20; steepest +260% (week 2, 12 weeks sooner); under the gate +20%
+MARATHON: over 30% in 68 of 120, more than double in 20; steepest +260% (week 2, 12 weeks sooner); under the gate +30%
 
 ## 8. Every opening, every athlete, every chart row: the simple gate broken
 93600 long runs: 0 past the rule or the table, 0 more than double
-the "too late" line (the longest run stays under two thirds of the table's): 44 of 162 starts, 0 of them with no warning today. By plan: 5K 4 (0), 10K 3 (0), HALF 14 (0), MARATHON 23 (0)
+the "too late" line (the longest run stays under two thirds of the table's): 36 of 162 starts, 0 of them with no warning today. By plan: 5K 4 (0), 10K 3 (0), HALF 14 (0), MARATHON 15 (0)
 ```
