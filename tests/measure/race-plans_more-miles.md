@@ -2,8 +2,8 @@
 
 Post-v1.13.0, 2026-12-26, read only. How far the four race plans fall short of what a fit athlete already runs, what each way of
 giving more miles gives back, and what it costs the lifting. Every row is read off programs built at 1.13.0; an option is a week
-table handed to an engine copy, so it goes through the real scheduler and the real lifting passes. The entry gate (D357 A6) is
-not in it. An athlete is two answers: miles a week, and the longest run, both over the past month.
+table handed to an engine copy, so it goes through the real scheduler and the real lifting passes. The entry gate (D357 A6)
+is in section 9 alone, its long run step laid on the table here, since the engine has none. An athlete is two answers: miles a week, and the longest run, both over the past month.
 Run: `cd tests && node --no-warnings measure/race-plans_more-miles.ts`
 
 **What it found**
@@ -12,8 +12,9 @@ Run: `cd tests && node --no-warnings measure/race-plans_more-miles.ts`
 - A longer early long run fills those weeks. At 75 minutes or more it takes lifting with it: 336 exercises to 293 on the half. Kept under 75 minutes it is 331, and the marathon loses none (section 3).
 - The rule tried (E for 5 runs, H with a lifting goal) never goes past what the athlete runs unless today's plan already does: 0 of 55,440 weeks (section 5).
 - The plans still have a ceiling: about 22 to 26 miles in an average build week with a lifting goal and 28 to 36 without, at an 8:00 mile (section 6). Four runs an hour long hold no more.
+- With the entry gate on a late opening (section 9) the order matters. The gate last leaves 209 easy runs longer than the long run it holds. The long run, then the gate, then the easy runs leaves 0. Either way no week passes what they run, and the gate holds no run this rule raised (1,760 programs).
 
-**Not measured:** the rule inside the engine, a late opening with the entry gate, a race date that moves, a day that has both leg work and an hour's run.
+**Not measured:** the rule inside the engine, the gate's easing of the speed days beside it, a race date that moves, a day that has both leg work and an hour's run.
 
 ```
 Instrument: the same table builds the same weeks; a changed one does not.
@@ -213,4 +214,20 @@ Programs that change at all: 4462 of 5040. The long run's largest share of a wee
 | 10K | 0% | 7.5% | 4.4% | 24 of 168 | 56 | 24 |
 | HALF | 0% | 5.1% | 1.3% | 168 of 312 | 232 | 168 |
 | MARATHON | 0% | 1.5% | 0% | 312 of 408 | 344 | 312 |
+
+## 9. A late opening with the entry gate after this rule (D357 A6, its long run step laid on the table here): every opening the app takes with no warning, 8:00 and 10:00 mile, both run counts, 15 to 45 miles a week, longest run 3 to 16
+The gate last, after the easy runs are topped up: 1760 programs, 16560 weeks. Long runs the gate holds: 2048; of those, runs this rule had raised: 0. Weeks past what they run and past the plan: 0. Long runs more than double the longest so far: 0. A lengthened easy run longer than its long run: 209. Build weeks under 90% of theirs: 6310.
+The long run, then the gate, then the easy runs: 1760 programs, 16560 weeks. Long runs the gate holds: 2048; of those, runs this rule had raised: 0. Weeks past what they run and past the plan: 0. Long runs more than double the longest so far: 0. A lengthened easy run longer than its long run: 0. Build weeks under 90% of theirs: 6213.
+HALF, 4 runs, lifting goal, opens week 8, runs 20 a week, longest 5
+  gate alone 1: 6 / 30+35 / 17 | 2: 7 / 30+35 / 17 | 3: 8 / 20+30 / 17 | 4: 9 / 30+35 / 20 | 5: 8 / 20+25 / 16 | 6: 6 / 20+25 / 14
+  both       1: 6 / 50+50 / 20 | 2: 7 / 45+45 / 20 | 3: 8 / 20+30 / 17 | 4: 9 / 30+35 / 20 | 5: 8 / 20+25 / 16 | 6: 6 / 20+25 / 14
+HALF, 4 runs, lifting goal, opens week 5, runs 25 a week, longest 10
+  gate alone 1: 6.5 / 25+30 / 15 | 2: 7.5 / 30+35 / 17 | 3: 9 / 25+35 / 19 | 4: 10 / 30+35 / 21 | 5: 11 / 30+35 / 21 | 6: 8 / 20+30 / 17 | 7: 12 / 30+35 / 23 | 8: 8 / 20+25 / 16 | 9: 6 / 20+25 / 14
+  both       1: 7 / 60+60 / 22 | 2: 7.5 / 60+60 / 22 | 3: 9 / 60+60 / 25 | 4: 10 / 55+55 / 25 | 5: 11 / 50+50 / 25 | 6: 8 / 40+35 / 19 | 7: 12 / 45+40 / 25 | 8: 8 / 30+30 / 17 | 9: 6 / 30+25 / 15
+MARATHON, 4 runs, lifting goal, opens week 6, runs 30 a week, longest 6
+  gate alone 1: 7.5 / 35+35 / 19 | 2: 7 / 30+30 / 16 | 3: 9 / 40+40 / 21 | 4: 10.5 / 45+40 / 22 | 5: 11.4 / 45+45 / 25 | 6: 12.5 / 45+40 / 24 | 7: 14 / 45+35 / 25 | 8: 8.6 / 30+35 / 18 | 9: 15.5 / 45+35 / 27 | 10: 15 / 35+35 / 25 | 11: 12 / 40+35 / 22 | 12: 10 / 35+30 / 20
+  both       1: 7.5 / 60+60 / 23 | 2: 7 / 40+40 / 18 | 3: 9 / 60+60 / 25 | 4: 10.5 / 60+60 / 26 | 5: 11.4 / 60+60 / 27 | 6: 12.5 / 60+60 / 28 | 7: 14 / 60+60 / 29 | 8: 8.6 / 40+35 / 19 | 9: 15.5 / 60+55 / 30 | 10: 15 / 40+35 / 25 | 11: 12 / 40+40 / 23 | 12: 10 / 35+35 / 20
+MARATHON, 4 runs, lifting goal, opens week 6, runs 35 a week, longest 12
+  gate alone 1: 9.3 / 35+35 / 20 | 2: 7 / 30+30 / 16 | 3: 11 / 40+40 / 23 | 4: 12.5 / 45+40 / 24 | 5: 11.4 / 45+45 / 25 | 6: 14 / 45+40 / 26 | 7: 16 / 45+35 / 27 | 8: 8.6 / 30+35 / 18 | 9: 18 / 45+35 / 29 | 10: 15 / 35+35 / 25 | 11: 12 / 40+35 / 22 | 12: 10 / 35+30 / 20
+  both       1: 9.3 / 60+60 / 25 | 2: 7 / 50+45 / 19 | 3: 11 / 60+60 / 27 | 4: 12.5 / 60+60 / 28 | 5: 11.4 / 60+60 / 27 | 6: 14 / 60+60 / 29 | 7: 16 / 60+60 / 31 | 8: 8.6 / 45+45 / 20 | 9: 18 / 60+60 / 33 | 10: 15 / 50+50 / 27 | 11: 12 / 55+50 / 25 | 12: 10 / 45+45 / 22
 ```

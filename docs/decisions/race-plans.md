@@ -1017,3 +1017,68 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Recommendation:** concur, and build it as MINOR, since it changes what a program prescribes. **Strongest counter:** the study did not find 90% worse than 20%, so bigger steps would get a late starter closer to the race distance for no more risk than the
   plans already take. The step stays because these athletes also lift, and because it is the one each plan uses.
 - **Released:** not yet.
+
+### D357 A7: more miles for an athlete who already runs more (PROPOSED 2026-12-26, waits for Mario; not built)
+
+- **Who:** the main session, measuring, then in the coach hat. Measured on 1.13.0 (`tests/measure/race-plans_more-miles.md`). A6 named it and left it: the gate only ever holds a run down.
+- **The finding.** At an 8:00 mile with a lifting goal, an average build week is 11 miles on the 5K, 15 on the 10K, 17 on the half and 21 on the marathon, whatever they ran before. For someone at 30 miles a week that is 35, 49, 57 and 71% of it. Week 1 is 8 to 13 miles. The plan makes a fit runner less fit before it makes them faster.
+- **The ruling.**
+  1. **One new question, race goals only, under the longest run:** "Miles a week, past month (optional)". Left blank, nothing changes.
+  2. **The plan does not ask for less than they already run.** A build week is topped up with easy miles until it matches their answer, in steps of 5 minutes, the shortest easy run first. It is never topped up past their answer. Where the plan itself asks for more, the plan stands.
+  3. **An easy run stops at an hour,** and is not lengthened past that week's long run. An hour is the longest easy run in the source half plan.
+  4. **The early long runs start at three quarters of their longest,** on the half mile, until the table passes that. It never takes the week past their miles, and never tops the plan's own longest run on the half and marathon. The top is 75 minutes on the 5K and 10K, or the plan's own longest when that is more.
+  5. **With a lifting goal, those early long runs also stay under 75 minutes,** the line where the long run day drops its lifting (D18). The table's own long runs go past it as they do today.
+  6. **Easy weeks and the taper keep the plan's own shape.** Their long runs do not move, and the week falls by the same share it falls today.
+  7. **Speed days, race pace, the longest run and race week do not move.** Everything added is easy running.
+  8. **The card tells the truth,** as A6 call 4: "Peak" and "Hold" print only when they are true of the new runs.
+  9. **Stored once, beside A6's stamp** (`cfg._runOpen`, one more optional number). A program with a trained day keeps its plan.
+  10. **With the entry gate, the order is the long run, then the gate, then the easy runs.** The gate can only hold the long run down, and the easy runs fill what is left of the athlete's own miles. So for someone who types their miles, A6 call 8's "easy runs do not change" gives way to call 2. Without the answer, A6 stands as written.
+- **Why three quarters.** The plan's own easy weeks drop to it: 8 of 11 miles in half week 10, 7 of 9.3 in marathon week 7. So a first week is never deeper than the plan's own easy week, and speed work starts on fresh legs.
+- **Why ask.** The longest run does not give the week. Guessed at 2.5 times the longest run, a 15 mile a week athlete with one 10 mile run gets 146% of their week, and a 35 mile one gets 62%.
+
+| 8:00 mile, lifting goal, 4 runs | Long runs | Easy runs, week 1 | Miles by week |
+|---|---|---|---|
+| Half, runs 25, longest 10: today | 3.7, 4.5, 5.5, 6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6 | 20, 25 min | 11, 13, 14, 16, 15, 17, 19, 21, 21, 17, 23, 16, 14 |
+| Half: with this | **7, 7, 7, 7, 7**, 7.5, 9, 10, 11, 8, 12, 8, 6 | **60, 60** | **22, 22, 22, 22, 22, 22, 25, 25, 25, 19, 25, 17, 15** |
+| Marathon, runs 30, longest 12: today | 5, 10K, 7, 10K, 8, 15K, 7, 11, 20K, 120 min, 14, 16, 90 min, 18, 15, 12, 10 | 20, 25 | 13, 14, 16, 14, 18, 20, 16, 23, 24, 25, 26, 27, 18, 29, 25, 22, 20 |
+| Marathon: with this | **7, 7**, 7, then the same | **60, 60** | **22, 21, 22, 19, 24, 25, 19, 27, 28, 27, 29, 30, 20, 30**, 25, **23**, 20 |
+| 10K, runs 25, longest 10: today | 3.1, 3.7, 4.5, 5.5, 6.2, 7, 6.2 | 20, 25 | 10, 12, 14, 16, 17, 19, 16 |
+| 10K: with this | **7, 7, 7, 7, 7**, 7, 6.2 | **60, 60** | **21, 22, 22, 22, 23, 23, 19** |
+| 5K, runs 20, longest 8: today | 2, 2.5, 3, 3, 3.5, 4, 3.1 | 15, 15 | 8, 9, 10, 11, 12, 13, 11 |
+| 5K: with this | **6, 6, 6, 6, 6, 6**, 3.1 | **55, 55** | **20, 20, 20, 20, 20, 20, 12** |
+
+| 8:00 mile, no lifting goal, 5 runs | Long runs | Miles by week |
+|---|---|---|
+| Half, runs 25, longest 10: today | as above | 13, 15, 17, 18, 18, 20, 21, 23, 24, 19, 26, 18, 16 |
+| Half: with this | **7.5, 7.5, 7.5, 7.5, 7.5**, 7.5, then the same | **25 every build week**, 19, 26, 18, 16 |
+| Marathon, runs 30, longest 12: today | as above | 15, 16, 18, 16, 21, 23, 18, 26, 27, 27, 29, 30, 20, 32, 27, 25, 22 |
+| Marathon: with this | **9, 9, 9**, 10K, **9**, 15K, then the same | **30, 29, 30, 26, 30, 30, 23, 30, 30, 30, 30**, 30, 20, 32, 27, 25, 22 |
+
+- **What it costs the lifting,** 24 programs a plan (three mile times, four rest patterns, two lifting goals, 25 miles a week): exercises lost are 10.9% on the 5K, 4.4% on the 10K, 1.3% on the half, 0% on the marathon. The 5K's long run day crosses 45 minutes, where it drops legs and power. Without call 5 the half loses 5.1% and the 10K 7.5%.
+- **It is safe by its own rule:** over 5,040 programs and 55,440 weeks, no week and no long run goes past what the athlete typed unless today's plan already does, none is under today's plan, and no easy or taper week's long run moves.
+- **On a late opening** (1,760 programs, every opening with no warning): the gate never holds a run this rule raised, no week passes the athlete's own miles, and no long run is more than double the longest so far. The first draft ran the gate last, and left 209 easy runs longer than the long run it held; call 10's order leaves 0.
+  Half opened in week 8, runs 20, longest 5, lifting goal: long runs 6, 7, 8, 9, 8, 6 as A6 has them, weeks of 20, 20, 17, 20, 16, 14 miles, not 17, 17, 17, 20, 16, 14.
+- **The studies, graded.**
+  1. *More miles go with faster races: moderate for the link, weak for the cause.* Fokkema 2020 (556 half and 441 marathon runners, self reported): over 32 km a week, a half 4 minutes faster than 20 to 32; under 40 km, a marathon 6 minutes slower than 40 to 65, and over 65 km 14 faster. Faster people also run more, and the authors say so.
+     Muniz-Pumares 2024 (abstract, 119,452 runners): the extra miles of faster marathoners are nearly all easy ones. That is the shape of this ruling. The half athlete above goes from 27 to 37 km in an average build week.
+  2. *Cutting a runner's miles: weak, small.* McConell 1993 (abstract, 10 trained men): four weeks at a third of the volume, all easy, kept aerobic capacity and cost 12 seconds over 5K. Those men also stopped running hard, and ours do not.
+  3. *Miles and injury: conflicting.* A 2022 systematic review (PMC9528699) found studies pointing both ways and backs no limit. Fokkema saw no link. Rasmussen 2013 (662 marathon finishers, a third answered) had twice the injuries under 30 km a week. One study in the review had three times the rate over 30 km.
+     Nothing here says more miles are safer. It says keeping a runner at the miles they already carry is not shown to be a risk.
+  4. *Nothing found on the 5K and 10K,* or on hybrid athletes. For those this is judgement.
+- **Coach:** "You already run 25 miles a week. I am not going to take you down to 11 and build you back. Keep your miles, keep them easy, and let the speed days and the long run do the new work."
+- **What it does not fix.** Four runs with an hour's cap hold about 22 miles on the 5K and 10K, 24 on the half and 26 on the marathon. A 40 mile a week athlete with a lifting goal still drops, to 55 to 65% of their miles instead of 26 to 53. Five runs hold 28 to 36. Past that they need more days, not longer ones.
+- **Does not change:** the four tables; anyone who leaves the question blank; anyone already at or under the plan (at an 8:00 mile and 10 miles a week, the half and marathon do not move); NSW goals; plan lengths. HALF_MANNY holds, it has no weekly miles.
+- **Rejected or folded, with the reason.**
+  - *Longer easy runs alone:* no lifting lost, but the half's first week reaches 14 miles, not 22, because the long run is still 3.7.
+  - *A longer long run alone:* 61% of their miles becomes 67% on the half, and it is the part that costs lifting.
+  - *Easy runs to 45 minutes:* 75% on the half against 81 at an hour, for no lifting saved. *To the source plan's longest:* 80 minutes on a marathon weekday, beside a lift, and only 35 on the 5K.
+  - *All of their longest run every week:* the longest run of a month is not a weekly run, and a run that long costs at least the lifting call 5 saves.
+  - *A longer peak, 20 miles or more on the marathon:* A3 set 18 and nothing read shows 20 beats it. The 3:30 limit would allow it only to about a 8:00 mile.
+  - *A fifth run with a lifting goal:* the real cure for a 35 mile athlete, but it takes a lifting day or a rest day and moves the whole week. Its own ruling, if Mario wants it.
+  - *Longer speed days, or a second one:* more hard work is the wrong thing to add. *"Advanced" or the mile time as the sign of a big runner:* one describes lifting and the other speed. *Guessing the week from the longest run:* above.
+  - *Growing past what they run:* no study read supports a figure, and the new speed work is the increase.
+- **Known, not ruled:** no lifting rule reads the length of an easy run, so an hour's run can share a day with leg work. An athlete at these miles does that today.
+- **Tests to hold:** the bold rows above, typed by hand; blank answer, the same program to the byte; 10 miles a week, today's half and marathon; easy and taper long runs unmoved; no easy run over 60 minutes; no early long run of 75 minutes or more with a lifting goal; speed days word for word; "Peak" not printed on the 5K's week 6 when every long run is 6 miles; a program with a trained day unchanged; an athlete on the gate held as A6 has it, no lengthened easy run longer than a held long run, and the half opened in week 8 above.
+- **Not measured yet:** the rule inside the engine, A6's eased speed days beside it, a race date that moves, the simulator.
+- **Recommendation:** concur, MINOR, and build it with the entry gate or right after: they share the screen and the stamp. **Strongest counter:** people round their miles up. An athlete who types 30 and runs 22 can get a first week up to a third over what they do. The hour cap and the 75 minute line limit it, and nothing catches it.
+- **Released:** not yet.

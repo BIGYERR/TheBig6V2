@@ -35,15 +35,17 @@ function read(P: any, o: Who, T: any): Wk[] {
 }
 /** The option: what the athlete ran this past month (miles a week, longest run) laid over today's weeks. */
 type Opt = { floor?: number; easy?: boolean; cap?: number | 'own'; under75?: boolean };
-function more(P: any, base: Wk[], W: number, L: number, opt: Opt): any {
+function more(P: any, base: Wk[], W: number, L: number, opt: Opt, from = 1, held?: number[]): any {
   const T = IA.eval(`JSON.parse(JSON.stringify(${P.table}))`), pace = base[0]!.pace, peak = Math.max(...base.map((b) => b.long)), short = P.tw === 8;
   const line = half(74.9 / pace), top = opt.under75 ? line : short ? Math.max(peak, line) : peak;   // 75 minutes is where the long run day drops its lifting
   let most = 0, mostNew = 0;
   base.forEach((b, i) => {
+    if (i < from - 1) return;   // a late opening: the weeks before it are not run
     const row = T[i]; most = Math.max(most, b.mi);
     let long = b.long;
     if (opt.floor && !b.soft) { const f = Math.min(half(L * opt.floor), top, half(W - (b.mi - b.long)));   // never past the miles they run
       if (f > long + 0.01) { long = f; row.long = { val: f, unit: 'mi', label: `${f} Mile Run`, ...(row.long.peak ? { peak: true } : {}) }; } }
+    if (held && Math.abs(held[i]! - long) > 0.01) { long = held[i]!; row.long = { val: long, unit: 'mi', label: `${long} Mile Run` }; }   // the gate's long run, before the easy runs are topped up
     const easy = b.easy.slice();
     if (opt.easy) {
       const want = b.soft ? Math.min(W, mostNew) * b.mi / most : W, cap = Math.min(opt.cap === 'own' ? P.own : opt.cap ?? 60, Math.max(long * pace, ...easy));
@@ -94,3 +96,15 @@ console.log('\n## 8. The lifting cost, wider: 25 miles a week and a 10 mile long
 for (const [n, P] of Object.entries(PLANS)) { const t = { b: 0, C: 0, E: 0, H: 0, lb: 0, lE: 0, lH: 0, all: 0 }; for (const mile of ['7:00', '8:00', '10:00']) for (const rest of [[], ['wed'], ['mon', 'fri'], ['mon', 'wed', 'fri']]) for (const focus of ['strength', 'hypertrophy']) { const o = { mile, lift: true, rest, focus }, b = read(P, o, null), it = (w: Wk[]): number => sum(w.map((x) => x.items)), lg = (w: Wk[]): number => w.filter((x) => x.longMin >= 75).length, e = read(P, o, more(P, b, 25, 10, E)), h = read(P, o, more(P, b, 25, 10, H));
   t.b += it(b); t.C += it(read(P, o, more(P, b, 25, 10, OPTS[2]![1]))); t.E += it(e); t.H += it(h); t.lb += lg(b); t.lE += lg(e); t.lH += lg(h); t.all += b.length; }
   const lost = (x: number): string => `${r1((1 - x / t.b) * 100)}%`; console.log(`| ${n} | ${lost(t.C)} | ${lost(t.E)} | ${lost(t.H)} | ${t.lb} of ${t.all} | ${t.lE} | ${t.lH} |`); }
+console.log('\n## 9. A late opening with the entry gate after this rule (D357 A6, its long run step laid on the table here): every opening the app takes with no warning, 8:00 and 10:00 mile, both run counts, 15 to 45 miles a week, longest run 3 to 16');
+{ const STEP: Record<string, [number, number]> = { '5K': [0.5, 4], '10K': [1, 4], HALF: [1, 8], MARATHON: [1.5, 6] };
+  /** A6 call 1: one step past the longest so far, or the plan's own rise that week; never double, never under a mile, down to the half mile. */
+  const gate = (t: number[], want: number[], from: number, L: number, step: number): number[] => { let far = L; return want.map((v, i) => { if (i < from - 1) return v; const cap = Math.min(far * 2, Math.max(far + step, far * Math.max(1, t[i]! / Math.max(...t.slice(0, Math.max(1, i)))))), out = v <= cap + 0.01 ? v : Math.max(1, half(cap)); far = Math.max(far, out); return out; }); };
+  const both = (P: any, n: string, o: Who, b: Wk[], W: number, L: number, from: number, rule: boolean, last = false): Wk[] => { const T = rule ? more(P, b, W, L, PICK(o.lift), from) : IA.eval(`JSON.parse(JSON.stringify(${P.table}))`), t = b.map((x) => x.long), want = t.map((v, i) => (T[i].long.val !== IA.eval(P.table)[i].long.val ? T[i].long.val : v)), g = gate(t, want, from, L, STEP[n]![0]);
+    g.forEach((v, i) => { if (v < want[i]! - 0.01) { T[i].long = { val: v, unit: 'mi', label: `${v} Mile Run` }; held++; if (want[i]! > t[i]! + 0.01) clash++; } }); return read(P, o, rule && !last ? more(P, b, W, L, PICK(o.lift), from, g) : T).slice(from - 1); };
+  let held = 0, clash = 0;
+  for (const last of [true, false]) { held = 0; clash = 0; let progs = 0, weeks = 0, overW = 0, dbl = 0, longEasy = 0, short = 0;
+  for (const [n, P] of Object.entries(PLANS)) for (const mile of ['8:00', '10:00']) for (const lift of [false, true]) { const o = { mile, lift }, b = read(P, o, null); for (let from = 1; from <= STEP[n]![1]; from++) for (const W of [15, 25, 35, 45]) for (const L of [3, 5, 8, 12, 16]) { const w = both(P, n, o, b, W, L, from, true, last); progs++; let far = L;
+    w.forEach((x, i) => { weeks++; const t = b[from - 1 + i]!; if (x.mi > Math.max(W, t.mi) + 0.05) overW++; if (x.long > far * 2 + 0.05) dbl++; far = Math.max(far, x.long); if (Math.max(...x.easy) > x.longMin + 0.05 && Math.max(...x.easy) > Math.max(...t.easy) + 0.05) longEasy++; if (!t.soft && x.mi < W * 0.9) short++; }); } }
+  console.log(`${last ? 'The gate last, after the easy runs are topped up' : 'The long run, then the gate, then the easy runs'}: ${progs} programs, ${weeks} weeks. Long runs the gate holds: ${held}; of those, runs this rule had raised: ${clash}. Weeks past what they run and past the plan: ${overW}. Long runs more than double the longest so far: ${dbl}. A lengthened easy run longer than its long run: ${longEasy}. Build weeks under 90% of theirs: ${short}.`); }
+  for (const [n, from, W, L] of [['HALF', 8, 20, 5], ['HALF', 5, 25, 10], ['MARATHON', 6, 30, 6], ['MARATHON', 6, 35, 12]] as const) { const P = PLANS[n]!, o = { mile: '8:00', lift: true }, b = read(P, o, null); console.log(`${n}, 4 runs, lifting goal, opens week ${from}, runs ${W} a week, longest ${L}\n  gate alone ${show(both(P, n, o, b, W, L, from, false))}\n  both       ${show(both(P, n, o, b, W, L, from, true))}`); } }
