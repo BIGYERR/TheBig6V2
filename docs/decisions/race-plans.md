@@ -917,7 +917,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Held by** `tests/integration/race-plans.test.ts`.
 - **Released:** v1.8.0.
 
-### D357 A6: the entry gate (PROPOSED 2026-12-26, waits for Mario; replaces calls 8 and 9; not built)
+### D357 A6: the entry gate (CONCURRED by Mario, 2026-12-26; replaces calls 8 and 9; not built)
 
 - **Who:** the main session, measuring, then in the coach hat. Measured on 1.13.0 (`tests/measure/race-plans_entry-gate.md`, `race-plans_entry-week.md`, `race-plans_entry-marathon.md`, `race-plans_levels.md`).
   Mario, the same day: ask "whats the longest they have ran in the past month" (ruled, call 5), and measure whether speed work should scale back too, "open to push back" (calls 3 and 8), then "anyway to make it better for the marathon?" (the marathon's step in call 1, and call 9), then "what do our edge cases look like? do all the plans work for those?" (the mile in call 1, the lines in call 9, and the edges below).
@@ -1014,7 +1014,8 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   Also: someone who starts late with a long run already up to the plan's gets the calendar's speed day at once. The app does not ask about recent speed work, and a long run that size says they run regularly.
 - **Its price:** a race under the floor loses race pace work to the easing, most on the 10K, where a third is left. The app already says it does not recommend those.
 - **Not measured yet:** the gate inside the engine, the lifting days that move, and how many athletes leave the question blank.
-- **Recommendation:** concur, and build it as MINOR, since it changes what a program prescribes. **Strongest counter:** the study did not find 90% worse than 20%, so bigger steps would get a late starter closer to the race distance for no more risk than the
+- **Concurred:** Mario, "Concur, push all", the same day. The bump is his to pick at the build.
+- **Recommendation:** build it as MINOR, since it changes what a program prescribes. **Strongest counter:** the study did not find 90% worse than 20%, so bigger steps would get a late starter closer to the race distance for no more risk than the
   plans already take. The step stays because these athletes also lift, and because it is the one each plan uses.
 - **Released:** not yet.
 
