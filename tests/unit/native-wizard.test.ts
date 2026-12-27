@@ -21,7 +21,7 @@ import {
 } from '../../frontends/native/src/wizard/wizard-readers.ts';
 import { fieldValue, keptText } from '../../frontends/native/src/wizard/number-field.ts';
 import {
-  WIZARD_WORDS, applySeedData, cardParts, cardioDraw, copyRuns, dateFieldText, dismissSeedData, editCardioField, floorToastMarkup, landingTitle, liftOnly, offerShorterPlan, raceTargeted, repaintStart,
+  WIZARD_WORDS, applySeedData, cardParts, cardioDraw, copyRuns, dateFieldText, dismissSeedData, editCardioField, floorToastMarkup, liftOnly, offerShorterPlan, raceTargeted, repaintStart,
   setCardioGoal, setChoice, setName, setPaceUnit, setRaceDate, setStart, setSwimUnit, setUnit, startWizard, titleLine, toggleCardioTypeSport, toggleRestDay, unbroken, wizardBack, wizardNext, wizardView,
 } from '../../frontends/native/src/wizard/wizard-screen.ts';
 import { GENERATING, LENGTH_WORDS, applyWizardStart, beginGenerate, finishGenerate, lengthWarning, refusal } from '../../frontends/native/src/wizard/wizard-writes.ts';
@@ -445,12 +445,6 @@ describe('native wizard: Generate', () => {
     assert.throws(() => finishGenerate(store, broken, NOW.getTime(), report));
     assert.deepEqual([store.get('ia_programs'), store.get('ia_active')], ['[]', null]);
   });
-  test('This Week lands on the title holding today when that is week 1, and on the first title when today is a later week', () => {
-    const today = new Date(2026, 7, 29);
-    assert.deepEqual(landingTitle({ startDate: '2026-08-29', totalWeeks: 6 } as never, today), { own: 1, pick: null });
-    assert.deepEqual(landingTitle({ startDate: '2026-08-31', totalWeeks: 6 } as never, today), { own: 1, pick: null }, 'a start still to come is week 1');
-    assert.deepEqual(landingTitle({ startDate: '2026-07-27', totalWeeks: 8 } as never, today), { own: 1, pick: 1 }, 'a race plan opened in week 5 lands on its first title');
-  });
 });
 
 describe('native wizard: the generating figure', () => {
@@ -701,11 +695,12 @@ describe('native wizard: the screens\' words and wiring', () => {
     assert.ok(app.includes('const say = (text: string, icon?: string): void => setToast((t) => ({ text, icon: icon || null, n: t ? t.n + 1 : 1 }));'), 'the toast keeps the mark it is said with');
     assert.ok(app.includes("{icon !== null && <SvgXml xml={asyIcon(icon, 13).replace(/ style=\"[^\"]*\"/, '')} color=\"#0a0a0a\" width={13} height={13} />}"), 'the toast draws the mark the page writes before its words');
   });
-  test('after Generate the app shows This Week where the wizard lands, with no reminder for that launch', () => {
-    assert.match(app, /hand\.land = landingTitle\(prog, midnight\(new Date\(\)\)\);\s*quiet\.current = true;\s*inHand\.dayKey = null;\s*setWizard\(null\); setHeld\(null\); setTick\(\(n\) => n \+ 1\); setTab\('week'\);/);
+  test('after Generate the app shows This Week as a launch does, handing it no week, with no reminder for that launch', () => {
+    assert.match(app, /onDone=\{\(\) => \{\s*quiet\.current = true;\s*inHand\.dayKey = null;\s*setWizard\(null\); setHeld\(null\); setTick\(\(n\) => n \+ 1\); setTab\('week'\);\s*\}\}/);
     assert.ok(app.includes('if (quiet.current) { quiet.current = false; return; }'));
-    assert.ok(week.includes('const land = useRef(hand.land || null).current;') && week.includes('const [shownPick, setShown] = useState<number | null>(land ? land.pick : null);'), 'the screen opens on the landing\'s title');
-    assert.ok(week.includes('if (hand.land && prog) { hand.own = hand.land.own; hand.land = null; }'), 'takes the week as its own, and takes the landing once');
+    assert.match(week, /\n  const \[shownPick, setShown\] = useState<number \| null>\(null\);/, 'no title picked: the launch\'s own, the one holding today (D366)');
+    assert.ok(week.includes('const shownNow = prog ? (shownPick === null ? launchTitle(prog, now) : shownPick) : 1;'));
+    assert.match(week, /lastProg\.current = progId;\s*picks\.current\.clear\(\);\s*placed\.current = false;\s*hand\.own = null;/, 'the week it holds as its own starts again too, and no day stays picked');
   });
 });
 

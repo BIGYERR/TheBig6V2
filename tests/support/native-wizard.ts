@@ -50,7 +50,7 @@ import { unitStyle, WIZARD_STEPS } from '../../frontends/native/src/wizard/wizar
 import type { CardioPaint, Draft } from '../../frontends/native/src/wizard/wizard-readers.ts';
 import { getDayAdvisories, getMinTrainDays } from '../../frontends/native/src/wizard/wizard-readers.ts';
 import {
-  type CardioView, type FloorToast, type StepView, WIZARD_WORDS as W, type WizardState, applySeedData, copyRuns, dismissSeedData, editCardioField, floorToastMarkup, landingTitle, liftOnly,
+  type CardioView, type FloorToast, type StepView, WIZARD_WORDS as W, type WizardState, applySeedData, copyRuns, dismissSeedData, editCardioField, floorToastMarkup, liftOnly,
   offerShorterPlan, raceTargeted, setCardioGoal, setChoice, setName, setPaceUnit, setRaceDate, setStart, setSwimUnit, setUnit, startWizard, toggleCardioTypeSport, toggleRestDay, wizardBack,
   wizardNext, wizardView,
 } from '../../frontends/native/src/wizard/wizard-screen.ts';
@@ -562,21 +562,19 @@ export class TwoWizards {
     const id = built.prog.id as string;
     tape.same(what + ': the active program', id);
     const inHand = J(built.prog);
-    // The page lands on week 1 (asserted on the page).
     tape.same(what + ': the program in hand', inHand);
     // The app then shows This Week, whose first draw makes a launch (the page makes none here): it stores nothing more,
     // and hands back the program the build left.
     const mount = launch(this.store, now.getTime(), () => assert.fail(what + ': the launch after it reported a failure'));
     tape.sameStore(what + ': the store after This Week\'s launch', held(this.store));
     sameText(J(mount.prog), inHand, what + ': the program that launch hands back');
-    // This Week as each then shows it: the title holding today when week 1 is today's week, else the first title.
-    const land = landingTitle(built.prog, midnight(now));
-    tape.same(what + ': the week holding today', currentWeek(built.prog, midnight(now)));
-    tape.same(what + ': This Week after it', nativeView(this.store, built.prog, now, land.pick, null, true));
-    assert.equal(land.own, 1);
+    // This Week as the app then shows it, with no title of its own handed to it: the launch's, holding today (D366).
+    const week = currentWeek(built.prog, midnight(now));
+    tape.same(what + ': the week holding today', week);
+    tape.same(what + ': This Week after it', nativeView(this.store, built.prog, now, null, null, true));
     const left = held(this.store);
     bump(this.T, 'generated');
-    bump(this.T, 'landing: ' + (land.pick === null ? 'the title holding today' : 'the first title, today is a later week'));
+    bump(this.T, 'landing: ' + (week === 1 ? 'today is in week 1, or before it' : 'today is in a later week'));
     bump(this.T, 'programs stored: ' + (JSON.parse(left['ia_programs']!) as unknown[]).length);
     bump(this.T, 'start: ' + ((built.prog as unknown as { blockOpen?: string }).blockOpen ? 'set by race date' : 'resolved'));
     return { prog: built.prog, id, popUp, refused: null, opened: this.opened, left };

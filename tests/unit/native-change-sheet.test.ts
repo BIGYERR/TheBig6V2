@@ -620,7 +620,7 @@ describe('native change sheet: the screens\' wiring', () => {
     assert.ok(week.includes('if (prog && hand.own === null) hand.own = currentWeek(prog, midnight(now));'), 'the week holding today, as a launch leaves the page\'s');
     assert.ok(week.includes('if (t !== shown) { setShown(t); hand.own = Math.min(t, screen.totalWeeks); }'), 'a title picked');
     assert.equal((week.match(/hand\.own = week;/g) || []).length, 3, 'a day opened: its sheet, its deck, its rest sheet');
-    assert.ok(week.includes('    hand.own = null;\n    if (shownPick !== null && !hand.land) setShown(null);'), 'another program starts again, unless the wizard just landed on it (tests/unit/native-wizard.test.ts)');
+    assert.ok(week.includes('    hand.own = null;\n    if (shownPick !== null) setShown(null);'), 'another program starts again');
     assert.match(week, /if \(!resets\) return;\s*placed\.current = false;\s*setShown\(null\);\s*setPlaceTick\(\(n\) => n \+ 1\);/);
     assert.ok(week.includes('useEffect(() => { place(); }, [place, progId, placeTick]);'), 'and the strip is placed anew');
   });

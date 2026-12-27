@@ -1027,7 +1027,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   Sets a week go up a little, as the ruling said they would: 66.4 to 66.7, 61.1 to 63.5, 56.0 to 58.4 and 58.5 to 59.3.
 - **Proof:** `tests/integration/entry-gate.test.ts`, 37 tests, 35 of them red on 1.13.0 and two that guard what must not change. The recorded walks move by this ruling: with the stamp switched off in a copy, the wizard's walk alone differs, by the question and the reach line.
 - **Seen in the simulator** (iPhone 17, a fresh install, 2026-12-26): a half six weeks out with a longest run of 5 miles says "Your longest run will reach 9 miles before race day." and stores 6, 7, 8, 9, an 8 mile rehearsal, 6 and the race. Not seen on a phone.
-- **Found on the way, not changed:** This Week opens on week 1 right after Generate (`landingTitle`, the old page's rule), so an athlete who joins in week 8 lands on an empty "No sessions" week until the app is opened again.
+- **Found on the way, not changed:** This Week opens on week 1 right after Generate (`landingTitle`, the old page's rule), so an athlete who joins in week 8 lands on an empty "No sessions" week until the app is opened again. Fixed in v1.14.1 (D366, `docs/decisions/wizard.md`).
 - **Released:** v1.14.0.
 
 ### D357 A7: more miles for an athlete who already runs more (CONCURRED by Mario, 2026-12-26; not built)

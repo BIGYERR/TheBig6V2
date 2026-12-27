@@ -34,14 +34,14 @@ if (!tree && !merging && !checking) { console.error('usage: node tests/measure/n
 const only = arg('--only');
 const part = arg('--part') ? arg('--part').split('/').map(Number) : null;
 const TESTS = tree ? join(tree, 'tests') : '';
-const FAST = ['unit/native-wizard.test.ts', 'integration/native-wizard.test.ts', 'unit/native-program-list.test.ts', 'unit/native-change-sheet.test.ts', 'unit/native-look.test.ts'];
+const FAST = ['unit/native-wizard.test.ts', 'integration/native-wizard.test.ts', 'unit/native-program-list.test.ts', 'unit/native-change-sheet.test.ts', 'unit/native-look.test.ts', 'integration/generate-landing.test.ts'];
 const SLOW = ['sweeps/native-wizard.test.ts'];
 const N = 'frontends/native/src/';
 const READ = N + 'wizard/wizard-readers.ts', SCREEN = N + 'wizard/wizard-screen.ts', WRITE = N + 'wizard/wizard-writes.ts', FIG = N + 'wizard/generating-figure.ts';
 const M1 = N + 'wizard/wizard-model.ts', M2 = N + 'wizard/cardio-goal-model.ts';
 const WIZ = N + 'wizard/Wizard.tsx', GEN = N + 'wizard/Generating.tsx', NUM = N + 'wizard/number-field.ts';
 const BOX = N + 'date-box/date-box.ts', BOXC = N + 'date-box/DateBox.tsx';
-const APP = N + 'App.tsx', WEEK = N + 'this-week/ThisWeek.tsx', LIST = N + 'program-list/Programs.tsx';
+const APP = N + 'App.tsx', WEEK = N + 'this-week/ThisWeek.tsx', MODEL = N + 'this-week/week-view-model.ts', LIST = N + 'program-list/Programs.tsx';
 
 /** [the file, the rule broken, the text it replaces (once in the file), its replacement]. */
 const BREAKS = [
@@ -174,10 +174,10 @@ const BREAKS = [
   [SCREEN, "Lift Only keeps the sports", "  st.draft.cardioTypes = [];\n  st.draft.cardioGoals = {};\n}", "  st.draft.cardioGoals = {};\n}"],
   [SCREEN, "the name is trimmed as typed", "  st.draft.name = v;", "  st.draft.name = v.trim();"],
   [SCREEN, "a blank start is not written", "  st.draft.startDate = v;", "  if (v) st.draft.startDate = v;"],
-  // ── Where the wizard lands, the repaint and a line's runs (wizard-screen.ts) ──
-  [SCREEN, "the landing always shows the launch's title", "return { own: 1, pick: currentWeek(prog, today) === 1 ? null : 1 };", "return { own: 1, pick: null };"],
-  [SCREEN, "the landing always shows the first title", "return { own: 1, pick: currentWeek(prog, today) === 1 ? null : 1 };\n}", "return { own: 1, pick: 1 };\n}"],
-  [SCREEN, "the landing holds the week holding today as its own", "return { own: 1, pick: currentWeek", "return { own: currentWeek(prog, today), pick: currentWeek"],
+  // ── The title and the week after Generate, a launch's own (D366), the repaint and a line's runs (wizard-screen.ts) ──
+  [MODEL, "a late start opens on the first title", "  return Math.min(Math.max(1, Math.floor((diff + 1) / 7) + 1), totalWeeks + 1);", "  return 1;"],
+  [MODEL, "a program made on a Sunday opens on the week behind it", "  return Math.min(Math.max(1, Math.floor((diff + 1) / 7) + 1), totalWeeks + 1);", "  return Math.min(Math.max(1, Math.floor(diff / 7) + 1), totalWeeks + 1);"],
+  [MODEL, "a program that has not begun opens on week 2", "  return Math.min(Math.max(1, Math.floor((diff + 1) / 7) + 1), totalWeeks + 1);", "  return Math.min(Math.max(2, Math.floor((diff + 1) / 7) + 1), totalWeeks + 1);"],
   [SCREEN, "a start set by a race is repainted", "  if (wizardAlignment(st.draft, now)) return name;", "  if (false) return name;"],
   [SCREEN, "the repaint leaves the field's day as it was", "...name, startDate: d.startDate || '', resolveCopy: startResolveCopy(sr),", "...name, resolveCopy: startResolveCopy(sr),"],
   [SCREEN, "the repaint leaves the sentence as it was", "startDate: d.startDate || '', resolveCopy: startResolveCopy(sr),\n", "startDate: d.startDate || '',\n"],
@@ -428,7 +428,7 @@ const BREAKS = [
   [APP, "a second Build New Program keeps the first's draft", "<Wizard key={'wizard' + wizard} palette={p}", "<Wizard palette={p}"],
   [APP, "Back on the first step leaves the wizard up", "onDate={openDate} onClose={() => setWizard(null)}", "onDate={openDate} onClose={() => {}}"],
   [APP, "the wizard's field opens no calendar", "report={report} onDate={openDate} onClose", "report={report} onDate={() => {}} onClose"],
-  [APP, "the landing is not handed to This Week", "            hand.land = landingTitle(prog, midnight(new Date()));", "            void prog;"],
+  [APP, "the day last opened stays in hand after Generate", "            inHand.dayKey = null;\n            setWizard(null);", "            setWizard(null);"],
   [APP, "the launch after Generate raises the reminder", "            quiet.current = true;", "            void 0;"],
   [APP, "the reminder stays quiet for good", "    if (quiet.current) { quiet.current = false; return; }", "    if (quiet.current) return;"],
   [APP, "after Generate the app stays on the Programs tab", "setWizard(null); setHeld(null); setTick((n) => n + 1); setTab('week');", "setWizard(null); setHeld(null); setTick((n) => n + 1);"],
@@ -436,11 +436,11 @@ const BREAKS = [
   [APP, "after Generate This Week does not launch again", "setHeld(null); setTick((n) => n + 1); setTab('week');", "setHeld(null); setTab('week');"],
   [APP, "the toast draws no mark", "{icon !== null && <SvgXml xml={asyIcon(icon, 13).replace(/ style=\"[^\"]*\"/, '')} color=\"#0a0a0a\" width={13} height={13} />}", "{null}"],
   [APP, "the toast drops its mark when said", "setToast((t) => ({ text, icon: icon || null, n: t ? t.n + 1 : 1 }));", "setToast((t) => ({ text, icon: null, n: t ? t.n + 1 : 1 }));"],
-  [WEEK, "This Week does not read where the wizard landed", "  const land = useRef(hand.land || null).current;", "  const land = useRef<{ pick: number | null; own: number } | null>(null).current;"],
-  [WEEK, "This Week opens on the launch's title after Generate", "useState<number | null>(land ? land.pick : null);", "useState<number | null>(null);"],
-  [WEEK, "a new program resets the landing's title", "    if (shownPick !== null && !hand.land) setShown(null);", "    if (shownPick !== null) setShown(null);"],
-  [WEEK, "This Week does not take the landing's week as its own", "  if (hand.land && prog) { hand.own = hand.land.own; hand.land = null; }", "  if (hand.land && prog) { hand.land = null; }"],
-  [WEEK, "the landing is taken at every mount", "  if (hand.land && prog) { hand.own = hand.land.own; hand.land = null; }\n", "  if (hand.land && prog) { hand.own = hand.land.own; }\n"],
+  [WEEK, "This Week opens on the first title after Generate", "const [shownPick, setShown] = useState<number | null>(null);", "const [shownPick, setShown] = useState<number | null>(1);"],
+  [WEEK, "with no title picked This Week shows the first", "(shownPick === null ? launchTitle(prog, now) : shownPick)", "(shownPick === null ? 1 : shownPick)"],
+  [WEEK, "another program keeps the title picked", "    if (shownPick !== null) setShown(null);\n", ""],
+  [WEEK, "the week in hand after Generate is the title's number, a week on when it is Sunday", "hand.own === null) hand.own = currentWeek(prog, midnight(now));", "hand.own === null) hand.own = launchTitle(prog, now);"],
+  [WEEK, "another program keeps the days picked", "    picks.current.clear();\n", ""],
   // ── The cardio goals (the second session): the readers (wizard-readers.ts) ──
   [READ, "the swim 500 goal is 400 long", "{ swim_500_time: 500, swim_100_time: 100 }", "{ swim_500_time: 400, swim_100_time: 100 }"],
   [READ, "an intermediate runner improves two seconds a week", "{ beginner: 3, intermediate: 3, advanced: 2 }", "{ beginner: 3, intermediate: 2, advanced: 2 }"],

@@ -448,7 +448,7 @@ const BREAKS = [
   [WEEK, "a day opened as its sheet is not the screen's own week", "    hand.own = week;\n    const grid = prog as unknown as SheetProgram;", "    const grid = prog as unknown as SheetProgram;"],
   [WEEK, "a day opened as a deck is not the screen's own week", "    hand.own = week;\n    const grid = prog as unknown as DeckProgram;", "    const grid = prog as unknown as DeckProgram;"],
   [WEEK, "a rest day opened is not the screen's own week", "if (prog) { hand.own = week; onRest(", "if (prog) { onRest("],
-  [WEEK, "another program keeps the last one's week", "    hand.own = null;\n    if (shownPick !== null && !hand.land) setShown(null);", "    if (shownPick !== null && !hand.land) setShown(null);"],
+  [WEEK, "another program keeps the last one's week", "    hand.own = null;\n    if (shownPick !== null) setShown(null);", "    if (shownPick !== null) setShown(null);"],
   [WEEK, "a date that goes back to today's title keeps the title picked", "    placed.current = false;\n    setShown(null);\n    setPlaceTick((n) => n + 1);", "    placed.current = false;\n    setPlaceTick((n) => n + 1);"],
   [WEEK, "a date that goes back to today's title leaves the strip", "    placed.current = false;\n    setShown(null);\n    setPlaceTick((n) => n + 1);", "    setShown(null);\n    setPlaceTick((n) => n + 1);"],
   [WEEK, "the strip is not placed anew after a date", "useEffect(() => { place(); }, [place, progId, placeTick]);", "useEffect(() => { place(); }, [place, progId]);"],

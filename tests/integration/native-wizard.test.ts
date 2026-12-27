@@ -31,7 +31,7 @@ describe('the Expo app\'s wizard, tap for tap against today\'s page', () => {
     // What the walk drew, each kind at least once.
     for (const k of ['primary: draws', 'profile: draws', 'equipment: draws', 'lifting_focus: draws', 'days: draws', 'name: draws', 'lifting_focus: add-on, Lift Only chosen', 'lifting_focus: add-on, a sport chosen',
       'days: floor box, three days', 'days: no floor box', 'toast: the floor, three days', 'name: start field: a short first week', 'name: start field: a whole first week', 'name: start field: moved to the next Monday',
-      'name: start row: short first week', 'name: start row: the date alone', 'name: race date row: none', 'start date repaints', 'left by Back', 'generated', 'landing: the title holding today']) assert.ok((C[k] || 0) >= 1, k + ' was drawn (' + JSON.stringify(C) + ')');
+      'name: start row: short first week', 'name: start row: the date alone', 'name: race date row: none', 'start date repaints', 'left by Back', 'generated', 'landing: today is in week 1, or before it']) assert.ok((C[k] || 0) >= 1, k + ' was drawn (' + JSON.stringify(C) + ')');
     assert.equal(C['cardio_goal: draws'], undefined, 'the strength path never draws the cardio goals');
     assert.equal(C['toast: the floor, three days'], 3, 'each of the three days left training answers with the toast');
     assert.ok(C['taps']! >= 60, 'the walk made ' + C['taps'] + ' taps');

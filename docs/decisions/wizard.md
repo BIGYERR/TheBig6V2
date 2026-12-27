@@ -74,3 +74,30 @@ and the Expo app's `frontends/native/src/wizard/`. Measures: `tests/measure/nati
 - **Expected values:** over the 18,112 states the step draws the same markup before and after; no file of either app
   names `getDayAdvisories`.
 - **Released:** not yet (queued for a Fable build).
+
+## D366 P-LANDTODAY: after Generate, This Week opens on the week holding today (CONCURRED by Mario, 2026-12-26, PATCH)
+
+- **Date:** 2026-12-26. **Ruled by:** the main session, measuring, then in the coach hat; concurred by Mario the same day, as PATCH.
+- **Finding** (`tests/measure/wizard_landing.md`, on 1.14.0): after Generate the app always shows week 1. An athlete who
+  joins a race plan late has nothing in week 1, so the first thing their new plan says is "No sessions. This week has no
+  scheduled training." That is 2,072 of 2,100 late race starts, on all four plans. Today's own week is never the empty one,
+  and the app opens on it the next time it is launched. A start date set in the past does the same in 1,113 of 1,176.
+  The rule is the old page's (`landingTitle`), carried over on purpose when the wizard moved to the Expo app.
+- **Why it is wrong for the athlete:** the plan is judged in its first ten seconds. The session they should do today is
+  there, seven weeks to the right, behind a screen that says there is no training.
+- **Changes:** after Generate, This Week opens exactly as it does on a launch: the title holding today, today picked. The
+  week it holds as its own is today's too, so a Random Workout opened from there keeps its sets under the right week, and a
+  bug report names it. The landing's own rule is deleted, not adjusted, so the two can never disagree again.
+- **Does not change:** a program that has not begun opens on week 1; so does one that begins this week (on a Sunday, its
+  Sunday's own title, as today). The program built, every stored key, the toast, the quiet reminder after Generate, the
+  title after a date is changed on This Week (`titleAfterDate`), a launch.
+- **Expected values:** today Monday 2026-08-31. A half on Sunday 2026-10-18 is week 8 of 14: opens on Week 8, Monday, where
+  1.14.0 shows Week 1 and "No sessions". The same half made on Sunday 2026-09-06 opens on Week 9, whose strip begins with
+  that Sunday. A half on 2027-01-31 has not begun: Week 1. Strength, start blank: Week 1. Strength, start 2026-08-10: Week 4.
+- **Recommendation:** ship it, as PATCH: it is a bug fix, and no program or stored key moves. **Strongest counter:** week 1 shows a
+  late starter the plan from its beginning. But those weeks are empty for them, and the strip still swipes back.
+- **As built:** `landingTitle` (`wizard-screen.ts`) and the `land` it handed over (`WeekHand`, `ThisWeek.tsx`, `App.tsx`) are deleted, and nothing takes their place.
+- **Proof:** `tests/integration/generate-landing.test.ts`: that no landing is handed over is red on 1.14.0; its nine dated rows guard the launch's own title, which the app now shows here too. The wiring tests in
+  `tests/unit/native-wizard.test.ts` and `native-change-sheet.test.ts` are red there as well. The wizard's two walk records are pinned again: 27 of 88,886 comparisons moved, every one "This Week after it" on a race plan already weeks in.
+- **Seen in the simulator** (iPhone 17, 2026-12-26): a half six weeks out, Generate, and This Week stands on Week 8 with today's session up, with no relaunch. A program that has not begun was not looked at there. Not seen on a phone.
+- **Released:** v1.14.1.

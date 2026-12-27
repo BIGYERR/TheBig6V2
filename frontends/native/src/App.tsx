@@ -90,7 +90,6 @@ import type { WatchCheck } from './watch-import/watch-setup-model';
 import { allowWatch, programFor, tellWhenClear, watchReader } from './watch-import/watch-read';
 import { hideInvite, inviteHidden, readWatch, watchShows } from './watch-import/watch-store';
 import { Wizard } from './wizard/Wizard';
-import { landingTitle } from './wizard/wizard-screen';
 import { midnight } from './this-week/week-screen';
 
 type Tab = 'home' | 'week' | 'progress' | 'bugs';
@@ -491,9 +490,8 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
       {cover}
       {wizard !== null && (
         <Wizard key={'wizard' + wizard} palette={p} store={phoneStore} say={say} report={report} onDate={openDate} onClose={() => setWizard(null)}
-          onDone={(prog) => {
-            // The page's doGenerate: the current week is 1, then This Week is shown and drawn.
-            hand.land = landingTitle(prog, midnight(new Date()));
+          onDone={() => {
+            // D366: This Week opens as it does on a launch, on the title holding today. The program is the store's active one.
             quiet.current = true;
             inHand.dayKey = null;
             setWizard(null); setHeld(null); setTick((n) => n + 1); setTab('week');

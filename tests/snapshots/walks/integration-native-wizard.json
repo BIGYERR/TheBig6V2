@@ -2864,7 +2864,7 @@
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the week holding today",1],
    ["eq","a phone with three weeks of runs, the seed turned down on event, Generate: This Week after it","100ed52cfed55b839744",1837]
   ]},
-  "the Expo app's cardio goals, tap for tap against today's page > goals by taps to Generate: the start a race sets, the shorter plan's link under it, the pop-up with Go Back, a refusal": {"seal": "6238d9ad1cf3949c3d50", "entries": [
+  "the Expo app's cardio goals, tap for tap against today's page > goals by taps to Generate: the start a race sets, the shorter plan's link under it, the pop-up with Go Back, a refusal": {"seal": "343a2686f282f143e1f8", "entries": [
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","an empty phone, run_10k on event, a race day 10 days out, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -2921,7 +2921,7 @@
    ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: the program in hand","fa8b505c68a6b26947ae",56301],
    ["store","an empty phone, run_10k on event, a race day 10 days out, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","an empty phone, run_10k on event, a race day 10 days out, Generate: the week holding today",6],
-   ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: This Week after it","128cb4d8f03ff1fa6706",997],
+   ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: This Week after it","072c405ef55e0b52ae0b",1432],
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","an empty phone, run_half on event, a race day 119 days out, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
