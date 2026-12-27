@@ -51,5 +51,8 @@ export type {
 // What a launch hands back for a stored program: the rebuild, the freeze and what is laid back on it (v0.262.2).
 export { applyRestDayMoves, progTestPin, refreshStoredProgram } from './state-refresh.ts';
 export type { RefreshReport, RestMove, StoredProgram, TestPin } from './state-refresh.ts';
+// Where an athlete joined a race plan, cfg._runOpen (D357 A6).
+export { longestRunAnswer, runOpenOf, touchedDays } from './state-run-open.ts';
+export type { OpeningProgram } from './state-run-open.ts';
 export type { EngineCfg, CardioSchedule, PaceRow, RunAnchorInfo } from './cardio-progression.ts';
 export type { CardioSession } from './nsw-cardio.ts';

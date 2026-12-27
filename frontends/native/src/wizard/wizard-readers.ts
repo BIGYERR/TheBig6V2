@@ -18,7 +18,8 @@ import { isSpeedGoal, runAnchorInfo, sportDayTargets } from '@ia/core/engine/car
 import { _clkMS, _fmtMileAnchor } from '@ia/core/engine/clock-format.ts';
 import { LIFTING_FOCUS_TO_GOAL } from '@ia/core/engine/exercise-library.ts';
 import { asyIcon } from '@ia/core/engine/icons.ts';
-import { NRC_SHORTER, raceAlignment, raceCountdown, raceCountdownWords } from '@ia/core/engine/nrc-race-bike-swim.ts';
+import { NRC_SHORTER, raceAlignment, raceCountdown, raceCountdownWords, runGate } from '@ia/core/engine/nrc-race-bike-swim.ts';
+import { longestRunAnswer } from '@ia/core/engine/state-run-open.ts';
 import { calcProgramLength, paceGoalTarget } from '@ia/core/engine/nsw-cardio.ts';
 import { readPrograms } from '@ia/core/engine/state-programs.ts';
 import { progTestPin } from '@ia/core/engine/state-refresh.ts';
@@ -169,22 +170,41 @@ export function wizardTestPin(d: Draft, now: Date): (NonNullable<ReturnType<type
 const RACE_NAME: Record<string, string> = { run_5k: '5K', run_10k: '10K', run_half: 'half', run_marathon: 'marathon' };
 const RACE_GOAL_LBL: Record<string, string> = { run_5k: '5K plan', run_10k: '10K plan', run_half: 'half marathon plan', run_marathon: 'marathon plan' };
 const DAY_NAME: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+/** The longest run under which a shorter race is the better one (D357 A6): coach's judgement, on the two long plans alone. */
+const REACH_FLOOR: Record<string, number> = { run_marathon: 15, run_half: 8 };
+const fitsBetter = (sh: string): string => ' The <a onclick="offerShorterPlan(\'' + sh + '\')">' + RACE_GOAL_LBL[sh] + '</a> fits this window better.';
+/**
+ * How far the long run gets on a marathon or a half held to what the athlete has run (D357 A6), and whether a shorter
+ * race is the better one. Null when the plan is not held, or reaches its own longest run anyway. The long run is the
+ * week's last training day, so an athlete who opens after it starts on the next week's.
+ */
+export function longRunReach(d: Draft, al: Alignment, now: Date): { miles: number; short: boolean } | null {
+  const g = d.cardioGoals['run']!, floor = REACH_FLOOR[g.id as string], mi = longestRunAnswer(d as never);
+  if (!floor || mi === null) return null;
+  const longDay = _ISO_ORDER.filter((k) => !d.restDays.includes(k)).pop();
+  const past = !al.futureWeeks && !!longDay && (now.getDay() + 6) % 7 > _ISO_ORDER.indexOf(longDay);
+  const secs = (+(g['mileBestMins'] as string) || 0) * 60 + (+(g['mileBestSecs'] as string) || 0);
+  const gate = runGate(g.id, { week: al.openWeek + (past ? 1 : 0), mi }, d.experience as never, secs || null);
+  return gate && gate.longest < gate.planLongest - 0.01 ? { miles: Math.floor(gate.longest * 2 + 1e-9) / 2, short: gate.longest < floor - 0.01 } : null;
+}
 /** The copy under a start set by a race date (alignedStartCopy), as the page writes it, the shorter plan's link and all. */
-export function alignedStartCopy(d: Draft, al: Alignment): string {
+export function alignedStartCopy(d: Draft, al: Alignment, now: Date): string {
   const g = d.cardioGoals['run']!.id as string, nm = RACE_NAME[g] || 'race';
   const dayName = DAY_NAME[al.raceDay];
+  const sh = (NRC_SHORTER as Record<string, string | undefined>)[g], reach = longRunReach(d, al, now);
+  const reachTxt = reach ? ' Your longest run will reach ' + reach.miles + (reach.miles === 1 ? ' mile' : ' miles') + ' before race day.' : '';
   const raceTxt = '<b>' + fmtStartDay(al.raceIso) + '</b>, ' + al.weeksOut + ' week' + (al.weeksOut === 1 ? '' : 's') + ' out';
   if (al.futureWeeks) {
-    return 'Your ' + nm + ' is ' + raceTxt + '. The ' + al.tw + '-week plan starts <b>' + fmtStartDay(al.start) + '</b>, ' + al.futureWeeks + ' week' + (al.futureWeeks === 1 ? '' : 's') + ' from now, so it peaks on race week and not early. Until then: run easy three times a week, 30–45 minutes, nothing hard.';
+    return 'Your ' + nm + ' is ' + raceTxt + '. The ' + al.tw + '-week plan starts <b>' + fmtStartDay(al.start) + '</b>, ' + al.futureWeeks + ' week' + (al.futureWeeks === 1 ? '' : 's') + ' from now, so it peaks on race week and not early. Until then: run easy three times a week, 30–45 minutes, nothing hard.' + reachTxt + (reach && reach.short && sh ? fitsBetter(sh) : '');
   }
   let t = 'Your ' + nm + ' is ' + raceTxt + '. The ' + al.tw + '-week plan starts <b>' + fmtStartDay(al.start) + '</b> so race week is week ' + al.tw + '. You open in <b>week ' + al.openWeek + '</b>.';
   if (al.behindWeeks) t += ' Weeks 1–' + al.behindWeeks + ' are behind you: shown, not counted, not missed.';
   t += ' Race day pins to <b>' + dayName + '</b>.';
   if (al.underFloor) {
-    const sh = (NRC_SHORTER as Record<string, string | undefined>)[g];
     t += ' I don’t recommend under ' + al.floor + ' weeks for the ' + nm + '.';
-    if (sh) t += ' The <a onclick="offerShorterPlan(\'' + sh + '\')">' + RACE_GOAL_LBL[sh] + '</a> fits this window better.';
   }
+  t += reachTxt;
+  if (sh && (al.underFloor || (reach && reach.short))) t += fitsBetter(sh);
   return t;
 }
 
@@ -335,7 +355,7 @@ export function nameView(store: StateStore, d: Draft, now: Date): NameView {
   return {
     name: d.name as string,
     startDate: d.startDate,
-    aligned: al ? { start: fmtStartDay(al.start, true), warn: !!al.underFloor, copy: alignedStartCopy(d, al), pips: alignedPips(al) } : null,
+    aligned: al ? { start: fmtStartDay(al.start, true), warn: !!al.underFloor, copy: alignedStartCopy(d, al, now), pips: alignedPips(al) } : null,
     resolveCopy: al ? '' : startResolveCopy(sr),
     rows,
   };
@@ -497,7 +517,7 @@ export function raceFeedback(d: Draft, now: Date, paint: CardioPaint): CardioPai
   }
   const al = wizardAlignment(d, now);
   if (al) {
-    out.card = card(al.underFloor ? 'var(--signal)' : 'var(--run)', alignedStartCopy(d, al));
+    out.card = card(al.underFloor ? 'var(--signal)' : 'var(--run)', alignedStartCopy(d, al, now));
     return out;
   }
   const diff = cd.weeks - len;

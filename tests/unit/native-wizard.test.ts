@@ -249,17 +249,17 @@ describe('native wizard: the start date', () => {
   test('the copy under a start set by a race date: the plan opening weeks in, under its floor, the shorter plan offered, and a plan that starts later', () => {
     const d = (id: string, label: string, race: string): Draft => draft({ primaryPath: 'event', cardioTypes: ['run'], cardioGoals: run(id, label), raceDate: race });
     const five = d('run_5k', 'Run a 5K', '2026-09-19');
-    assert.equal(alignedStartCopy(five, wizardAlignment(five, NOW)!),
+    assert.equal(alignedStartCopy(five, wizardAlignment(five, NOW)!, NOW),
       'Your 5K is <b>Sat, Sep 19</b>, 3 weeks out. The 8-week plan starts <b>Mon, Jul 27</b> so race week is week 8. You open in <b>week 5</b>. Weeks 1–4 are behind you: shown, not counted, not missed. Race day pins to <b>Saturday</b>. I don’t recommend under 4 weeks for the 5K.');
     const ten = d('run_10k', 'Run a 10K', '2026-09-19');
-    assert.ok(alignedStartCopy(ten, wizardAlignment(ten, NOW)!).endsWith(' I don’t recommend under 4 weeks for the 10K. The <a onclick="offerShorterPlan(\'run_5k\')">5K plan</a> fits this window better.'));
+    assert.ok(alignedStartCopy(ten, wizardAlignment(ten, NOW)!, NOW).endsWith(' I don’t recommend under 4 weeks for the 10K. The <a onclick="offerShorterPlan(\'run_5k\')">5K plan</a> fits this window better.'));
     // Saturday 2026-12-05 is 98 days on: 14 weeks. Its plan starts Monday 10-12, seven Mondays after this week's.
     const later = d('run_5k', 'Run a 5K', '2026-12-05');
-    assert.equal(alignedStartCopy(later, wizardAlignment(later, NOW)!),
+    assert.equal(alignedStartCopy(later, wizardAlignment(later, NOW)!, NOW),
       'Your 5K is <b>Sat, Dec 5</b>, 14 weeks out. The 8-week plan starts <b>Mon, Oct 12</b>, 7 weeks from now, so it peaks on race week and not early. Until then: run easy three times a week, 30–45 minutes, nothing hard.');
     // Sunday 2026-10-18 is in the week of Monday 10-12, whose plan starts this week's Monday: week 1, nothing behind.
     const first = d('run_5k', 'Run a 5K', '2026-10-18');
-    assert.equal(alignedStartCopy(first, wizardAlignment(first, NOW)!),
+    assert.equal(alignedStartCopy(first, wizardAlignment(first, NOW)!, NOW),
       'Your 5K is <b>Sun, Oct 18</b>, 7 weeks out. The 8-week plan starts <b>Mon, Aug 24</b> so race week is week 8. You open in <b>week 1</b>. Race day pins to <b>Sunday</b>.');
   });
   test('a dated test goal pins its test week from the resolved start; no other goal pins', () => {

@@ -6,6 +6,8 @@
 // banner and the advisories are drawn here since step 31 (the legacy _seedBannerHTML, _mileAdvisoryHTML and
 // _swimAdvisoryHTML until then).
 
+import { NRC_GOALS } from '@ia/core/engine/nrc-race-bike-swim.ts';
+
 export type Sport = 'run' | 'bike' | 'swim';
 
 /** A cardio goal in the draft, as far as the step reads it. Fields hold what the athlete typed, as typed. */
@@ -160,6 +162,9 @@ const BASELINE: Record<Sport, { question: string; placeholder: string; step: str
   swim: { question: 'How far can you currently swim?', placeholder: 'e.g. 400', step: '50', unitWord: 'yards', suffix: ' yd' },
 };
 
+/** The race goals ask what the entry gate starts from (D357 A6): the past month, never the best ever. */
+const RACE_BASELINE = 'Longest run in the past month';
+
 /** What a baseline typed on a goal with no fields of its own is stored with ('3' on a run is '3 mi'). */
 export function baselineSuffix(sport: string): string {
   return BASELINE[sport as Sport]?.suffix ?? '';
@@ -245,7 +250,7 @@ function otherForm(sport: Sport, g: CardioGoalDraft, r: CardioReads): CardioForm
   return {
     kind: 'other',
     seed,
-    question: b.question,
+    question: sport === 'run' && NRC_GOALS.has(g.id) ? RACE_BASELINE : b.question,
     placeholder: b.placeholder,
     step: b.step,
     unitWord: b.unitWord,

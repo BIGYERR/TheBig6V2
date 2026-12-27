@@ -3,7 +3,7 @@ import { _clkMS } from './clock-format.ts';
 import { getCHIBike, getCHISwim, getINTBike, getINTReps, isCardioCutbackWeek } from './nsw-cardio.ts';
 import { paceChartLookup, steadyCapSec } from './cardio-progression.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
-import type { CardioDose, CardioGoal, CardioSegment, DayKey, Experience } from '../domain/index.ts';
+import type { CardioDose, CardioGoal, CardioSegment, DayKey, Experience, RunOpen } from '../domain/index.ts';
 import type { PaceCol } from './cardio-progression.ts';
 import type { CardioSession, QualityPhase, TaperStep } from './nsw-cardio.ts';
 
@@ -22,6 +22,12 @@ export interface NrcWeek {
   speed: { type: string; detail: string; detailIfHalfSlow?: string }[];
   recovery: (number | { mi: number; label: string })[];
 }
+
+/** One week of a race plan on the entry gate (runGate): the long run in miles, whether it is held under the plan's own,
+ *  the plan week whose speed day it takes in place of its own (eased), and which of the plan's labels are true of it. */
+export interface GatedWeek { mi: number; held: boolean; speedWeek: number | null; cutback: boolean; hold: boolean; peak: boolean; taper: boolean }
+/** The entry gate on a whole plan: the weeks from the opening one, its longest long run and the plan's own. */
+export interface RunGate { weeks: Record<number, GatedWeek>; longest: number; planLongest: number }
 
 // ════════════════════════════════════════════════════════════════════
 // NRC ENGINE — 5K (8 wk) + 10K (8 wk) + Half Marathon (14 wk) + Marathon (18 wk)
@@ -182,20 +188,71 @@ const NRC_10K_TABLE: NrcWeek[] = [
 ];
 
 
-function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessionType: string, experience: Experience | null | undefined, mileBestSecs: number | null | undefined, recIdx?: number | null, recSlots?: number | null, hasSpeed2?: boolean, recIdxAll?: number | null, eventOn?: boolean | null): CardioSession {
-  const isMarathon = goalId === 'run_marathon';
+const NRC_TABLES: Record<string, NrcWeek[]> = {run_5k:NRC_5K_TABLE, run_10k:NRC_10K_TABLE, run_half:NRC_HALF_TABLE, run_marathon:NRC_MARATHON_TABLE};
+/** The chart row a race plan's paces come from: the mile best when typed, else the experience's own. */
+function nrcChartRow(experience: Experience | null | undefined, mileBestSecs: number | null | undefined): ReturnType<typeof paceChartLookup> {
+  const expCurrentPace = {beginner:690, intermediate:570, advanced:450}[experience||'intermediate'] || 570;
+  return paceChartLookup('mile', mileBestSecs ? mileBestSecs : expCurrentPace);
+}
+/** D357 A3: the marathon's long run stops at 3:30 at the athlete's easy pace, never under 16 miles, on the half mile. */
+function nrcLongMiles(goalId: string, L: NrcWeek['long'], recovery: number): number {
+  return goalId === 'run_marathon' && L.unit === 'mi' ? Math.min(L.val, Math.max(16, Math.floor(12600 / recovery * 2) / 2)) : L.val;
+}
+
+// ── THE ENTRY GATE (D357 A6) ─────────────────────────────────────────────────
+// A race plan opens on the calendar's week, whatever the athlete has run. The gate holds the long run to what they have:
+// never more than one step past the longest so far (or the share the plan itself rises that week, when that is more),
+// never more than double, never longer than the plan's own, never under a mile, rounded down to the half mile. The step
+// is each plan's own middle rise. Null when the plan stands as it is: no answer, or no week that has to be held.
+// Pure: it reads cfg._runOpen, written when the program is made (state-run-open.ts), and nothing from today.
+const RUN_GATE_STEP: Record<string, number> = {run_5k:0.5, run_10k:1, run_half:1, run_marathon:1.5};
+/** Hard minutes of each week's main speed day, counted off the tables: a start is eased only onto a lighter day. */
+const NRC_HARD_MIN: Record<string, number[]> = {
+  run_5k: [7, 8, 10.5, 18, 20, 25, 15.5, 10],
+  run_10k: [8, 18, 15.5, 25, 20, 25, 15.5, 10],
+  run_half: [7, 18, 15, 25, 23, 6.75, 22, 20, 30, 22, 25, 14, 18, 11],
+  run_marathon: [7, 8, 18, 5, 22, 15, 20, 22, 25, 25, 23, 6.75, 14, 14, 8, 20, 9, 10],
+};
+function runGate(goalId: string | null | undefined, open: RunOpen | null | undefined, experience: Experience | null | undefined, mileBestSecs: number | null | undefined): RunGate | null {
+  const table = NRC_TABLES[goalId || ''];
+  if(!table || !open || !(open.week >= 1) || !(open.mi >= 0)) return null;
+  const rec = nrcChartRow(experience, mileBestSecs).recovery, last = table.length - 1;   // the race is never held
+  const plan = table.slice(0, last).map(w => w.long.unit === 'min' ? w.long.val * 60 / rec : nrcLongMiles(goalId!, w.long, rec));
+  const half: (x: number) => number = x => Math.floor(x * 2 + 1e-9) / 2;
+  const run: number[] = []; let far = open.mi, any = false;
+  for(let i = open.week - 1; i < last; i++){
+    const rise = Math.max(1, plan[i] / Math.max(...plan.slice(0, Math.max(1, i))));
+    const top = Math.max(1, Math.min(far * 2, Math.max(far + RUN_GATE_STEP[goalId!], far * rise)));
+    const mi = plan[i] <= top + 0.01 ? plan[i] : Math.max(1, half(top));
+    if(mi < plan[i]) any = true;
+    far = Math.max(far, mi); run.push(mi);
+  }
+  if(!any) return null;
+  const weeks: Record<number, GatedWeek> = {};
+  run.forEach((mi, k) => {
+    const w = open.week + k, L = table[w-1].long, held = mi < plan[w-1], before = k ? run[k-1] : open.mi;
+    // The first two speed days of a start, while the long run is held and before the taper.
+    const n = typeof open.ease === 'number' ? w - open.ease : -1, hard = NRC_HARD_MIN[goalId!];
+    const eased = held && (n === 0 || n === 1) && !L.taper && !L.rehearsal && hard[n] < hard[w-1];
+    weeks[w] = {mi, held, speedWeek: eased ? n + 1 : null,
+      cutback: !!L.cutback && mi < before - 0.01, hold: !!L.hold && Math.abs(mi - before) < 0.01,
+      peak: !!L.peak && run.every((x, j) => j === k || x < mi - 0.01), taper: !!L.taper && mi < Math.max(open.mi, ...run.slice(0, k)) - 0.01};
+  });
+  return {weeks, longest: Math.max(...run), planLongest: Math.max(...plan)};
+}
+
+function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessionType: string, experience: Experience | null | undefined, mileBestSecs: number | null | undefined, recIdx?: number | null, recSlots?: number | null, hasSpeed2?: boolean, recIdxAll?: number | null, eventOn?: boolean | null, gate?: RunGate | null): CardioSession {
   // V186: four tables, one engine. The 5K/10K plans share the half's 2-speed layout.
-  const table = {run_5k:NRC_5K_TABLE, run_10k:NRC_10K_TABLE, run_half:NRC_HALF_TABLE, run_marathon:NRC_MARATHON_TABLE}[goalId] || NRC_HALF_TABLE;
+  const table = NRC_TABLES[goalId] || NRC_HALF_TABLE;
   const _raceName = {run_5k:'5K', run_10k:'10K', run_half:'Half Marathon', run_marathon:'Marathon'}[goalId] || 'Half Marathon';
   const _raceKey  = {run_5k:'fiveK', run_10k:'tenK', run_half:'half', run_marathon:'marathon'}[goalId] as PaceCol || 'half';
   const _eventOn  = eventOn !== false;   // V186 (§4): false → 5K/10K race day is a time trial
   const wIdx = Math.min(Math.max(week - 1, 0), table.length - 1);
   const wk = table[wIdx];
+  const _g = (gate && gate.weeks[week]) || null;   // D357 A6: this week on the entry gate, null when the plan stands
 
   // Pace chart anchor — mile best if provided, else experience default
-  const expCurrentPace = {beginner:690, intermediate:570, advanced:450}[experience||'intermediate'] || 570;
-  const anchorSec = mileBestSecs ? mileBestSecs : expCurrentPace;
-  const chartRow = paceChartLookup('mile', anchorSec);
+  const chartRow = nrcChartRow(experience, mileBestSecs);
   const fmt: (s: number) => string = s => _clkMS(s) + '/mi';   // D126 (V204): seconds limb owned by _clkMS. Suffix stays here.
   // V171 (D1): {mile} is Nike's first chart column — the row anchor itself. Every "Mile
   // Pace" in both tables printed with no number before this because the key did not exist.
@@ -209,7 +266,8 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
   // Nike's half race week is 15:00 / speed / 25:00 / 2 mi / race, and this is what
   // makes ours match it. Every recovery-type day in such a week counts the extra slot
   // so the keep-longest rule below sees the same N from every caller.
-  const _single = wk.speed.length === 1 && !!hasSpeed2;
+  // D357 A6: a held long run takes the same path, so an advanced athlete runs one speed day until it meets the plan.
+  const _single = (wk.speed.length === 1 || !!(_g && _g.held)) && !!hasSpeed2;
   let _type = sessionType;
   let _recIdx = (typeof recIdx === 'number') ? recIdx : 0;
   const _baseSlots = (typeof recSlots === 'number' && recSlots > 0) ? recSlots : 0;
@@ -226,7 +284,10 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
   let _dose: CardioDose | null = null;   // V148: structured dose (see buildRunSession)
 
   if(_type === 'nrc_long') {
-    const L = wk.long;
+    // D357 A6: on the gate a held run prints its own miles, and a label only when it is true of the runs around it.
+    const L: NrcWeek['long'] = !_g ? wk.long : {...wk.long, cutback:_g.cutback, hold:_g.hold, peak:_g.peak, taper:_g.taper,
+      ...(_g.held ? {val:_g.mi, unit:'mi' as const, label:wk.long.rehearsal ? `${_g.mi} Mile Dress Rehearsal` : `${_g.mi} Mile Run`,
+        block:wk.long.block && Math.min(wk.long.block.mi, Math.floor(_g.mi)/2) > 0 ? {...wk.long.block, mi:Math.min(wk.long.block.mi, Math.floor(_g.mi)/2)} : undefined} : {})};
     // V186 (§4): with no race date, the 5K/10K plans run all 8 weeks and race day is a
     // TIME TRIAL — a race-less athlete finishes with a number (the evidence D11 wants).
     // Half/marathon never reach this branch without a date (they truncate at peak).
@@ -242,8 +303,7 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
       note = 'RACE DAY: This is what every week built toward. Hold your goal pace, fuel early and often, and run your own race.';
       _dose = {k:'dist', mi:L.val, tgt:Math.round(chartRow[_raceKey])};
     } else {
-      // D357 A3: the marathon's long run stops at 3:30 at the athlete's easy pace, never under 16 miles, on the half mile.
-      const _mi = isMarathon && L.unit === 'mi' ? Math.min(L.val, Math.max(16, Math.floor(12600 / chartRow.recovery * 2) / 2)) : L.val;
+      const _mi = _g && _g.held ? L.val : nrcLongMiles(goalId, L, chartRow.recovery);
       const _label = _mi === L.val ? L.label : `${_mi} Mile Run`;
       const distStr = L.unit === 'min' ? `${L.val}-minute run` : `${_mi} mile run`;
       // V171 (D6): Nike's progression run, never built to race pace. P-EASYEFFORT: by effort, its average under the limit.
@@ -261,7 +321,7 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
       }
       if(L.rehearsal) {
         // V187 (F6): it rehearses the routine; D357 A2 adds the race's pace over the last miles.
-        note = 'DRESS REHEARSAL: Run this at your race start time, in the shoes and kit you will race in, with the breakfast and fueling you plan to use. Hold race pace only for the last miles. Distance steps back on purpose this week.';
+        note = 'DRESS REHEARSAL: Run this at your race start time, in the shoes and kit you will race in, with the breakfast and fueling you plan to use. Hold race pace only for the last miles.' + (!_g || _g.cutback ? ' Distance steps back on purpose this week.' : '');
       } else if(L.hold) {
         // V171 (D4e): distance held, not cut.
         note = 'HOLD WEEK: Same distance as last week on purpose. Consolidate the last jump before the build resumes. Do not add.';
@@ -279,7 +339,7 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
   } else if(_type === 'nrc_speed1' || _type === 'nrc_speed2') {
     // D357: the row's first session is the week's main one, and a layout with one speed day (D243) prints it. This
     // retires D252's pick of the longer session: minutes cannot tell 3 × 7:00 from 10 × 2:00.
-    const sp = wk.speed[Math.min(_type === 'nrc_speed1' ? 0 : 1, wk.speed.length - 1)];
+    const sp = _g && _g.speedWeek ? table[_g.speedWeek - 1].speed[0] : wk.speed[Math.min(_type === 'nrc_speed1' ? 0 : 1, wk.speed.length - 1)];
     subtype = 'Speed Run — ' + sp.type;
     detail = fillPaces((sp.detailIfHalfSlow && chartRow.half >= chartRow.marathon) ? sp.detailIfHalfSlow : sp.detail);   // V176 (D31)
     // V171 (D1b): Nike's own framing — each pace is the middle of a range — replaces
@@ -766,5 +826,5 @@ function buildSwimSession(goalId: string, week: number, dayIdx: number, totalWee
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
   NRC_10K_TABLE, NRC_5K_TABLE, NRC_GOALS, NRC_SHORTER, PACE_GOALS, PACE_IMPROVE, buildBikeSession, buildNRCSession,
-  buildSwimSession, getNRCSessionTypes, raceAlignment, raceCountdown, raceCountdownWords, raceWeekPin, testWeekIndex,
+  buildSwimSession, getNRCSessionTypes, raceAlignment, raceCountdown, raceCountdownWords, raceWeekPin, runGate, testWeekIndex,
 };

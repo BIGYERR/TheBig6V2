@@ -101,6 +101,13 @@ export interface CardioGoal {
 
 export type CardioGoals = Partial<Record<CardioType, CardioGoal>>;
 
+/**
+ * Where an athlete joined a race plan (D357 A6), written once when the program is made and again when the race moves:
+ * the first week whose long run was still ahead, the longest run of the past month in miles, and the first week whose
+ * speed day was still ahead. No `ease` when they had already trained: a moved race is not a new start.
+ */
+export interface RunOpen { week: number; mi: number; ease?: number }
+
 export interface Cfg {
   name: string;
   /** The wizard writes 'body', 'event' or 'both'; the engine only asks whether it is 'event'. Older configs carry other words. */
@@ -137,6 +144,8 @@ export interface Cfg {
   _testWeek?: number | null;
   /** Optional: the program length doGenerate settled on. */
   _raceDateCappedWeeks?: number;
+  /** Optional: a race plan's entry gate, only when the athlete said how far they have run. */
+  _runOpen?: RunOpen;
   /** Optional and uncertain: the pace-shift map refreshProgram derives (paceShiftMap); its shape is not typed yet. */
   _paceShift?: Record<string, unknown>;
   /** Optional: set on the travel overlay's variant builds only. */

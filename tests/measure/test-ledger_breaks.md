@@ -91,7 +91,7 @@ Written by `node tests/measure/test-ledger_breaks.mjs`. Each row is one break of
 | 83 | `unit/native-change-sheet.test.ts` | a false turned true | `src/change-sheet/overlay-writes.ts` line 91 | red: 1 of 63 tests failed |
 | 84 | `integration/native-change-sheet.test.ts` | an equality turned round | `src/change-sheet/overlay-readers.ts` line 139 | red: 5 of 9 tests failed |
 | 85 | `sweeps/native-change-sheet.test.ts` | an equality turned round | `src/change-sheet/change-sheet-model.ts` line 207 | red: 14 of 14 tests failed |
-| 86 | `integration/week-freeze.test.ts` | a store key a letter off | `core/src/engine/state-refresh.ts` line 201 | red: 1 of 9 tests failed |
+| 86 | `integration/week-freeze.test.ts` | a store key a letter off | `core/src/engine/state-run-open.ts` line 28 | red: 1 of 9 tests failed |
 | 87 | `integration/test-length.test.ts` | an equality turned round | `core/src/engine/state-refresh.ts` line 101 | red: 4 of 8 tests failed |
 | 88 | `integration/run-session-class.test.ts` | a null turned a class | `core/src/engine/state-progress.ts` line 154 | red: 1 of 13 tests failed |
 | 89 | `integration/swaps.test.ts` | a not dropped | `src/deck/deck-swaps.ts` line 59 | red: 2 of 9 tests failed |

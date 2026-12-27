@@ -596,9 +596,9 @@
  },
  {
   "test": "tests/integration/week-freeze.test.ts",
-  "file": "core/src/engine/state-refresh.ts",
-  "from": "        try{ Object.assign(_touched, JSON.parse(store.get('ia_hist_'+prog.id)||'{}')); }catch(e){}",
-  "to": "        try{ Object.assign(_touched, JSON.parse(store.get('ia_hits_'+prog.id)||'{}')); }catch(e){}",
+  "file": "core/src/engine/state-run-open.ts",
+  "from": "  try{ Object.assign(t, JSON.parse(store.get('ia_hist_'+programId)||'{}')); }catch(e){}",
+  "to": "  try{ Object.assign(t, JSON.parse(store.get('ia_hits_'+programId)||'{}')); }catch(e){}",
   "what": "a store key a letter off"
  },
  {

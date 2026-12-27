@@ -1125,7 +1125,9 @@ test('an older program\'s seed is put into its config and written to its own ent
   const store = rfStore({ ia_programs: [{ id: 'p0', cfg: { name: 'first' } }, { id: 'p1', cfg: { name: 'second' } }] });
   const out = refreshStoredProgram(store, older, at(2026, 9, 1), rfReport());
   assert.deepEqual([older.cfg.seed, out.cfg.seed], [76308, 76308]);
-  assert.equal(store.get('ia_programs'), '[{"id":"p0","cfg":{"name":"first"}},{"id":"p1","cfg":{"name":"second","seed":76308}}]');
+  // A half nobody has trained in is stamped at the same launch (D357 A6): week 1, five miles typed. Tuesday 1 September
+  // is past week 1's speed day, so the first one ahead is week 2's.
+  assert.equal(store.get('ia_programs'), '[{"id":"p0","cfg":{"name":"first"}},{"id":"p1","cfg":{"name":"second","seed":76308,"_runOpen":{"week":1,"mi":5,"ease":2}}}]');
 });
 
 test('a dated pace test with no pinned week is pinned at launch and written once; a past test, and a week already pinned, write nothing', () => {

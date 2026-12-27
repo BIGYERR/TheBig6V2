@@ -11,7 +11,7 @@
 import {
   CARDIO_GOAL_IDS, CARDIO_TYPES, DAY_KEYS, EQUIPMENT, EXPERIENCES, GOALS, INJURY_TIERS, LIFTING_FOCUSES, UNITS,
 } from './cfg.ts';
-import type { CardioGoal, CardioGoals, Cfg, Injury, MileBestSource, ProgramCfg } from './cfg.ts';
+import type { CardioGoal, CardioGoals, Cfg, Injury, MileBestSource, ProgramCfg, RunOpen } from './cfg.ts';
 import type { LogBook, LogEntry, LogKey, RestLogEntry, SetDraft } from './log.ts';
 import { DAY_TAGS, DOSE_KINDS, TEST_LIFTS } from './program.ts';
 import type {
@@ -178,6 +178,8 @@ const CARDIO_GOALS = object<CardioGoals>('cardioGoals', { run: opt(CARDIO_GOAL),
 
 const INJURY = object<Injury>('injury', { region: req(str), tier: req(oneOf(...INJURY_TIERS)), bridge: opt(oneOf(true)), halfstep: opt(oneOf(true)) });
 
+const RUN_OPEN = object<RunOpen>('runOpen', { week: req(int), mi: req(num), ease: opt(int) });
+
 /** Every Cfg rule but goal and seed, which a program's cfg copy requires and an input cfg may leave out. */
 const CFG_FIELDS = {
   name: req(str), primaryPath: req(str),
@@ -188,7 +190,7 @@ const CFG_FIELDS = {
   bench: req(num), squat: req(num), deadlift: req(num),
   raceDate: opt(nullable(str)), injury: opt(nullable(INJURY)),
   exSwapPrefs: opt(recordOf(anyKey, 'a name', str)), startDate: opt(str), raceDateWeeks: opt(nullable(num)),
-  _testWeek: opt(nullable(int)), _raceDateCappedWeeks: opt(int),
+  _testWeek: opt(nullable(int)), _raceDateCappedWeeks: opt(int), _runOpen: opt(RUN_OPEN),
   _paceShift: opt(recordOf(anyKey, 'a key', anything)), _travel: opt(bool),
 } satisfies Omit<Fields<Cfg>, 'goal' | 'seed'>;
 

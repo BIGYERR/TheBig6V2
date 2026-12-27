@@ -1,9 +1,9 @@
 import { LIFTING_FOCUS_TO_GOAL } from './exercise-library.ts';
-import { entryDay } from './state-lift-log.ts';
 import { readPrograms, writePrograms } from './state-programs.ts';
 import { applyAddedSwaps, applySessionSwaps, readSwaps } from './state-swaps.ts';
 import { applyDayAdds, applyDaySkips, pruneDayEditsRestored, readDayEdits } from './state-day-edits.ts';
 import { _progDayDate, overlayWeekRange, paceShiftMap, spliceOverlays } from './state-overlays.ts';
+import { runOpenOf, touchedDays } from './state-run-open.ts';
 import { _isoOf, _parseLocalDate, getWeekMonday } from './calendar.ts';
 import { NSW_TABLE6_INT, calcProgramLength } from './nsw-cardio.ts';
 import { PACE_GOALS, testWeekIndex } from './nrc-race-bike-swim.ts';
@@ -22,7 +22,6 @@ import { buildProgram } from './budget-engine-d.ts';
 // engine while the page is built from this folder, and moves to core/src/app-state at cutover (MIGRATION.md).
 import type { StateStore } from './state-store.ts';
 import type { Cfg, Day, Week } from '../domain/index.ts';
-import type { LiftEntry } from './state-lift-log.ts';
 import type { Swaps } from './state-swaps.ts';
 import type { HeldDay, OverlaidProgram, Overlay } from './state-overlays.ts';
 /** A program as stored and as in hand: the build, its overlays, and where its block opened (race aligned programs). */
@@ -107,6 +106,15 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
         prog.cfg._raceDateCappedWeeks = _tp.tw;
         try{ const _ps=readPrograms(store); const _pi=_ps.findIndex(p=>p&&p.id===prog.id); if(_pi>=0){ _ps[_pi]!.cfg={..._ps[_pi]!.cfg,_testWeek:prog.cfg._testWeek,_raceDateCappedWeeks:prog.cfg._raceDateCappedWeeks}; writePrograms(store,_ps); } }catch(e){}
       }
+    }
+  }
+  // D357 A6: a race program made before the entry gate that nobody has trained in is stamped as if new, once. One with a
+  // record on any day keeps its plan: it never gets a stamp here.
+  if(!prog.cfg._runOpen && !Object.keys(touchedDays(store, prog.id)).length){
+    const _ro = runOpenOf(store, prog as Parameters<typeof runOpenOf>[1], now);
+    if(_ro){
+      prog.cfg._runOpen = _ro;
+      try{ const _ps=readPrograms(store); const _pi=_ps.findIndex(p=>p&&p.id===prog.id); if(_pi>=0){ _ps[_pi]!.cfg={..._ps[_pi]!.cfg,_runOpen:_ro}; writePrograms(store,_ps); } }catch(e){}
     }
   }
   let _swapCut: number | null=null;
@@ -195,21 +203,7 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
         // at all still contributes 'w<N>_', which raises _maxTouched (the regex below
         // matches it) but can never equal a real _dk(w,d) key, so it moves the frontier
         // without ever falsely freezing a named day.
-        const _touched: Record<string, unknown> = {};
-        try{ Object.assign(_touched, JSON.parse(store.get('ia_comp_'+prog.id)||'{}')); }catch(e){}
-        try{ Object.assign(_touched, JSON.parse(store.get('ia_logs_'+prog.id)||'{}')); }catch(e){}
-        try{ Object.assign(_touched, JSON.parse(store.get('ia_hist_'+prog.id)||'{}')); }catch(e){}
-        try{
-          const _exw: Record<string, { entries?: LiftEntry[] } | null> = JSON.parse(store.get('ia_exw_'+prog.id)||'{}');
-          Object.keys(_exw).forEach(_slug=>{
-            const _ents = (_exw[_slug] && _exw[_slug]!.entries) || [];
-            _ents.forEach(_e=>{
-              const _wn = +(_e && _e.week);
-              if(!(_wn > 0)) return;
-              _touched['w'+_wn+'_'+(entryDay(_e)||'')] = true;
-            });
-          });
-        }catch(e){}
+        const _touched = touchedDays(store, prog.id);
         const _pfx = 'w'+_curWk+'_';
         const _curTouched = Object.keys(_touched).some(k => k.indexOf(_pfx) === 0);
         // Date-derived cut, from the current week.

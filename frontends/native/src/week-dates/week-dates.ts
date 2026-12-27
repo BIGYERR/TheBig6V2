@@ -22,6 +22,7 @@ import { _ISO_ORDER, _isoOf, _parseLocalDate, getWeekMonday } from '@ia/core/eng
 import { PACE_GOALS, raceAlignment } from '@ia/core/engine/nrc-race-bike-swim.ts';
 import { readPrograms, writePrograms } from '@ia/core/engine/state-programs.ts';
 import { type RefreshReport, type StoredProgram, progTestPin, refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
+import { type OpeningProgram, runOpenOf } from '@ia/core/engine/state-run-open.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { currentWeek, fmtStartDay } from '../this-week/week-readers';
@@ -35,6 +36,7 @@ export interface DatedCfg {
   cardioGoals?: { run?: { id?: string } | null };
   _testWeek?: number | null;
   _raceDateCappedWeeks?: number;
+  _runOpen?: { week: number; mi: number; ease?: number };
 }
 /** The program in hand, as far as the two dates go (today's activeProg). */
 export interface DatedProgram { id: string; startDate?: string | null; totalWeeks?: number; cfg?: DatedCfg | null }
@@ -102,6 +104,9 @@ export function setProgRace(store: StateStore, prog: DatedProgram | null, dateSt
   const al = (c.cardioTypes && c.cardioTypes.includes('run') && c.cardioGoals && c.cardioGoals.run) ? raceAlignment(c.cardioGoals.run.id, c.raceDate, c.eventTargeted !== false) : null;
   if (!al) { c.raceDate = before; return { toast: DATE_TOASTS.unresolved, prog, set: false }; }
   prog.startDate = al.start;
+  // D357 A6: the entry gate opens again where the moved race puts the athlete, at the longest long run they have done.
+  const open = runOpenOf(store, prog as unknown as OpeningProgram, now);
+  if (open) c._runOpen = open; else delete c._runOpen;
   keep(store, prog);
   const next = refreshStoredProgram(store, prog as unknown as StoredProgram, now, failed) as unknown as DatedProgram;
   return { toast: 'Race day ' + fmtStartDay(al.raceIso) + ' — plan starts ' + fmtStartDay(al.start) + ' ✓', prog: next, set: true };

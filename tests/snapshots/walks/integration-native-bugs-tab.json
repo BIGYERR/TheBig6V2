@@ -3,7 +3,7 @@
  "zone": "America/New_York",
  "rolled": false,
  "tests": {
-  "HALF_MANNY: the Bugs tab worked through on both apps at each stretch, every load followed by its start afresh": {"seal": "7bb8a73c8e5daf84d5c7", "entries": [
+  "HALF_MANNY: the Bugs tab worked through on both apps at each stretch, every load followed by its start afresh": {"seal": "3b777acb0453e1453b8f", "entries": [
    ["in","the stretches of HALF_MANNY's standard history",["0 generated","1 first week","2 second week","3 third week","4 after two weeks away"]],
    ["keys","the keys of HALF_MANNY at 0 generated",{"set":{"ia_active":"prog_1788008400000","ia_programs":["#","f9d9f822e05aed3b91959522"]},"del":[]}],
    ["in","the instant of HALF_MANNY at 0 generated",1788008400000],
@@ -21,7 +21,7 @@
    ["in","the instant both launch at",1788008400000],
    ["in","the instant",1788008400000],
    ["in","the version today's page carries","1.1.0"],
-   ["store","0 generated: as the tab opens: the stores",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"f9d9f822e05aed3b9195"},"del":[]}],
+   ["store","0 generated: as the tab opens: the stores",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"b83f526e8c470f7c1d7f"},"del":[]}],
    ["is","0 generated: as the tab opens: the line under Your data and whether its question is up, the look drawn on and the look read",{"block":["",false],"look":{"mark":"auto","reads":"auto"}}],
    ["store","0 generated: look night: the stores",{"set":{"ia_theme":"176473d7313395b6e209"},"del":[]}],
    ["is","0 generated: look night: the look drawn on and the look read",{"look":{"mark":"night","reads":"night"}}],
@@ -64,7 +64,7 @@
    ["eq","0 generated: Send, \"  It broke.\\nTwice.  \", never arrives: the line and its colour, the text left in the field, the toast, the button, and the request","ed9244fd2cec0a12996b",744],
    ["store","0 generated: Send, \"  It broke.\\nTwice.  \", never arrives: the stores",{"set":{},"del":[]}],
    ["store","0 generated: Save a backup: the stores",{"set":{},"del":[]}],
-   ["eq","0 generated: the save: to the share sheet, silent, and the file's name and text are today's, byte for byte","38478dd1195a6b32880b",111779],
+   ["eq","0 generated: the save: to the share sheet, silent, and the file's name and text are today's, byte for byte","6c7fd50687b12728a002",111841],
    ["eq","0 generated: today's page reads the app's file as the app does, and turns the same file away under IA Next's kind","534bfeaa5be30e2be219",169],
    ["is","0 generated: the toast of a share that failed",["Backup failed. Try again."]],
    ["is","0 generated: picked, not JSON: the line under Your data and whether its question is up",{"block":["That file is not an Asylum backup.",false]}],
