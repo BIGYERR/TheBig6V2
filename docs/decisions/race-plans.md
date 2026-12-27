@@ -1018,9 +1018,9 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
   plans already take. The step stays because these athletes also lift, and because it is the one each plan uses.
 - **Released:** not yet.
 
-### D357 A7: more miles for an athlete who already runs more (PROPOSED 2026-12-26, waits for Mario; not built)
+### D357 A7: more miles for an athlete who already runs more (CONCURRED by Mario, 2026-12-26; not built)
 
-- **Who:** the main session, measuring, then in the coach hat. Measured on 1.13.0 (`tests/measure/race-plans_more-miles.md`). A6 named it and left it: the gate only ever holds a run down.
+- **Who:** the main session, measuring, then in the coach hat; Mario: "i concur". The bump is his to pick at the build. Measured on 1.13.0 (`tests/measure/race-plans_more-miles.md`). A6 named it and left it: the gate only ever holds a run down.
 - **The finding.** At an 8:00 mile with a lifting goal, an average build week is 11 miles on the 5K, 15 on the 10K, 17 on the half and 21 on the marathon, whatever they ran before. For someone at 30 miles a week that is 35, 49, 57 and 71% of it. Week 1 is 8 to 13 miles. The plan makes a fit runner less fit before it makes them faster.
 - **The ruling.**
   1. **One new question, race goals only, under the longest run:** "Miles a week, past month (optional)". Left blank, nothing changes.
@@ -1080,5 +1080,5 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Known, not ruled:** no lifting rule reads the length of an easy run, so an hour's run can share a day with leg work. An athlete at these miles does that today.
 - **Tests to hold:** the bold rows above, typed by hand; blank answer, the same program to the byte; 10 miles a week, today's half and marathon; easy and taper long runs unmoved; no easy run over 60 minutes; no early long run of 75 minutes or more with a lifting goal; speed days word for word; "Peak" not printed on the 5K's week 6 when every long run is 6 miles; a program with a trained day unchanged; an athlete on the gate held as A6 has it, no lengthened easy run longer than a held long run, and the half opened in week 8 above.
 - **Not measured yet:** the rule inside the engine, A6's eased speed days beside it, a race date that moves, the simulator.
-- **Recommendation:** concur, MINOR, and build it with the entry gate or right after: they share the screen and the stamp. **Strongest counter:** people round their miles up. An athlete who types 30 and runs 22 can get a first week up to a third over what they do. The hour cap and the 75 minute line limit it, and nothing catches it.
+- **Recommendation:** MINOR, and build it with the entry gate or right after: they share the screen and the stamp. **Strongest counter:** people round their miles up. An athlete who types 30 and runs 22 can get a first week up to a third over what they do. The hour cap and the 75 minute line limit it, and nothing catches it.
 - **Released:** not yet.
