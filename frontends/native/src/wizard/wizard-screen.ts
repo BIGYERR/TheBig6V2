@@ -29,7 +29,6 @@ import { seedFromStoredPrograms } from '@ia/core/engine/state-progress.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { CARDIO_GOALS_BY_TYPE, HYBRID_EXCLUDED_GOALS } from '../program-list/list-readers';
-import { currentWeek } from '../this-week/week-readers';
 import { fmtPaceMi } from '../day-detail/sheet-readers';
 import {
   type CardioDraft, type CardioField, type CardioStep, type Seed, baselineSuffix, cardioStep, localIso, mileAdvisory, prepareCardioDraft, seedView, swimAdvisory,
@@ -145,16 +144,6 @@ export function setName(st: WizardState, v: string): void {
 /** The start date, as its box hands it back (a day, or blank after Reset). */
 export function setStart(st: WizardState, v: string): void {
   st.draft.startDate = v;
-}
-
-/**
- * Where This Week stands after Generate. The page's current week is 1 then, set from outside the screen (doGenerate),
- * whatever week holds today (a race plan can open weeks in). Today's screen shows the title holding today when that
- * is week 1, and the first title when today is a later week (week-view.ts render). `own` is the week the screen then
- * holds as its own; `pick` is the title to show, null for the launch's own.
- */
-export function landingTitle(prog: Parameters<typeof currentWeek>[0], today: Date): { own: number; pick: number | null } {
-  return { own: 1, pick: currentWeek(prog, today) === 1 ? null : 1 };
 }
 
 /**

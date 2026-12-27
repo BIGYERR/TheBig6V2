@@ -245,7 +245,7 @@ describe('the Expo app\'s wizard: what the walks drew', () => {
     floor('name: race date row: a date, N away', 100); floor('name: race date row: a date, race day', 4); floor('name: race date row: a date, behind you', 4); floor('name: race date row: no date set', 50); floor('name: race date row: none', 100);
     floor('name: start row: set by race date', 40); floor('name: start row: short first week', 100); floor('name: start row: the date alone', 100);
     floor('pop-up raised', 20); floor('pop-up: Go Back', 5); floor('pop-up: Build', 20); floor('no pop-up', 20);
-    floor('generated', 40); floor('landing: the title holding today', 35); floor('landing: the first title, today is a later week', 2); floor('start: set by race date', 8); floor('start: resolved', 30);
+    floor('generated', 40); floor('landing: today is in week 1, or before it', 35); floor('landing: today is in a later week', 2); floor('start: set by race date', 8); floor('start: resolved', 30);
     floor('programs stored: 1', 30); floor('programs stored: 2', 13);
     for (const r of ['Required. Enter your most recent timed mile.', 'Required. Enter your most recent timed 500yd.', 'Required. Enter your most recent timed 100yd.', 'Your 500 pace is faster than your 100 time. Check both entries.']) floor('refused: ' + r, 1);
     // Drawn by no draft a path offers, on either app (tests/measure/native-wizard_today.md): the advisory box.
