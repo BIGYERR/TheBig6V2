@@ -64,6 +64,8 @@ export interface GoalInput {
   /** Whether the program has started and is past its first week, and the week it is in. */
   started: boolean;
   week: number;
+  /** The week of the picked race's plan they would join, counted back from the race; absent with no race ahead. */
+  joins?: number;
 }
 
 /** The body, as the legacy renderGoalSheet drew it. */
@@ -83,12 +85,12 @@ export function goalSheetView(g: GoalInput): GoalSheetView {
   let decision: GoalDecision | null = null;
   if (sel) {
     const up = (g.rank[sel.id] || 1) > curRank;
-    const i = g.draft.inputs;
+    const i = g.draft.inputs, into = g.joins ?? (g.started ? g.week : 1);
     decision = {
       up,
       title: up ? sel.label + ' is a step up' : 'Switch to ' + sel.label,
       body: up
-        ? 'You would drop into ' + (g.started ? 'week ' + g.week + ' of a bigger build' : 'a bigger build') +
+        ? 'You would drop into ' + (into > 1 ? 'week ' + into + ' of a bigger build' : 'a bigger build') +
           ' without the early weeks under you. That is a real jump in training load. If the goal matters, a fresh program builds it right.'
         : 'Past weeks stand as trained. Your ' + g.sportLabel.toLowerCase() + ' work rebuilds from this week forward.' +
           (g.started ? ' This week may finish mixed. Next week is fully on the new goal.' : ''),

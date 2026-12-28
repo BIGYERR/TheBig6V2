@@ -6,8 +6,9 @@
 //   setProgRace, setProgStart                     programs.ts
 //   _rsRace, resolveStartDate                     wizard.ts (the one resolver the wizard and the start box share, D21)
 //
-// THE RACE DATE moves the start to where the plan counts back to (raceAlignment) and rebuilds the program: untrained
-// weeks pin again, trained weeks stay frozen. Any day is accepted, as today.
+// THE RACE DATE rebuilds the program lined up with the race (lineUpWithRace, D357 A7 calls 15 and 16): with nothing trained
+// the start moves to where the plan counts back to; with a day trained the start and the record stay and the plan slides,
+// and a race day behind them, or before a week they trained, is refused.
 // PROGRAM START is resolved first (D24, D25, D184 c): a start that is not a Monday makes a short first week; a short
 // week with no training day left moves to the next Monday, unless it holds the test of a dated test goal. Only a
 // dated test goal pins its test week again from the new start (D106a) and is rebuilt; every other program is stored
@@ -22,8 +23,9 @@ import { _ISO_ORDER, _isoOf, _parseLocalDate, getWeekMonday } from '@ia/core/eng
 import { PACE_GOALS, raceAlignment } from '@ia/core/engine/nrc-race-bike-swim.ts';
 import { readPrograms, writePrograms } from '@ia/core/engine/state-programs.ts';
 import { type RefreshReport, type StoredProgram, progTestPin, refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
-import { type OpeningProgram, runOpenOf } from '@ia/core/engine/state-run-open.ts';
+import { type RacingProgram, lineUpWithRace, raceDateHolds } from '@ia/core/engine/state-race-move.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
+import type { CardioGoal, Cfg } from '@ia/core';
 
 import { currentWeek, fmtStartDay } from '../this-week/week-readers';
 
@@ -36,7 +38,7 @@ export interface DatedCfg {
   cardioGoals?: { run?: { id?: string } | null };
   _testWeek?: number | null;
   _raceDateCappedWeeks?: number;
-  _runOpen?: { week: number; mi: number; ease?: number };
+  _runOpen?: { week: number; mi?: number; ease?: number; weekly?: number };
 }
 /** The program in hand, as far as the two dates go (today's activeProg). */
 export interface DatedProgram { id: string; startDate?: string | null; totalWeeks?: number; cfg?: DatedCfg | null }
@@ -50,6 +52,7 @@ export interface DateTap { toast: string; prog: DatedProgram; set: boolean }
 /** Today's words. */
 export const DATE_TOASTS = {
   unresolved: 'That date didn’t resolve',
+  behind: 'Pick a race day that is still ahead.',
   holdsTest: 'That week holds your test. Nothing left to train before it ✓',
   short: 'Start date set. Short first week ✓',
   set: 'Start date set ✓',
@@ -103,13 +106,14 @@ export function setProgRace(store: StateStore, prog: DatedProgram | null, dateSt
   c.raceDate = dateStr;
   const al = (c.cardioTypes && c.cardioTypes.includes('run') && c.cardioGoals && c.cardioGoals.run) ? raceAlignment(c.cardioGoals.run.id, c.raceDate, c.eventTargeted !== false) : null;
   if (!al) { c.raceDate = before; return { toast: DATE_TOASTS.unresolved, prog, set: false }; }
-  prog.startDate = al.start;
-  // D357 A6: the entry gate opens again where the moved race puts the athlete, at the longest long run they have done.
-  const open = runOpenOf(store, prog as unknown as OpeningProgram, now);
-  if (open) c._runOpen = open; else delete c._runOpen;
+  if (!raceDateHolds(store, prog as unknown as RacingProgram, al.raceIso, now)) { c.raceDate = before; return { toast: DATE_TOASTS.behind, prog, set: false }; }
+  const start = prog.startDate;
+  const { starts } = lineUpWithRace(store, prog as unknown as RacingProgram, { goal: c.cardioGoals!.run as CardioGoal, cfg: { ...c, raceDate: before } as Partial<Cfg>, totalWeeks: prog.totalWeeks }, now);
   keep(store, prog);
   const next = refreshStoredProgram(store, prog as unknown as StoredProgram, now, failed) as unknown as DatedProgram;
-  return { toast: 'Race day ' + fmtStartDay(al.raceIso) + ' — plan starts ' + fmtStartDay(al.start) + ' ✓', prog: next, set: true };
+  const day = 'Race day ' + fmtStartDay(al.raceIso);
+  if (prog.startDate !== start || prog.startDate === al.start) return { toast: day + ' — plan starts ' + fmtStartDay(al.start) + ' ✓', prog: next, set: true };
+  return { toast: starts ? day + '. Your plan starts ' + ((c as Partial<Cfg>)._slide?.before?.goal.id === c.cardioGoals!.run!.id ? 'over ' : '') + fmtStartDay(starts) + '.' : day + '. Your plan lines up with it.', prog: next, set: true };
 }
 
 /** The page's setProgStart. Null when the tap does nothing (a cleared box, no program). */

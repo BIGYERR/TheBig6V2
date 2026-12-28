@@ -28,7 +28,7 @@ export const DAYF: Record<string, string> = { sun: 'Sun', mon: 'Mon', tue: 'Tue'
 
 /** A stored cardio goal, as far as these screens read and write it. */
 export interface StoredGoal {
-  id?: string; label?: string; baseline?: string;
+  id?: string; label?: string; baseline?: string; baselineDist?: string | number; weekMiles?: string | number;
   mileBestMins?: string | number; mileBestSecs?: string | number;
   mileBestSrc?: { kind?: string; at?: string; wk?: number; from?: { mins?: string | number; secs?: string | number; kind?: string } };
   swimUnit?: string; baseMins?: string | number; baseSecs?: string | number; base500Mins?: string | number; base500Secs?: string | number;
@@ -39,7 +39,7 @@ export interface ListProgram extends ReadProgram {
   id: string; name?: string; goal?: string; archived?: boolean; archivedAt?: number; seed?: number | string | null;
   mileNudge?: unknown;
   cfg?: (Omit<NonNullable<ReadProgram['cfg']>, 'cardioGoals'> & {
-    days?: string[]; restDays?: string[]; equipment?: string; experience?: string; ageBracket?: string; unit?: string; goal?: string;
+    _raceTail?: 1; days?: string[]; restDays?: string[]; equipment?: string; experience?: string; ageBracket?: string; unit?: string; goal?: string;
     liftingFocus?: string; primaryPath?: string; squat?: number; bench?: number; deadlift?: number; totalWeeks?: number; seed?: number | string | null;
     cardioGoals?: Record<string, StoredGoal | undefined>;
   }) | null;

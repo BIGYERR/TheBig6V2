@@ -6,7 +6,8 @@ import { _progDayDate, overlayWeekRange, paceShiftMap, spliceOverlays } from './
 import { runOpenOf, touchedDays } from './state-run-open.ts';
 import { _isoOf, _parseLocalDate, getWeekMonday } from './calendar.ts';
 import { NSW_TABLE6_INT, calcProgramLength } from './nsw-cardio.ts';
-import { PACE_GOALS, testWeekIndex } from './nrc-race-bike-swim.ts';
+import { PACE_GOALS, raceAlignment, testWeekIndex } from './nrc-race-bike-swim.ts';
+import { type RacingProgram, lineUpWithRace, raceDateHolds } from './state-race-move.ts';
 import { buildProgram } from './budget-engine-d.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 // ── What a launch hands back for a stored program: the rebuild, the freeze and what is laid back on it (docs/decisions/stored-state.md). ──
@@ -70,6 +71,24 @@ function applyRestDayMoves<P extends { weeks?: Record<string, Record<string, Hel
   });
   return prog;
 }
+// D357 A7 call 17: a race on a Monday, Tuesday or Wednesday comes after its plan's last week. A program saved before that
+// rule has it inside the week, a week too soon. While its race is ahead it is lined up once with call 16's own writer:
+// nothing trained, the start moves back a week; else the plan slides and every trained day stays. A race behind them
+// moves nothing. Returns whether it wrote.
+function lineUpEarlyRace(store: StateStore, prog: StoredProgram, now: number): boolean{
+  const c = prog.cfg!, g = c.cardioTypes?.includes('run') ? c.cardioGoals?.run : null, today = _isoOf(new Date(now));
+  const al = !g || c._raceTail || !prog.startDate ? null : raceAlignment(g.id, c.raceDate, c.eventTargeted !== false, today);
+  if(!al || !al.tail || al.raceIso < today || testWeekIndex(prog.startDate, al.raceIso) !== al.tw - 1 + (c._slide?.by || 0)) return false;
+  const ps = readPrograms(store), p = ps.find(x => x && x.id === prog.id) as unknown as (RacingProgram & StoredProgram) | undefined;
+  if(!p || !p.cfg || !raceDateHolds(store, p, al.raceIso, now)) return false;
+  const opens = prog.startDate!;
+  lineUpWithRace(store, p, {goal: g, cfg: JSON.parse(JSON.stringify(p.cfg)), totalWeeks: p.totalWeeks}, now);
+  // The days an earlier start put in the past were never this athlete's to miss.
+  if(p.startDate! < opens && (opens > today || !p.blockOpen)) p.blockOpen = opens > today ? today : opens;
+  writePrograms(store, ps);
+  Object.assign(prog, {cfg: JSON.parse(JSON.stringify(p.cfg)), startDate: p.startDate, blockOpen: p.blockOpen, weeks: JSON.parse(JSON.stringify(p.weeks)), totalWeeks: p.totalWeeks});
+  return true;
+}
 // Re-run the engine for an EXISTING program on load so it reflects the CURRENT engine rather
 // than whatever was baked when it was first generated — e.g. a program created under the old
 // weight model picks up the new RPE prescriptions on next open. buildProgram is pure
@@ -108,6 +127,7 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
       }
     }
   }
+  try{ lineUpEarlyRace(store, prog, now); }catch(e){}   // a failure leaves the plan as it was stored
   // D357 A6: a race program made before the entry gate that nobody has trained in is stamped as if new, once. One with a
   // record on any day keeps its plan: it never gets a stamp here.
   if(!prog.cfg._runOpen && !Object.keys(touchedDays(store, prog.id)).length){

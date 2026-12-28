@@ -54,5 +54,8 @@ export type { RefreshReport, RestMove, StoredProgram, TestPin } from './state-re
 // Where an athlete joined a race plan, cfg._runOpen (D357 A6).
 export { longestRunAnswer, runOpenOf, touchedDays } from './state-run-open.ts';
 export type { OpeningProgram } from './state-run-open.ts';
+// A race moved, or a race goal switched (D357 A7 calls 15 and 16).
+export { lineUpWithRace, raceDateHolds } from './state-race-move.ts';
+export type { RaceBefore, RaceMove, RacingProgram } from './state-race-move.ts';
 export type { EngineCfg, CardioSchedule, PaceRow, RunAnchorInfo } from './cardio-progression.ts';
 export type { CardioSession } from './nsw-cardio.ts';

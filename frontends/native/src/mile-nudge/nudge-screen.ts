@@ -47,7 +47,7 @@ export function afterLog(store: StateStore, progId: string | null, week: number,
     parts: readPartSkips(store, p.id) as unknown as Record<string, PartSkips | undefined>,
     anchor: info.anchorSec,
     curWeek: Number(goalCurWeek(p, midnight(now))),
-    totalWeeks: p.totalWeeks || 6,
+    totalWeeks: (p.totalWeeks || 6) - (p.cfg?._raceTail || 0),
     record: p.mileNudge ?? null,
     implied: (pace) => paceChartLookup('recovery', pace).mile,
   });

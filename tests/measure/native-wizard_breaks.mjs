@@ -133,7 +133,7 @@ const BREAKS = [
   [READ, "a 500 pace level with the 100 is refused", "if (t500 / 5 < t100) return", "if (t500 / 5 <= t100) return"],
   [READ, "a slower 500 pace is refused", "if (t500 / 5 < t100) return { ok: false, msg: 'Your 500 pace", "if (t500 / 5 > t100) return { ok: false, msg: 'Your 500 pace"],
   // ── The name step (wizard-readers.ts) ──
-  [READ, "a lift only program is four weeks", ".weeks : 6);\n}", ".weeks : 4);\n}"],
+  [READ, "a lift only program is four weeks", ".weeks + raceTail(d) : 6);\n}", ".weeks + raceTail(d) : 4);\n}"],
   [READ, "the name step's length forgets the test week", "return (pin || ({} as { tw?: number | null })).tw || (types.length", "return (types.length"],
   [READ, "the default name counts the stored programs alone", "' Block ' + (readPrograms(store).length + 1);", "' Block ' + readPrograms(store).length;"],
   [READ, "a draft with no name stays unnamed", "  if (!d.name) d.name = liftLabel", "  if (false) d.name = liftLabel"],

@@ -337,6 +337,12 @@ export function Wizard({ palette: p, store, say, report, onDate, onClose, onDone
             <Text style={[s.inputLabel, { color: p.muted }]}>{f.question + ' (optional)'}</Text>
             <View style={s.withUnit}>{num('baseline', sport, 'baselineDist', f.baseline, f.placeholder, s.grow)}<Text style={[s.unitWord, { color: p.muted }]}>{f.unitWord}</Text></View>
           </View>
+          {f.week && (
+            <View style={[s.group, s.mt8]}>
+              <Text style={[s.inputLabel, { color: p.muted }]}>{f.week.question + ' (optional)'}</Text>
+              <View style={s.withUnit}>{num('weekMiles', sport, 'weekMiles', f.week.value, f.week.placeholder, s.grow)}<Text style={[s.unitWord, { color: p.muted }]}>{f.unitWord}</Text></View>
+            </View>
+          )}
           {f.mile && mileBlock(f.mile)}
         </>
       );

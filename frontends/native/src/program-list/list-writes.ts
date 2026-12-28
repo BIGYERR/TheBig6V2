@@ -16,15 +16,18 @@
 // program. On any other program the stored edit is the whole of it.
 //
 // tests/integration/native-program-list.test.ts holds every ia_ key equal to today's page after each of them.
+import { NRC_GOALS } from '@ia/core/engine/nrc-race-bike-swim.ts';
 import { dayStoreKey } from '@ia/core/engine/state-day-log.ts';
 import { dayStatus } from '@ia/core/engine/state-day-status.ts';
 import { readActiveProgramId, readPrograms, writeActiveProgramId, writePrograms } from '@ia/core/engine/state-programs.ts';
+import { type RacingProgram, lineUpWithRace } from '@ia/core/engine/state-race-move.ts';
 import { type RefreshReport, type StoredProgram, refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
+import type { CardioGoal, Cfg } from '@ia/core';
 
 import type { GoalDraft } from '../goal-sheet/goal-sheet-model';
 import { PURGE_FAMILIES } from '../progress/progress-writes';
-import { type ReadProgram, scheduledDays } from '../this-week/week-readers';
+import { type ReadProgram, fmtStartDay, scheduledDays } from '../this-week/week-readers';
 import { type ScreenProgram, midnight } from '../this-week/week-screen';
 import { CARDIO_GOALS_BY_TYPE, GOAL_REQ_INPUTS, type ListProgram, type StoredGoal, goalCurWeek, goalInputsValid, mileEntryState } from './list-readers';
 
@@ -130,7 +133,8 @@ export function deleteProgram(store: StateStore, id: string, activeId: string | 
 
 /**
  * Make the switch (commitGoalChange, D5): the sport's goal replaced in the stored config, a run's mile carried, a
- * swim's unit and the times that still mean something carried (D110a), the typed targets written. On the active
+ * swim's unit and the times that still mean something carried (D110a), a race's typed miles carried to another race
+ * (D357 A7), the typed targets written. On the active
  * program the stored program is rebuilt. Null when the tap does nothing (a target missing, the program or the goal gone).
  */
 export function commitGoalChange(store: StateStore, draft: GoalDraft, activeId: string | null, now: number, failed: RefreshReport): Outcome | null {
@@ -172,9 +176,25 @@ export function commitGoalChange(store: StateStore, draft: GoalDraft, activeId: 
     if (g.id === 'run_pace_goal') { next.targetDist = i.targetDist; next.paceUnit = i.paceUnit || 'mi'; }
   }
   p.cfg = { ...cfg, cardioGoals: { ...(cfg.cardioGoals || {}), [sport]: next } };
-  if (sport === 'run') delete (p.cfg as { _runOpen?: unknown })._runOpen;   // D357 A6: the new goal starts with no answer, so the old one's gate goes with it
+  let starts: string | null = null;
+  if (sport === 'run') {
+    // A race for a race keeps what they typed (D357 A7 call 14) and is lined up with its race date (calls 15 and 16); any
+    // other goal starts with no answer and no gate, on the length the program stands at.
+    const held = p.cfg as unknown as Partial<Cfg>;
+    if (NRC_GOALS.has(g.id)) {
+      if (NRC_GOALS.has(prev.id!)) {
+        if (prev.baseline) next.baseline = prev.baseline;
+        if (prev.baselineDist !== undefined) next.baselineDist = prev.baselineDist;
+        if (prev.weekMiles !== undefined) next.weekMiles = prev.weekMiles;
+      }
+      starts = lineUpWithRace(store, p as unknown as RacingProgram, { goal: prev as CardioGoal, cfg: cfg as unknown as Cfg, totalWeeks: p.totalWeeks }, now).starts;
+    } else {
+      if (held._slide || held._raceTail) held._raceDateCappedWeeks = p.totalWeeks;
+      delete held._runOpen; delete held._slide; delete held._raceTail;
+    }
+  }
   save(store, programs);
-  const toast = 'Goal switched. Program rebuilt from this week.';
+  const toast = starts ? 'Goal switched. Your new plan starts ' + fmtStartDay(starts) + '.' : 'Goal switched. Program rebuilt from this week.';
   return activeId === draft.progId ? { toast, prog: refresh(store, p, now, failed) } : { toast };
 }
 

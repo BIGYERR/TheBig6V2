@@ -16,51 +16,9 @@ import { buildProgram } from '@ia/core/engine/budget-engine-d.ts';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 import { commitGoalChange } from '../../frontends/native/src/program-list/list-writes.ts';
-import { liveProgram } from '../../frontends/native/src/this-week/week-screen.ts';
 import { setProgRace } from '../../frontends/native/src/week-dates/week-dates.ts';
-import { type Draft, alignedStartCopy, newDraft, wizardAlignment } from '../../frontends/native/src/wizard/wizard-readers.ts';
-import { finishGenerate } from '../../frontends/native/src/wizard/wizard-writes.ts';
-
-const ISO = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const WEEKS: Record<string, number> = { run_5k: 8, run_10k: 8, run_half: 14, run_marathon: 18 };
-const MONDAY = '2026-08-31';
-const boom = { overlay: () => assert.fail('an overlay failed'), freeze: () => assert.fail('the freeze failed'), rebuild: () => assert.fail('the rebuild failed') };
-const J = JSON.stringify;
-
-function atInstant<T>(ms: number, fn: () => T): T {
-  const Real = Date;
-  class Pinned extends Real {
-    constructor(...a: unknown[]) { if (a.length === 0) super(ms); else super(...(a as [number])); }
-    static override now(): number { return ms; }
-  }
-  (globalThis as { Date: DateConstructor }).Date = Pinned as unknown as DateConstructor;
-  try { return fn(); } finally { (globalThis as { Date: DateConstructor }).Date = Real; }
-}
-const at = (iso: string, hour = 9): number => { const [y, m, d] = iso.split('-').map(Number); return new Date(y!, m! - 1, d!, hour).getTime(); };
-const plus = (iso: string, days: number): string => { const [y, m, d] = iso.split('-').map(Number), x = new Date(y!, m! - 1, d! + days); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
-
-/** A draft whose race is the Sunday that puts the week of MONDAY at plan week `week`; the answer as typed, or blank. */
-function draftOf(goal: string, week: number, answer: string, over: Partial<Draft> = {}): Draft {
-  return { ...newDraft(new Date(at(MONDAY))), name: 'GATE', primaryPath: 'event', cardioTypes: ['run'], liftingFocus: 'support_strength', restDays: ['wed'], startDate: MONDAY,
-    raceDate: plus(MONDAY, (WEEKS[goal]! - week) * 7 + 6), eventTargeted: true, bench: 135, squat: 155, deadlift: 185, seed: 1013,
-    cardioGoals: { run: { id: goal, label: goal, mileBestMins: '8', mileBestSecs: '00', baseline: answer && answer + ' mi', ...(answer ? { baselineDist: answer } : {}) } }, ...over };
-}
-interface Phone { store: StateStore; prog: any; now: number }
-function open(goal: string, week: number, answer: string, over: Partial<Draft> = {}, day = MONDAY): Phone {
-  const store = memoryStore(), now = at(day);
-  return { store, now, prog: atInstant(now, () => finishGenerate(store, draftOf(goal, week, answer, over), now, boom)).prog };
-}
-const stored = (s: StateStore): any => JSON.parse(s.get('ia_programs')!)[0];
-const launch = (s: StateStore, day: string): any => atInstant(at(day), () => liveProgram(s, at(day), boom));
-
-const runs = (p: any, w: number): any[] => ISO.map((d) => p.weeks[w][d]?.cardio).filter((c) => c && c.type === 'run');
-const long = (p: any, w: number): any => runs(p, w).find((c) => /^Long Run/.test(c.subtype));
-const speed = (p: any, w: number): string[] => runs(p, w).filter((c) => /^Speed Run/.test(c.subtype)).map((c) => c.detail.split('\n')[0]);
-const easy = (p: any, w: number): number[] => runs(p, w).filter((c) => /^Recovery Run/.test(c.subtype)).map((c) => c.dose.mins);
-/** The long run as its card prints it: '4 mi', or '120 min'. */
-const says = (c: any): string => (c.dose.k === 'dist' ? c.dose.mi + ' mi' : c.dose.mins + ' min');
-const from = (p: any, w: number): number[] => Array.from({ length: p.totalWeeks - w }, (_, i) => w + i);
-const longs = (p: any, w: number): string => from(p, w).map((k) => says(long(p, k)).replace(/ mi$/, '')).join(', ');
+import { type Draft, alignedStartCopy, wizardAlignment } from '../../frontends/native/src/wizard/wizard-readers.ts';
+import { ISO, MONDAY, boom, J, atInstant, at, plus, draftOf, open, stored, launch, runs, long, speed, easy, says, from, longs } from '../support/race-opening.ts';
 
 const BUILDER = '21:00 fartlek — 0:30 building to 1:30 hard, easy twice as long';
 const BUILDER5 = '21:00 fartlek — 0:30 then 1:00 hard, easy twice as long';
@@ -230,19 +188,19 @@ describe('when the gate is set', () => {
     // Week 1's long run marked done with nothing logged (3.7), week 2's logged at 5 miles, week 3's skipped.
     store.set('ia_comp_' + id, J({ [day(1)]: { ts: 1, status: 'complete' }, [day(2)]: { ts: 1, status: 'complete' }, [day(3)]: { ts: 1, status: 'skipped' } }));
     store.set('ia_logs_' + id, J({ [day(2)]: { run_dist: '5', ts: 1 } }));
-    // Monday 21 September is week 4. The race goes to the Sunday that makes it week 8.
+    // Monday 21 September is week 4, and stays so. The race goes to the Sunday that makes it the plan's week 8.
     const now = at('2026-09-21'), p = launch(store, '2026-09-21');
     const near = atInstant(now, () => setProgRace(store, p, plus('2026-09-21', 6 * 7 + 6), now, boom))!.prog as any;
-    assert.deepEqual(near.cfg._runOpen, { week: 8, mi: 5 });
-    assert.equal(longs(near, 8), '6, 7, 8, 9, 8, 6');
-    assert.deepEqual(speed(near, 8), ['10 × 2:00 at 5K Pace — 20:00 of work']);
+    assert.deepEqual(near.cfg._runOpen, { week: 4, mi: 5 });
+    assert.equal(longs(near, 4), '6, 7, 8, 9, 8, 6');
+    assert.deepEqual(speed(near, 4), ['10 × 2:00 at 5K Pace — 20:00 of work']);
   });
-  test('switching the run goal drops the gate with the answer it was built on', () => {
+  test('one race switched for another keeps the longest run, and the gate opens on the new plan (A7 call 14)', () => {
     const { store, prog, now } = open('run_half', 1, '0');
     assert.deepEqual(stored(store).cfg._runOpen, { week: 1, mi: 0, ease: 1 });
     const out = atInstant(now, () => commitGoalChange(store, { progId: prog.id, sport: 'run', sel: 'run_10k', inputs: {} }, prog.id, now, boom))!;
-    assert.equal('_runOpen' in stored(store).cfg, false);
-    assert.equal(says(long(out.prog, 6)), '7 mi', 'the 10K\'s own sixth week, where a gate from 0 would hold it to 6');
+    assert.deepEqual(stored(store).cfg._runOpen, { week: 1, mi: 0, ease: 1 });
+    assert.deepEqual([says(long(out.prog, 1)), says(long(out.prog, 6))], ['1 mi', '6 mi'], 'the 10K\'s own are 3.1 and 7');
   });
 });
 

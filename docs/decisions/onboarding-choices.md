@@ -344,3 +344,15 @@ care, press 15.6 against pull 4.9.
   twins), since race lifting uses basic gear; Hybrid Fat Loss is the closest pair of cards (97% of lifts in common, 16%
   close), the reading Mario kept at C.
 - **Release:** not yet built.
+
+## Raised by Mario, 2026-12-27, for the onboarding session: a cardio goal with no lifting (not ruled, not built)
+
+- **Mario:** "i just realized we dont have an option for people to not lift if they have a cardio goal, right now only
+  strength or size goals have an option for no cardio".
+- **Checked in the wizard:** so it is. Strength / Physique lets the athlete leave every cardio sport off and says
+  "Lift only". Race / Event asks for a lifting focus and offers the support cards alone, and Hybrid lifts by its name.
+  Nobody can build a program that only runs, rides or swims.
+- **To settle there:** the words and place of a "No lifting" choice on Race / Event; what fills the days with no run
+  (rest, or mobility); whether the injury prevention work stays as a choice; and the race plans' miles, since a runner
+  who does not lift has a day free for one more run and no leg day to protect (D357 A7).
+- **It touches** D337 and D340, which rule the Race / Event lifting cards. Measure first.

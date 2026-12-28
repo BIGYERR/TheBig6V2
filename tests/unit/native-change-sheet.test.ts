@@ -384,7 +384,7 @@ describe('native change sheet: Program Start\'s resolver (D21, D24, D25, D184 c)
 
 describe('native change sheet: a date that sets nothing, and the title after one that does', () => {
   test('today\'s words', () => {
-    assert.deepEqual(DATE_TOASTS, { unresolved: 'That date didn’t resolve', holdsTest: 'That week holds your test. Nothing left to train before it ✓', short: 'Start date set. Short first week ✓', set: 'Start date set ✓' });
+    assert.deepEqual(DATE_TOASTS, { unresolved: 'That date didn’t resolve', behind: 'Pick a race day that is still ahead.', holdsTest: 'That week holds your test. Nothing left to train before it ✓', short: 'Start date set. Short first week ✓', set: 'Start date set ✓' });
   });
   test('a blank box and no program do nothing', () => {
     const s = memoryStore();

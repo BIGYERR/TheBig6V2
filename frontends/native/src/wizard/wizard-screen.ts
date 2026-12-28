@@ -336,6 +336,7 @@ export function editCardioField(st: WizardState, paint: CardioPaint, field: Card
     const out = raceFeedback(d, now, paint);
     return out.mileAdvisory === null ? out : { ...out, mileAdvisory: mileAdvisory(draftMileState(d)) };
   }
+  if (field === 'weekMiles') return paint;   // D357 A7: no line on the step reads it
   g.baseline = v + baselineSuffix(sport);
   return sport === 'run' ? raceFeedback(d, now, paint) : paint;
 }
