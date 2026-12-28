@@ -32,10 +32,11 @@ test('the ten seeded programs through the standard history: every training day o
   }
   assert.equal(launches, 50);
   // The measure's counts, as floors: a comparison that stopped drawing is red, a ruling that moves a card is not.
-  assert.ok(tally.days >= 2700 && tally.decks >= 2600 && tally.coolOnly >= 90, 'days, decks and cool down only days: ' + JSON.stringify(tally));
+  // P-HURTRUNS (v1.16.0): 2,599 decks and 116 cool downs, a hurt week's long run days being the cool down again.
+  assert.ok(tally.days >= 2700 && tally.decks >= 2580 && tally.coolOnly >= 90, 'days, decks and cool down only days: ' + JSON.stringify(tally));
   // D358 (v1.7.0): hinge days end on a row alone, so 3,040 rounds.
   // D362 (v1.12.0): the marathon's Saturdays before a long run hold fewer cards, so 9,468.
-  assert.ok(tally.cards >= 9400 && tally.lift >= 4500 && tally.round >= 3000 && tally.block >= 1700 && tally.cool >= 110, 'each kind of card: ' + JSON.stringify(tally));
+  assert.ok(tally.cards >= 9300 && tally.lift >= 4500 && tally.round >= 3000 && tally.block >= 1690 && tally.cool >= 110, 'each kind of card: ' + JSON.stringify(tally));
   assert.ok(tally.logged >= 200 && tally.skipped >= 20 && tally.swapped >= 25 && tally.added >= 35, 'logged, skipped, swapped in and added: ' + JSON.stringify(tally));
   assert.ok(tally.reuse >= 1200 && tally.stale >= 240 && tally.warned >= 180, 'reuse pills, stale ones and the warning: ' + JSON.stringify(tally));
 });

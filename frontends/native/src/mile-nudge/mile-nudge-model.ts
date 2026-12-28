@@ -13,6 +13,7 @@ export const ROW_SEC = 30;
 interface RunLike {
   type?: string;
   subtype?: string;
+  hurt?: true;
   dose?: { tgt?: number | null } | null;
 }
 /** A frozen day (`ia_hist_`), as far as the judge reads it. */
@@ -26,11 +27,11 @@ export interface LogLike {
   swapTo?: string | null;
 }
 
-/** An easy card's prescribed pace: a recovery run or a long run with a target (sec/mi), never a speed run or the race. */
+/** An easy card's prescribed pace: a recovery run or a long run with a target (sec/mi), never a speed run, the race or a run an injury changed (P-HURTRUNS). */
 export function easyTarget(day: DayLike | null | undefined): number | null {
   const list = Array.isArray(day?.cardio) ? day.cardio : day?.cardio ? [day.cardio] : [];
   const c = list.find((x) => x && x.type === 'run');
-  if (!c) return null;
+  if (!c || c.hurt) return null;
   const sub = String(c.subtype || '');
   if (/race day/i.test(sub)) return null;
   const head = sub.split('—')[0].trim().toLowerCase();

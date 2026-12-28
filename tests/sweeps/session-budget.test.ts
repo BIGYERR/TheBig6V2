@@ -141,12 +141,13 @@ test('every program in the shard equals itself on a second page, with and withou
   }
 });
 
-test('the lens removes nothing on the whole shard: since D239 the B-3 cell keeps the Glute-ham raise and its partner without it', () => {
+test('the lens removes nothing on the whole shard: the B-3 cell keeps the partner without it and gets the Glute-ham raise back with it', () => {
   // b-removed, b-B3. Until D239 (v0.241.0) the lens removed one item here, B-3: the good morning re-picked away beside
-  // the restored Glute-ham raise. D239 moved the cell's prehab draw and the day no longer cuts the raise without the lens.
+  // the restored Glute-ham raise. D239 moved the cell's prehab draw and the day kept the raise without the lens, until P-HURTRUNS
+  // (v1.16.0) moved the hurt week's leg day to Monday: without the lens the raise is cut again, and the lens restores it.
   assert.deepEqual(R.removed.map((x) => [x.row.tag, x.w, x.d, x.lab, x.n]), []);
   const secA = R.b3!.a.filter((x) => x[2] === SB.B3.label).map((x) => x[0]), secB = R.b3!.b.filter((x) => x[2] === SB.B3.label).map((x) => x[0]);
-  assert.deepEqual(secA.slice().sort(), [SB.B3.partner, SB.B3.restored].sort());
+  assert.deepEqual(secA, [SB.B3.partner]);
   assert.deepEqual(secB.slice().sort(), [SB.B3.partner, SB.B3.restored].sort());
   assert.ok(SB.HINGE_HAND.test(SB.B3.gone) && SB.HINGE_HAND.test(SB.B3.partner));
   assert.ok(R.b3!.bo.map((x) => x[0]).includes(SB.B3.restored));

@@ -38,7 +38,7 @@ test('HALF_MANNY through the standard history: every training day of the week in
   T.each<string>('stage', (stage) => {
     const B = both(T);
     const { week, days } = weekInView(B);
-    for (const d of days) workDay(B, week, d, n++, C);
+    T.hold(() => { for (const d of days) workDay(B, week, d, n++, C); });
     // The next morning, both launch on what the day's work left (support/native-launch.ts compares the two).
     const before = launches.compared;
     nextMorning(B);
@@ -167,6 +167,6 @@ test('three programs: a stale load from another program than the warning named c
   assert.ok(named.length >= 2, 'days whose deck names another program on a pill: ' + named.length + ' of ' + days.length);
   const C = tally();
   let n = 0;
-  for (const d of days) workDay(B, week, d, n++, C);
+  T.hold(() => { for (const d of days) workDay(B, week, d, n++, C); });
   assert.ok(C.skips >= 4 && C.undos >= 3 && C.pills >= 1, 'skips, put backs and pills on those decks: ' + J(C));
 }, 60000);

@@ -416,10 +416,10 @@ function _adjDayPairs(totalWeeks: number): AdjPair[]{
   return out;
 }
 // V217 (D160): the previous day as it will ship past d18LongRunDayPass, read off a deep copy — the live week is never touched.
-function _d18View(A: Day, wA: number, dA: DayKey): Day{
+function _d18View(A: Day, wA: number, dA: DayKey, cfg: Cfg): Day{
   if(!A) return A;
   const o: WeekGrid={}; o[wA]={}; o[wA][dA]=JSON.parse(JSON.stringify(A));
-  d18LongRunDayPass(o);
+  d18LongRunDayPass(o,cfg);
   return o[wA][dA];
 }
 function deconflictAdjacentDupes(weeks: WeekGrid, cfg: Cfg, seed: number, totalWeeks: number): number{
@@ -441,7 +441,7 @@ function deconflictAdjacentDupes(weeks: WeekGrid, cfg: Cfg, seed: number, totalW
     const wA=pair[0], dA=pair[1], wB=pair[2], dB=pair[3];
     const A=weeks[wA]&&weeks[wA][dA], B=weeks[wB]&&weeks[wB][dB];
     if(!A||!B||A.rest||B.rest||!Array.isArray(A.sections)||!Array.isArray(B.sections)) return;
-    const inA=nameSet(_d18View(A, wA, dA));   // V217 (D160): a name D18 strips from A is not yesterday's work
+    const inA=nameSet(_d18View(A,wA,dA,cfg));   // V217 (D160): a name D18 strips from A is not yesterday's work
     B.sections.forEach(function(sec){
       if(!sec||!Array.isArray(sec.items)) return;
       // The day's MAIN lift is never rewritten. Repeating a main across a heavy/light pair

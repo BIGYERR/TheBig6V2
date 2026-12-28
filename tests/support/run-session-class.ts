@@ -287,7 +287,7 @@ function readersAudit(IA: App, lattice: ReaderRow[]): { H: HalfstepAudit; E: Eas
       if (!nswRun(c)) continue;
       const k = keyOf(c) || 'NONE', after = p.weeks[w] && p.weeks[w][d] && p.weeks[w][d].cardio;
       E.total[k] = (E.total[k] || 0) + 1;
-      const isP = !!after && /^Easy Run \(protected\)/.test(after.subtype || '');
+      const isP = !!after && after.hurt === true;
       if (isP) E.parked[k] = (E.parked[k] || 0) + 1;
       if (PARK_SET.has(k) !== isP) E.bad.push(b.fam + ' #' + i + ' W' + w + ' ' + d + ' key ' + k + (isP ? ' parked' : ' not parked'));
       const onEve = !!eve && +w === eve.w && d === eve.d;
@@ -305,7 +305,7 @@ function readersAudit(IA: App, lattice: ReaderRow[]): { H: HalfstepAudit; E: Eas
       if (/ \+ Strides$/.test(c.subtype || '')) E.plusLeft.push(b.fam + ' #' + i + ' W' + w + ' ' + d);
     }
     for (const m of ['easy', 'reduce']) for (const { w, d, c } of cardsOf(get(i, m), true))
-      if (/^Easy Run \(protected\)/.test(c.subtype || '') && c.dose && c.dose.key !== undefined && c.dose.key !== 'easy') E.protectKey.push(m + ' ' + b.fam + ' #' + i + ' W' + w + ' ' + d + ' key ' + c.dose.key);
+      if (c.hurt === true && c.dose && c.dose.key !== undefined && c.dose.key !== 'easy') E.protectKey.push(m + ' ' + b.fam + ' #' + i + ' W' + w + ' ' + d + ' key ' + c.dose.key);
     // the training-day test eve in easy mode: a rest day, no card and no lift (the rule easy mode kept when D158 gave the
     // uninjured eve its shakeout)
     if (eve && eve.w >= 1 && !(b.cfg.restDays || []).includes(eve.d)) {

@@ -3,7 +3,7 @@ import { _clkMS } from './clock-format.ts';
 import { getCHIBike, getCHISwim, getINTBike, getINTReps, isCardioCutbackWeek } from './nsw-cardio.ts';
 import { paceChartLookup, steadyCapSec } from './cardio-progression.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
-import type { CardioDose, CardioGoal, CardioSegment, DayKey, Experience, RunOpen } from '../domain/index.ts';
+import type { CardioDose, CardioGoal, CardioSegment, DayKey, Experience, HurtRun, RunOpen } from '../domain/index.ts';
 import type { PaceCol } from './cardio-progression.ts';
 import type { CardioSession, QualityPhase, TaperStep } from './nsw-cardio.ts';
 
@@ -311,7 +311,51 @@ function runGate(goalId: string | null | undefined, open: RunOpen | null | undef
   return {weeks, easy, longest: Math.max(...run), planLongest};
 }
 
-function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessionType: string, experience: Experience | null | undefined, mileBestSecs: number | null | undefined, recIdx?: number | null, recSlots?: number | null, hasSpeed2?: boolean, recIdxAll?: number | null, eventOn?: boolean | null, gate?: RunGate | null): CardioSession {
+/**
+ * A race plan's long run through an injury and back (P-HURTRUNS, docs/decisions/injury-overlays.md): the first one after it
+ * is three quarters of the longest before it (A7's own start), never past the plan's, and each later one rises by the entry
+ * gate's step until it meets the plan. It waits there while running is off, and climbs from what was printed once a cut
+ * (the ankle and calf plans' 60%, injurySweepCardio) ends. A held week is a gated week: its own miles, one speed day.
+ */
+const HURT_START = 0.75, HURT_CUT = 0.6;
+function hurtGate(goalId: string, gate: RunGate | null, open: RunOpen | null | undefined, hurts: HurtRun[] | null | undefined, longDay: number, experience: Experience | null | undefined, mileBestSecs: number | null | undefined): RunGate | null {
+  const table = NRC_TABLES[goalId];
+  if(!table || !hurts || !hurts.length || longDay < 0) return gate;
+  const rec = nrcChartRow(experience, mileBestSecs).recovery, last = table.length - 1;   // the race is never held
+  const half: (x: number) => number = x => Math.floor(x * 2 + 1e-9) / 2;
+  const plan = table.slice(0, last).map(w => w.long.unit === 'min' ? w.long.val * 60 / rec : nrcLongMiles(goalId, w.long, rec));
+  const want = plan.map((mi, i) => gate?.weeks[i+1]?.mi ?? mi), run = want.slice(), from = open ? open.week - 1 : 0;
+  const list = hurts.slice().sort((a, b) => a.at - b.at), moved: number[] = [];
+  let cur: HurtRun | null = null, next = 0, start = 0, far = 0, printed = 0, wasCut = false;
+  for(let i = 0; i < last; i++){
+    const n = i * 7 + longDay;
+    let began = false;
+    while(next < list.length && list[next].at <= n){ cur = list[next++]; began = true; }
+    if(!cur) continue;
+    if(began){
+      const before = Math.max(0, open?.mi || 0, ...run.slice(from, i)) || run[i];
+      start = Math.max(1, half(before * HURT_START)); far = printed = 0; wasCut = false;
+    }
+    const off = cur.run === undefined || n < cur.run, cut = cur.full === undefined || n < cur.full;
+    if(wasCut && !cut && printed) far = printed;
+    let mi = Math.min(want[i], start);
+    if(far && !off){
+      const top = Math.min(far * 2, Math.max(far + RUN_GATE_STEP[goalId], far * want[i] / Math.max(...want.slice(0, Math.max(1, i)))));
+      mi = want[i] <= top + 0.01 ? want[i] : Math.max(1, half(top));
+    }
+    if(!off){ far = Math.max(far, mi); printed = Math.max(printed, cut ? mi * HURT_CUT : mi); wasCut = cut; }
+    if(mi < want[i] - 0.01){ run[i] = mi; moved.push(i); }
+  }
+  if(!moved.length) return gate;
+  const weeks: Record<number, GatedWeek> = {...gate?.weeks};
+  moved.forEach(i => { const L = table[i].long, before = i > from ? run[i-1] : Infinity;
+    weeks[i+1] = {mi: run[i], held: run[i] < plan[i] - 0.01, raised: run[i] > plan[i] + 0.01, speedWeek: weeks[i+1]?.speedWeek ?? null, cutback: !!L.cutback && run[i] < before - 0.01, hold: false,
+      peak: !!L.peak && run.every((x, j) => j === i || x < run[i] - 0.01), taper: !!L.taper && run[i] < Math.max(0, ...run.slice(from, i)) - 0.01};
+  });
+  return {weeks, easy: gate?.easy || {}, longest: Math.max(...run.slice(from)), planLongest: Math.max(...plan)};
+}
+
+function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessionType: string, experience: Experience | null | undefined, mileBestSecs: number | null | undefined, recIdx?: number | null, recSlots?: number | null, hasSpeed2?: boolean, recIdxAll?: number | null, eventOn?: boolean | null, gate?: RunGate | null, eased?: boolean): CardioSession {
   // V186: four tables, one engine. The 5K/10K plans share the half's 2-speed layout.
   const table = NRC_TABLES[goalId] || NRC_HALF_TABLE;
   const _raceName = {run_5k:'5K', run_10k:'10K', run_half:'Half Marathon', run_marathon:'Marathon'}[goalId] || 'Half Marathon';
@@ -337,7 +381,10 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
   // makes ours match it. Every recovery-type day in such a week counts the extra slot
   // so the keep-longest rule below sees the same N from every caller.
   // D357 A6: a held long run takes the same path, so an advanced athlete runs one speed day until it meets the plan.
-  const _single = (wk.speed.length === 1 || !!(_g && _g.held)) && !!hasSpeed2;
+  // P-HURTRUNS: `eased`, the second week back from an injury, is one speed day too, the plan's own first, where that one
+  // holds less hard work than this week's.
+  const _hard = NRC_HARD_MIN[goalId], _first = !!eased && !!_hard && _hard[0] < _hard[wIdx];
+  const _single = (wk.speed.length === 1 || !!(_g && _g.held) || _first) && !!hasSpeed2;
   let _type = sessionType;
   let _recIdx = (typeof recIdx === 'number') ? recIdx : 0;
   const _baseSlots = (typeof recSlots === 'number' && recSlots > 0) ? recSlots : 0;
@@ -410,7 +457,7 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
   } else if(_type === 'nrc_speed1' || _type === 'nrc_speed2') {
     // D357: the row's first session is the week's main one, and a layout with one speed day (D243) prints it. This
     // retires D252's pick of the longer session: minutes cannot tell 3 × 7:00 from 10 × 2:00.
-    const sp = _g && _g.speedWeek ? table[_g.speedWeek - 1].speed[0] : wk.speed[Math.min(_type === 'nrc_speed1' ? 0 : 1, wk.speed.length - 1)];
+    const sp = _first ? table[0].speed[0] : _g && _g.speedWeek ? table[_g.speedWeek - 1].speed[0] : wk.speed[Math.min(_type === 'nrc_speed1' ? 0 : 1, wk.speed.length - 1)];
     subtype = 'Speed Run — ' + sp.type;
     detail = fillPaces((sp.detailIfHalfSlow && chartRow.half >= chartRow.marathon) ? sp.detailIfHalfSlow : sp.detail);   // V176 (D31)
     // V171 (D1b): Nike's own framing — each pace is the middle of a range — replaces
@@ -892,6 +939,6 @@ function buildSwimSession(goalId: string, week: number, dayIdx: number, totalWee
 
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
-  NRC_10K_TABLE, NRC_5K_TABLE, NRC_GOALS, NRC_PLAN_FLOOR, NRC_SHORTER, PACE_GOALS, PACE_IMPROVE, buildBikeSession, buildNRCSession,
-  buildSwimSession, getNRCSessionTypes, raceAlignment, raceCountdown, raceCountdownWords, raceWeekPin, runGate, testWeekIndex,
+  HURT_CUT, NRC_10K_TABLE, NRC_5K_TABLE, NRC_GOALS, NRC_PLAN_FLOOR, NRC_SHORTER, PACE_GOALS, PACE_IMPROVE, buildBikeSession, buildNRCSession,
+  buildSwimSession, getNRCSessionTypes, hurtGate, nrcChartRow, raceAlignment, raceCountdown, raceCountdownWords, raceWeekPin, runGate, testWeekIndex,
 };

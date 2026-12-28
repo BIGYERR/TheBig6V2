@@ -10,6 +10,7 @@ export interface CardioRx {
   subtype?: string;
   detail?: string;
   note?: string;
+  hurt?: true;
   segments?: { label?: string; text?: string; yd?: number | string }[];
 }
 
@@ -19,6 +20,8 @@ export interface CardioCardView {
   labelCls: string;
   /** The title's markup: the sport, then " — " and the session. */
   label: string;
+  /** A run as an injury left it: the bandage beside the title (P-HURTRUNS). */
+  hurt?: true;
   segments: { label: string; text: string }[] | null;
   /** The segments' yards, "N yd total", or nothing. */
   total: string | null;
@@ -41,6 +44,7 @@ export function cardioCard(c: CardioRx | null | undefined, bench: BenchNote[]): 
     blockCls: kind ? kind + '-block' : 'cardio-block',
     labelCls: 'cardio-label-' + (kind || 'general'),
     label: (NAMES[t] || String(c.type)) + (c.subtype ? ' — ' + c.subtype.replace(/_/g, ' ') : ''),
+    ...(c.hurt ? { hurt: true as const } : {}),
     segments: segs ? segs.map((sg) => ({ label: String(sg.label), text: String(sg.text) })) : null,
     total: yards ? yards.toLocaleString() + ' yd total' : null,
     detail: (c.detail || '').replace(/\n/g, '<br>'),

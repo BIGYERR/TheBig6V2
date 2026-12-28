@@ -2,7 +2,7 @@ import { LIFTING_FOCUS_TO_GOAL } from './exercise-library.ts';
 import { readPrograms, writePrograms } from './state-programs.ts';
 import { applyAddedSwaps, applySessionSwaps, readSwaps } from './state-swaps.ts';
 import { applyDayAdds, applyDaySkips, pruneDayEditsRestored, readDayEdits } from './state-day-edits.ts';
-import { _progDayDate, overlayWeekRange, paceShiftMap, spliceOverlays } from './state-overlays.ts';
+import { _progDayDate, hurtRuns, overlayWeekRange, paceShiftMap, spliceOverlays } from './state-overlays.ts';
 import { runOpenOf, touchedDays } from './state-run-open.ts';
 import { _isoOf, _parseLocalDate, getWeekMonday } from './calendar.ts';
 import { NSW_TABLE6_INT, calcProgramLength } from './nsw-cardio.ts';
@@ -148,6 +148,9 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
     const _psm=paceShiftMap(prog, now);
     if(_psm) prog.cfg._paceShift=_psm as unknown as Cfg['_paceShift']; else delete prog.cfg._paceShift;   // the config's type does not say yet that the map is a list by week
   }catch(e){ try{ delete prog.cfg._paceShift; }catch(_e){} }
+  // P-HURTRUNS: when an injury took running, for the base build and every variant alike. It is gone before the cfg is stored.
+  delete prog.cfg._hurtRuns;
+  try{ const _hurt=hurtRuns(prog); if(_hurt) prog.cfg._hurtRuns=_hurt; }catch(e){}   // a start that does not read leaves the splice to say so
   try {
     const rebuilt: StoredProgram = buildProgram(prog.cfg);   // same exercises (stable seed) + current anchors
     rebuilt.id = prog.id;                      // preserve identity & user-set state
@@ -164,6 +167,7 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
     // trained during a travel overlay stays the travel version forever, which is
     // correct: history records what was actually prescribed.
     spliceOverlays(prog, rebuilt, overlayWeekRange, _progDayDate, failed.overlay);
+    delete prog.cfg._hurtRuns; delete rebuilt.cfg._hurtRuns;
 
     // ── FREEZE ALREADY-TRAINED WEEKS ──────────────────────────────────────────
     // A launch re-runs the CURRENT engine on every open/boot, so shipping an
@@ -365,6 +369,7 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
     }catch(e){}
     return rebuilt;
   } catch(e){
+    delete prog.cfg._hurtRuns;
     failed.rebuild(e);
     return prog;
   }

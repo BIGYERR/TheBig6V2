@@ -56,6 +56,12 @@ export interface Injury {
 }
 
 /**
+ * When an injury took running, in days from the program's first Monday (hurtRuns, P-HURTRUNS). `run`: the first day
+ * running is back, absent while it is not. `full`: the first day runs are full length again, absent while they are cut.
+ */
+export interface HurtRun { at: number; run?: number; full?: number }
+
+/**
  * Where a mile best came from: seeded from a finished program (V172 D7b: prog, n), or edited on the goal sheet (at, wk,
  * and the time it replaced in from). Optional throughout.
  */
@@ -165,6 +171,8 @@ export interface Cfg {
   _raceTail?: 1;
   /** Optional and uncertain: the pace-shift map refreshProgram derives (paceShiftMap); its shape is not typed yet. */
   _paceShift?: Record<string, unknown>;
+  /** Optional: the injuries that took running, derived on every launch from the program's overlays, never an athlete's answer. */
+  _hurtRuns?: HurtRun[];
   /** Optional: set on the travel overlay's variant builds only. */
   _travel?: boolean;
 }

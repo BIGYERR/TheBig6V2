@@ -11,7 +11,7 @@
 import {
   CARDIO_GOAL_IDS, CARDIO_TYPES, DAY_KEYS, EQUIPMENT, EXPERIENCES, GOALS, INJURY_TIERS, LIFTING_FOCUSES, UNITS,
 } from './cfg.ts';
-import type { CardioGoal, CardioGoals, Cfg, Injury, MileBestSource, ProgramCfg, RaceSlide, RunOpen } from './cfg.ts';
+import type { CardioGoal, CardioGoals, Cfg, HurtRun, Injury, MileBestSource, ProgramCfg, RaceSlide, RunOpen } from './cfg.ts';
 import type { LogBook, LogEntry, LogKey, RestLogEntry, SetDraft } from './log.ts';
 import { DAY_TAGS, DOSE_KINDS, TEST_LIFTS } from './program.ts';
 import type {
@@ -176,6 +176,7 @@ const CARDIO_GOAL = object<CardioGoal>('cardioGoal', {
 });
 const CARDIO_GOALS = object<CardioGoals>('cardioGoals', { run: opt(CARDIO_GOAL), bike: opt(CARDIO_GOAL), swim: opt(CARDIO_GOAL) });
 
+const HURT_RUN = object<HurtRun>('hurtRun', { at: req(int), run: opt(int), full: opt(int) });
 const INJURY = object<Injury>('injury', { region: req(str), tier: req(oneOf(...INJURY_TIERS)), bridge: opt(oneOf(true)), halfstep: opt(oneOf(true)) });
 
 const RUN_OPEN = object<RunOpen>('runOpen', { week: req(int), mi: opt(num), ease: opt(int), weekly: opt(num), early: opt(num) });
@@ -193,7 +194,7 @@ const CFG_FIELDS = {
   raceDate: opt(nullable(str)), injury: opt(nullable(INJURY)),
   exSwapPrefs: opt(recordOf(anyKey, 'a name', str)), startDate: opt(str), raceDateWeeks: opt(nullable(num)),
   _testWeek: opt(nullable(int)), _raceDateCappedWeeks: opt(int), _runOpen: opt(RUN_OPEN), _slide: opt(RACE_SLIDE), _raceTail: opt(oneOf(1)),
-  _paceShift: opt(recordOf(anyKey, 'a key', anything)), _travel: opt(bool),
+  _paceShift: opt(recordOf(anyKey, 'a key', anything)), _hurtRuns: opt(arrayOf(HURT_RUN)), _travel: opt(bool),
 } satisfies Omit<Fields<Cfg>, 'goal' | 'seed'>;
 
 const CFG = object<Cfg>('cfg', { ...CFG_FIELDS, goal: opt(GOAL), seed: opt(int) });
@@ -218,7 +219,7 @@ const SEGMENT = object<CardioSegment>('segment', { label: req(str), yd: req(num)
 const CARDIO = object<Cardio>('cardio', {
   type: req(CARDIO_TYPE), subtype: req(str), detail: req(str), note: req(str), week: req(int),
   goalId: req(oneOf(...CARDIO_GOAL_IDS)), legLoad: req(bool),
-  dose: opt(DOSE), segments: opt(arrayOf(SEGMENT)), isNRC: opt(oneOf(true)),
+  dose: opt(DOSE), segments: opt(arrayOf(SEGMENT)), isNRC: opt(oneOf(true)), hurt: opt(oneOf(true)),
 });
 
 const REST_DAY = object<RestDay>('day', {

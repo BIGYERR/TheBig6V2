@@ -13,10 +13,11 @@ import { buildProgram } from './budget-engine-d.ts';
 // day came from (dayOverlayInfo). The launch hands the splice the two readers itself. The overlay sheet, the chip and
 // the injury flow stay in the page. It lives beside the engine while the page is built from this folder, and moves to
 // core/src/app-state at cutover (MIGRATION.md).
-import type { Cardio, Cfg, DayKey, Item, Program, Section, Week } from '../domain/index.ts';
+import type { Cardio, Cfg, DayKey, HurtRun, InjuryTier, Item, Program, Section, Week } from '../domain/index.ts';
 /** A temporary change to a program, stored on it beside its config: travel (`substitute`) or an injury. Its dates are
- *  the source of truth (YYYY-MM-DD, both inclusive); with no `to` it runs to the program's end. */
-export interface Overlay { id?: string; type?: string; from?: string | null; to?: string | null; patch?: Partial<Cfg> | null; created?: number }
+ *  the source of truth (YYYY-MM-DD, both inclusive); with no `to` it runs to the program's end. `was`: on the light week
+ *  back, the injury it took the place of, from the day it began (P-HURTRUNS). */
+export interface Overlay { id?: string; type?: string; from?: string | null; to?: string | null; patch?: Partial<Cfg> | null; created?: number; was?: { from: string; tier: InjuryTier } | null }
 /** A program as stored, with the overlays the athlete has set on it. */
 export type OverlaidProgram = Program & { overlays?: Overlay[] | null };
 /** The weeks an overlay's dates reach, clamped to the program, or null when it falls outside it (the page's overlayWeekRange). */
@@ -124,6 +125,38 @@ function paceShiftMap(prog: OverlaidProgram | null | undefined, now: number): nu
   for(let w=1;w<=tw;w++){ if(map[w]>0) return map; }
   return null;
 }
+// ── P-HURTRUNS: WHEN AN INJURY TOOK RUNNING, and when it came back ──
+// Derived fresh from the overlays on every launch, as the pace clock's map is, and handed to the race plans' long run
+// (hurtGate). Injuries that touch are one. The second week back is never a hurt day, and a region that leaves running
+// alone derives nothing.
+function hurtRuns(prog: OverlaidProgram | null | undefined): HurtRun[] | null{
+  if(!prog||!prog.startDate||!Array.isArray(prog.overlays)) return null;
+  const mon=getWeekMonday(prog.startDate), end=(prog.totalWeeks||0)*7-1;
+  const day: (iso: string | null | undefined) => number | null = iso=>{ const d=_parseLocalDate(iso); return d?Math.round((d.getTime()-mon.getTime())/86400000):null; };
+  const spans: { at: number; to: number; mode: string }[]=[];
+  const add: (region: string, tier: InjuryTier, at: number | null, to: number | null) => void = (region,tier,at,to)=>{
+    const P=injuryPlan({injury:{region,tier}} as Cfg), mode=P&&P.cardioMode;
+    if(at===null||to===null||to<at||to<0||at>end||!mode||!/^(easy|reduce|noimpact)/.test(mode)) return;
+    spans.push({at,to,mode});
+  };
+  prog.overlays.forEach(ov=>{
+    const inj=ov&&ov.type==='injury'&&ov.patch&&ov.patch.injury;
+    if(!inj||inj.halfstep) return;
+    const at=day(ov.from);
+    add(inj.region,inj.tier,at,ov.to?day(ov.to):Infinity);
+    if(ov.was&&at!==null) add(inj.region,ov.was.tier,day(ov.was.from),at-1);
+  });
+  if(!spans.length) return null;
+  spans.sort((a,b)=>a.at-b.at);
+  const groups: (typeof spans)[]=[];
+  let reach=-Infinity;
+  spans.forEach(s=>{ if(s.at<=reach+1) groups[groups.length-1].push(s); else groups.push([s]); reach=Math.max(reach,s.to); });
+  return groups.map(g=>{
+    const after: (mode: RegExp) => number = mode=>Math.max(g[0].at,...g.filter(s=>mode.test(s.mode)).map(s=>s.to+1));
+    const run=after(/^noimpact/), full=after(/^reduce/);
+    return {at:g[0].at,...(run<Infinity?{run}:{}),...(full<Infinity?{full}:{})};
+  });
+}
 // ── V175 (D30): the overlay a day came from, read off the day itself ────────────
 // The splice stamps every spliced day with its overlay key. Reading the stamp is
 // what makes the tag, the strip underline and the pill agree with the CARD: a day says
@@ -212,4 +245,4 @@ function spliceOverlays(prog: OverlaidProgram, rebuilt: Program, weekRange: Over
 }
 
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
-export { _progDayDate, dayOverlayInfo, overlayWeekRange, paceShiftMap, spliceOverlays, weekOfDate };
+export { _progDayDate, dayOverlayInfo, hurtRuns, overlayWeekRange, paceShiftMap, spliceOverlays, weekOfDate };

@@ -44,10 +44,11 @@ test('HALF_MANNY through the standard history: every training day of every week,
   // 14 weeks of five training days, five launches: 350 days, of which 308 open a deck and 34 hold the cool down alone
   // (1,110 cards, 4,148 set rows, 136 reuse pills, as first run). The floors sit under those counts, so a comparison
   // that stopped drawing is red and a ruling that moves a card is not.
+  // P-HURTRUNS (v1.16.0) gave a hurt week its race week and its cool down days back: 296 open a deck, 44 the cool down alone.
   assert.equal(tally.days, 350);
-  assert.ok(tally.decks >= 300 && tally.coolOnly >= 30, 'days, decks and cool down only days: ' + JSON.stringify(tally));
+  assert.ok(tally.decks >= 290 && tally.coolOnly >= 30, 'days, decks and cool down only days: ' + JSON.stringify(tally));
   // D358 (v1.7.0): seven Mondays end on a row alone, not a superset, at each of the five launches: 285 rounds.
-  assert.ok(tally.lift >= 500 && tally.round >= 280 && tally.block >= 200 && tally.cool >= 20, 'each kind of card: ' + JSON.stringify(tally));
+  assert.ok(tally.lift >= 500 && tally.round >= 270 && tally.block >= 200 && tally.cool >= 20, 'each kind of card: ' + JSON.stringify(tally));
   assert.ok(tally.rows >= 4000 && tally.loads >= 1000, 'set rows and load fields: ' + JSON.stringify(tally));
   assert.ok(tally.logged >= 20 && tally.skipped >= 4 && tally.swapped >= 4 && tally.added >= 4, 'logged, skipped, swapped in and added: ' + JSON.stringify(tally));
   assert.ok(tally.reuse >= 100 && tally.stale >= 20 && tally.warned >= 20, 'reuse pills, stale ones and the warning: ' + JSON.stringify(tally));

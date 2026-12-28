@@ -357,6 +357,27 @@ describe('pinned again from the Expo app', () => {
       R.close();
     }
   });
+  test('a day that draws more cards than the record holds waits for the launch the walk makes itself, plain or rolled', () => {
+    for (const rolled of [false, true]) {
+      const dir = fresh(), at = { name: 't' };
+      const run = (T: Tape, cards: number): string[] => {
+        const seen: string[] = [];
+        T.on<string>('launch', (what) => { seen.push(what); T.same('the launch', what, () => what); });
+        T.hold(() => { for (let n = 1; n <= cards; n++) T.same('card ' + n, n, () => n); });
+        seen.push('worked');
+        if (T.mode === 'record') { T.mark('launch', 'morning'); seen.push('morning'); T.same('the launch', 'morning', () => 'morning'); }
+        T.pump(1);
+        T.endSection(true);
+        return seen;
+      };
+      const P = tape(dir, 'record', at, rolled); run(P, 1); P.close();
+      for (const mode of ['repin', 'replay'] as const) {
+        const N = tape(dir, mode, at, rolled);
+        assert.deepStrictEqual(run(N, 3), ['worked', 'morning'], mode + ', rolled ' + rolled);
+        N.close();
+      }
+    }
+  });
 });
 
 describe('a rolled record, for a sweep', () => {

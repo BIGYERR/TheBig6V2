@@ -687,7 +687,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
   preventionDoseSweep(weeks, cfg);
   // V175 (D28): LAST. Every pass above can remove a superset member; this is the one
   // that notices the section is no longer a superset.
-  d18LongRunDayPass(weeks);   // V176 (D18): before the sweep, so demotions it causes are swept
+  d18LongRunDayPass(weeks,cfg);   // V176 (D18): before the sweep, so demotions it causes are swept
   raceEveLiftPass(weeks, totalWeeks, cfg._racePin?.lead?.bare);   // V189 (D38): no lifting from two days out through the race
   d189DefaultAnchorNote(weeks, {...cfg, cardioTypes, cardioGoals});   // V226 (D189 S1): after every note writer; a throwaway spread, cfg untouched
   explosiveHingeDayPass(weeks);   // D358, the net: whatever a pass above put back, before the sweep that settles what it leaves
@@ -772,7 +772,7 @@ function d189DefaultAnchorNote(weeks: WeekGrid, cfg: Cfg): void{
       c.note = (c.note ? c.note+' ' : '') + 'Paces here start from '+art+' '+m+' mile, the '+a.exp+' default. Tap the pencil on your program card to enter your mile time. Every run ahead of you rebuilds off it.';
       return; } }
 }
-function d18LongRunDayPass(weeks: WeekGrid): void{
+function d18LongRunDayPass(weeks: WeekGrid, cfg: Cfg): void{
   Object.keys(weeks).forEach(w=>{
     const wk=weeks[w]; if(!wk) return;
     Object.keys(wk).forEach(dk=>{
@@ -794,7 +794,7 @@ function d18LongRunDayPass(weeks: WeekGrid): void{
       if(t==='A'){
         // The run was the workout. Informational taper notes survive; lifting does not.
         const keep=secs.filter(sec=>/taper/i.test(sec.label||''));
-        day.sections=[_d18MobilityBlock()].concat(keep);
+        day.sections=applyInjuryFilter([_d18MobilityBlock()],cfg).concat(keep);   // P-HURTRUNS: a hurt athlete's long run brings this block too, so a sore calf is not stretched
         day.title='Post-Run Mobility';
         return;
       }

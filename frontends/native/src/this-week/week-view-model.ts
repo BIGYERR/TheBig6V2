@@ -26,6 +26,7 @@ export interface Cardio {
   detail?: string;
   note?: string;
   isNRC?: true;
+  hurt?: true;
   dose?: { k?: string; mins?: number; mi?: number; tgt?: number; cap?: number; key?: string } | null;
 }
 
@@ -150,6 +151,8 @@ export interface DayCard {
   first: boolean;
   label: string;
   title: string;
+  /** A run as an injury left it: a bandage beside its name, no words (P-HURTRUNS). */
+  hurt?: true;
   meta: string;
   blurb: string;
   button: CardButton | null;
@@ -617,6 +620,7 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
             kind: 'run', week: s.week, key: s.key, first,
             label: first ? when : 'Then run',
             title: name,
+            ...(c!.hurt ? { hurt: true as const } : {}),
             meta: runMeta(c!) + travel,
             blurb: runBlurb(c!),
             button: runDone ? null : { text: rec ? (isRace(c) ? 'Record the race' : 'Record run') : logText, act: rec ? 'record' : 'log', glow: glowAt === n, sunk: runSkipped },

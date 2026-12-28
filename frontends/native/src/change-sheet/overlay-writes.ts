@@ -120,6 +120,8 @@ export function imBackFromInjury(s: OverlaySession, id: string, now: number, fai
   const ov = s.prog.overlays.find((o) => o && o.id === id);
   if (!ov || !ov.patch || !ov.patch.injury) return removeOverlay(s, id, now, failed);
   const region = ov.patch.injury.region;
+  // P-HURTRUNS: the light week keeps the day the injury began, so the long run steps up from what was run before it.
+  const was = ov.was || (ov.from && ov.from < isoToday(new Date(now)) && !ov.patch.injury.halfstep ? { from: ov.from, tier: ov.patch.injury.tier } : null);
   s.prog.overlays = s.prog.overlays.filter((o) => o && o.id !== id);
   const day = new Date(now), today = isoToday(day);
   s.prog.overlays.push({ id: 'ov_' + now, type: 'injury', from: today, to: addDaysIso(today, 6, day), patch: { injury: { region, tier: 'workaround', bridge: true } }, note: '', created: now });
@@ -127,6 +129,7 @@ export function imBackFromInjury(s: OverlaySession, id: string, now: number, fai
   const pp = injuryPlan({ injury: { region, tier: 'protect' } } as never);
   const hadRunSuppression = !!((pw && RUN_SUPPRESSED[pw.cardioMode as string]) || (pp && RUN_SUPPRESSED[pp.cardioMode as string]));
   if (hadRunSuppression) {
+    if (was) s.prog.overlays[s.prog.overlays.length - 1]!.was = was;
     s.prog.overlays.push({ id: 'ov_' + (now + 1), type: 'injury', from: addDaysIso(today, 7, day), to: addDaysIso(today, 13, day), patch: { injury: { region, tier: 'workaround', halfstep: true } }, note: '', created: now + 1 });
   }
   saveOverlays(s);

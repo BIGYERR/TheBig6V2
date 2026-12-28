@@ -2,7 +2,7 @@ import { ALL_DAYS_ORDER, _ISO_ORDER } from './calendar.ts';
 import { _clkMS } from './clock-format.ts';
 import { buildRunSession, isCardioCutbackWeek, paceGoalTarget } from './nsw-cardio.ts';
 import {
-  NRC_GOALS, PACE_GOALS, buildBikeSession, buildNRCSession, buildSwimSession, getNRCSessionTypes, runGate,
+  NRC_GOALS, PACE_GOALS, buildBikeSession, buildNRCSession, buildSwimSession, getNRCSessionTypes, hurtGate, runGate,
 } from './nrc-race-bike-swim.ts';
 import { injuryPlan } from './injury.ts';
 import { calendarRoles } from './engine-a-b-calendar.ts';
@@ -1132,13 +1132,15 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
     speed1: sportDayIndices['run'] ? sportDayIndices['run'].some(i => sportSessionTypes[i + '_run'] === 'nrc_speed1') : false,
     lifting: !(cfg.goal === 'athletic' || cfg.goal === 'endurance'),
   };
+  const _longDay = _ISO_ORDER.indexOf(cardioTrainDays[(sportDayIndices['run'] || []).find(i => sportSessionTypes[i + '_run'] === 'nrc_long')!]);
   const _raceRun: (w: number, dayIdx: number, slot: string, layout: RunLayout) => CardioSession = (w, dayIdx, slot, layout) => {
     const g = cardioGoals.run, exp = cfg.experience||'intermediate';
     const mile = (g?.mileBestMins !== undefined && g?.mileBestMins !== '') ? (+g.mileBestMins||0)*60 + (+g.mileBestSecs!||0) : null;
     const recIdxAll = sportSessionTypes[dayIdx + '_run_recIdxAll'];
     return buildNRCSession(g!.id, w, tw, slot, exp, mile, sportSessionTypes[dayIdx + '_run_recIdx'] || 0,
       layout.easySlots, layout.speed2, (typeof recIdxAll === 'number') ? recIdxAll : undefined, cfg.eventTargeted !== false,
-      runGate(g!.id, cfg._runOpen, exp, mile, layout));   // D357 A6, A7
+      hurtGate(g!.id, runGate(g!.id, cfg._runOpen, exp, mile, layout), cfg._runOpen, cfg._hurtRuns, _longDay, exp, mile),   // D357 A6, A7; P-HURTRUNS
+      !!(cfg.injury && cfg.injury.halfstep));
   };
   cardioTrainDays.forEach((dayKey, dayIdx) => {
     const type = dayToSport[dayIdx];
