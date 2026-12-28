@@ -213,7 +213,10 @@ function formMarkup(sport: string, f: CardioForm): string {
   }
   return seedBanner(f.seed) + '<div class="input-group" style="margin-top:10px"><div class="input-label">' + f.question + ' (optional)</div><div style="display:flex;gap:8px;align-items:center">'
     + numberField('flex:1', f.placeholder, f.baseline, 'WD.cardioGoals[\'' + sport + '\'].baselineDist=this.value;WD.cardioGoals[\'' + sport + '\'].baseline=this.value+\'' + baselineSuffix(sport) + '\'' + (sport === 'run' ? ';updateRaceDateFeedback()' : ''), 'min="0" step="' + f.step + '"')
-    + '<span style="font-size:13px;color:var(--muted);flex-shrink:0">' + f.unitWord + '</span></div></div>' + (f.mile ? mileBlock(f.mile) : '');
+    + '<span style="font-size:13px;color:var(--muted);flex-shrink:0">' + f.unitWord + '</span></div></div>'
+    + (f.week ? '<div class="input-group"><div class="input-label">' + f.week.question + ' (optional)</div><div style="display:flex;gap:8px;align-items:center">'
+      + numberField('flex:1', f.week.placeholder, f.week.value, 'WD.cardioGoals[\'' + sport + '\'].weekMiles=this.value', 'min="0" step="' + f.step + '"')
+      + '<span style="font-size:13px;color:var(--muted);flex-shrink:0">' + f.unitWord + '</span></div></div>' : '') + (f.mile ? mileBlock(f.mile) : '');
 }
 
 const RACE_LABEL = 'font-size:11px;color:var(--muted);font-family:var(--font-display);font-weight:700;letter-spacing:0;';
@@ -275,7 +278,7 @@ export function formFields(sport: string, f: CardioForm): { key: string; field: 
   }
   const mile: { key: string; field: CardioField }[] = [{ key: 'mileBestMins', field: 'mile' }, { key: 'mileBestSecs', field: 'mile' }];
   if (f.kind === 'pace') return [{ key: 'targetDist', field: 'runDist' }, { key: 'targetMins', field: 'runTarget' }, { key: 'targetSecs', field: 'runTarget' }, { key: 'baselineDist', field: 'paceBaseline' }, ...mile];
-  return [{ key: 'baselineDist', field: 'baseline' }, ...(sport === 'run' ? mile : [])];
+  return [{ key: 'baselineDist', field: 'baseline' }, ...(f.kind === 'other' && f.week ? [{ key: 'weekMiles', field: 'weekMiles' as const }] : []), ...(sport === 'run' ? mile : [])];
 }
 function countCardio(T: WizardTally, v: CardioView, whole: boolean): void {
   const k = (s: string, n = 1): void => bump(T, 'cardio_goal: ' + s, n);
@@ -728,13 +731,14 @@ export function refusedWalk(S: Side, cfg: unknown, T: WizardTally, what: string)
 export const FILL: Record<string, [string, string][]> = {
   pace: [['targetDist', '1.5'], ['targetMins', '10'], ['targetSecs', '30'], ['baselineDist', '2'], ['mileBestMins', '9'], ['mileBestSecs', '0']],
   run: [['baselineDist', '3'], ['mileBestMins', '9'], ['mileBestSecs', '0']],
+  race: [['baselineDist', '3'], ['weekMiles', '20'], ['mileBestMins', '9'], ['mileBestSecs', '0']],
   bike: [['baselineDist', '20']],
   swim: [['baselineDist', '400']],
   swim500: [['targetMins', '8'], ['targetSecs', '0'], ['baseMins', '10'], ['baseSecs', '30']],
   swim100: [['targetMins', '1'], ['targetSecs', '30'], ['baseMins', '1'], ['baseSecs', '50'], ['base500Mins', '10'], ['base500Secs', '30']],
 };
 /** The entry a goal's form is filled with. */
-export const fillOf = (sport: string, id: string): [string, string][] => FILL[id === 'run_pace_goal' ? 'pace' : id === 'swim_500_time' ? 'swim500' : id === 'swim_100_time' ? 'swim100' : sport]!;
+export const fillOf = (sport: string, id: string): [string, string][] => FILL[id === 'run_pace_goal' ? 'pace' : id === 'swim_500_time' ? 'swim500' : id === 'swim_100_time' ? 'swim100' : ['run_5k', 'run_10k', 'run_half', 'run_marathon'].includes(id) ? 'race' : sport]!;
 const cardioOf = (v: StepView): CardioView => { assert.equal(v.step, 'cardio_goal'); return v as unknown as CardioView; };
 const formOf = (v: StepView, sport: string): CardioForm => { const f = cardioOf(v).cardio.sports.find((s) => s.id === sport)!.form; assert.ok(f, 'the sport\'s form is drawn'); return f!; };
 

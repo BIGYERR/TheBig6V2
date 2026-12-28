@@ -5,9 +5,10 @@ import {
   NRC_GOALS, PACE_GOALS, buildBikeSession, buildNRCSession, buildSwimSession, getNRCSessionTypes, runGate,
 } from './nrc-race-bike-swim.ts';
 import { injuryPlan } from './injury.ts';
+import { calendarRoles } from './engine-a-b-calendar.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 import type { CardioDose, CardioGoal, CardioGoals, CardioType, Cfg, DayKey, Experience, MileBestSource } from '../domain/index.ts';
-import type { RacePin } from './nrc-race-bike-swim.ts';
+import type { EasyDay, RacePin, RunLayout } from './nrc-race-bike-swim.ts';
 import type { CardioSession, TaperStep } from './nsw-cardio.ts';
 
 /** One row of the pace chart: seconds per mile for each pace, total seconds for the *best columns. */
@@ -1124,6 +1125,21 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
   // bike_ftp weeks with zero sweet-spot sessions). Same days repeat every week, so
   // the ordinal is per-day, computed once here, week-independent.
   const _sportOrd: Record<string, number> = {};
+  // D357 A7: the days a race plan runs on, read once for the week's miles. The support tracks are the race path's own
+  // focuses; every other focus is a lifting goal beside the race.
+  const _runLayout: RunLayout = {
+    easySlots: Number(sportSessionTypes['run_recSlots'] || 0), speed2: !!sportSessionTypes['run_hasSpeed2'],
+    speed1: sportDayIndices['run'] ? sportDayIndices['run'].some(i => sportSessionTypes[i + '_run'] === 'nrc_speed1') : false,
+    lifting: !(cfg.goal === 'athletic' || cfg.goal === 'endurance'),
+  };
+  const _raceRun: (w: number, dayIdx: number, slot: string, layout: RunLayout) => CardioSession = (w, dayIdx, slot, layout) => {
+    const g = cardioGoals.run, exp = cfg.experience||'intermediate';
+    const mile = (g?.mileBestMins !== undefined && g?.mileBestMins !== '') ? (+g.mileBestMins||0)*60 + (+g.mileBestSecs!||0) : null;
+    const recIdxAll = sportSessionTypes[dayIdx + '_run_recIdxAll'];
+    return buildNRCSession(g!.id, w, tw, slot, exp, mile, sportSessionTypes[dayIdx + '_run_recIdx'] || 0,
+      layout.easySlots, layout.speed2, (typeof recIdxAll === 'number') ? recIdxAll : undefined, cfg.eventTargeted !== false,
+      runGate(g!.id, cfg._runOpen, exp, mile, layout));   // D357 A6, A7
+  };
   cardioTrainDays.forEach((dayKey, dayIdx) => {
     const type = dayToSport[dayIdx];
     if(!type) { for(let w = 1; w <= tw; w++) schedule[w][dayKey] = null; return; } // lift-only day
@@ -1170,15 +1186,7 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
         const _runGoalId = goal?.id || 'run_base';
         if(NRC_GOALS.has(_runGoalId)) {
           // NRC engine: 5K, 10K, half marathon, marathon (V186: race → NRC)
-          const _recIdx = sportSessionTypes[dayIdx + '_' + type + '_recIdx'] || 0;
-          const _recIdxAll = sportSessionTypes[dayIdx + '_' + type + '_recIdxAll'];
-          session = buildNRCSession(
-            _runGoalId, w, tw, assignedType,
-            cfg.experience||'intermediate', _mileBestSecs, _recIdx,
-            sportSessionTypes[type + '_recSlots'] || 0, !!sportSessionTypes[type + '_hasSpeed2'],
-            (typeof _recIdxAll === 'number') ? _recIdxAll : undefined, cfg.eventTargeted !== false,
-            runGate(_runGoalId, cfg._runOpen, cfg.experience||'intermediate', _mileBestSecs)   // D357 A6
-          );
+          session = _raceRun(w, dayIdx, assignedType, _runLayout);
         } else {
           // NSW engine: pace goals, 1.5-mile, mile time, base (V186: test → NSW)
           const forceType = assignedType === 'lsd_long' ? 'long' : null;
@@ -1217,6 +1225,21 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
         (cfg._racePin.slots = cfg._racePin.slots || []).push({w, d: dayKey, t: assignedType});
     }
   });
+  // D357 A7 calls 11 and 12: the easy runs an athlete's miles made longer are written again once the leg day is known,
+  // because it is placed around the runs' own week. Only their minutes can move, so the week keeps its shape and its leg day.
+  if(cardioGoals.run && NRC_GOALS.has(cardioGoals.run.id) && cfg._runOpen && cfg._runOpen.weekly! > 0){
+    const legs = calendarRoles(trainDays, schedule).dayRoles, slot: (i: number) => string = i => sportSessionTypes[i + '_run'];
+    const runDays = cardioTrainDays.map((_, i) => i).filter(i => dayToSport[i] === 'run');
+    const longDay = cardioTrainDays[runDays.find(i => slot(i) === 'nrc_long')!];
+    const carries: (i: number) => EasyDay = i => { const d = cardioTrainDays[i];
+      return longDay && _ISO_ORDER[(_ISO_ORDER.indexOf(d) + 1) % 7] === longDay ? 'eve' : legs[d] === 'legs' ? 'legs' : null; };
+    const own = runDays.filter(i => slot(i) === 'nrc_recovery'), all = runDays.filter(i => slot(i) === 'nrc_recovery' || slot(i) === 'nrc_speed2');
+    const layout: RunLayout = {..._runLayout, tight: {own: own.map(carries), all: all.map(carries)}};
+    for(let w = cfg._runOpen.week; w < tw; w++) all.forEach(i => {
+      const was = schedule[w][cardioTrainDays[i]];
+      if(was) schedule[w][cardioTrainDays[i]] = {..._raceRun(w, i, slot(i), layout), legLoad: was.legLoad};
+    });
+  }
   // V188 (D14a): race-week pin — the race session moves onto the race weekday, the run
   // days after it are cleared (rest after the race). Computed once in buildProgram and
   // handed in on cfg so the lifting layer applies the identical swap.
@@ -1261,7 +1284,9 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
     }
     // the race session is the run whose subtype says so — wherever the layout put it
     const from = Object.keys(wk).find(d => wk[d] && wk[d].type === 'run' && /RACE DAY|TIME TRIAL/.test(wk[d].subtype||'')) || null;
+    const _shake = wk[_ISO_ORDER.filter(d => _isEasyRun(wk[d])).pop()!];   // race week's last easy run is the plan's shakeout
     if(from && from !== _pin.race){ wk[_pin.race] = wk[from]; delete wk[from]; _pin.from = from; if(!_pin.rest.includes(from)) _pin.rest.push(from); }
+    const _cleared = _ISO_ORDER.filter(d => d !== _pin.race && (_pin.rest||[]).includes(d) && _isEasyRun(wk[d])).map(d => wk[d]!);
     (_pin.rest||[]).forEach(d => { if(d !== _pin.race) delete wk[d]; });
     // V189 (D37): the shakeout runs the day before the race. D14a rested the day that held
     // the race, which left Nike's last recovery run two days out and a full rest day on the
@@ -1278,6 +1303,19 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
         const rec = rb.filter(d => /^recovery run/i.test(wk[d]!.subtype||'')).pop();
         if(rec){ const t = wk[last]; wk[last] = wk[rec]; wk[rec] = t; }
       } }
+    // D357 A7 call 17: a race takes no hard run in its last two days either, wherever the rest days dealt it. The speed run
+    // trades with the last easy run further out; with none, the shakeout the race cleared comes back,
+    // on the eve when that is a run day; with none of those the day rests.
+    if(!_pin.test) for(const _k of [1,2]){
+      const d = _ISO_ORDER[_ri-_k]; if(!d || !_isSpeedRun(wk[d])) continue;
+      const far = _ISO_ORDER.slice(0, Math.max(0,_ri-2)).filter(x => _isEasyRun(wk[x])).pop(), own = wk[d];
+      if(far){ wk[d] = wk[far]; wk[far] = own; }
+      else if(_cleared.length){
+        const eve = _k === 2 && _isEasyRun(wk[_ISO_ORDER[_ri-1]]) ? _ISO_ORDER[_ri-1] : null;
+        if(eve){ wk[d] = wk[eve]; wk[eve] = _cleared.pop()!; } else wk[d] = _cleared.pop()!;
+      }
+      else { delete wk[d]; if(!_pin.rest.includes(d)) _pin.rest.push(d); }
+    }
     for(const _k of [1,2]){
       if(_ri - _k < 0) break;
       const eve = _ISO_ORDER[_ri-_k];
@@ -1286,6 +1324,16 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
       const sk = before[before.length-1];
       if(sk){ wk[eve] = wk[sk]; delete wk[sk]; _pin.shakeout = eve; _pin.rest = (_pin.rest||[]).filter(d => d!==eve); if(!_pin.rest.includes(sk)) _pin.rest.push(sk); }
       break;
+    }
+    // D357 A7 call 17 (c): the last easy run of the two days before the race is the plan's own shakeout, never 25 minutes
+    // nor the race week's 3.1 miles. A shakeout dealt to another day trades with it.
+    if(!_pin.test && _shake){
+      const near = [1,2].map(k => _ISO_ORDER[_ri-k]).find(d => d && wk[d]);
+      if(near && _isEasyRun(wk[near]) && wk[near] !== _shake){
+        const was = _ISO_ORDER.slice(0,_ri).find(d => wk[d] === _shake);
+        if(was) wk[was] = wk[near];
+        wk[near] = _shake;
+      }
     }
     // V214 (D158): THE TEST EVE CARRIES A SHAKEOUT. A training-day eve before an NSW test, read
     // across the week boundary, gets a shakeout from the easy-run builder at the eve's own week,
@@ -1311,6 +1359,54 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
   return schedule;
 }
 
+const _isEasyRun: (s: CardioSession | null | undefined) => boolean = s => !!s && s.type === 'run' && /^recovery run/i.test(s.subtype||'');
+const _isSpeedRun: (s: CardioSession | null | undefined) => boolean = s => !!s && s.type === 'run' && /^speed run/i.test(s.subtype||'');
+/**
+ * A race on a Monday, Tuesday or Wednesday comes in the week after the plan's last one (D357 A7 call 17). `schedule` holds the
+ * plan's weeks with the race where the layout put it, `pin` the race's own week and day. The race moves to its day. The
+ * day before takes the shakeout, or two days before when that is a rest day. On a Tuesday or a Wednesday the speed run
+ * goes to the run day nearest five days out, so it is neither stale nor too close. The day the layout had the race on is
+ * not left empty: the last training day before the race takes the shakeout however far out it is, and three days out or
+ * more it takes another 25 easy minutes, the race week's own, where that week has them. Before a Monday or a Tuesday race
+ * no gap of four days comes right before the shakeout while the 25 easy minutes can go into it. The pin leaves with the days that rest.
+ */
+function raceAfterPlan(schedule: CardioSchedule, pin: RacePin, trainDays: DayKey[]): void{
+  const lead = schedule[pin.w - 1], race: Record<string, CardioSession | null> = {}, ri = _ISO_ORDER.indexOf(pin.race);
+  schedule[pin.w] = race;
+  const from = _ISO_ORDER.find(d => lead[d]?.type === 'run' && /RACE DAY/.test(lead[d]!.subtype||'')) || null;
+  if(from){ race[pin.race] = lead[from]; delete lead[from]; }
+  const out: (d: DayKey) => number = d => 7 - _ISO_ORDER.indexOf(d) + ri;
+  const easy = _ISO_ORDER.filter(d => _isEasyRun(lead[d])), speed = _ISO_ORDER.find(d => _isSpeedRun(lead[d]));
+  let shake = easy[easy.length - 1];
+  if(speed && (ri > 0 || out(speed) <= 2)){
+    const near: (d: DayKey) => number = d => Math.abs(out(d) - 5), to = easy.filter(d => out(d) > 2).reduce((a, d) => near(d) < near(a) ? d : a, speed);
+    if(to !== speed){ const s = lead[to]; lead[to] = lead[speed]; lead[speed] = s; if(to === shake) shake = speed; }
+  }
+  for(const k of [1, 2]){
+    const wk = ri - k >= 0 ? race : lead, d = _ISO_ORDER[(ri - k + 7) % 7];
+    if(!shake || !trainDays.includes(d) || wk[d]) continue;
+    if(wk === race || out(d) < out(shake)){ wk[d] = lead[shake]; delete lead[shake]; pin.shakeout = d; }
+    break;
+  }
+  if(from && !lead[from]){
+    const last = ![..._ISO_ORDER.slice(_ISO_ORDER.indexOf(from)+1), ..._ISO_ORDER.slice(0, ri)].some(d => trainDays.includes(d));
+    const jog = _ISO_ORDER.map(d => lead[d]).filter(s => _isEasyRun(s) && !!s!.dose?.mins).sort((a, b) => b!.dose!.mins! - a!.dose!.mins!)[0];
+    if(last && shake && lead[shake]){ lead[from] = lead[shake]; delete lead[shake]; pin.shakeout = from; }
+    else if(!last && out(from) >= 3 && jog) lead[from] = {...jog};
+  }
+  // Four days or more with no run right before the shakeout: the race week's 25 easy minutes go into the gap, on the
+  // lifting day nearest four days out, three at the least.
+  if(ri < 2){
+    const early = _ISO_ORDER.slice(0, ri).filter(d => race[d]?.type === 'run').map(d => ri - _ISO_ORDER.indexOf(d));
+    const [eve, prev] = [..._ISO_ORDER.filter(d => lead[d]?.type === 'run').map(out), ...early].sort((a, b) => a - b);
+    const jog = _ISO_ORDER.filter(d => out(d) >= prev && _isEasyRun(lead[d]) && !!lead[d]!.dose?.mins).sort((a, b) => lead[b]!.dose!.mins! - lead[a]!.dose!.mins!)[0];
+    const to = trainDays.filter(d => !lead[d] && out(d) >= 3 && out(d) > eve && out(d) < prev).sort((a, b) => Math.abs(out(a) - 4) - Math.abs(out(b) - 4) || out(a) - out(b))[0];
+    if(prev - eve > 4 && jog && to){ lead[to] = lead[jog]; delete lead[jog]; }
+  }
+  pin.from = from;
+  pin.rest = _ISO_ORDER.filter(d => d !== pin.race && !race[d]);
+  pin.lead = {w: pin.w - 1, rest: from && !lead[from] ? [from] : [], ...(from && lead[from] ? {bare: from} : {})};
+}
 // ── V115: HARD CARDIO DAYS GET SPACED ───────────────────────────────────────────
 // Both doctrines say the same thing in almost the same words: NSW tells you to consider
 // how workouts interfere with each other, NRC tells you to space out hard efforts and
@@ -1416,6 +1512,6 @@ function runAnchorInfo(cfg: Cfg | null | undefined): RunAnchorInfo | null{
 
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
-  PACE_CHART, buildCardioProgression, isSpeedGoal, paceChartLookup, programTaperWindow, rowPaceAt, runAnchorInfo,
+  PACE_CHART, buildCardioProgression, isSpeedGoal, paceChartLookup, programTaperWindow, raceAfterPlan, rowPaceAt, runAnchorInfo,
   sportDayTargets, steadyCapSec, taperWeeksFor,
 };

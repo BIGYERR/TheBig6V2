@@ -56,6 +56,7 @@ export interface Draft {
   raceDateWeeks?: number | null;
   _raceDateCappedWeeks?: number;
   _testWeek?: number | null;
+  _raceTail?: 1;
   [key: string]: unknown;
 }
 
@@ -307,12 +308,17 @@ export function swimEntryState(g: DraftGoal | null | undefined): SwimEntry {
 export function lengthGoals(d: Draft, defaults: boolean): Record<string, unknown> {
   return { ...d.cardioGoals, _experience: defaults ? d.experience || 'intermediate' : d.experience, _ageBracket: defaults ? d.ageBracket || '18-35' : d.ageBracket, _eventTargeted: d.eventTargeted };
 }
+/** The week a race on Monday to Wednesday adds after its plan's last (core's raceAlignment, D357 A7 call 17), else 0. */
+export function raceTail(d: Draft): 0 | 1 {
+  const g = (d.cardioTypes || []).includes('run') && d.cardioGoals ? d.cardioGoals['run'] : null;
+  return (g && raceAlignment(g.id, d.raceDate, d.eventTargeted !== false)?.tail) || 0;
+}
 /** The program's length as the name step prints it: the test week when a dated test pins, else the goals' length, else 6. */
 export function nameWeeks(d: Draft, now: Date): number {
   const types = d.cardioTypes || [];
   const internalGoal = (LIFTING_FOCUS_TO_GOAL as Record<string, string | undefined>)[d.liftingFocus || ''] || d.liftingFocus;
   const pin = wizardTestPin(d, now);
-  return (pin || ({} as { tw?: number | null })).tw || (types.length ? calcProgramLength(types as never, lengthGoals(d, false) as never, internalGoal).weeks : 6);
+  return (pin || ({} as { tw?: number | null })).tw || (types.length ? calcProgramLength(types as never, lengthGoals(d, false) as never, internalGoal).weeks + raceTail(d) : 6);
 }
 
 /** The name step, as the screen draws it. `copy` and a row's value are markup, as the page writes them. */
@@ -377,7 +383,7 @@ export const PACE_IMPROVE: Record<string, number> = { beginner: 3, intermediate:
 export const draftMileState = (d: Draft): MileEntry => mileEntryState((d.cardioGoals || {})['run'] as never, d.experience as string);
 /** The length the goals ask for, as the step's header asks core for it; 6 with no sport. */
 const headerLength = (d: Draft): number => ((d.cardioTypes || []).length
-  ? calcProgramLength(d.cardioTypes as never, lengthGoals(d, true) as never, (LIFTING_FOCUS_TO_GOAL as Record<string, string | undefined>)[d.liftingFocus || ''] || 'balanced').weeks : 6);
+  ? calcProgramLength(d.cardioTypes as never, lengthGoals(d, true) as never, (LIFTING_FOCUS_TO_GOAL as Record<string, string | undefined>)[d.liftingFocus || ''] || 'balanced').weeks + raceTail(d) : 6);
 
 type Pin = NonNullable<ReturnType<typeof wizardTestPin>>;
 

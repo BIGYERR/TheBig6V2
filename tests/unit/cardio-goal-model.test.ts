@@ -65,14 +65,18 @@ describe('the cardio goal step', () => {
   it('asks a goal with no fields of its own for the baseline, per sport, and a run for the mile', () => {
     const v = cardioStep(draft({ cardioTypes: ['run', 'bike', 'swim'], cardioGoals: { run: { id: 'run_10k', baselineDist: 3, mileBestMins: '8', mileBestSecs: 0 }, bike: { id: 'bike_ftp' }, swim: { id: 'swim_mile' } } }), READS);
     assert.deepEqual(v.sports[0]!.form, {
-      kind: 'other', seed: SEED, question: 'Longest run in the past month', placeholder: 'e.g. 3', step: '0.5', unitWord: 'mi', baseline: '3',
+      kind: 'other', seed: SEED, question: 'Longest run in the past month', placeholder: 'e.g. 3', step: '0.5', unitWord: 'mi', baseline: '3', week: { question: 'Miles a week, past month', placeholder: 'e.g. 15', value: '' },
       mile: { help: '[help]', pair: { field: 'mile', minsKey: 'mileBestMins', secsKey: 'mileBestSecs', mins: '8', secs: '', lo: '3', hi: '20' }, advisory: MILE },
     });
-    assert.deepEqual(v.sports[1]!.form, { kind: 'other', seed: null, question: 'How long can you currently ride?', placeholder: 'e.g. 20', step: '0.5', unitWord: 'min', baseline: '', mile: null });
-    assert.deepEqual(v.sports[2]!.form, { kind: 'other', seed: null, question: 'How far can you currently swim?', placeholder: 'e.g. 400', step: '50', unitWord: 'yards', baseline: '', mile: null });
+    assert.deepEqual(v.sports[1]!.form, { kind: 'other', seed: null, question: 'How long can you currently ride?', placeholder: 'e.g. 20', step: '0.5', unitWord: 'min', baseline: '', week: null, mile: null });
+    assert.deepEqual(v.sports[2]!.form, { kind: 'other', seed: null, question: 'How far can you currently swim?', placeholder: 'e.g. 400', step: '50', unitWord: 'yards', baseline: '', week: null, mile: null });
     // The four race plans ask for the past month (D357 A6); building a base asks what it always has.
     const asks = (id: string) => (cardioStep(draft({ cardioTypes: ['run'], cardioGoals: { run: { id } } }), READS).sports[0]!.form as { question: string }).question;
     assert.deepEqual(['run_5k', 'run_10k', 'run_half', 'run_marathon', 'run_base'].map(asks), [...Array(4).fill('Longest run in the past month'), 'How far can you currently run?']);
+    // And under it the miles a week, on the race plans alone (D357 A7).
+    const week = (id: string, weekMiles?: string) => (cardioStep(draft({ cardioTypes: ['run'], cardioGoals: { run: { id, weekMiles } } }), READS).sports[0]!.form as { week: { value: string } | null }).week;
+    assert.deepEqual(['run_5k', 'run_10k', 'run_half', 'run_marathon', 'run_base'].map((id) => !!week(id)), [true, true, true, true, false]);
+    assert.equal(week('run_half', '25')!.value, '25', 'the typed miles come back at the next draw');
     assert.deepEqual(['run', 'bike', 'swim', 'row'].map(baselineSuffix), [' mi', ' min', ' yd', '']);
   });
 

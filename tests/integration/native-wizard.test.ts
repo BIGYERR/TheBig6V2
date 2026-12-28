@@ -118,7 +118,7 @@ describe('the Expo app\'s cardio goals, tap for tap against today\'s page', () =
     const C = wizardTally();
     const tenK = goalToGenerate(S, C, 'an empty phone', 'event', 'run', 'run_10k', fillOf('run', 'run_10k'), 10);
     assert.equal(tenK.popUp, true);
-    assert.equal(tenK.prog.totalWeeks, 8, 'the 10K plan is eight weeks');
+    assert.equal(tenK.prog.totalWeeks, 9, 'the 10K plan is eight weeks, and this race, a Tuesday, comes after them (D357 A7 call 17)');
     assert.equal(C['the shorter plan link tapped, on name'], 1, 'ten days out the name step offers the 5K plan under the start, and the link switches the goal');
     const half = goalToGenerate(S, C, 'an empty phone', 'event', 'run', 'run_half', fillOf('run', 'run_half'), 119, true);
     assert.equal(half.prog.totalWeeks, 14);

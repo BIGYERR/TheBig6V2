@@ -64,7 +64,9 @@ test('what the ten programs showed: every card, both sheets, every write', () =>
   assert.equal(switches, 104, 'every option but the current one, at two stretches');
   assert.ok(at(G, 'goal switched: rebuilt') === 104 && at(G, 'a program in hand compared') === 104 && at(G, 'goal sheet') === 126 && at(G, 'goal option') === 726, 'the goal sheets, every switch\'s grid compared: ' + JSON.stringify(G));
   assert.ok(at(G, 'goal decision: a step up') === 78 && at(G, 'goal decision: a plain switch') === 48 && at(G, 'goal decision: pace typed') === 12 && at(G, 'goal decision: time typed') === 2, 'the decisions: ' + JSON.stringify(G));
-  assert.ok(at(G, 'goal decision: started') === 63 && at(G, 'goal decision: not started') === 63 && at(G, 'goal switch: the tap did nothing') === 14 && at(G, 'goal switch greyed') === 14, 'started or not, and a target missing: ' + JSON.stringify(G));
+  // 63 and 63, but four first week switches to a longer race name the week they join (D357 A7): the 5K to the half (3) and
+  // to the marathon (7), the 10K to the marathon (5), the half to the marathon (4).
+  assert.ok(at(G, 'goal decision: started') === 67 && at(G, 'goal decision: not started') === 59 && at(G, 'goal switch: the tap did nothing') === 14 && at(G, 'goal switch greyed') === 14, 'started or not, and a target missing: ' + JSON.stringify(G));
   // The mile pencil: 8 programs show it; the lock stands on 4 of them after two weeks away (the measure).
   assert.deepEqual(opened, { lock: 4, edit: 20, none: 6 }, 'what the pencil opened');
   assert.ok(at(M, 'mile saved: rebuilt') === 60 && at(M, 'mile saved with the chart\'s advice') === 40 && at(M, 'mile: the lock') === 4 && at(M, 'mile lock: the week alone') === 2 && at(M, 'mile lock: with the race') === 2, 'the mile: ' + JSON.stringify(M));
@@ -77,5 +79,7 @@ test('what the ten programs showed: every card, both sheets, every write', () =>
   assert.ok(at(W, 'delete: not the active program') === 10 && at(W, 'delete: the active one hands on') === 10 && at(W, 'delete: the last one, no active program left') === 10 && at(W, 'delete: keys removed') >= 120, 'Delete Forever: ' + JSON.stringify(W));
   assert.ok(at(W, 'a program in hand compared') === 40 && at(W, 'no program left in hand') === 20, 'each switch\'s grid compared: ' + JSON.stringify(W));
   assert.ok(at(W, 'tab opened') === 20 && at(W, 'tab refused: no active program') === 20, 'This Week and Progress, with an active program and with none: ' + JSON.stringify(W));
-  assert.ok(at(W, 'empty: archived') === 40 && at(W, 'empty: none') === 10 && at(W, 'card: not active') >= 170 && at(W, 'goal switched: stored alone') === 10 && at(W, 'mile saved: stored alone') === 4, 'the empty lists, and a program that is not active: ' + JSON.stringify(W));
+  // Six miles saved, four before D357 A7 call 16: a race goal switched late now has the weeks its plan needs ahead of it, so
+  // two more programs stand outside the last two weeks, where the mile is locked.
+  assert.ok(at(W, 'empty: archived') === 40 && at(W, 'empty: none') === 10 && at(W, 'card: not active') >= 170 && at(W, 'goal switched: stored alone') === 10 && at(W, 'mile saved: stored alone') === 6, 'the empty lists, and a program that is not active: ' + JSON.stringify(W));
 });

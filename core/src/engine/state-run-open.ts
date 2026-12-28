@@ -9,13 +9,15 @@ import { _ISO_ORDER } from './calendar.ts';
 // ── Where an athlete joined a race plan, cfg._runOpen (D357 A6, docs/decisions/race-plans.md) ──
 // The engine's entry gate (runGate) holds a late or light starter's long run to what they have run. It reads one stamp and
 // nothing from today; this file writes that stamp: when the program is made, when its race moves, and once for a program
-// made before the gate that nobody has trained in. No answer to "Longest run in the past month", no stamp, no gate.
+// made before the gate that nobody has trained in. No answer to "Longest run in the past month", no gate, except that a race
+// moved or a goal switched with training done is held to the longest run done (A7 call 16). The miles a week
+// typed under it (D357 A7) ride the same stamp; with neither answer there is no stamp.
 import type { StateStore } from './state-store.ts';
-import type { Cardio, Cfg, RunOpen } from '../domain/index.ts';
+import type { Cardio, CardioGoal, Cfg, RunOpen } from '../domain/index.ts';
 import type { LiftEntry } from './state-lift-log.ts';
 /** A program, as far as the stamp reads it: the screens hand in their own shapes of one. */
 export interface OpeningProgram {
-  id: string; startDate?: string | null; totalWeeks?: number;
+  id: string; startDate?: string | null; totalWeeks?: number; created?: number;
   weeks?: Record<string, Record<string, { cardio?: Cardio | null } | undefined>> | null;
   cfg?: Partial<Cfg> | null;
 }
@@ -40,25 +42,38 @@ export function touchedDays(store: StateStore, programId: string): Record<string
   return t;
 }
 
+/** The run goal when it is one of the four race plans. */
+function raceGoal(cfg: Partial<Cfg> | null | undefined): CardioGoal | null{
+  const types = cfg && cfg.cardioTypes, g = Array.isArray(types) && types.includes('run') && cfg!.cardioGoals ? cfg!.cardioGoals.run : null;
+  return g && NRC_GOALS.has(g.id) ? g : null;
+}
+
 /** The longest run of the past month as the athlete typed it, in miles, on a race goal; null when blank or not one. */
 export function longestRunAnswer(cfg: Partial<Cfg> | null | undefined): number | null{
-  const types = cfg && cfg.cardioTypes, g = Array.isArray(types) && types.includes('run') && cfg!.cardioGoals ? cfg!.cardioGoals.run : null;
-  if(!g || !NRC_GOALS.has(g.id)) return null;
-  const mi = parseFloat(String(g.baselineDist ?? g.baseline ?? ''));
+  const g = raceGoal(cfg);
+  const mi = g ? parseFloat(String(g.baselineDist ?? g.baseline ?? '')) : NaN;
   return mi >= 0 ? mi : null;
+}
+
+/** The miles a week of the past month as the athlete typed them (D357 A7), on a race goal; null when blank, 0 or not one. */
+export function weekMilesAnswer(cfg: Partial<Cfg> | null | undefined): number | null{
+  const g = raceGoal(cfg), mi = g ? parseFloat(String(g.weekMiles ?? '')) : NaN;
+  return mi > 0 ? mi : null;
 }
 
 const miles = (c: Cardio): number => !c.dose ? 0 : c.dose.k === 'dist' ? (c.dose.mi || 0) : (c.dose.mins || 0) * 60 / (c.dose.tgt || 600);
 const isLong = (c: Cardio | null | undefined): boolean => !!c && c.type === 'run' && /^Long Run/.test(c.subtype);
 const isSpeed = (c: Cardio | null | undefined): boolean => !!c && c.type === 'run' && /^Speed Run/.test(c.subtype);
 
-/** The longest long run done: the miles logged on its day, else the miles asked of a day marked done with its run not skipped. */
-function longestDone(store: StateStore, prog: OpeningProgram): number{
+/** The longest long run done, on or after `since` when there is one: the miles logged on its day, else the miles asked of a day marked done with its run not skipped. */
+function longestDone(store: StateStore, prog: OpeningProgram, since?: Date): number{
   const logs = readDayLogs(store, prog.id), done = readCompleted(store, prog.id), skips = readPartSkips(store, prog.id), hist = readDayHistory(store, prog.id);
   let top = 0;
   Object.keys(prog.weeks||{}).forEach(w => _ISO_ORDER.forEach(d => {
     const k = 'w'+w+'_'+d, c = (hist[k] && hist[k]!.cardio) || prog.weeks![w]![d]?.cardio;
     if(!isLong(c)) return;
+    const day = since ? _progDayDate(prog as Parameters<typeof _progDayDate>[0], +w, d) : null;
+    if(since && day && day < since) return;
     const logged = +(logs[k]?.run_dist || 0), rec = done[k];
     if(logged > 0) top = Math.max(top, logged);
     else if(rec && rec.status !== 'skipped' && !(skips[k] && skips[k]!['run'])) top = Math.max(top, miles(c!));
@@ -69,12 +84,17 @@ function longestDone(store: StateStore, prog: OpeningProgram): number{
 /**
  * The stamp for a program opened now: the first week whose long run is still ahead (today counts), what the athlete has
  * run, and the first week whose speed day is still ahead. Null with no answer, or no long run ahead. A program already
- * trained in gets no `ease`, and the longest long run done when that is more than the answer.
+ * trained in gets no `ease`, and the longest long run done when that is more than the answer. An answer four weeks old is
+ * no longer their past month (call 14, A): then it is the longest of the last four weeks alone. `ease` goes with `mi`: it
+ * is the gate's.
  */
 export function runOpenOf(store: StateStore, prog: OpeningProgram, now: number): RunOpen | null{
-  const answer = longestRunAnswer(prog.cfg);
-  if(answer === null || !prog.weeks) return null;
-  const touched = touchedDays(store, prog.id), trained = Object.keys(touched).length > 0;
+  if(!prog.weeks) return null;
+  const touched = touchedDays(store, prog.id), trained = Object.keys(touched).length > 0, by = prog.cfg?._slide?.by || 0;
+  const typed = longestRunAnswer(prog.cfg), weekly = weekMilesAnswer(prog.cfg);
+  // Call 16: a race moved, or a goal switched, with training done is held to the longest run they have done, typed or not.
+  const answer = typed === null && trained && raceGoal(prog.cfg) ? longestDone(store, prog) || null : typed;
+  if(answer === null && weekly === null) return null;
   const today = new Date(now); today.setHours(0,0,0,0);
   const s = prog.startDate ? new Date(prog.startDate+'T00:00:00') : null, from = s && s > today ? s : today;
   const first = (is: (c: Cardio | null | undefined) => boolean, at: number): number | null => {
@@ -85,9 +105,20 @@ export function runOpenOf(store: StateStore, prog: OpeningProgram, now: number):
     }
     return null;
   };
-  const week = first(isLong, 1);
+  const week = first(isLong, Math.max(1, by + 1));
   if(week === null) return null;
-  if(trained) return {week, mi: Math.max(answer, Math.round(longestDone(store, prog)*100)/100)};
+  const open: RunOpen = weekly === null ? {week} : {week, weekly};
+  if(answer === null) return open;
+  const cents: (x: number) => number = x => Math.round(x*100)/100;
+  if(trained){
+    const done = cents(longestDone(store, prog)), best = Math.max(answer, done);
+    const month = new Date(today); month.setDate(month.getDate() - 28);
+    const asked = prog.created ? new Date(prog.created).setHours(0,0,0,0) : Infinity;
+    if(typed === null || asked > month.getTime()) return {...open, mi: best};
+    // Nothing run in those four weeks: what they did before them, and with no long run done at all, what they typed.
+    const mi = cents(longestDone(store, prog, month)) || done || typed;
+    return weekly !== null && best > mi ? {...open, mi, early: best} : {...open, mi};
+  }
   const ease = first(isSpeed, week);
-  return ease === null ? {week, mi: answer} : {week, mi: answer, ease};
+  return ease === null ? {...open, mi: answer} : {...open, mi: answer, ease};
 }

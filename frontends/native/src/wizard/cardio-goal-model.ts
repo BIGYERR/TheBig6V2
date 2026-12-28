@@ -24,6 +24,7 @@ export interface CardioGoalDraft {
   base500Mins?: string | number;
   base500Secs?: string | number;
   baselineDist?: string | number;
+  weekMiles?: string | number;
   mileBestMins?: string | number;
   mileBestSecs?: string | number;
   baseline?: string;
@@ -69,7 +70,7 @@ export interface CardioReads {
 }
 
 /** Which typed field changed, which decides what the legacy handler repainted after writing it. */
-export type CardioField = 'swimTarget' | 'swimBase' | 'runDist' | 'runTarget' | 'paceBaseline' | 'mile' | 'baseline';
+export type CardioField = 'swimTarget' | 'swimBase' | 'runDist' | 'runTarget' | 'paceBaseline' | 'mile' | 'baseline' | 'weekMiles';
 
 /** A minutes and seconds pair with their captions. */
 export interface TimePair {
@@ -123,6 +124,8 @@ export type CardioForm =
     step: string;
     unitWord: string;
     baseline: string;
+    /** The miles a week already run, asked under the longest run on a race goal alone (D357 A7); null on any other. */
+    week: { question: string; placeholder: string; value: string } | null;
     mile: MileField | null;
   };
 
@@ -164,6 +167,8 @@ const BASELINE: Record<Sport, { question: string; placeholder: string; step: str
 
 /** The race goals ask what the entry gate starts from (D357 A6): the past month, never the best ever. */
 const RACE_BASELINE = 'Longest run in the past month';
+/** And what the plan is not to take them below (D357 A7). */
+const RACE_WEEK = { question: 'Miles a week, past month', placeholder: 'e.g. 15' };
 
 /** What a baseline typed on a goal with no fields of its own is stored with ('3' on a run is '3 mi'). */
 export function baselineSuffix(sport: string): string {
@@ -246,15 +251,16 @@ function paceForm(g: CardioGoalDraft, run: CardioGoalDraft | undefined, r: Cardi
 
 function otherForm(sport: Sport, g: CardioGoalDraft, r: CardioReads): CardioForm {
   const seed = sport === 'run' ? r.seed() : null;
-  const b = BASELINE[sport];
+  const b = BASELINE[sport], race = sport === 'run' && NRC_GOALS.has(g.id);
   return {
     kind: 'other',
     seed,
-    question: sport === 'run' && NRC_GOALS.has(g.id) ? RACE_BASELINE : b.question,
+    question: race ? RACE_BASELINE : b.question,
     placeholder: b.placeholder,
     step: b.step,
     unitWord: b.unitWord,
     baseline: val(g.baselineDist),
+    week: race ? { ...RACE_WEEK, value: val(g.weekMiles) } : null,
     mile: sport === 'run' ? { help: r.mileHelp(), pair: milePair(g), advisory: r.mileAdvisory() } : null,
   };
 }

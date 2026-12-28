@@ -17,7 +17,7 @@ import type { RacePrep } from './prehab.ts';
 /** One week of a lifting wave: sets, reps (a count, or a range like '8–12'), the load as a share of the 1RM, and the taper or deload it carries. */
 export interface WaveEntry { s: number | string; r: string | number; p: number; _taper?: boolean; _deload?: boolean }
 /** What Engine C reads of Engine A's timeline (engineA_timeline). */
-export interface EngineATimeline { goal: Goal; seed: number; denseHypertrophy: boolean; waves: Record<string, WaveEntry[]>; resolveWaveEntry(w: number): WaveEntry; inTaper(w: number): boolean; totalWeeks: number }
+export interface EngineATimeline { goal: Goal; seed: number; denseHypertrophy: boolean; waves: Record<string, WaveEntry[]>; resolveWaveEntry(w: number): WaveEntry; inTaper(w: number): boolean; raceTail: number; totalWeeks: number }
 /** What Engine C reads of Engine B's cardio (engineB_cardio). */
 export interface EngineBCardio { includeHip: boolean }
 /** What a day's sections are built with: the full-body variant, the hard day after, the carry, the day's cardio. */
@@ -838,7 +838,7 @@ function engineC_kinematics(cfg: Cfg, A: EngineATimeline, B: EngineBCardio): Eng
     // accessories/conditioning/isolation. Active-recovery days are already light, so
     // they fall through to their normal block.
     if(inTaper(w) && role!=='active'){
-      const isRace = (w === totalWeeks);
+      const isRace = w >= totalWeeks - A.raceTail;   // D357 A7 call 17: the plan's last week is race week when the race comes after it
       const note = isRace
         ? asyIcon('flag',14)+' Race week — primer only. Movement quality, zero grind. The hay is in the barn.'
         : asyIcon('flag',14)+' Taper — volume and load pulled back so you arrive fresh.';

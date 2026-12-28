@@ -231,7 +231,7 @@ const BREAKS = [
   [NSCREEN, "the judge reads no log", "logs: readDayLogs(store, p.id) as unknown as Record<string, LogLike | undefined>,", "logs: {} as unknown as Record<string, LogLike | undefined>,"],
   [NSCREEN, "the mile judged against is a minute off", "    anchor: info.anchorSec,", "    anchor: info.anchorSec + 60,"],
   [NSCREEN, "the week is the first whatever the date", "    curWeek: Number(goalCurWeek(p, midnight(now))),", "    curWeek: 1,"],
-  [NSCREEN, "the program's length is not read", "    totalWeeks: p.totalWeeks || 6,", "    totalWeeks: 99,"],
+  [NSCREEN, "the program's length is not read", "    totalWeeks: (p.totalWeeks || 6) - (p.cfg?._raceTail || 0),", "    totalWeeks: 99,"],
   [NSCREEN, "a dismissal's record is not read", "    record: p.mileNudge ?? null,", "    record: null,"],
   [NSCREEN, "the implied mile is read off the marathon column", "paceChartLookup('recovery', pace).mile,", "paceChartLookup('marathon', pace).mile,"],
   [NSCREEN, "no offer is handed on", "  return offer ? { offer, progId: p.id } : null;", "  return null;"],

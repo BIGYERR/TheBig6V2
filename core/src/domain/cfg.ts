@@ -84,6 +84,8 @@ export interface CardioGoal {
   mileBestSrc?: MileBestSource;
   baselineDist?: string;
   baseline?: string;
+  /** A race goal: the miles a week run in the past month (D357 A7), as typed; blank when not said. */
+  weekMiles?: string;
   targetDist?: string;
   paceUnit?: string;
   targetMins?: string;
@@ -104,9 +106,20 @@ export type CardioGoals = Partial<Record<CardioType, CardioGoal>>;
 /**
  * Where an athlete joined a race plan (D357 A6), written once when the program is made and again when the race moves:
  * the first week whose long run was still ahead, the longest run of the past month in miles, and the first week whose
- * speed day was still ahead. No `ease` when they had already trained: a moved race is not a new start.
+ * speed day was still ahead. No `ease` when they had already trained: a moved race is not a new start. `weekly` is the
+ * miles a week they already run (D357 A7). Each answer is there only when it was given. Once the longest run they typed
+ * is four weeks old and they have trained, `mi` is what they ran in the last four weeks and `early` the longer of the two,
+ * which the early long runs of an athlete with `weekly` still start from.
  */
-export interface RunOpen { week: number; mi: number; ease?: number }
+export interface RunOpen { week: number; mi?: number; ease?: number; weekly?: number; early?: number }
+
+/**
+ * A race plan lined up with its race under a program already trained in (D357 A7 call 16): program week `w` runs the
+ * plan's week `w - by`. A trained week is stored by its number, so the start never moves and the plan does. `before` is
+ * the plan they were on, kept for the weeks between now and the new plan's first: its run goal, its length, where it sat
+ * itself and its entry gate.
+ */
+export interface RaceSlide { by: number; before?: { goal: CardioGoal; weeks: number; by?: number; open?: RunOpen } }
 
 export interface Cfg {
   name: string;
@@ -146,6 +159,10 @@ export interface Cfg {
   _raceDateCappedWeeks?: number;
   /** Optional: a race plan's entry gate, only when the athlete said how far they have run. */
   _runOpen?: RunOpen;
+  /** Optional: how far a race plan sits from the program's first week, once a trained program's race or race goal moved. */
+  _slide?: RaceSlide;
+  /** Optional: the program ends on one more calendar week than its race plan, for a race on Monday to Wednesday (D357 A7 call 17). */
+  _raceTail?: 1;
   /** Optional and uncertain: the pace-shift map refreshProgram derives (paceShiftMap); its shape is not typed yet. */
   _paceShift?: Record<string, unknown>;
   /** Optional: set on the travel overlay's variant builds only. */

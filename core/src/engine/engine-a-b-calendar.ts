@@ -1,13 +1,13 @@
 import { LIFTING_FOCUS_TO_GOAL } from './exercise-library.ts';
 import { ALL_DAYS_ORDER, _ISO_ORDER, _parseLocalDate } from './calendar.ts';
 import { calcProgramLength } from './nsw-cardio.ts';
-import { PACE_GOALS, raceAlignment, raceWeekPin } from './nrc-race-bike-swim.ts';
-import { buildCardioProgression, programTaperWindow } from './cardio-progression.ts';
+import { NRC_GOALS, PACE_GOALS, raceAlignment, raceWeekPin } from './nrc-race-bike-swim.ts';
+import { buildCardioProgression, programTaperWindow, raceAfterPlan } from './cardio-progression.ts';
 import { deconflictLegLiftDays, deconflictSameRegion } from './core-legs.ts';
 import { injuryPlan } from './injury.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
-import type { CardioGoal, CardioType, Cfg, DayKey } from '../domain/index.ts';
-import type { CardioSchedule, EngineCfg } from './cardio-progression.ts';
+import type { CardioGoal, CardioGoals, CardioType, Cfg, DayKey, RunOpen } from '../domain/index.ts';
+import type { CardioSchedule, EngineCfg, TaperWindow } from './cardio-progression.ts';
 import type { EngineATimeline, EngineBCardio, WaveEntry } from './engine-c.ts';
 import type { CardioSession, EngineCardioGoals } from './nsw-cardio.ts';
 
@@ -81,7 +81,9 @@ function engineA_timeline(cfg: EngineCfg): EngineA{
   const _goalsWithExp={...cardioGoals,_experience:cfg.experience||'intermediate',_ageBracket:cfg.ageBracket||'18-35',_eventTargeted:cfg.eventTargeted};
   const cardioLength=calcProgramLength(cardioTypes,_goalsWithExp,goal);
   // Use smart-capped total if doGenerate already computed it (race-date-aware)
-  const totalWeeks = cfg._raceDateCappedWeeks || cardioLength.weeks;
+  const slid = slideOf(cfg, cardioTypes, cardioGoals);
+  const raceTail = tailOf(cfg, cardioTypes, cardioGoals);
+  const totalWeeks = slid || raceTail ? cardioLength.weeks + raceTail + slid : cfg._raceDateCappedWeeks || cardioLength.weeks;
   // V166: `_derived` deleted. It was declared here and never written by anything, so
   // every read (`_derived.bench||cfg.bench`) always fell through — a silent no-op that
   // read like a feature. Deriving a live 1RM from logs would change prescriptions
@@ -147,7 +149,7 @@ function engineA_timeline(cfg: EngineCfg): EngineA{
   // Taper window comes from the single source of truth: the bar tapers iff — and
   // exactly when — the run does. No independent re-derivation, no isPerformanceRunGoal
   // OR-gate that used to fire on a 5k with no race date. (See programTaperWindow.)
-  const _taperWindow = programTaperWindow({ ...cfg, goal }, cardioTypes, cardioGoals, totalWeeks);
+  const _taperWindow = slidTaper(planTaper({ ...cfg, goal }, cardioTypes, cardioGoals, totalWeeks - slid, raceTail), slid);
   const _taperWks    = _taperWindow.taperWks;
   const inTaper      = _taperWindow.inTaper;
   const taperFactor  = _taperWindow.taperFactor;
@@ -195,7 +197,7 @@ function engineA_timeline(cfg: EngineCfg): EngineA{
   }
   return { id, seed, goal, cardioTypes, cardioGoals, denseHypertrophy,
            allDaysList, trainDays, totalWeeks, waves,
-           inTaper, isRecoveryWeek, resolveWaveEntry };
+           inTaper, isRecoveryWeek, resolveWaveEntry, raceTail };
 }
 
 // ── ENGINE B — MULTI-SPORT PERFORMANCE REGULATOR (cardio & pacing) ──────────
@@ -203,10 +205,11 @@ function engineA_timeline(cfg: EngineCfg): EngineA{
 // compiled cardio schedule, which IS the read-only leg-load footprint consumed
 // downstream by calendar planning and deconfliction.
 function engineB_cardio(cfg: EngineCfg, A: EngineA): EngineB{
-  const { cardioTypes, cardioGoals, trainDays, goal, totalWeeks } = A;
+  const { cardioTypes, cardioGoals, trainDays, goal, totalWeeks, raceTail } = A;
   // B owns and PUBLISHES the taper window. The cardio schedule built here and the
   // barbell wave (A / C / D) read the same source — they cannot disagree.
-  const taper = programTaperWindow({ ...cfg, goal }, cardioTypes, cardioGoals, totalWeeks);
+  const slid = slideOf(cfg, cardioTypes, cardioGoals), planWeeks = totalWeeks - slid;
+  const taper = slidTaper(planTaper({ ...cfg, goal }, cardioTypes, cardioGoals, planWeeks, raceTail), slid);
   // V188 (D14a): the race-week pin is computed here, once, and rides cfg into the cardio
   // engine; buildProgram's day loop reads the same object off cfg._racePin.
   const _align = cardioTypes.includes('run') && cardioGoals.run ? raceAlignment(cardioGoals.run.id, cfg.raceDate, cfg.eventTargeted !== false) : null;
@@ -216,10 +219,11 @@ function engineB_cardio(cfg: EngineCfg, A: EngineA): EngineB{
   // goal's own trial in the week's quality slot.
   const _tRun = (!_align && cardioTypes.includes('run') && cardioGoals.run && PACE_GOALS.has(cardioGoals.run.id)
     && cfg._testWeek && cfg._testWeek === totalWeeks) ? _parseLocalDate(cfg.raceDate) : null;
-  const _racePin = (_align && _align.tw === totalWeeks) ? raceWeekPin(_align, trainDays)
+  const _racePin = (_align && _align.tw - _align.tail === planWeeks - raceTail) ? raceWeekPin({tw: planWeeks, raceDay: _align.raceDay}, trainDays)
     : _tRun ? Object.assign(raceWeekPin({tw: totalWeeks, raceDay: _ISO_ORDER[(_tRun.getDay() + 6) % 7]}, trainDays)!, {test: true}) : null;
   if(_racePin) cfg._racePin = _racePin;
-  const cardioSchedule=buildCardioProgression(cardioTypes,cardioGoals,trainDays,{...cfg,goal},totalWeeks);
+  const cardioSchedule=slid ? slidCardio({...cfg,goal}, A, slid, planWeeks) : planCardio(cardioTypes,cardioGoals,trainDays,{...cfg,goal},totalWeeks,raceTail);
+  if(slid && _racePin) cfg._racePin = {..._racePin, w: totalWeeks, ...(_racePin.lead ? {lead: {..._racePin.lead, w: totalWeeks - 1}} : {})};   // the day loop reads the program's weeks
   // Injury reroute runs AFTER the schedule is built: it substitutes sessions in place
   // rather than rewriting cardioGoals (pace targets are sport-specific; a coach doesn't
   // convert a 5K plan to a bike plan, he replaces each run with a time-matched easy
@@ -227,6 +231,55 @@ function engineB_cardio(cfg: EngineCfg, A: EngineA): EngineB{
   injurySweepCardio(cardioSchedule,cfg);
   const includeHip=true; // glute-med / hip-stability prehab is core to overall strength and every endurance modality (run and bike especially), so it rides every leg day regardless of cardio type. Was run-only.
   return { cardioSchedule, includeHip, taperWks: taper.taperWks, inTaper: taper.inTaper };
+}
+// ── A RACE PLAN UNDER A PROGRAM ALREADY TRAINED IN (D357 A7 call 16) ─────────
+// cfg._slide.by is how far the plan sits from the program's first week: program week w runs plan week w - by. The
+// lifting keeps the program's own weeks, its deloads among them; the runs and the taper follow the plan.
+function slideOf(cfg: Cfg, types: CardioType[], goals: CardioGoals): number{
+  return (cfg._slide && types.includes('run') && goals.run && NRC_GOALS.has(goals.run.id)) ? cfg._slide.by : 0;
+}
+/** 1 when the race comes on a Monday, Tuesday or Wednesday, after the plan's last week (D357 A7 call 17), else 0. */
+function tailOf(cfg: Cfg, types: CardioType[], goals: CardioGoals): 0 | 1{
+  if(!cfg._raceTail || !types.includes('run') || !goals.run) return 0;
+  const al = raceAlignment(goals.run.id, cfg.raceDate, cfg.eventTargeted !== false);
+  return al ? al.tail : 0;
+}
+/** The taper of the plan's own weeks, its last one's carried on through a race that comes after them. */
+function planTaper(cfg: Cfg, types: CardioType[], goals: CardioGoals, weeks: number, tail: number): TaperWindow{
+  const t = programTaperWindow(cfg, types, goals, weeks - tail), at: (w: number) => number = w => Math.min(w, weeks - tail);
+  return tail ? { taperWks: t.taperWks, inTaper: w => t.inTaper(at(w)), taperFactor: w => t.taperFactor(at(w)) } : t;
+}
+/** A plan's runs, and after its last week the race on a Monday, Tuesday or Wednesday with what leads up to it. */
+function planCardio(types: CardioType[], goals: EngineCardioGoals, trainDays: DayKey[], cfg: EngineCfg, weeks: number, tail: number): CardioSchedule{
+  if(!tail) return buildCardioProgression(types, goals, trainDays, cfg, weeks);
+  const schedule = buildCardioProgression(types, goals, trainDays, {...cfg, _racePin: undefined}, weeks - 1);
+  if(cfg._racePin) raceAfterPlan(schedule, cfg._racePin, trainDays);
+  return schedule;
+}
+function slidTaper(t: TaperWindow, by: number): TaperWindow{
+  return by ? { taperWks: t.taperWks, inTaper: w => t.inTaper(w - by), taperFactor: w => t.taperFactor(w - by) } : t;
+}
+/** The weeks' runs: the plan slid to its race. Until its first week, the plan they were on up to that one's taper, then the
+ *  new plan's first four weeks in turn, the fourth right before it opens. */
+function slidCardio(cfg: EngineCfg, A: EngineA, by: number, planWeeks: number): CardioSchedule{
+  const { cardioTypes, cardioGoals, trainDays, totalWeeks } = A;
+  // What a cfg holds by the program's week, read by the plan's.
+  const onPlan: (c: EngineCfg, k: number, open: RunOpen | undefined) => EngineCfg = (c, k, open) => {
+    const at: (w: number) => number = w => Math.max(1, w - k), pace = c._paceShift as unknown as number[] | undefined;
+    return {...c, _runOpen: open && {...open, week: at(open.week), ...(open.ease === undefined ? {} : {ease: at(open.ease)})},
+      _paceShift: (pace && pace.map((_, w) => pace[Math.min(pace.length - 1, Math.max(0, w + k))])) as unknown as Cfg['_paceShift']};
+  };
+  const plan = planCardio(cardioTypes, cardioGoals, trainDays, onPlan(cfg, by, cfg._runOpen), planWeeks, A.raceTail);
+  const was = by > 0 ? cfg._slide!.before : undefined, wasBy = (was && was.by) || 0;
+  const wasGoals: CardioGoals = was ? {...cardioGoals, run: was.goal} : cardioGoals;
+  const old = was && buildCardioProgression(cardioTypes, wasGoals, trainDays, {...onPlan(cfg, wasBy, was.open), _racePin: null}, was.weeks);
+  const oldTaper = was && programTaperWindow(cfg, cardioTypes, wasGoals, was.weeks);
+  const out: CardioSchedule = {};
+  for(let w = 1; w <= totalWeeks; w++){
+    const k = w - wasBy, kept = w <= by && old && oldTaper && k >= 1 && k <= was!.weeks && !oldTaper.inTaper(k) ? old[k] : null;
+    out[w] = kept || (w > by ? plan[w - by] : JSON.parse(JSON.stringify(plan[((w - by + 3) % 4 + 4) % 4 + 1])));
+  }
+  return out;
 }
 // ── INJURY CARDIO SWEEP ──────────────────────────────────────────────────────
 // Modes (set by injuryPlan): noimpact (knee/ankle protect) — every run becomes a
@@ -316,8 +369,10 @@ function injurySweepCardio(schedule: CardioSchedule,cfg: Cfg): void{
 // input. After this returns, dayRoles is immutable for the rest of the build —
 // Kinematics reads it, Synthesis reads it, neither mutates it.
 function planCalendar(cfg: Cfg, A: EngineA, B: EngineB): CalendarPlan{
-  const { trainDays } = A;
-  const { cardioSchedule } = B;
+  return calendarRoles(A.trainDays, B.cardioSchedule);
+}
+/** The same plan from the training days and the runs alone: the cardio engine asks where the leg day will fall (D357 A7). */
+function calendarRoles(trainDays: DayKey[], cardioSchedule: CardioSchedule): CalendarPlan{
   // Assign roles to training days
   const nDays=trainDays.length;
   const roleTemplates: Record<number, string[]>={
@@ -347,4 +402,4 @@ function planCalendar(cfg: Cfg, A: EngineA, B: EngineB): CalendarPlan{
 }
 
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
-export { engineA_timeline, engineB_cardio, planCalendar };
+export { calendarRoles, engineA_timeline, engineB_cardio, planCalendar };

@@ -575,7 +575,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
       const _pin=cfg._racePin;
       const _isRest = (_pin && w===_pin.w)
         ? (d===_pin.race ? false : (cfg.restDays.includes(d) || _pin.rest.includes(d)))
-        : cfg.restDays.includes(d);
+        : cfg.restDays.includes(d) || !!(_pin && _pin.lead && w===_pin.lead.w && _pin.lead.rest.includes(d));
       if(_isRest){weeks[w][d]={title:'Rest',dot:'rest',tags:['rest'],rest:true};return;}
       const role=dayRoles[d]||'full';
       let fullVariant='upper';
@@ -688,7 +688,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
   // V175 (D28): LAST. Every pass above can remove a superset member; this is the one
   // that notices the section is no longer a superset.
   d18LongRunDayPass(weeks);   // V176 (D18): before the sweep, so demotions it causes are swept
-  raceEveLiftPass(weeks, totalWeeks);   // V189 (D38): no lifting from two days out through the race
+  raceEveLiftPass(weeks, totalWeeks, cfg._racePin?.lead?.bare);   // V189 (D38): no lifting from two days out through the race
   d189DefaultAnchorNote(weeks, {...cfg, cardioTypes, cardioGoals});   // V226 (D189 S1): after every note writer; a throwaway spread, cfg untouched
   explosiveHingeDayPass(weeks);   // D358, the net: whatever a pass above put back, before the sweep that settles what it leaves
   singletonSupersetSweep(weeks);
@@ -873,15 +873,17 @@ function d273PeakLegsPass(weeks: WeekGrid, dayRoles: DayRoles, totalWeeks: numbe
 // week. The 5K/10K time trial is the race for every reader (V186 S4b) and takes the same
 // pass. A lift-only train day inside the window becomes a rest day; a run day keeps its run,
 // loses its lifting, and is titled for what it is.
-function raceEveLiftPass(weeks: WeekGrid, totalWeeks: number): void{
+// `bare`: the run day the plan had its race on, in the week before a race that comes after it (D357 A7 call 17).
+function raceEveLiftPass(weeks: WeekGrid, totalWeeks: number, bare?: string): void{
   const flat: { w: number; d: string }[] = [];
   [totalWeeks-1, totalWeeks].forEach(w => { if(weeks[w]) _ISO_ORDER.forEach(d => flat.push({w,d})); });
   const ri = flat.findIndex(x => { const day = weeks[x.w][x.d]; return !!(day && day.cardio && /RACE DAY|TIME TRIAL/i.test(day.cardio.subtype||'')); });
   if(ri < 0) return;
   // The shakeout is the last run before the race, wherever the rest days put it.
-  let lr = -1; for(let i=ri-1; i>=ri-2 && i>=0; i--){ const d=weeks[flat[i].w][flat[i].d]; if(d && d.cardio && !d.rest){ lr=i; break; } }
-  for(let k=0; k<=2; k++){
-    const x = flat[ri-k]; if(!x) continue;
+  const lone = bare ? flat.findIndex(x => x.w === totalWeeks-1 && x.d === bare) : -1, far = lone < 0 ? 2 : Math.max(2, ri-lone);
+  let lr = -1; for(let i=ri-1; i>=ri-far && i>=0; i--){ const d=weeks[flat[i].w][flat[i].d]; if(d && d.cardio && !d.rest){ lr=i; break; } }
+  for(let k=0; k<=far; k++){
+    const x = flat[ri-k]; if(!x || (k>2 && k!==far)) continue;
     const day = weeks[x.w][x.d]; if(!day || day.rest) continue;
     if(!day.cardio){ weeks[x.w][x.d] = {title:'Rest',dot:'rest',tags:['rest'],rest:true}; continue; }
     // Two days out, a tier A post-run mobility block is recovery, not lifting: it stays.

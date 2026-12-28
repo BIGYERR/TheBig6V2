@@ -1030,7 +1030,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Found on the way, not changed:** This Week opens on week 1 right after Generate (`landingTitle`, the old page's rule), so an athlete who joins in week 8 lands on an empty "No sessions" week until the app is opened again. Fixed in v1.14.1 (D366, `docs/decisions/wizard.md`).
 - **Released:** v1.14.0.
 
-### D357 A7: more miles for an athlete who already runs more (CONCURRED by Mario, 2026-12-26; not built)
+### D357 A7: more miles for an athlete who already runs more (CONCURRED by Mario, 2026-12-26; built, v1.15.0)
 
 - **Who:** the main session, measuring, then in the coach hat; Mario: "i concur". The bump is his to pick at the build. Measured on 1.13.0 (`tests/measure/race-plans_more-miles.md`). A6 named it and left it: the gate only ever holds a run down.
 - **The finding.** At an 8:00 mile with a lifting goal, an average build week is 11 miles on the 5K, 15 on the 10K, 17 on the half and 21 on the marathon, whatever they ran before. For someone at 30 miles a week that is 35, 49, 57 and 71% of it. Week 1 is 8 to 13 miles. The plan makes a fit runner less fit before it makes them faster.
@@ -1093,4 +1093,125 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Tests to hold:** the bold rows above, typed by hand; blank answer, the same program to the byte; 10 miles a week, today's half and marathon; easy and taper long runs unmoved; no easy run over 60 minutes; no early long run of 75 minutes or more with a lifting goal; speed days word for word; "Peak" not printed on the 5K's week 6 when every long run is 6 miles; a program with a trained day unchanged; an athlete on the gate held as A6 has it, no lengthened easy run longer than a held long run, and the half opened in week 8 above.
 - **Not measured yet:** the rule inside the engine, A6's eased speed days beside it, a race date that moves, the simulator.
 - **Recommendation:** MINOR, and build it with the entry gate or right after: they share the screen and the stamp. **Strongest counter:** people round their miles up. An athlete who types 30 and runs 22 can get a first week up to a third over what they do. The hour cap and the 75 minute line limit it, and nothing catches it.
-- **Released:** not yet.
+- **As built (v1.15.0; Mario picked MINOR: "Go, 1.15.0", 2026-12-26).** `runGate` in `nrc-race-bike-swim.ts` works all three steps out in call 10's order; the stamp's new number is `weekly`, the goal's typed answer `weekMiles`. What the build settled:
+  - *One answer of the two is enough.* With the miles and no longest run, call 4 has nothing to start from, so the long runs are the plan's and the easy runs alone grow, none past that week's long run (half, 25 miles a week: 35 and 35 minutes in week 1, 45 and 45 in week 2, an hour from week 4). No gate holds them, as A6 has it without an answer.
+  - *A hold needs a jump before it.* The hold's note says to consolidate the last jump, so five weeks of 7 miles hold nothing. A6's own words do not move.
+  - *A moved race keeps the miles,* trained or not, as it keeps the longest run. A run goal switch dropped both, until call 14 below. A program made before 1.15.0 was never asked, so nothing moves on it.
+  - *Beside the gate's eased speed days* the easy runs fill what the lighter day leaves: half week 8 is 55 and 55 minutes where the table's arithmetic had 50 and 50, and the week is the ruled 20 miles.
+- **Who call 5 reaches.** The wizard offers a lifting goal beside the 5K and the 10K alone. The half and the marathon come by the race path, whose lifting focus is support, so there the early long runs stop at the plan's own longest and not at 75 minutes. The ruling's first table holds for a half or a marathon only on a stored program with a lifting goal.
+- **What it costs the lifting, before calls 11 to 14** (48 programs a row at 25 and 40 miles a week): exercises lost beside a strength goal are 11.7% on the 5K and 4.6% on the 10K. On the race path, by focus, they are 8.3 to 12.3% on the 5K, 6.5 to 8.4% on the 10K, 6.3 to 7.4% on the half and 2.4 to 2.7% on the marathon.
+  There 176 of 3,096 lifting days on the half become the run alone, 96 of 3,912 on the marathon and 64 of 1,816 on the 10K, each a long run now at 75 minutes or more. The race leads, so this stands as ruled.
+- **Call 10, built** (1,800 programs, 15,480 weeks, every plan's openings): 0 of 1,404 held long runs moved, 0 weeks past what they run unless the plan's or the gate's own is, 0 race weeks moved, 0 easy runs made longer than their long run.
+- **An easy run on the leg day, and the day before the long run:** ruled after this was built, calls 11 and 12 below.
+- **Four loose ends, ruled before the release (calls 11 to 14, CONCURRED by Mario, 2026-12-27: "i concur with everything else"; the coach pass was the main session in the coach hat).** He held the push until every open decision was closed.
+  11. **On the leg day an easy run is made no longer than 45 minutes.** What it gives up goes to the other easy runs while they are under their hour, and is dropped when they are not.
+      Why: a runner's hardest leg work and an hour on the same legs is the one place the added miles cost the lifting directly.
+  12. **The easy run the day before the long run keeps the plan's own length.** Coach: "That run is there so you arrive fresh. Do not spend tomorrow's legs today."
+  13. **On the race path an early long run stops under 75 minutes when that costs a mile or less.** Past that the race wins, and the long run stays. 75 minutes is where the day drops its lifting (D18). It is call 5's line, one mile deep, for the athletes call 5 does not reach.
+  14. **A race goal switched for another keeps both answers,** and the new plan is stamped on them where the athlete stands, as a moved race is. A switch to a goal that is not a race still drops them. This changes A6's "a run goal switch drops it".
+  - *A limit never shortens the plan.* A day whose own run is longer than its limit keeps it.
+
+| Race path, 8:00 mile | Before | After |
+|---|---|---|
+| Half, runs 25, longest 10, rest Monday and Friday, week 3 | Wed 60, Thu legs and 60, long 7.5 (79 min) | Wed 60, **Thu legs and 45, long 7 (73 min)** |
+| the same, miles by week | 22, 22, 22, 23, 23, 22, 25, 25, 25, 19, 25, 17, 15 | **20, 20, 20, 21, 21, 21, 23, 24**, 25, 19, 25, 17, 15 |
+| Half, runs 25, longest 10, rest Wednesday, week 3 | 50, 50, Fri legs and 45, long 7.5 | **55**, 50, Fri legs and 45, **long 7**; 25 miles both ways |
+| Half, runs 40, longest 16, rest Sunday, week 3 | Tue 60, Wed 60, Fri 60, Sat long 12 | Tue 60, Wed 60, **Fri 25**, Sat long 12 |
+| the same, miles by week | 33, 33, 33, 33, 33, 32, 34, 34, 33, 26, 34, 23, 20 | **29, 29, 29, 30, 29, 30, 30, 31, 31, 24, 31, 21, 18** |
+| Marathon, runs 30, longest 12, rest Wednesday, week 3 | 60, 60, Fri legs and 60 | 60, 60, **Fri legs and 45**; 28 miles, not 30 |
+
+  - *Measured on every rest pattern* (29, two mile times, one speed day and two, 25 and 40 miles a week): leg day runs past the limit go from 625 to 0 in 3,016 half weeks, and runs the day before the long run made longer from 583 to 0. No week falls under the plan's own and none passes what they typed. The hinge day never had one over 45.
+  - *What the miles pay:* an average half week goes from 20.9 to 20.3 miles at 25 a week and from 24.5 to 23.6 at 40, the marathon from 22.8 to 22.3 and 26.4 to 25.3, the 5K from 18.8 to 17.9, the 10K from 20.5 to 19.8.
+  - *What the lifting gets back* (`race-plans_more-miles-built.md`): on the race path the half loses 5.1 to 6.0% of its exercises, not 6.3 to 7.4, and the marathon 1.8 to 2.0%, not 2.4 to 2.7. The 5K and 10K do not move: the half and the marathon alone had long runs a mile or less over the line.
+  - *Rejected:* 45 minutes the day before the long run too (it costs less, 2.3 to 2.8% of the half's miles against 3.0 to 3.7, and spends the legs the long run needs); 75 minutes as a hard stop for everyone (a 16 mile runner would open the half on 7).
+  - *Known:* the leg day is read off the healthy week, so while an injury plan is on, the limit stays on that day.
+- **Call 15, a switch counts back from the race (CONCURRED by Mario, 2026-12-27: "Go with those").** A run goal switch left the start date where it was, so a half with its race 14 weeks out, switched to the 10K, put race day in week 8, six weeks before the race, and a 10K switched to the half put it six weeks after. It was so before this release.
+  - *The ruling:* with nothing trained yet, the new race plan starts where its race date puts it, as a moved race date does, and the gate opens on the week they join. When that start is still ahead, the switch says so: "Goal switched. Your new plan starts Mon, Oct 12."
+  - *Narrowed by the measure.* It was put to Mario for every switch. A trained week is stored by its number, so a start that moves dates the record anew: half to 10K after four weeks trained, the record landed on 12 October to 8 November. So a moved start is for a program with nothing trained; the rest is call 16.
+  - *Corrected the same day, before any push.* As first built it was wrong on every program the wizard makes. Generate stores the plan's length on the config, the switch kept it, and the tests' own Generate skipped the half that writes it. A half switched to the 10K stayed 14 weeks long with a race day on each of its last seven Sundays; a 10K switched to the half stopped at week 8 with none. A race plan now takes its own length on a switch, and the tests run both halves.
+  - Same length plans (5K and 10K) need nothing: the start is already right. A race already behind them moves nothing.
+
+| Nothing trained, opened Monday 31 August | Race | Before | After |
+|---|---|---|---|
+| Half to 10K | Sun 6 Dec | race day 25 Oct | **6 Dec, plan starts 12 Oct** |
+| Marathon to half | Sun 3 Jan | 6 Dec | **3 Jan, plan starts 28 Sep** |
+| 10K to half | Sun 25 Oct | 6 Dec | **25 Oct, they join in week 7** |
+| Half to marathon | Sun 6 Dec | 3 Jan | **6 Dec, they join in week 5** |
+| 5K to 10K | Sun 25 Oct | 25 Oct | 25 Oct |
+
+- **Call 16, with training on the record the plan slides and the record stays (Mario, 2026-12-27: "Put it in 1.15.0"; the shape is the session's, in the coach hat, and put to him on the finished build).**
+  - *The finding, on the shipped app too:* a race date moved mid plan moved the start, and with it every trained day. Four weeks into a half, the race moved a week later: week 5 became week 4, and the last trained week was dated a week into the future. A switch with a day trained left race day on the wrong week.
+  - *The ruling:* once a day is trained the start never moves. The plan slides under the program until its race week is the week of the race (`cfg._slide`), the program is as long as that makes it, and every trained day stays as it was. The lifting keeps its own weeks, its easy ones among them; the taper follows the race.
+  - *A race pushed back:* they step back in the plan as many weeks as the race moved. *A race pulled in, or a switch to a longer plan:* the weeks in between are skipped, and the long run climbs from the longest they have done, whether or not they typed one (the entry gate, A6).
+  - *When the new plan has not opened yet* (a half to a 10K, or a race moved months away), the runs they were on carry them to it, up to that plan's taper. After that the new plan's first four weeks turn over until it opens.
+  - *With no race ahead of them,* a switch joins the new plan at the same week, or earlier when that would leave fewer weeks than the plan's floor.
+  - *A day gone by with nothing on it* is read off the stored weeks, so those become the new plan's too, but for the days trained and the days already behind them. Left alone, a missed 10K race day showed the half's 13.1 miles.
+  - *Refused:* once they have trained, a race day behind them or before a week they trained: "Pick a race day that is still ahead."
+  - *Rejected:* renumbering the stored record. Fourteen kinds of stored key are filed by week, a week pushed under 1 has nowhere to go, and a mistake there cannot be undone.
+  - *Not repaired:* a program whose race was moved mid plan on an earlier release keeps the dates that gave it.
+
+| Three weeks of a half trained (3.7, 4.5, 5.5), opened Monday 31 August, racing 6 December, nothing typed | Before | After: the long runs still to come |
+|---|---|---|
+| Race a week later | trained weeks dated a week late | 5.5, 6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6, race |
+| Race a week sooner | trained weeks dated a week early | 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6, race |
+| Race six weeks later | nothing planned until the plan starts over | 6.5, 6.5, 7.5, then the plan from 12 October |
+| Switched to the 10K, same race day | seven race days, 25 October on | 6.5, 6.5, 7.5, then the 10K from 12 October |
+
+- **Measured on calls 15 and 16:** every plan switched to every other and moved by -14, -7, 7, 14, 42 and 140 days, at 0, 1, 3 and 6 weeks trained, with and without a longest run typed: 284 programs. One race day in each, on the race date; no trained day changed; the next launch hands back the same program. `tests/integration/race-move.test.ts` holds it.
+- **Concurred the same day and not built, each its own release:** (a) a new 5K runner whose first speed day is longer than their longest run so far walks its easy parts, with the same hard minutes; (b) a late starter whose long run is already up to the plan takes week 1's speed day as their first, one day and not two (two costs 7 to 21% of the hard minutes they have left); it ships with (a);
+  (c) on Race / Event alone, one more easy run on a training day that has none, never a rest day, when the miles still do not fit, under calls 11 and 12, measured first; (d) the 12:00 row of the pace chart, whose marathon is under twice its half as the source prints it, corrected with D364 before D364 carries it to slower miles, the new numbers put to Mario first. The chart is otherwise the source plans' own.
+- **Proof:** `tests/integration/more-miles.test.ts`, 29 tests, 22 of them red on 1.14.1 and seven that guard what must not change; calls 15 and 16 are `tests/integration/race-move.test.ts`, 21 tests, 16 red without them and five guards; the ruling's rows are typed by hand there. The wizard's recorded walk moves by this ruling: with the new row left out of the walk's drawing, all 58 of its tests pass on the old record. The program list's recorded goal switches move by calls 14 to 16: with each turned off, all 24 of its tests pass on the record before it. The change sheet's recorded race dates move by call 16: with the date code before it put back, all 23 pass on the old record.
+- **Seen in the simulator** (iPhone 17, installed over an earlier build, 2026-12-27): a half with no mile time, a longest run of 10 and 25 miles a week opened on a 7.5 mile long run where the plan has 3.7, with easy runs of 60, 60 and 55 minutes where it has 20, 30 and 20 (before calls 11 to 14). The engine gave the same numbers, and they hold after a relaunch. A program made before the update did not move. The first look found the new question's label touching the box above it; it now has the gap the mile time has. Not seen on a phone.
+- **Calls 11 and 14 seen in the simulator** (the same program, on the finished build, 2026-12-27): the leg day's easy run opens on 45 minutes, not 55. Switched from the half to the 10K, its first long run is 6 miles where the 10K's own is 3.1, and the day keeps its lifting. Not seen on a phone.
+- **Calls 15 and 16 seen in the simulator** (iPhone 17, 2026-12-27, a half racing 28 March with one day marked). Switched to the 10K: "Goal switched. Your new plan starts Mon, Feb 1.", race day still 28 March, and the marked day as it was. The program stored on the phone holds the half's runs to week 6 and one race day, 6.2 miles in week 14. The race then moved to Monday 5 April: "Race day Mon, Apr 5. Your plan starts over Mon, Feb 15."; "over" is now said only of a plan they had begun. On another run the half's race moved from 28 March to 29 August: 36 weeks and one race day, with the opening weeks turning over in between. Not seen on a phone.
+- **Call 17, a race early in the week, and the day before any race (2026-12-27; ruled by the coach agent, asked with the options put evenly; Mario: "Build it, 2 miles").**
+  - *The finding, on the shipped app too (first noted at V189):* race week is the calendar week that holds the race, so a Monday race is alone in it and the taper's last long run is the day before: 3.1 miles on the 5K, 6.2 on the 10K, 6 on the half, 10 on the marathon. A Tuesday race has it two days before. Separately, in 116 programs for each race day a speed run fell the day before the race in 24 on a Tuesday, 24 on a Wednesday and 4 on a Thursday.
+  - *Coach:* "A Monday race is a Sunday race plus one day. Today one day later moves the whole plan six days."
+  - *(a) The plan counts to the nearest Sunday.* A Monday, Tuesday or Wednesday race takes the plan of the Sunday before it, one to three days further out. Every peak, rehearsal and taper week stays. The plan starts a week earlier, and the program has one more calendar week at its end, holding the race and any day before it. Thursday to Sunday races do not move.
+  - *(b) No hard run in the last two days, whatever day the race is.* The race week's speed run trades with an easy run further out. With none, it goes, and the shakeout takes a run day of the last two when the race's own week had one to give. On a Tuesday or Wednesday race it goes to the run day nearest five days out.
+  - *(c) The day before is the shakeout,* two days before when the day before is a rest day.
+  - *(d) The marathon's shakeout is 2 miles, not 1, at every level.* Coach would have kept 1 and called 2 "fine too"; Mario picked 2, the number in every plan read that runs that day. The 5K, 10K and half keep 0.62, 1 and 2.
+  - *(e) The lifting counts from the race:* primers through the last two weeks, nothing from two days out, and foot work in race week is mobility only.
+  - *(f) A program already saved with a Monday to Wednesday race ahead of it* is lined up again once, at the next launch, by call 16: with nothing trained its start moves back a week, else the plan slides and every trained day stays.
+  - *Rejected:* the race week's sessions put into the last taper week with the long run left at 4, 7, 8 and 12 miles, or cut to 3.1, 6.2, 8 and 10 (the main session's own proposal): each drops a week of the plan, and the second costs the 5K and 10K their longest run. The half on 6 loses its dress rehearsal. Leaving it alone: the Boston Marathon is on a Monday.
+  - *Strongest counter (coach's):* a late starter loses a building week, where the other shape loses a taper week.
+  - *Published plans for a Monday race, read the same day:* Boston's own beginner plan has 5 to 7 miles 8 days out and 2 to 3 the day before; Hal Higdon's Boston Bound 12 and 2; the BOLDERBoulder 10K 4 to 8 and a couple of easy miles or rest. No trial compares running with resting the day before.
+
+| Last runs before the race, rest Wednesday | Before | After |
+|---|---|---|
+| 5K, Monday race: 15, 8 and 1 day out | 3.5, 4, 3.1 | **4, 3.1, 0.62** |
+| 10K, Monday race: the same | 6.2, 7, 6.2 | **7, 6.2, 1** |
+| Half, Monday race: 22, 15, 8 and 1 | 9, 12, 8, 6 | **12, 8, 6, 2** |
+| Marathon, Monday race: 29, 22, 15, 8 and 1 | 90 min, 18, 15, 12, 10 | **18, 15, 12, 10, 2** |
+| Marathon, Tuesday race: 9, 5 and 1 | 12, easy, easy | **10, speed, 2** |
+| Marathon, Wednesday race: 10, 5 and 1 | 12, easy, easy | **10, speed, 2** |
+| Marathon, Sunday race: the day before | 1 | **2** |
+| Marathon on Monday 19 April 2027 | starts 21 December | **starts 14 December** |
+
+- *Proof of call 17:* `tests/integration/race-early-week.test.ts`, 28 tests, 26 red without it and two guards; the coach agent's four fixes have eight of those and three in `race-move.test.ts`, each red on the build before them. The program list's, the change sheet's and the wizard's walks and twelve sweep records pinned again: with the three ruled changes off, each passes on its old record. In the simulator, a half marathon saved the old way, race on a Monday, five weeks trained: at launch the 6 miles the day before became the 2 mile shakeout and the start stayed.
+- **The coach agent's check of calls 11 to 17 (2026-12-27).** It concurs with 11, 12, 13 and 15, with 14 and 16 but for the answer that goes stale, and with 17's long runs, speed day and lifting. Its three fixes, each measured again by the main session (116 programs a race day), are ruled by the coach agent and in this release. Mario: "yep all three".
+  - *A. An old "longest run" answer (calls 14 and 16).* Once the answer is four weeks old and a day is trained, a moved race or a switched goal climbs from the longest run of the last four weeks, not the answer. With nothing run in them it is the longest before them. The early long runs of an athlete who typed their miles keep the longer of the two (call 4's three quarters, `_runOpen.early`), or 7 miles would fall to 5.5. An answer under four weeks old, or nothing trained: no change.
+  - *B. The day the plan had its race on, before a Monday to Wednesday race.* It was left empty. When it is the last training day before the race it takes the shakeout, up to three days out. Three days out or more and not the last, it takes another of the race week's own 25 easy minutes. No lifting on it either way. One or two days out nothing changes. An athlete whose race week has no 25 minute run (three rest days or more) keeps the day off.
+  - *C. (c) on every race day.* The easy run the day before a race, or two days before when the day before rests, is the plan's shakeout. Coach's rule was the day before alone; two days out was already (c), and a Thursday race resting Wednesday had 3.1 miles there under the name Shakeout.
+  - *Strongest counter (coach's), to A:* someone who runs but does not tick runs off is held back, and 11.5 after 7.5 is not a double, which is all the injury study clearly warns against.
+  - *D. Four days or more with no run right before the shakeout, a Monday or Tuesday race* (Mario: "Yes, fix them"; the coach agent's ruling the same day). The race week's own 25 easy minutes move into the gap, wherever they sat: onto the lifting only day nearest four days out, three at the least, the one nearer the race on a tie. Nothing is added and no lifting moves. A rest day is never used, so with no lifting day in the gap it stays. The main session had proposed another 25 minutes; coach: "move the easy 25 minutes they already have, don't add one", since a taper cuts miles and not how often they run.
+    - *Measured on 116 programs a race day:* 24 Monday and 20 Tuesday programs had the gap at beginner and intermediate and none has it now. Advanced: 24 of 24 Monday, 17 of 20 Tuesday. Of every pattern with three rest days, only the one resting the three days before the shakeout still has it.
+    - *Left, by ruling:* at advanced, three Tuesday and nine Wednesday programs (12 and 24 with three rest days counted alone) have four days with no run a week out, after the last long run. Coach: that is recovery, and an easy run, the speed run and another easy run follow it.
+    - *Strongest counter (coach's):* it is polish, and four days off costs no fitness.
+  - *For a later release, coach's (queue 03d):* a trained program pushed back starts its long runs again at three quarters of the longest done; a Thursday race goes with the Sunday before it, with a race week of its own.
+
+  - *Seen in the simulator, all three:* a marathon on a Wednesday three days out, a 5K on a Friday, and a half switched to a marathon with the real buttons (9 miles next). The switch sheet still named the week they were in ("week 6 of a bigger build") where the plan now counts back from the race; it names the week they join (`joins`, `goal-sheet-model.ts`), week 10 there, eight weeks before race week. With no race ahead it is the week they are in, as before.
+
+| Coach's fixes | Before | After |
+|---|---|---|
+| A: half to marathon after 6 weeks, 10 typed, 7.5 the longest: next long runs | 11.5, 13, 90 min | **9, 10.5, 90 min** |
+| A: 10K to half after 4 weeks, 10 typed, 7 the longest | 11, 8, 6 | **8, 8, 6** |
+| B: marathon on a Monday, resting Saturday and Sunday: four and three days out | 2, rest | **lift only, 2** |
+| B: marathon on a Wednesday, resting Wednesday: three, two and one | rest, rest, 2 | **25 min, rest, 2** |
+| B: four days or more with no run, Monday, Tuesday, Wednesday, of 116 | 24, 32, 52 | **24, 20, 0** |
+| D: half on a Monday, resting Thursday and Friday: Monday to Sunday | 25 min, speed, lift, rest, rest, rest, 2 | **lift, speed, 25 min, rest, rest, rest, 2** |
+| D: four days or more with no run, Monday and Tuesday, of 116 | 24, 20 | **0, 0** |
+| C: 5K on a Friday, resting Wednesday: the day before | 25 min | **0.62** |
+| C: marathon on a Thursday, resting Wednesday: two days before | 3.1 | **2** |
+
+- **Released:** v1.15.0.

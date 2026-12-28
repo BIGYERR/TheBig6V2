@@ -463,11 +463,13 @@ describe('native program list: the writes, to this app\'s own store (D289)', () 
     commitGoalChange(b, draft('bike', 'bike_50'), null, NOW.getTime(), NEVER);
     assert.deepEqual(goalOf(b, 'bike'), { id: 'bike_50', label: '50-Mile Ride', baseline: '' });
   });
-  test('a run goal switch carries the mile and where it came from; a goal with no mile carries none', () => {
+  test('a run goal switch carries the mile and where it came from, and a race for a race the miles typed; a goal with no mile carries none', () => {
     const src = { kind: 'edited', at: '2026-09-20', wk: 3, from: { mins: '9', secs: '0', kind: 'entered' } };
     const s = phone([prog('p1', { cardioTypes: ['run'], cardioGoals: { run: { id: 'run_10k', label: 'Run a 10K', mileBestMins: '8', mileBestSecs: '30', mileBestSrc: src, baselineDist: '4', targetTime: 'x' } } })]);
     commitGoalChange(s, draft('run', 'run_half'), null, NOW.getTime(), NEVER);
-    assert.deepEqual(goalOf(s, 'run'), { id: 'run_half', label: 'Half Marathon', baseline: '', mileBestMins: '8', mileBestSecs: '30', mileBestSrc: src });
+    assert.deepEqual(goalOf(s, 'run'), { id: 'run_half', label: 'Half Marathon', baseline: '', mileBestMins: '8', mileBestSecs: '30', mileBestSrc: src, baselineDist: '4' });
+    commitGoalChange(s, draft('run', 'run_base'), null, NOW.getTime(), NEVER);
+    assert.equal('baselineDist' in goalOf(s, 'run'), false, 'a race for a goal that is not one drops them');
     const none = phone([prog('p1', { cardioTypes: ['run'], cardioGoals: { run: { id: 'run_base', mileBestMins: '', mileBestSecs: '15' } } })]);
     commitGoalChange(none, draft('run', 'run_5k'), null, NOW.getTime(), NEVER);
     assert.deepEqual(goalOf(none, 'run'), { id: 'run_5k', label: 'Run a 5K', baseline: '' });

@@ -679,7 +679,7 @@
    ["store","half manny, spans, days in one month, ✕: the store is not today's, key for key",{"set":{"ia_programs":"3486c7f27a0ab90540a5"},"del":[]}],
    ["eq","half manny, spans, days in one month, ✕: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","12ad7da2a26d86ed5257",91536]
   ]},
-  "native change sheet: The Half Manny > the race date: set again, a week on, a week back, three days on, and a blank box": {"seal": "2ff2849f9fd9abaa38f2", "entries": [
+  "native change sheet: The Half Manny > the race date: set again, a week on, a week back, three days on, and a blank box": {"seal": "627bf216b41a43ed82aa", "entries": [
    ["mark","launch","the launch at 2026-09-02T07:30:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{"ia_active":"prog_1788008400000","ia_pop_idx_prog_1788008400000":"{\"reminder\":2}","ia_programs":["#","f9d9f822e05aed3b91959522"],"ia_remind_last_prog_1788008400000":"2026-9-2","ia_reminded_prog_1788008400000":"{\"w1_tue\":true}"},"del":[]}],
@@ -709,12 +709,12 @@
    ["eq","half manny, the race date, race date 2026-11-29: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","e4efcd01f96d1a789a67",91549],
    ["is","half manny, the race date: the week the screen holds after a date is the page's current week",2],
    ["eq","half manny, the race date: This Week is not today's (the title holding today, column null)","87eb0400b465911fbb5a",2610],
-   ["store","half manny, the race date, race date 2026-12-09: the store is not today's, key for key",{"set":{"ia_programs":"ee82fc438bd2837890b7"},"del":[]}],
-   ["eq","half manny, the race date, race date 2026-12-09: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","f5b008c3153b032df1b6",88513],
+   ["store","half manny, the race date, race date 2026-12-09: the store is not today's, key for key",{"set":{"ia_programs":"01f683a4dfa64ff52563"},"del":[]}],
+   ["eq","half manny, the race date, race date 2026-12-09: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","06045daf91e727c3f32d",93419],
    ["is","half manny, the race date: the week the screen holds after a date is the page's current week",1],
-   ["eq","half manny, the race date: This Week is not today's (the title holding today, column null)","b043e279db9d626ff9f2",2787],
-   ["store","half manny, the race date, race date 2026-12-06: the store is not today's, key for key",{"set":{"ia_programs":"325feb8a79cb8fcf670f"},"del":[]}],
-   ["eq","half manny, the race date, race date 2026-12-06: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","9bdcc8feedb7efb800cc",91548],
+   ["eq","half manny, the race date: This Week is not today's (the title holding today, column null)","4025b4ef716b5e53ebb7",2507],
+   ["store","half manny, the race date, race date 2026-12-06: the store is not today's, key for key",{"set":{"ia_programs":"0ee15cfa188573eabc28"},"del":[]}],
+   ["eq","half manny, the race date, race date 2026-12-06: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","ffab5669a73bd57beffe",91520],
    ["is","half manny, the race date: the week the screen holds after a date is the page's current week",1],
    ["eq","half manny, the race date: This Week is not today's (the title holding today, column null)","1e4019d7beb80787edf5",2465]
   ]},
@@ -1010,7 +1010,7 @@
    ["eq","two programs, the row's date, start date 2026-09-02: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","ea0ea085e20a27ac704f",77696],
    ["is","two programs, the row's date: the week the screen holds after a date is the page's current week",1]
   ]},
-  "native change sheet: a program with a start date > Program Start: set again, moved, each day of the week holding today, and a blank box": {"seal": "36673b843aa86efa8754", "entries": [
+  "native change sheet: a program with a start date > Program Start: set again, moved, each day of the week holding today, and a blank box": {"seal": "55e7f1612e122e92991d", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -1065,7 +1065,7 @@
    ["in","the instant",1793187000000],
    ["store","the launch at 2026-10-28T07:30:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"8429ba21b4882db26618"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-10-28T07:30:00: the program the seam hands back is not the one the page holds","ea3c2045e289e4980e76",95755],
+   ["eq","the launch at 2026-10-28T07:30:00: the program the seam hands back is not the one the page holds","6ffdfbbeb24a753352cb",95755],
    ["in","the page's toasts for an overlay that failed",0],
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],

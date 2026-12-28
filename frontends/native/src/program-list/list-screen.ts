@@ -16,7 +16,7 @@
 // package this app does not carry yet) and Build New Program (the wizard, row 6); both are drawn and take no press.
 import { _isoOf } from '@ia/core/engine/calendar.ts';
 import { asyIcon } from '@ia/core/engine/icons.ts';
-import { raceCountdown, raceCountdownWords } from '@ia/core/engine/nrc-race-bike-swim.ts';
+import { raceAlignment, raceCountdown, raceCountdownWords } from '@ia/core/engine/nrc-race-bike-swim.ts';
 import { readPrograms } from '@ia/core/engine/state-programs.ts';
 import type { RefreshReport } from '@ia/core/engine/state-refresh.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
@@ -169,7 +169,8 @@ export function goalView(store: StateStore, draft: GoalDraft, now: Date): { view
   const p = (readPrograms(store) as unknown as ListProgram[]).find((x) => x.id === draft.progId);
   if (!p) return null;
   const sport = draft.sport || '';
-  const week = goalCurWeek(p, midnight(now));
+  const week = goalCurWeek(p, midnight(now)), today = _isoOf(now);
+  const al = sport === 'run' && draft.sel ? raceAlignment(draft.sel, p.cfg?.raceDate, p.cfg?.eventTargeted !== false, today) : null;
   const view = goalSheetView({
     draft,
     sportLabel: CARDIO_LABELS[sport] || sport,
@@ -181,6 +182,7 @@ export function goalView(store: StateStore, draft: GoalDraft, now: Date): { view
     needsInputs: GOAL_REQ_INPUTS,
     started: !!p.startDate && week > 1,
     week,
+    ...(al && al.raceIso >= today ? { joins: al.openWeek } : {}),
   });
   return { view, ok: goalInputsValid(draft) };
 }
@@ -200,7 +202,7 @@ export function openMile(store: StateStore, progId: string, now: Date): MileOpen
   if (!p) return null;
   const tw = p.totalWeeks || 6;
   const week = goalCurWeek(p, midnight(now));
-  if (mileLocked(week, tw)) {
+  if (mileLocked(week, tw - (p.cfg?._raceTail || 0))) {
     return {
       kind: 'lock',
       facts: mileLockFacts(p.cfg?.raceDate, week, tw, {

@@ -608,6 +608,8 @@ describe('native wizard: the screens\' words and wiring', () => {
       ['the pace goal\'s baseline question', '>How far can you currently run? (optional)</Text>'],
       ['the pace goal\'s baseline', "{num('paceBaseline', 'run', 'baselineDist', f.baseline, 'e.g. 1.5', s.grow)}<Text style={[s.unitWord, { color: p.muted }]}>{f.unit}</Text>"], ['the pace goal\'s mile', '{mileBlock(f.mile)}'],
       ['a baseline\'s question', "{f.question + ' (optional)'}</Text>"], ['a baseline', "{num('baseline', sport, 'baselineDist', f.baseline, f.placeholder, s.grow)}<Text style={[s.unitWord, { color: p.muted }]}>{f.unitWord}</Text>"],
+      ['the miles a week, on a race goal alone', '{f.week && ('], ['the miles a week\'s question', "{f.week.question + ' (optional)'}</Text>"],
+      ['the miles a week\'s field', "{num('weekMiles', sport, 'weekMiles', f.week.value, f.week.placeholder, s.grow)}<Text style={[s.unitWord, { color: p.muted }]}>{f.unitWord}</Text>"],
       ['a run goal\'s mile', '{f.mile && mileBlock(f.mile)}'], ['the seed banner', '{seedBanner(f.seed)}'],
       // The box under the cards.
       ['the box, only with a goal held', '{ft && ('],
@@ -780,6 +782,11 @@ describe('native wizard: the cardio goals\' taps and repaints (the second sessio
     assert.deepEqual([st.draft.cardioGoals['run']!['baselineDist'], st.draft.cardioGoals['run']!.baseline], ['2', '2mi']);
     type('mile', 'run', 'mileBestMins', '8');
     assert.deepEqual(st.draft.cardioGoals['run']!['mileBestSrc'], { kind: 'entered' });
+    const before = JSON.stringify([p, st.draft.cardioGoals['run']!.baseline]);
+    type('weekMiles', 'run', 'weekMiles', '25');
+    assert.equal(st.draft.cardioGoals['run']!['weekMiles'], '25');
+    assert.equal(JSON.stringify([p, st.draft.cardioGoals['run']!.baseline]), before, 'the miles a week repaint no line and leave the longest run as typed (D357 A7)');
+    delete st.draft.cardioGoals['run']!['weekMiles'];
     type('baseline', 'bike', 'baselineDist', '20');
     assert.deepEqual([st.draft.cardioGoals['bike']!['baselineDist'], st.draft.cardioGoals['bike']!.baseline], ['20', '20 min']);
     type('swimTarget', 'swim', 'targetMins', '8');

@@ -33,11 +33,14 @@ import { mileEntryState } from '../program-list/list-readers';
 import { loadActive } from '../program-list/list-writes';
 import type { ScreenProgram } from '../this-week/week-screen';
 import { resolveStartDate, rsRace } from '../week-dates/week-dates';
-import { type Draft, lengthGoals, swimEntryState } from './wizard-readers';
+import { type Draft, lengthGoals, raceTail, swimEntryState } from './wizard-readers';
 
 const focusGoal = (d: Draft): string => (LIFTING_FOCUS_TO_GOAL as Record<string, string | undefined>)[d.liftingFocus || ''] || 'balanced';
 /** The goals' length as Generate asks core for it. */
-const goalLength = (d: Draft): { weeks: number; warning: string | null } => calcProgramLength((d.cardioTypes || []) as never, lengthGoals(d, true) as never, focusGoal(d));
+const goalLength = (d: Draft): { weeks: number; warning: string | null } => {
+  const r = calcProgramLength((d.cardioTypes || []) as never, lengthGoals(d, true) as never, focusGoal(d));
+  return { ...r, weeks: r.weeks + raceTail(d) };
+};
 
 /** The pop-up's words (showLengthWarning). */
 export const LENGTH_WORDS = {
@@ -85,6 +88,7 @@ export function beginGenerate(d: Draft, now: Date): { weeks: number; first: stri
   d._testWeek = (tp && tp.tw) || null;
   d._raceDateCappedWeeks = d._testWeek || weeks;
   weeks = d._raceDateCappedWeeks;
+  if (raceTail(d)) d._raceTail = 1; else delete d._raceTail;
   return {
     weeks,
     first: 'Building your ' + weeks + '-week program...',

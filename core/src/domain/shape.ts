@@ -11,7 +11,7 @@
 import {
   CARDIO_GOAL_IDS, CARDIO_TYPES, DAY_KEYS, EQUIPMENT, EXPERIENCES, GOALS, INJURY_TIERS, LIFTING_FOCUSES, UNITS,
 } from './cfg.ts';
-import type { CardioGoal, CardioGoals, Cfg, Injury, MileBestSource, ProgramCfg, RunOpen } from './cfg.ts';
+import type { CardioGoal, CardioGoals, Cfg, Injury, MileBestSource, ProgramCfg, RaceSlide, RunOpen } from './cfg.ts';
 import type { LogBook, LogEntry, LogKey, RestLogEntry, SetDraft } from './log.ts';
 import { DAY_TAGS, DOSE_KINDS, TEST_LIFTS } from './program.ts';
 import type {
@@ -170,7 +170,7 @@ const MILE_BEST_SOURCE = object<MileBestSource>('mileBestSrc', {
 const CARDIO_GOAL = object<CardioGoal>('cardioGoal', {
   id: req(str), label: opt(str),
   mileBestMins: opt(str), mileBestSecs: opt(str), mileBestSrc: opt(MILE_BEST_SOURCE),
-  baselineDist: opt(str), baseline: opt(str),
+  baselineDist: opt(str), baseline: opt(str), weekMiles: opt(str),
   targetDist: opt(str), paceUnit: opt(str), targetMins: opt(str), targetSecs: opt(str), targetTime: opt(str),
   swimUnit: opt(str), baseMins: opt(str), baseSecs: opt(str), base500Mins: opt(str), base500Secs: opt(str), ftp: opt(str),
 });
@@ -178,7 +178,9 @@ const CARDIO_GOALS = object<CardioGoals>('cardioGoals', { run: opt(CARDIO_GOAL),
 
 const INJURY = object<Injury>('injury', { region: req(str), tier: req(oneOf(...INJURY_TIERS)), bridge: opt(oneOf(true)), halfstep: opt(oneOf(true)) });
 
-const RUN_OPEN = object<RunOpen>('runOpen', { week: req(int), mi: req(num), ease: opt(int) });
+const RUN_OPEN = object<RunOpen>('runOpen', { week: req(int), mi: opt(num), ease: opt(int), weekly: opt(num), early: opt(num) });
+const RACE_SLIDE = object<RaceSlide>('slide', { by: req(int),
+  before: opt(object<NonNullable<RaceSlide['before']>>('slide.before', { goal: req(CARDIO_GOAL), weeks: req(int), by: opt(int), open: opt(RUN_OPEN) })) });
 
 /** Every Cfg rule but goal and seed, which a program's cfg copy requires and an input cfg may leave out. */
 const CFG_FIELDS = {
@@ -190,7 +192,7 @@ const CFG_FIELDS = {
   bench: req(num), squat: req(num), deadlift: req(num),
   raceDate: opt(nullable(str)), injury: opt(nullable(INJURY)),
   exSwapPrefs: opt(recordOf(anyKey, 'a name', str)), startDate: opt(str), raceDateWeeks: opt(nullable(num)),
-  _testWeek: opt(nullable(int)), _raceDateCappedWeeks: opt(int), _runOpen: opt(RUN_OPEN),
+  _testWeek: opt(nullable(int)), _raceDateCappedWeeks: opt(int), _runOpen: opt(RUN_OPEN), _slide: opt(RACE_SLIDE), _raceTail: opt(oneOf(1)),
   _paceShift: opt(recordOf(anyKey, 'a key', anything)), _travel: opt(bool),
 } satisfies Omit<Fields<Cfg>, 'goal' | 'seed'>;
 
