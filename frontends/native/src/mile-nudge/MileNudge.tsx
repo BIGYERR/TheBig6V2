@@ -13,8 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DISPLAY, type Palette, TEXT } from '../theme';
 import type { NudgeText } from './mile-nudge-model';
 
-export function MileNudge({ palette: p, text, calm, onUpdate, onKeep }: { palette: Palette; text: NudgeText; calm: boolean; onUpdate: () => void; onKeep: () => void }) {
-  const insets = useSafeAreaInsets();
+/** The sheet's way up: 360 ms from the foot of the screen, its scrim in over 240, and still under Reduce Motion. */
+export function useSheetRise(calm: boolean): { scrim: Animated.Value; lift: Animated.AnimatedInterpolation<number> } {
   const { height } = useWindowDimensions();
   const scrim = useRef(new Animated.Value(calm ? 1 : 0)).current;
   const rise = useRef(new Animated.Value(calm ? 0 : 1)).current;
@@ -24,10 +24,16 @@ export function MileNudge({ palette: p, text, calm, onUpdate, onKeep }: { palett
     Animated.timing(rise, { toValue: 0, duration: 360, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  return { scrim, lift: rise.interpolate({ inputRange: [0, 1], outputRange: [0, height] }) };
+}
+
+export function MileNudge({ palette: p, text, calm, onUpdate, onKeep }: { palette: Palette; text: NudgeText; calm: boolean; onUpdate: () => void; onKeep: () => void }) {
+  const insets = useSafeAreaInsets();
+  const { scrim, lift } = useSheetRise(calm);
   return (
     <View testID="mile-nudge" accessibilityViewIsModal style={[StyleSheet.absoluteFill, s.overlay]}>
       <Animated.View style={[StyleSheet.absoluteFill, s.scrim, { opacity: scrim }]} />
-      <Animated.View testID="mile-nudge-sheet" style={[s.sheet, { backgroundColor: p.surface, paddingBottom: 18 + insets.bottom, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [0, height] }) }] }]}>
+      <Animated.View testID="mile-nudge-sheet" style={[s.sheet, { backgroundColor: p.surface, paddingBottom: 18 + insets.bottom, transform: [{ translateY: lift }] }]}>
         <Text style={[s.label, { color: p.signal }]}>{text.label}</Text>
         <Text testID="mile-nudge-title" accessibilityRole="header" style={[s.title, { color: p.text }]}>{text.title}</Text>
         <Text testID="mile-nudge-body" style={[s.body, { color: p.text }]}>{text.body}</Text>
@@ -42,7 +48,7 @@ export function MileNudge({ palette: p, text, calm, onUpdate, onKeep }: { palett
   );
 }
 
-const s = StyleSheet.create({
+export const s = StyleSheet.create({
   overlay: { justifyContent: 'flex-end' },
   scrim: { backgroundColor: 'rgba(0,0,0,0.42)' },
   sheet: { gap: 8, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 24, paddingHorizontal: 20, boxShadow: '0 -12px 40px rgba(0,0,0,0.18)' },

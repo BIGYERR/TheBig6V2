@@ -30,6 +30,7 @@ import { AccessibilityInfo, Animated, AppState, Appearance, Pressable, StyleShee
 import { SvgXml } from 'react-native-svg';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { asyIcon } from '@ia/core/engine/icons.ts';
+import type { StoredProgram } from '@ia/core/engine/state-refresh.ts';
 import { readDayLogs } from '@ia/core/engine/state-day-log.ts';
 
 import { Bugs, newBugsState } from './bugs/Bugs';
@@ -47,6 +48,8 @@ import { DeckOpening } from './deck/DeckOpening';
 import { type DeckOpen, type DeckProgram, newDayInHand } from './deck/deck-screen';
 import { MileNudge } from './mile-nudge/MileNudge';
 import { nudgeText } from './mile-nudge/mile-nudge-model';
+import { PainQuestion } from './pain-question/PainQuestion';
+import { type PainAsk, type PainWord, painAnswer, painAsk, watchedRun } from './pain-question/pain-question';
 import { NUDGE_DELAY_MS, type PendingNudge, afterLog, answer as answerNudge, update as nudgeMile } from './mile-nudge/nudge-screen';
 import { MileSheet } from './mile-sheet/MileSheet';
 import { PopUp } from './pop-up/PopUp';
@@ -183,7 +186,26 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   const [going, setGoing] = useState(false);
   const [nudge, setNudge] = useState<PendingNudge | null>(null);
   const [mile, setMile] = useState<MileOpen | null>(null);
+  // "Any pain on that run?" (D371; ./pain-question) is asked in its place on a hurt athlete's long run, and of a run
+  // the watch brought in. It waits until nothing stands over This Week.
+  const asking = useRef<PainAsk | null>(null);
+  const [pain, setPain] = useState<PainAsk | null>(null);
+  const askPain = useCallback((progId: string, week: number, dayKey: string): boolean => {
+    const inHandNow = hand.prog as unknown as StoredProgram | null;
+    const ask = inHandNow && inHandNow.id === progId ? painAsk(phoneStore, inHandNow, week, dayKey, new Date()) : null;
+    if (!ask) return false;
+    asking.current = ask;
+    pending.current = null;
+    setWaits((n) => n + 1);
+    return true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);   // `hand` is one object for the shell's life
+  const askWatched = useCallback((records: Parameters<typeof watchedRun>[0]): void => {
+    const run = watchedRun(records);
+    if (run) askPain(run.prog, run.week, run.day);
+  }, [askPain]);
   const logged = (progId: string, week: number, dayKey: string): void => {
+    if (askPain(progId, week, dayKey)) return;
     const offer = afterLog(phoneStore, progId, week, dayKey, new Date());
     if (!offer) return;
     pending.current = offer;
@@ -294,7 +316,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   const sayRef = useRef(say);
   sayRef.current = say;
   const coveredRef = useRef(false);
-  coveredRef.current = !!pop || !!toast;
+  coveredRef.current = !!pop || !!toast || !!pain;
   const tellWatch = useCallback((): void => tellWhenClear({
     store: phoneStore,
     front: () => AppState.currentState === 'active',
@@ -305,8 +327,8 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
   const readHealth = useMemo(() => (HEALTH ? watchReader(
     { store: phoneStore, health: HEALTH, gps: GPS, program: () => programFor(phoneStore, hand.prog, Date.now()), now: () => Date.now(),
       coros: COROS_PHONE ? (dates) => corosRuns(COROS_PHONE!, dates) : null },
-    () => { setWrites((n) => n + 1); tellWatch(); },
-  ) : null), [hand, tellWatch]);
+    (r) => { setWrites((n) => n + 1); askWatched(r.records); tellWatch(); },
+  ) : null), [hand, tellWatch, askWatched]);
   useEffect(() => {
     if (!HEALTH || !readHealth || !watchOn || healthAsked !== true) return;
     readHealth();
@@ -399,6 +421,20 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
       raise(ps, popOf(ps, r.pop, now, Math.random), null, r.acts || null);
     }
   }
+  // The question rises over This Week once nothing else is open on it.
+  const bare = onWeek && !deck && !record && !fromBar && !bench && !cover && wizard === null && !setup && !takingOff && !random && !rest && !mile && !change && !dateAsk && !over && !nudge && !pop;
+  useEffect(() => {
+    if (!asking.current || !bare) return;
+    const raise = (): void => { const a = asking.current; asking.current = null; if (a) setPain(a); };
+    const t = setTimeout(raise, NUDGE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [waits, bare]);
+  const painSaid = (word: PainWord): void => {
+    const ask = pain, s = session();
+    setPain(null);
+    const r = ask && painAnswer(phoneStore, ask, word, Date.now(), report);
+    if (r && s) took(s, { toast: r.toast || null, closed: true, ...(s.prog.id === ask.progId ? { prog: r.prog as unknown as OverlayProgram } : {}) });
+  };
   /** A date picked for This Week's row: stored, the program in hand, the title back on today's when the page's is. */
   const dated = (which: 'race' | 'start', iso: string): void => {
     const prog = hand.prog as unknown as DatedProgram | null, now = Date.now();
@@ -533,6 +569,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
       {toast && <Toast key={'toast' + toast.n} text={toast.text} icon={toast.icon} palette={p} bottom={96 + insets.bottom} onDone={() => setToast((t) => (t && t.n === toast.n ? null : t))} />}
       {over}
       {nudge && <MileNudge palette={p} text={nudgeText(nudge.offer)} calm={calm} onUpdate={() => answered(true)} onKeep={() => answered(false)} />}
+      {pain && <PainQuestion palette={p} calm={calm} onAnswer={painSaid} />}
       {pop && <PopUp key={'pop' + pop.n} palette={p} view={pop.view} calm={calm} onAct={answer} onClose={() => setPop(null)} />}
     </View>
     </LiveContext.Provider>

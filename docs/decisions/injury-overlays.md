@@ -333,6 +333,8 @@ Which plans hold no explosive work, and why a lower back holds no push press: D3
 
 ## D371 P-PAINFREE: after a hurt athlete's long run, one question sets the next one (concurred 2026-12-28, not built)
 
+Built in v1.18.0: "D371 as built", below.
+
 - **Who:** Mario, on D370's climb: "if you heal quicker would what be an intuitive way to get them back on track?" He was given
   three ways and picked the question after each long run: "I like A let's do that". **Concurred by
   Mario 2026-12-28:** "Yes to the quarter rule and asking while hurt". MINOR proposed; he picks the version before the build.
@@ -366,3 +368,23 @@ Which plans hold no explosive work, and why a lower back holds no push press: D3
   step is in it too. No study read tests a pain free answer after a sprain.
 - **Counter:** one pain free run does not prove a back has healed, and athletes round up.
 - **Found beside it:** I'm back's pop-up said "Full prescription the week after", untrue of a race plan's long run since D370. Fixed in v1.17.1 (D370 A1).
+
+## D371 as built (2026-12-29, v1.18.0, MINOR: Mario picked it)
+
+- **Where it stands:** the answer is kept on the program by the run's day (`longRunSaid`, `w6_sun`: `free` or `sore`), and rides along when the
+  program in hand is rebuilt. `hurtRuns` hands the days to the engine on the injury they belong to; `hurtGate` sets the miles. The four rows of the ruling's grid come
+  out to the number.
+- **Read into the ruling, the main session's:**
+  1. It is asked only where the two answers give two different next long runs, and only while the next one is still ahead. So it is not
+     asked in a week whose next long run is the plan's short one anyway, nor of the last long run before the race.
+  2. A pain free run counts for the quarter from the day of I'm back on. One run while still hurt does not carry over.
+  3. A hurt ankle or calf runs 60%. Sore repeats the miles the card printed, not the whole run it was cut from.
+  4. The two buttons are drawn alike. A lit Pain free would be the app's answer, not the athlete's.
+  5. A run that gets this question is not judged for the mile nudge as well: one sheet a run.
+  6. Where the next long run and all after it are the plan's, the line ends "Back on the full plan." Still hurt, it names no week.
+- **Also in it:** the second week's chip, "Back to normal Mon Oct 26.", adds "all but the long run" where the long run is still on its steps (found in D370 A1).
+- **Not covered:** the quarter counts from the miles the card asked for, not the miles logged, as D370's step does. An athlete who cut the run short and answers Pain free
+  gets the step of the whole run.
+- **What moved:** two walk records, all of it the chip's words: 4 of 1,138 steps in the integration walk and 47 of 8,055 in the sweep walk. With those words switched off both
+  walks match the old records exactly. `HALF_MANNY` and every program output record, nothing: no answer, no change.
+- **Tests:** `tests/integration/hurt-runs.test.ts`, `tests/unit/native-pain-question.test.ts`.

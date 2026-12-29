@@ -1,4 +1,4 @@
-import { _parseLocalDate, getWeekMonday } from './calendar.ts';
+import { _ISO_ORDER, _parseLocalDate, getWeekMonday } from './calendar.ts';
 import { injuryPlan } from './injury.ts';
 import { buildProgram } from './budget-engine-d.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
@@ -19,7 +19,9 @@ import type { Cardio, Cfg, DayKey, HurtRun, InjuryTier, Item, Program, Section, 
  *  back, the injury it took the place of, from the day it began (P-HURTRUNS). */
 export interface Overlay { id?: string; type?: string; from?: string | null; to?: string | null; patch?: Partial<Cfg> | null; created?: number; was?: { from: string; tier: InjuryTier } | null }
 /** A program as stored, with the overlays the athlete has set on it. */
-export type OverlaidProgram = Program & { overlays?: Overlay[] | null };
+export type OverlaidProgram = Program & { overlays?: Overlay[] | null; longRunSaid?: LongRunSaid | null };
+/** What the athlete said of a long run while hurt or on the way back, by its day (w6_sun): P-PAINFREE. */
+export type LongRunSaid = Record<string, 'free' | 'sore'>;
 /** The weeks an overlay's dates reach, clamped to the program, or null when it falls outside it (the page's overlayWeekRange). */
 export type OverlayWeekRange = (prog: OverlaidProgram, ov: Overlay, totalWeeks: number) => { fromWeek: number; toWeek: number } | null;
 /** The calendar date of a program day, or null with no start (the page's _progDayDate). */
@@ -132,22 +134,23 @@ function paceShiftMap(prog: OverlaidProgram | null | undefined, now: number): nu
 // ── P-HURTRUNS: WHEN AN INJURY TOOK RUNNING, and when it came back ──
 // Derived fresh from the overlays on every launch, as the pace clock's map is, and handed to the race plans' long run
 // (hurtGate). Injuries that touch are one. The second week back is never a hurt day, and a region that leaves running
-// alone derives nothing.
+// alone derives nothing. P-PAINFREE: each carries the days of its long runs answered sore, and of those answered pain
+// free from I'm back on (the light week's first day, or the day after an injury that ended on its own).
 function hurtRuns(prog: OverlaidProgram | null | undefined): HurtRun[] | null{
   if(!prog||!prog.startDate||!Array.isArray(prog.overlays)) return null;
   const mon=getWeekMonday(prog.startDate), end=(prog.totalWeeks||0)*7-1;
   const day: (iso: string | null | undefined) => number | null = iso=>{ const d=_parseLocalDate(iso); return d?Math.round((d.getTime()-mon.getTime())/86400000):null; };
-  const spans: { at: number; to: number; mode: string }[]=[];
-  const add: (region: string, tier: InjuryTier, at: number | null, to: number | null) => void = (region,tier,at,to)=>{
+  const spans: { at: number; to: number; mode: string; back: number }[]=[];
+  const add: (region: string, tier: InjuryTier, at: number | null, to: number | null, light?: boolean) => void = (region,tier,at,to,light)=>{
     const P=injuryPlan({injury:{region,tier}} as Cfg), mode=P&&P.cardioMode;
     if(at===null||to===null||to<at||to<0||at>end||!mode||!/^(easy|reduce|noimpact)/.test(mode)) return;
-    spans.push({at,to,mode});
+    spans.push({at,to,mode,back:light?at:to+1});
   };
   prog.overlays.forEach(ov=>{
     const inj=ov&&ov.type==='injury'&&ov.patch&&ov.patch.injury;
     if(!inj||inj.halfstep) return;
     const at=day(ov.from);
-    add(inj.region,inj.tier,at,ov.to?day(ov.to):Infinity);
+    add(inj.region,inj.tier,at,ov.to?day(ov.to):Infinity,!!inj.bridge);
     if(ov.was&&at!==null) add(inj.region,ov.was.tier,day(ov.was.from),at-1);
   });
   if(!spans.length) return null;
@@ -155,10 +158,14 @@ function hurtRuns(prog: OverlaidProgram | null | undefined): HurtRun[] | null{
   const groups: (typeof spans)[]=[];
   let reach=-Infinity;
   spans.forEach(s=>{ if(s.at<=reach+1) groups[groups.length-1].push(s); else groups.push([s]); reach=Math.max(reach,s.to); });
-  return groups.map(g=>{
+  const said=Object.entries(prog.longRunSaid||{}).map(([k,v])=>{ const m=/^w(\d+)_(\w+)$/.exec(k); return {n:m?(+m[1]!-1)*7+_ISO_ORDER.indexOf(m[2] as DayKey):-1,v}; }).sort((a,b)=>a.n-b.n);
+  return groups.map((g,i)=>{
+    const back=Math.max(...g.map(s=>s.back)), until=i+1<groups.length?groups[i+1]![0]!.at:Infinity;
+    const days: (v: 'free' | 'sore', from: number) => number[] = (v,from)=>said.filter(x=>x.v===v&&x.n>=from&&x.n<until).map(x=>x.n);
+    const free=days('free',back), sore=days('sore',g[0].at);
     const after: (mode: RegExp) => number = mode=>Math.max(g[0].at,...g.filter(s=>mode.test(s.mode)).map(s=>s.to+1));
     const run=after(/^noimpact/), full=after(/^reduce/);
-    return {at:g[0].at,...(run<Infinity?{run}:{}),...(full<Infinity?{full}:{})};
+    return {at:g[0].at,...(run<Infinity?{run}:{}),...(full<Infinity?{full}:{}),...(free.length?{free}:{}),...(sore.length?{sore}:{})};
   });
 }
 // ── V175 (D30): the overlay a day came from, read off the day itself ────────────
