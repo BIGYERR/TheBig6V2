@@ -319,8 +319,10 @@ function runGate(goalId: string | null | undefined, open: RunOpen | null | undef
  * is three quarters of the longest before it (A7's own start), never past the plan's, and each later one rises by the entry
  * gate's step until it meets the plan. It waits there while running is off, and climbs from what was printed once a cut
  * (the ankle and calf plans' 60%, injurySweepCardio) ends. A held week is a gated week: its own miles, one speed day.
+ * P-PAINFREE: after a long run answered pain free the step is up to a quarter of the longest since the injury, where that
+ * is more; after one answered sore the next is no longer than it was, as it was printed.
  */
-const HURT_START = 0.75, HURT_CUT = 0.6;
+const HURT_START = 0.75, HURT_CUT = 0.6, HURT_FREE = 1.25;
 function hurtGate(goalId: string, gate: RunGate | null, open: RunOpen | null | undefined, hurts: HurtRun[] | null | undefined, longDay: number, experience: Experience | null | undefined, mileBestSecs: number | null | undefined): RunGate | null {
   const table = NRC_TABLES[goalId];
   if(!table || !hurts || !hurts.length || longDay < 0) return gate;
@@ -329,7 +331,8 @@ function hurtGate(goalId: string, gate: RunGate | null, open: RunOpen | null | u
   const plan = table.slice(0, last).map(w => w.long.unit === 'min' ? w.long.val * 60 / rec : nrcLongMiles(goalId, w.long, rec));
   const want = plan.map((mi, i) => gate?.weeks[i+1]?.mi ?? mi), run = want.slice(), from = open ? open.week - 1 : 0;
   const list = hurts.slice().sort((a, b) => a.at - b.at), moved: number[] = [];
-  let cur: HurtRun | null = null, next = 0, start = 0, far = 0, printed = 0, wasCut = false;
+  const said: (days: number[] | undefined, i: number) => boolean = (days, i) => !!days && days.some(n => Math.floor(n / 7) === i);
+  let cur: HurtRun | null = null, next = 0, start = 0, far = 0, printed = 0, wasCut = false, ran = 0;
   for(let i = 0; i < last; i++){
     const n = i * 7 + longDay;
     let began = false;
@@ -337,16 +340,17 @@ function hurtGate(goalId: string, gate: RunGate | null, open: RunOpen | null | u
     if(!cur) continue;
     if(began){
       const before = Math.max(0, open?.mi || 0, ...run.slice(from, i)) || run[i];
-      start = Math.max(1, half(before * HURT_START)); far = printed = 0; wasCut = false;
+      start = Math.max(1, half(before * HURT_START)); far = printed = ran = 0; wasCut = false;
     }
     const off = cur.run === undefined || n < cur.run, cut = cur.full === undefined || n < cur.full;
     if(wasCut && !cut && printed) far = printed;
     let mi = Math.min(want[i], start);
     if(far && !off){
-      const top = Math.min(far * 2, Math.max(far + RUN_GATE_STEP[goalId], far * want[i] / Math.max(...want.slice(0, Math.max(1, i)))));
+      const top = Math.min(far * 2, Math.max(far + RUN_GATE_STEP[goalId], far * want[i] / Math.max(...want.slice(0, Math.max(1, i))), said(cur.free, i - 1) ? far * HURT_FREE : 0));
       mi = want[i] <= top + 0.01 ? want[i] : Math.max(1, half(top));
     }
-    if(!off){ far = Math.max(far, mi); printed = Math.max(printed, cut ? mi * HURT_CUT : mi); wasCut = cut; }
+    if(ran && !off && said(cur.sore, i - 1)) mi = Math.min(mi, wasCut && !cut ? Math.max(1, half(ran * HURT_CUT)) : ran);
+    if(!off){ far = Math.max(far, mi); printed = Math.max(printed, cut ? mi * HURT_CUT : mi); wasCut = cut; ran = mi; }
     if(mi < want[i] - 0.01){ run[i] = mi; moved.push(i); }
   }
   if(!moved.length) return gate;

@@ -161,6 +161,7 @@ function refreshStoredProgram(store: StateStore, prog: StoredProgram, now: numbe
     rebuilt.blockOpen = prog.blockOpen;
     rebuilt.seed = prog.seed;
     rebuilt.overlays = Array.isArray(prog.overlays) ? prog.overlays : [];
+    if(prog.longRunSaid) rebuilt.longRunSaid = prog.longRunSaid;   // P-PAINFREE: the next rebuild of the program in hand reads it too
 
     // Overlays splice BEFORE the freeze, never after — the freeze must have the last
     // word so a temporary modification can't rewrite a week already trained. A week

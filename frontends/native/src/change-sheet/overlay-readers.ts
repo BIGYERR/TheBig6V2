@@ -16,6 +16,7 @@ import { _parseLocalDate } from '@ia/core/engine/calendar.ts';
 import { INJURY_REGIONS } from '@ia/core/engine/injury.ts';
 import { overlayWeekRange, weekOfDate } from '@ia/core/engine/state-overlays.ts';
 
+import { type LongRunProgram, fullPlanWeek } from '../pain-question/long-runs';
 import { type ReadProgram, liveInjuryOverlay } from '../this-week/week-readers';
 import { type ChangeSheetView, type DraftKey, type OverlayDraft, type PreviewOverlay, type SheetDeps, changeSheetView } from './change-sheet-model';
 
@@ -100,6 +101,12 @@ export function overlayBackCopy(prog: OverlayProgram | null, ov: { to?: string |
   return fmtDateWd(next) + ' picks your program back up.';
 }
 
+/** Whether a race plan's long run is still under the plan's from the week of `from` on (D370 A1): the program in hand against the same one built with no injury. */
+export function longRunShort(prog: OverlayProgram, from: string): boolean {
+  const first = weekOfDate(prog, from);
+  return first !== null && fullPlanWeek(prog as LongRunProgram, first) !== first;
+}
+
 /** The page's OVERLAY_TYPE_LABEL. */
 export const OVERLAY_TYPE_LABEL: Record<string, string> = { substitute: 'Travel', injury: 'Injury', reduce: 'Less time', suspend: 'Suspended' };
 /** What the chip calls each gear (renderOverlayChip). */
@@ -143,11 +150,13 @@ export function overlayChips(prog: OverlayProgram | null, now: number): (ChangeC
     } else if (ov.patch && ov.patch.equipment) {
       patchLbl = CHIP_GEAR[ov.patch.equipment] || ov.patch.equipment;
     }
+    // P-PAINFREE: after the second week back the long run may still be on its steps.
+    const still = !!inj && !!inj.halfstep && !!ov.to && longRunShort(prog, addDaysIso(ov.to, 1, new Date(now)));
     const tail = isBridge ? '' : (inj && !ov.to ? ' Tap I’m back when it’s ready.' : backOn);
     out.push({
       kind: 'chip', id: ov.id,
       title: (isBridge ? 'Return week' : (OVERLAY_TYPE_LABEL[ov.type] || 'Change')) + ' · ' + overlaySpanLabel(prog, ov),
-      sub: patchLbl + (isBridge ? '' : '.') + tail,
+      sub: (patchLbl + (isBridge ? '' : '.') + tail).replace(/\.$/, still ? ', all but the long run.' : '.'),
       back: !!inj && !isBridge,
     });
     if (inj && !isBridge && !ov.to) {

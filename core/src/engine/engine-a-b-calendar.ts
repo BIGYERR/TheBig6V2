@@ -269,7 +269,8 @@ function slidCardio(cfg: EngineCfg, A: EngineA, by: number, planWeeks: number): 
   const onPlan: (c: EngineCfg, k: number, open: RunOpen | undefined) => EngineCfg = (c, k, open) => {
     const at: (w: number) => number = w => Math.max(1, w - k), pace = c._paceShift as unknown as number[] | undefined;
     const day: (n: number | undefined) => number | undefined = n => n === undefined ? undefined : Math.max(0, n - 7 * k);
-    return {...c, _hurtRuns: c._hurtRuns && c._hurtRuns.map(h => ({at: day(h.at)!, run: day(h.run), full: day(h.full)})), _runOpen: open && {...open, week: at(open.week), ...(open.ease === undefined ? {} : {ease: at(open.ease)})},
+    const days: (l: number[] | undefined) => number[] | undefined = l => l && l.map(n => n - 7 * k).filter(n => n >= 0);
+    return {...c, _hurtRuns: c._hurtRuns && c._hurtRuns.map(h => ({at: day(h.at)!, run: day(h.run), full: day(h.full), free: days(h.free), sore: days(h.sore)})), _runOpen: open && {...open, week: at(open.week), ...(open.ease === undefined ? {} : {ease: at(open.ease)})},
       _paceShift: (pace && pace.map((_, w) => pace[Math.min(pace.length - 1, Math.max(0, w + k))])) as unknown as Cfg['_paceShift']};
   };
   const plan = planCardio(cardioTypes, cardioGoals, trainDays, onPlan(cfg, by, cfg._runOpen), planWeeks, A.raceTail);

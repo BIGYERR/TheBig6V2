@@ -123,8 +123,8 @@ const M_FOUND = "  const found = check && check.found > 0 ? WATCH_COPY.found(che
 const M_BLOCK = "  return { note: state.source + WATCH_COPY.via + found, button: WATCH_COPY.open, runs };";
 const M_HEAD = "  return watchDay(r.date) + ' · ' + +(r.metres / METRES_PER_MILE).toFixed(2) + ' mi · ' + clock(r.seconds);";
 
-const A_COVER = "  coveredRef.current = !!pop || !!toast;";
-const A_WROTE = "    () => { setWrites((n) => n + 1); tellWatch(); },";
+const A_COVER = "  coveredRef.current = !!pop || !!toast || !!pain;";
+const A_WROTE = "    (r) => { setWrites((n) => n + 1); askWatched(r.records); tellWatch(); },";
 const A_START = "    readHealth();\n    tellWatch();\n    const stop = HEALTH.watch(readHealth);";
 const A_FRONT = "    const front = AppState.addEventListener('change', (s) => { if (s === 'active') { readHealth(); tellWatch(); } });";
 const A_ALLOWED = "    if (ok) { setWatchOn(true); setHealthAsked(true); setWrites((n) => n + 1); }";
@@ -559,15 +559,15 @@ const BREAKS = [
   [TF, 'the refusal does not name the secret', "make the profile again and replace the secret IOS_PROFILE_APP ", "make the profile again "],
   // ── the wiring (App.tsx, bugs/Bugs.tsx, this-week/ThisWeek.tsx) ──
   [APP, 'the app starts as never connected', "  const [watchOn, setWatchOn] = useState(() => !!readWatch(phoneStore).since);", "  const [watchOn, setWatchOn] = useState(false);"],
-  [APP, 'a pop-up does not cover the telling', A_COVER, "  coveredRef.current = !!toast;"],
-  [APP, 'a toast does not cover the telling', A_COVER, "  coveredRef.current = !!pop;"],
+  [APP, 'a pop-up does not cover the telling', A_COVER, "  coveredRef.current = !!toast || !!pain;"],
+  [APP, 'a toast does not cover the telling', A_COVER, "  coveredRef.current = !!pop || !!pain;"],
   [APP, 'the telling is made with the app behind', "    front: () => AppState.currentState === 'active',", "    front: () => true,"],
   [APP, 'the telling never sees the screen covered', "    covered: () => coveredRef.current,", "    covered: () => false,"],
   [APP, 'the telling\'s timers are not the app\'s', "    later: (run, ms) => { timers.current.push(setTimeout(run, ms)); },", "    later: (run, ms) => { setTimeout(run, ms); },"],
   [APP, 'the read places on the program in hand whatever is active', "program: () => programFor(phoneStore, hand.prog, Date.now()),", "program: () => hand.prog as never,"],
   [APP, 'the read has no recorder to ask', "{ store: phoneStore, health: HEALTH, gps: GPS, program:", "{ store: phoneStore, health: HEALTH, gps: null, program:"],
-  [APP, 'a placed run does not draw This Week again', A_WROTE, "    () => { tellWatch(); },"],
-  [APP, 'a placed run is not told of', A_WROTE, "    () => { setWrites((n) => n + 1); },"],
+  [APP, 'a placed run does not draw This Week again', A_WROTE, "    (r) => { askWatched(r.records); tellWatch(); },"],
+  [APP, 'a placed run is not told of', A_WROTE, "    (r) => { setWrites((n) => n + 1); askWatched(r.records); },"],
   [APP, 'Health is read before the athlete connects', A_GUARD, A_GUARD.replace(" || !watchOn", "")],
   [APP, 'Health is read before iOS has asked', A_GUARD, A_GUARD.replace(" || healthAsked !== true", "")],
   [APP, 'Health is read while iOS is still being asked', A_GUARD, A_GUARD.replace("healthAsked !== true", "healthAsked === false")],

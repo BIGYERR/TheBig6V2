@@ -15,17 +15,16 @@
 // week (the halfstep) still offers I'm back; a change that has ended stays stored.
 //
 // tests/support/native-change-sheet.ts holds the store equal to today's page, key for key, after every one of them.
-import { buildProgram } from '@ia/core/engine/budget-engine-d.ts';
 import { _parseLocalDate } from '@ia/core/engine/calendar.ts';
 import { INJURY_REGIONS, injuryPlan } from '@ia/core/engine/injury.ts';
-import { overlayWeekRange, paceShiftMap, weekOfDate } from '@ia/core/engine/state-overlays.ts';
+import { overlayWeekRange, paceShiftMap } from '@ia/core/engine/state-overlays.ts';
 import { readPrograms, writePrograms } from '@ia/core/engine/state-programs.ts';
 import { type RefreshReport, type StoredProgram, refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import type { PopCall } from '../pop-up/pop-ups';
 import type { OverlayDraft } from './change-sheet-model';
-import { type OverlayProgram, type StoredOverlay, addDaysIso, isoToday } from './overlay-readers';
+import { type OverlayProgram, type StoredOverlay, addDaysIso, isoToday, longRunShort } from './overlay-readers';
 
 /** The store and the program in hand (today's activeProg, the grid This Week draws). */
 export interface OverlaySession { store: StateStore; prog: OverlayProgram }
@@ -114,16 +113,6 @@ export function removeOverlay(s: OverlaySession, id: string, now: number, failed
 
 /** The cardio modes that took running away (the page's _RUNSUP). */
 const RUN_SUPPRESSED: Record<string, 1> = { easy: 1, reduce: 1, noimpact: 1, noimpact_swim: 1 };
-
-/** Whether a race plan's long run is still under the plan's from the week of `from` on (D370 A1): the program in hand against the same one built with no injury. */
-function longRunShort(prog: OverlayProgram, from: string): boolean {
-  const long = (w: unknown): number => {
-    const run = Object.values((w || {}) as Record<string, { cardio?: { subtype?: string; dose?: { mi?: number; mins?: number } } }>).find((d) => /^Long Run/.test(d?.cardio?.subtype || ''))?.cardio?.dose;
-    return run?.mi ?? run?.mins ?? 0;
-  };
-  const first = weekOfDate(prog, from), plan = buildProgram({ ...prog.cfg } as never).weeks as Record<string, unknown>, now = (prog as { weeks?: Record<string, unknown> }).weeks || {};
-  return first !== null && Object.keys(plan).some((w) => +w >= first && long(now[w]) > 0 && long(now[w]) < long(plan[w]) - 0.01);
-}
 
 /**
  * The page's imBackFromInjury. The injury leaves and one return week takes its place, the same region worked around

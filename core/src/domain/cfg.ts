@@ -58,8 +58,9 @@ export interface Injury {
 /**
  * When an injury took running, in days from the program's first Monday (hurtRuns, P-HURTRUNS). `run`: the first day
  * running is back, absent while it is not. `full`: the first day runs are full length again, absent while they are cut.
+ * `free` and `sore`: the days of the long runs answered so (P-PAINFREE), a pain free one only from I'm back on.
  */
-export interface HurtRun { at: number; run?: number; full?: number }
+export interface HurtRun { at: number; run?: number; full?: number; free?: number[]; sore?: number[] }
 
 /**
  * Where a mile best came from: seeded from a finished program (V172 D7b: prog, n), or edited on the goal sheet (at, wk,

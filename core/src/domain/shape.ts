@@ -176,7 +176,7 @@ const CARDIO_GOAL = object<CardioGoal>('cardioGoal', {
 });
 const CARDIO_GOALS = object<CardioGoals>('cardioGoals', { run: opt(CARDIO_GOAL), bike: opt(CARDIO_GOAL), swim: opt(CARDIO_GOAL) });
 
-const HURT_RUN = object<HurtRun>('hurtRun', { at: req(int), run: opt(int), full: opt(int) });
+const HURT_RUN = object<HurtRun>('hurtRun', { at: req(int), run: opt(int), full: opt(int), free: opt(arrayOf(int)), sore: opt(arrayOf(int)) });
 const INJURY = object<Injury>('injury', { region: req(str), tier: req(oneOf(...INJURY_TIERS)), bridge: opt(oneOf(true)), halfstep: opt(oneOf(true)) });
 
 const RUN_OPEN = object<RunOpen>('runOpen', { week: req(int), mi: opt(num), ease: opt(int), weekly: opt(num), early: opt(num), back: opt(num) });

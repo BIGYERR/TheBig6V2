@@ -576,7 +576,7 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
   test('Health is read as the shell is built, on each return to the front and on Health\'s wake, once connected', () => {
     assert.match(app, /const \[watchOn, setWatchOn\] = useState\(\(\) => !!readWatch\(phoneStore\)\.since\);/);
     assert.match(app, /useEffect\(\(\) => \{\s*if \(!HEALTH \|\| !readHealth \|\| !watchOn \|\| healthAsked !== true\) return;\s*readHealth\(\);\s*tellWatch\(\);\s*const stop = HEALTH\.watch\(readHealth\);\s*const front = AppState\.addEventListener\('change', \(s\) => \{ if \(s === 'active'\) \{ readHealth\(\); tellWatch\(\); \} \}\);\s*return \(\) => \{ front\.remove\(\); stop\(\); \};\s*\}, \[readHealth, tellWatch, watchOn, healthAsked\]\);/);
-    assert.match(app, /watchReader\(\s*\{ store: phoneStore, health: HEALTH, gps: GPS, program: \(\) => programFor\(phoneStore, hand\.prog, Date\.now\(\)\), now: \(\) => Date\.now\(\),\s*coros: COROS_PHONE \? \(dates\) => corosRuns\(COROS_PHONE!, dates\) : null \},\s*\(\) => \{ setWrites\(\(n\) => n \+ 1\); tellWatch\(\); \},\s*\)/);
+    assert.match(app, /watchReader\(\s*\{ store: phoneStore, health: HEALTH, gps: GPS, program: \(\) => programFor\(phoneStore, hand\.prog, Date\.now\(\)\), now: \(\) => Date\.now\(\),\s*coros: COROS_PHONE \? \(dates\) => corosRuns\(COROS_PHONE!, dates\) : null \},\s*\(r\) => \{ setWrites\(\(n\) => n \+ 1\); askWatched\(r\.records\); tellWatch\(\); \},\s*\)/);
   });
 
   test('nothing is read and nothing listens until iOS has shown its sheet to this app on this phone', () => {
@@ -589,7 +589,7 @@ describe('native watch import: the wiring (D292 items 2 and 5, Amendment 4)', ()
   });
 
   test('the athlete is told only with the app in front, and once no pop-up and no toast stands over the screen', () => {
-    assert.match(app, /coveredRef\.current = !!pop \|\| !!toast;/);
+    assert.match(app, /coveredRef\.current = !!pop \|\| !!toast \|\| !!pain;/);
     assert.match(app, /const tellWatch = useCallback\(\(\): void => tellWhenClear\(\{\s*store: phoneStore,\s*front: \(\) => AppState\.currentState === 'active',\s*covered: \(\) => coveredRef\.current,\s*say: \(words\) => sayRef\.current\(words\),\s*later: \(run, ms\) => \{ timers\.current\.push\(setTimeout\(run, ms\)\); \},\s*\}\), \[\]\);/);
   });
 

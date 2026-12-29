@@ -1,6 +1,6 @@
 // What an injury does to the runs, and the way back (P-HURTRUNS, docs/decisions/injury-overlays.md): the length of a
 // swapped run, the long run's steps, race day, the card against its own words, the second week back, the lifting beside
-// them, and the bandage. Every grid is typed from the ruling. The program is the ruling's own: a half marathon, an 8:00
+// them, the bandage, and "Any pain on that run?" (P-PAINFREE). Every grid is typed from the ruling. The program is the ruling's own: a half marathon, an 8:00
 // mile, rest on Wednesday, starting Monday 2026-09-07, hurt from the Monday of week 4 (day 21).
 import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
@@ -10,6 +10,7 @@ import { refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import { easyTarget } from '../../frontends/native/src/mile-nudge/mile-nudge-model.ts';
 import { imBackFromInjury, removeOverlay } from '../../frontends/native/src/change-sheet/overlay-writes.ts';
+import { painAnswer, painAsk, watchedRun } from '../../frontends/native/src/pain-question/pain-question.ts';
 import { overlayChips } from '../../frontends/native/src/change-sheet/overlay-readers.ts';
 import { cardioCard } from '../../frontends/native/src/day-detail/cardio-card-model.ts';
 import { runMeta } from '../../frontends/native/src/this-week/week-view-model.ts';
@@ -196,5 +197,103 @@ describe('I\'m back, a pace goal and the pop-up', () => {
     assert.equal(tap('workaround', 35, 21, cfg()).sub, SHORT);   // week 6: the grid above is 8 against 10 in week 8
     assert.equal(tap('workaround', 63, 21, cfg()).sub, FULL, 'back in week 10: weeks 12 and 13 are the plan\'s own 8 and 6');
     assert.equal(tap('workaround', 35, 14, cfg('run_base')).sub, FULL, 'a test goal has no steps');
+  });
+});
+
+describe('any pain on that run', () => {
+  // The ruling's grid (D371): the half, hurt in week 4, I'm back on the Monday of week 6 (day 35).
+  const said = (weeks: number[], word = 'free'): Any => Object.fromEntries(weeks.map((w) => ['w' + w + '_sun', word]));
+  const after = (overlays: object[], answers: Any, day = 35, c?: Any): Any => refreshStoredProgram(memoryStore(), { ...stored(overlays, c), longRunSaid: answers } as Any, noon(day), loud);
+  const LIGHT = back('lowback', 'workaround', 35), ALL = [6, 7, 8, 9, 10, 11, 12];
+  test('pain free every time: up to a quarter longer each week, never past the plan', () => {
+    assert.deepEqual(longs(launch([], 35), 6), [7.5, 9, 10, 11, 8, 12, 8, 6], 'the plan');
+    assert.deepEqual(longs(after(LIGHT, {}), 6), [6, 7, 8, 9, 8, 10, 8, 6], 'no answer');
+    assert.deepEqual(longs(after(LIGHT, said(ALL)), 6), [6, 7.5, 9, 11, 8, 12, 8, 6]);
+  });
+  test('sore once repeats the distance, then the steps go on from it', () => {
+    assert.deepEqual(longs(after(LIGHT, { ...said(ALL), w7_sun: 'sore' }), 6), [6, 7.5, 7.5, 9, 8, 11, 8, 6]);
+  });
+  test('still hurt, pain free changes nothing and sore repeats; a pain free run from before I\'m back does not count after it', () => {
+    const live = [hurt('lowback', 'workaround')];
+    assert.deepEqual(longs(after(live, said([4, 5]), 21), 4), longs(launch(live, 21), 4));
+    const plain = longs(launch(live, 21), 4), sore = longs(after(live, said([4], 'sore'), 21), 4);
+    assert.deepEqual(sore.slice(0, 2), [plain[0], plain[0]]);
+    assert.deepEqual(longs(after(LIGHT, said([5])), 6), longs(after(LIGHT, {}), 6));
+  });
+  test('on every race plan pain free is never past the plan, nor over a quarter or the step it had without an answer, and sore never grows', () => {
+    const STEP: Any = { run_5k: 0.5, run_10k: 1, run_half: 1, run_marathon: 1.5 };
+    let grew = 0, weeks = 0;
+    for (const id of RACES) for (const start of [2, 4]) for (const off of [1, 3]) {
+      // Hurt from the Monday of week `start`, I'm back `off` weeks later; launched the day it began, so nothing is past.
+      const c = cfg(id), at = (start - 1) * 7, end = Object.keys((buildProgram(c) as Any).weeks).length, first = start + off;
+      const L = back('lowback', 'workaround', at + off * 7, at), every = Array.from({ length: end }, (_, i) => i + 1);
+      const miles = (p: Any): number[] => every.map((w) => { const [, , r] = runs(p).find(([k, , x]) => k === w && /^Long Run/.test(x.subtype) && !/RACE|TRIAL/.test(x.subtype)) || []; return r ? r.dose.mi ?? r.dose.mins * 60 / r.dose.tgt : 0; });
+      const plan = miles(launch([], at, c)), none = miles(after(L, {}, at, c)), free = miles(after(L, said(every), at, c));
+      for (let w = first + 1; w <= end; w++) {
+        const i = w - 1, far = Math.max(...free.slice(start - 1, i)), name = [id, start, off, w].join(' ');
+        if (!plan[i]) continue;
+        weeks++; if (free[i]! > none[i]! + 0.01) grew++;
+        assert.ok(free[i]! <= plan[i]! + 0.01 && free[i]! >= none[i]! - 0.01, name + ' is between no answer and the plan');
+        assert.ok(free[i]! <= Math.max(far * 1.25, far + STEP[id], far * plan[i]! / Math.max(...plan.slice(0, i))) + 0.01, name + ' is no bigger a step');
+        if (w % 3 === 0) assert.ok(miles(after(L, { ...said(every), ['w' + (w - 1) + '_sun']: 'sore' }, at, c))[i]! <= free[i - 1]! + 0.01, name + ' sore');
+      }
+    }
+    assert.ok(weeks > 60 && grew > 15, weeks + ' weeks read, ' + grew + ' longer for the answer');
+  });
+  test('a hurt ankle repeats what the card printed, the week the runs are full length again', () => {
+    // 60% printed in the light week: 3.5. The next week is whole again, and 3.5 is what was run.
+    assert.deepEqual(longs(after(back('ankle', 'workaround', 35), said([6], 'sore')), 6, 8), [3.5, 3.5, 4.5]);
+  });
+  test('no answer leaves no mark on the spans the engine reads, and an answer outside an injury is not read', () => {
+    assert.deepEqual(hurtRuns({ ...stored(LIGHT), longRunSaid: said([2]) } as Any), hurtRuns(stored(LIGHT)));
+    assert.deepEqual(hurtRuns({ ...stored(LIGHT), longRunSaid: { w5_sun: 'free', w6_sun: 'free', w4_sun: 'sore' } } as Any)!.map((h) => [h.free, h.sore]), [[[41], [27]]]);
+  });
+
+  /** A phone with the program on it, its long run of `week` logged. */
+  const phone = (overlays: object[], week: number, log: object | null = { run_dist: '6', run_mins: '66' }, x: Any = {}, c?: Any): Any => {
+    const store = memoryStore();
+    store.set('ia_programs', JSON.stringify([{ ...stored(overlays, c), ...x }]));
+    if (log) store.set('ia_logs_p1', JSON.stringify({ ['w' + week + '_sun']: { week, ts: 1, ...log } }));
+    return store;
+  };
+  /** The program in hand, as This Week holds it: the phone's own, launched. */
+  const held = (store: Any, day: number): Any => refreshStoredProgram(store, JSON.parse(store.get('ia_programs'))[0], noon(day), loud);
+  const ask = (store: Any, week: number, day = week * 7 - 1): Any => painAsk(store, held(store, day), week, 'sun', new Date(noon(day)));
+  test('it is asked after a hurt or returning athlete\'s long run, by hand or from the watch', () => {
+    assert.deepEqual(ask(phone(LIGHT, 6), 6), { progId: 'p1', key: 'w6_sun' });
+    assert.deepEqual(ask(phone([hurt('lowback', 'workaround')], 4), 4), { progId: 'p1', key: 'w4_sun' });
+    const rec = (week: number, key: string, to = 'card'): Any => ({ to, prog: 'p1', week, key });
+    assert.deepEqual(watchedRun([rec(5, 'sun'), rec(6, 'sun'), rec(6, 'tue'), rec(7, 'mon', 'none')]), { prog: 'p1', week: 6, day: 'sun' });
+    assert.equal(watchedRun([rec(6, 'sun', 'rest')]), null);
+  });
+  test('it stays unasked with no injury, no run, a skip, another sport, an answer given, another day, or once the plan is whole', () => {
+    assert.equal(ask(phone([], 6), 6), null, 'no injury');
+    assert.equal(ask(phone(LIGHT, 6, null), 6), null, 'nothing logged');
+    assert.equal(ask(phone(LIGHT, 6, { run_dist: '', run_mins: '', notes: 'x' }), 6), null, 'a note alone');
+    assert.equal(ask(phone(LIGHT, 6, { run_mins: '60', swapTo: 'bike' }), 6), null, 'a ride in its place');
+    const day = phone(LIGHT, 6); day.set('ia_comp_p1', JSON.stringify({ w6_sun: { ts: 1, status: 'skipped' } })); assert.equal(ask(day, 6), null, 'the day skipped');
+    const part = phone(LIGHT, 6); part.set('ia_parts_p1', JSON.stringify({ w6_sun: { run: 1 } })); assert.equal(ask(part, 6), null, 'the run skipped');
+    assert.equal(ask(phone(LIGHT, 6, undefined, { longRunSaid: said([6]) }), 6), null, 'answered');
+    const tue = phone(LIGHT, 6); tue.set('ia_logs_p1', JSON.stringify({ w6_tue: { week: 6, ts: 1, run_dist: '4', run_mins: '40' } })); assert.equal(painAsk(tue, held(tue, 36), 6, 'tue', new Date(noon(36))), null, 'not the long run');
+    assert.equal(ask(phone(LIGHT, 6), 6, 49), null, 'logged after the next long run\'s day went by');
+    assert.equal(ask(phone(LIGHT, 12), 12), null, 'weeks 12 and 13 are the plan\'s');
+    assert.equal(ask(phone(LIGHT, 6, undefined, {}, cfg('run_base')), 6), null, 'a test goal has no steps');
+  });
+  test('the answer is kept on its program, sets the next long run and says what it did', () => {
+    const go = (word: Any, overlays = LIGHT, week = 6): Any => { const s = phone(overlays, week), r = painAnswer(s, { progId: 'p1', key: 'w' + week + '_sun' }, word, noon(week * 7 - 1), loud)!; return [r.toast, JSON.parse(s.get('ia_programs'))[0].longRunSaid, longs(r.prog, week + 1, week + 1)]; };
+    assert.deepEqual(go('free'), ['Next long run 7.5 mi. Full plan by week 12.', { w6_sun: 'free' }, [7.5]]);
+    assert.deepEqual(go('sore'), ['Next long run 6 mi. Full plan by week 12.', { w6_sun: 'sore' }, [6]]);
+    const live = go('sore', [hurt('lowback', 'workaround')], 4);
+    assert.match(live[0], /^Next long run [\d.]+ mi\.$/, 'still hurt, no week is promised');
+  });
+  test('an answer outlives I\'m back tapped later on the same program in hand', () => {
+    const s: Any = { store: memoryStore(), prog: after([hurt('lowback', 'workaround')], said([5], 'sore')) };
+    assert.deepEqual((imBackFromInjury(s, 'a', noon(35), loud) as Any).prog.longRunSaid, { w5_sun: 'sore' });
+  });
+  test('the second week\'s chip owns up to a long run still on its steps', () => {
+    // Day 49, the Monday after the second week: September 7 and 49 days is October 26.
+    const chip = (c: Any, day: number, at: number): string => (overlayChips(launch(back('lowback', 'workaround', day, at), day + 7, c), noon(day + 7))[0] as Any).sub;
+    assert.equal(chip(cfg(), 35, 21), 'Lower Back (working around it). Back to normal Mon Oct 26, all but the long run.');
+    assert.equal(chip(cfg('run_base'), 14, 7), 'Lower Back (working around it). Back to normal Mon Oct 5.');
   });
 });
