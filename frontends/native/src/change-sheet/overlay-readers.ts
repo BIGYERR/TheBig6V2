@@ -137,7 +137,8 @@ export function overlayChips(prog: OverlayProgram | null, now: number): (ChangeC
     if (inj) {
       const r = INJURY_REGIONS[inj.region];
       patchLbl = isBridge
-        ? ('Return week · ' + (r ? r.label : 'Injury') + '. One light week, then full send.')
+        // D370 A1: where running stopped, a second week follows it.
+        ? ('Return week · ' + (r ? r.label : 'Injury') + '. One light week, then ' + (prog.overlays!.some((o) => o?.from === addDaysIso(ov.to || '', 1, new Date(now)) && o.patch?.injury?.halfstep) ? 'one to ease back in.' : 'full send.'))
         : ((r ? r.label : 'Injury') + (inj.tier === 'protect' ? ' (protected)' : ' (working around it)'));
     } else if (ov.patch && ov.patch.equipment) {
       patchLbl = CHIP_GEAR[ov.patch.equipment] || ov.patch.equipment;

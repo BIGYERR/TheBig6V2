@@ -204,7 +204,7 @@
    ["eq","half manny, travel, Apply change: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","075ac8f35f8001561083",95113],
    ["eq","half manny, travel: This Week is not today's (the title holding today, column null)","1e4019d7beb80787edf5",2465]
   ]},
-  "native change sheet: The Half Manny > an injury's life: the check in at fourteen days and its three answers, I'm back, the return week, each chip removed": {"seal": "837e96760f3372d2142c", "entries": [
+  "native change sheet: The Half Manny > an injury's life: the check in at fourteen days and its three answers, I'm back, the return week, each chip removed": {"seal": "37c1e4210916a6d3dedf", "entries": [
    ["mark","launch","the launch at 2026-09-02T07:30:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{"ia_active":"prog_1788008400000","ia_pop_idx_prog_1788008400000":"{\"reminder\":2}","ia_programs":["#","f9d9f822e05aed3b91959522"],"ia_remind_last_prog_1788008400000":"2026-9-2","ia_reminded_prog_1788008400000":"{\"w1_tue\":true}"},"del":[]}],
@@ -311,7 +311,7 @@
    ["eq","half manny, a knee worked around, the day back: This Week is not today's (the title holding today, column null)","6618bd59960e45494543",2617],
    ["eq","half manny, a knee worked around, the day back, I’m back: the pop-up, whole","9fee9df34802251e3297",442],
    ["store","half manny, a knee worked around, the day back, I’m back: the store is not today's, key for key",{"set":{"ia_programs":"6cb2f211822c33cf3165"},"del":[]}],
-   ["eq","half manny, a knee worked around, the day back, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","2163722ef330d651f512",100343],
+   ["eq","half manny, a knee worked around, the day back, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","b766c1453014476074da",100353],
    ["eq","half manny, a knee worked around, the day back: This Week is not today's (the title holding today, column null)","72e75b94cac0b5352985",2610],
    ["mark","launch","the launch at 2026-10-22T07:36:00"],
    ["in","the zone","America/New_York"],
@@ -327,9 +327,9 @@
    ["is","half manny, a knee worked around, I’m back on the week after: the week the screen holds at the launch",8],
    ["store","half manny, a knee worked around, I’m back on the week after, the launch: the store is not today's, key for key",{"set":{},"del":[]}],
    ["eq","half manny, a knee worked around, I’m back on the week after, the launch: the draft, the sheet, the chips and the program in hand","b068db6fbd43e14ad0f7",100106],
-   ["eq","half manny, a knee worked around, I’m back on the week after, I’m back: the pop-up, whole","9fee9df34802251e3297",442],
+   ["eq","half manny, a knee worked around, I’m back on the week after, I’m back: the pop-up, whole","0dd283c0e5ab6f84460f",503],
    ["store","half manny, a knee worked around, I’m back on the week after, I’m back: the store is not today's, key for key",{"set":{"ia_programs":"661480e66e376ad874f5"},"del":[]}],
-   ["eq","half manny, a knee worked around, I’m back on the week after, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","3bcd9679f1bb284c4b66",101145],
+   ["eq","half manny, a knee worked around, I’m back on the week after, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","67ad0992a1d9e8cd340b",101155],
    ["eq","half manny, a knee worked around, I’m back on the week after: This Week is not today's (the title holding today, column null)","efeed4440c9df0b3a848",2617],
    ["mark","launch","the launch at 2026-10-15T07:35:00"],
    ["in","the zone","America/New_York"],
@@ -344,7 +344,7 @@
    ["store","half manny, a knee worked around, removed: the Expo app's launch leaves the keys today's launch left",{"set":{},"del":[]}],
    ["is","half manny, a knee worked around, removed: the week the screen holds at the launch",7],
    ["store","half manny, a knee worked around, removed, the launch: the store is not today's, key for key",{"set":{},"del":[]}],
-   ["eq","half manny, a knee worked around, removed, the launch: the draft, the sheet, the chips and the program in hand","f39401dffd1cdeb3339f",100066],
+   ["eq","half manny, a knee worked around, removed, the launch: the draft, the sheet, the chips and the program in hand","2ccbfe64f874973ec580",100076],
    ["store","half manny, a knee worked around, removed, ✕: the store is not today's, key for key",{"set":{"ia_programs":"3618a9fec42012aa2548"},"del":[]}],
    ["eq","half manny, a knee worked around, removed, ✕: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","a60f54d5b9185877963e",96480],
    ["mark","launch","the launch at 2026-10-15T07:36:00"],
@@ -460,9 +460,9 @@
    ["eq","half manny, better and back, fifteen days on, check in, better: the pop-up, whole","360c2d2646f9e5f35f40",495],
    ["store","half manny, better and back, fifteen days on, check in, better: the store is not today's, key for key",{"set":{},"del":[]}],
    ["eq","half manny, better and back, fifteen days on, check in, better: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","e7b1350f198d9f7d71ca",92651],
-   ["eq","half manny, better and back, fifteen days on, I’m back: the pop-up, whole","9fee9df34802251e3297",442],
+   ["eq","half manny, better and back, fifteen days on, I’m back: the pop-up, whole","0dd283c0e5ab6f84460f",503],
    ["store","half manny, better and back, fifteen days on, I’m back: the store is not today's, key for key",{"set":{"ia_programs":"5229d298957e33172468"},"del":[]}],
-   ["eq","half manny, better and back, fifteen days on, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","bf50deab7d0716ee3f9e",98598],
+   ["eq","half manny, better and back, fifteen days on, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","7e7b8ad297e00af38413",98608],
    ["eq","half manny, better and back, fifteen days on: This Week is not today's (the title holding today, column null)","50774e2a497bf12291ba",2624]
   ]},
   "native change sheet: The Half Manny > carried as today's: a second injury is stored beside the first, and changes of one instant leave together": {"seal": "8b54ce07cc01c7811460", "entries": [
@@ -728,7 +728,7 @@
    ["eq","half manny, copy, copy: the text handed to the clipboard and the toast are today's","fe305f4197c20b5c4e22",551],
    ["store","half manny, copy, copy: the store is today's",{"set":{},"del":[]}]
   ]},
-  "native change sheet: two programs stored, the active one second > a change, I'm back and a date land on the active program, and the first program stays as it was": {"seal": "e549cedd761c0e8d0c7d", "entries": [
+  "native change sheet: two programs stored, the active one second > a change, I'm back and a date land on the active program, and the first program stays as it was": {"seal": "bd9e4e5d9b3a7d0605f8", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -894,7 +894,7 @@
    ["eq","two programs, a knee, the day back: This Week is not today's (the title holding today, column null)","596b470cac8d348a6a7a",2261],
    ["eq","two programs, a knee, the day back, I’m back: the pop-up, whole","4e9e8965ed0b5c1cc9f8",640],
    ["store","two programs, a knee, the day back, I’m back: the store is not today's, key for key",{"set":{"ia_programs":"c03e6484ced151c7c021"},"del":[]}],
-   ["eq","two programs, a knee, the day back, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","743ee17f9088fe6dd2cc",86429],
+   ["eq","two programs, a knee, the day back, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","f23b2f11217841e0fd71",86439],
    ["eq","two programs, a knee, the day back: This Week is not today's (the title holding today, column null)","adf71e1d0e97b29f2977",2259],
    ["mark","launch","the launch at 2026-09-12T07:33:00"],
    ["in","the zone","America/New_York"],
@@ -912,7 +912,7 @@
    ["eq","two programs, a knee, I’m back on the week after, the launch: the draft, the sheet, the chips and the program in hand","cc6ee54f6e95c78e7a02",86119],
    ["eq","two programs, a knee, I’m back on the week after, I’m back: the pop-up, whole","d3249fa039ba1aad8ef5",641],
    ["store","two programs, a knee, I’m back on the week after, I’m back: the store is not today's, key for key",{"set":{"ia_programs":"6b56d8a1101faff75ce2"},"del":[]}],
-   ["eq","two programs, a knee, I’m back on the week after, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","52776c0e3e7c327369a6",86857],
+   ["eq","two programs, a knee, I’m back on the week after, I’m back: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","cdf92a9e1b3939528307",86867],
    ["eq","two programs, a knee, I’m back on the week after: This Week is not today's (the title holding today, column null)","a5615dd03d6c6f06d5c4",2695],
    ["mark","launch","the launch at 2026-09-05T07:32:00"],
    ["in","the zone","America/New_York"],
@@ -927,7 +927,7 @@
    ["store","two programs, a knee, removed: the Expo app's launch leaves the keys today's launch left",{"set":{},"del":[]}],
    ["is","two programs, a knee, removed: the week the screen holds at the launch",1],
    ["store","two programs, a knee, removed, the launch: the store is not today's, key for key",{"set":{},"del":[]}],
-   ["eq","two programs, a knee, removed, the launch: the draft, the sheet, the chips and the program in hand","ffa196cbac93e43e9a0d",86346],
+   ["eq","two programs, a knee, removed, the launch: the draft, the sheet, the chips and the program in hand","f0033df55ebe0a20e3f3",86356],
    ["store","two programs, a knee, removed, ✕: the store is not today's, key for key",{"set":{"ia_programs":"81a0f02215dd207860fb"},"del":[]}],
    ["eq","two programs, a knee, removed, ✕: the toast, whether the sheet is open, the draft, the sheet, the chips and the program in hand","a0db1233f48ba34208dd",81866],
    ["mark","launch","the launch at 2026-09-05T07:33:00"],

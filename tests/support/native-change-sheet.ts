@@ -365,7 +365,7 @@ export class TwoChanges {
       this.n('chip span: ' + (g ? g[1] : span === '' ? 'none' : 'another (' + span + ')'));
       if (c.back) this.n('chip: I’m back');
       this.n('chip: the ✕');
-      if (/One light week, then full send\.$/.test(c.sub)) this.n('chip line: a return week');
+      if (/One light week, then (full send|one to ease back in)\.$/.test(c.sub)) this.n('chip line: a return week');
       else if (/Tap I’m back when it’s ready\.$/.test(c.sub)) this.n('chip line: an injury, tap I’m back');
       else if (/ Back to normal [A-Z][a-z]{2} [A-Z][a-z]{2} \d+\.$/.test(c.sub)) this.n('chip line: back to normal on a day');
       else if (/ Open-ended\.$/.test(c.sub)) this.n('chip line: open-ended');
