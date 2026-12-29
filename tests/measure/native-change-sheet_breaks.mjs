@@ -224,8 +224,8 @@ const BREAKS = [
   [WRITE, "the return week's id is a millisecond on", BRIDGE, BRIDGE.replace("id: 'ov_' + now,", "id: 'ov_' + (now + 2),")],
   [WRITE, "the return week stores no note", BRIDGE, BRIDGE.replace(", note: ''", "")],
   [WRITE, "the return week is not stamped", BRIDGE, BRIDGE.replace(", created: now", "")],
-  [WRITE, "every region gets the week after", "  if (hadRunSuppression) {\n    s.prog.overlays.push", "  if (true) {\n    s.prog.overlays.push"],
-  [WRITE, "no region gets the week after", "  if (hadRunSuppression) {\n    s.prog.overlays.push", "  if (false) {\n    s.prog.overlays.push"],
+  [WRITE, "every region gets the week after", "  if (hadRunSuppression) {\n", "  if (true) {\n"],
+  [WRITE, "no region gets the week after", "  if (hadRunSuppression) {\n", "  if (false) {\n"],
   // Every region whose running stops, stops on both tiers (injuryPlan: a lower back and a hip easy and no impact with
   // a swim, a knee easy and no impact, an ankle and a calf reduced and no impact), so one mode taken out of the table
   // alone, or one tier left unread, changes nothing. Each break here takes out both modes of a region.

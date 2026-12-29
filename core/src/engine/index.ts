@@ -44,7 +44,7 @@ export {
 } from './state-programs.ts';
 export type { WildcardDone, WildLog, WildLogEntry, WildLogMove } from './state-programs.ts';
 // The overlays (travel, injury) spliced into a rebuilt program, read off the stored program (v0.262.1).
-export { _progDayDate, dayOverlayInfo, overlayWeekRange, paceShiftMap, spliceOverlays, weekOfDate } from './state-overlays.ts';
+export { _progDayDate, dayOverlayInfo, hurtRuns, overlayWeekRange, paceShiftMap, spliceOverlays, weekOfDate } from './state-overlays.ts';
 export type {
   HeldDay, HeldGrid, HeldItem, HeldSection, OverlaidProgram, Overlay, OverlayWeekRange, ProgramDayDate, Spanned, Started,
 } from './state-overlays.ts';

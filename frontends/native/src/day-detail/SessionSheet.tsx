@@ -44,7 +44,7 @@ import { type FieldsView, type MoveFields, fieldsView, openedSets, typeLoad, typ
 import { SwapNudge } from '../swap-nudge/SwapNudge';
 import { SwapSheet } from '../swap-sheet/SwapSheet';
 import { DISPLAY, type Palette, TEXT } from '../theme';
-import { WildcardMark } from '../this-week/marks';
+import { HurtMark, WildcardMark } from '../this-week/marks';
 import { PLAN_CHANGE_FAILED } from '../this-week/week-screen';
 import type { CardioCardView } from './cardio-card-model';
 import { type CardioLog, cardioLogOf, logCardio, setNode, stepReps, swapSport, togglePicker } from './cardio-log';
@@ -640,7 +640,10 @@ export function Cardio({ c, p }: { c: CardioCardView; p: Palette }) {
   const ink = kind === 'run' ? p.run : kind === 'bike' || kind === 'swim' ? p.bike : p.text;
   return (
     <View testID="sheet-cardio" style={[s.cardio, { backgroundColor: p.surface, borderColor: tint(ink.startsWith('#') ? ink : '#111111', 0.3) }]}>
-      <Text style={[s.cardioLabel, { color: ink }]}>{plain(c.label)}</Text>
+      <View style={s.cardioTop}>
+        <Text style={[s.cardioLabel, s.cardioFit, { color: ink }]}>{plain(c.label)}</Text>
+        {c.hurt && <HurtMark color={ink} size={15} />}
+      </View>
       {c.segments ? c.segments.map((sg, k) => <Text key={k} style={[s.cardioDetail, { color: p.text }]}><Text style={s.bold}>{sg.label + '  '}</Text>{plain(sg.text)}</Text>) : <Text style={[s.cardioDetail, { color: p.text }]}>{plain(c.detail)}</Text>}
       {c.total !== null && <Text style={[s.cardioNote, { color: p.muted }]}>{c.total}</Text>}
       {c.note !== null && <Text style={[s.cardioNote, { color: p.muted }]}>{plain(c.note)}</Text>}
@@ -880,6 +883,8 @@ const styles = StyleSheet.create({
   skippedName: { flex: 1, fontFamily: DISPLAY, fontSize: 14, fontWeight: '700', textDecorationLine: 'line-through' },
   skippedUndo: { fontFamily: TEXT, fontSize: 11, textDecorationLine: 'underline' },
   cardio: { borderWidth: 1, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 18 },
+  cardioTop: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  cardioFit: { flexShrink: 1, marginBottom: 0 },
   cardioLabel: { fontFamily: DISPLAY, fontSize: 13, fontWeight: '700', marginBottom: 6 },
   cardioDetail: { fontFamily: TEXT, fontSize: 14, lineHeight: 14 * 1.5 },
   cardioNote: { fontFamily: TEXT, fontSize: 12, lineHeight: 12 * 1.45, marginTop: 8 },

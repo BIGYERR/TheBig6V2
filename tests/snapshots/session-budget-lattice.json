@@ -33,8 +33,8 @@
       },
       "tiers": {
         "bodyweight": {
-          "sections": 10111,
-          "items": 17547,
+          "sections": 10063,
+          "items": 17499,
           "coreSections": 686,
           "thinCore": 321,
           "prehab": 4017,
@@ -42,8 +42,8 @@
           "prehabOutsideD85Names": 336
         },
         "minimal": {
-          "sections": 10385,
-          "items": 18112,
+          "sections": 10337,
+          "items": 18064,
           "coreSections": 689,
           "thinCore": 353,
           "prehab": 4046,
@@ -51,8 +51,8 @@
           "prehabOutsideD85Names": 362
         },
         "home_basic": {
-          "sections": 10355,
-          "items": 18011,
+          "sections": 10307,
+          "items": 17963,
           "coreSections": 665,
           "thinCore": 330,
           "prehab": 4005,
@@ -60,8 +60,8 @@
           "prehabOutsideD85Names": 348
         },
         "home_full": {
-          "sections": 10427,
-          "items": 18106,
+          "sections": 10379,
+          "items": 18058,
           "coreSections": 669,
           "thinCore": 369,
           "prehab": 4001,
@@ -69,8 +69,8 @@
           "prehabOutsideD85Names": 344
         },
         "commercial": {
-          "sections": 10325,
-          "items": 18065,
+          "sections": 10277,
+          "items": 18017,
           "coreSections": 669,
           "thinCore": 381,
           "prehab": 4007,
@@ -78,8 +78,8 @@
           "prehabOutsideD85Names": 350
         },
         "crossfit": {
-          "sections": 10326,
-          "items": 17861,
+          "sections": 10278,
+          "items": 17813,
           "coreSections": 657,
           "thinCore": 361,
           "prehab": 3959,
@@ -238,9 +238,9 @@
   "costLens": {
     "configs": 650,
     "dayCells": 37240,
-    "budgetOffDiffers": 3341,
-    "changedByLens": 1763,
-    "itemsAdded": 2413,
+    "budgetOffDiffers": 3336,
+    "changedByLens": 1760,
+    "itemsAdded": 2411,
     "itemsRemoved": 0,
     "detailChanges": 1
   }

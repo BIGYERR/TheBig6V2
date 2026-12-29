@@ -175,6 +175,11 @@ export function CoreIcon({ xml, color }: { xml: string; color: string }) {
   return <SvgXml xml={xml.replace(/ style="[^"]*"/, '')} color={color} />;
 }
 
+/** The mark of a run an injury changed (P-HURTRUNS): a bandage beside its name, and one word for VoiceOver. */
+export function HurtMark({ color, size }: { color: string; size: number }) {
+  return <View testID="hurt-mark" accessible accessibilityLabel="Injury"><CoreIcon xml={asyIcon('bandage', size)} color={color} /></View>;
+}
+
 /** The Wildcard mark: the flame and the W, signal orange (marks/wildcard.ts). */
 export function WildcardMark({ color, size = 14 }: Mark) {
   return (

@@ -1,8 +1,8 @@
 import { LIFTING_FOCUS_TO_GOAL } from './exercise-library.ts';
 import { ALL_DAYS_ORDER, _ISO_ORDER, _parseLocalDate } from './calendar.ts';
 import { calcProgramLength } from './nsw-cardio.ts';
-import { NRC_GOALS, PACE_GOALS, raceAlignment, raceWeekPin } from './nrc-race-bike-swim.ts';
-import { buildCardioProgression, programTaperWindow, raceAfterPlan } from './cardio-progression.ts';
+import { HURT_CUT, NRC_GOALS, PACE_GOALS, nrcChartRow, raceAlignment, raceWeekPin } from './nrc-race-bike-swim.ts';
+import { buildCardioProgression, programTaperWindow, raceAfterPlan, steadyCapSec } from './cardio-progression.ts';
 import { deconflictLegLiftDays, deconflictSameRegion } from './core-legs.ts';
 import { injuryPlan } from './injury.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
@@ -266,7 +266,8 @@ function slidCardio(cfg: EngineCfg, A: EngineA, by: number, planWeeks: number): 
   // What a cfg holds by the program's week, read by the plan's.
   const onPlan: (c: EngineCfg, k: number, open: RunOpen | undefined) => EngineCfg = (c, k, open) => {
     const at: (w: number) => number = w => Math.max(1, w - k), pace = c._paceShift as unknown as number[] | undefined;
-    return {...c, _runOpen: open && {...open, week: at(open.week), ...(open.ease === undefined ? {} : {ease: at(open.ease)})},
+    const day: (n: number | undefined) => number | undefined = n => n === undefined ? undefined : Math.max(0, n - 7 * k);
+    return {...c, _hurtRuns: c._hurtRuns && c._hurtRuns.map(h => ({at: day(h.at)!, run: day(h.run), full: day(h.full)})), _runOpen: open && {...open, week: at(open.week), ...(open.ease === undefined ? {} : {ease: at(open.ease)})},
       _paceShift: (pace && pace.map((_, w) => pace[Math.min(pace.length - 1, Math.max(0, w + k))])) as unknown as Cfg['_paceShift']};
   };
   const plan = planCardio(cardioTypes, cardioGoals, trainDays, onPlan(cfg, by, cfg._runOpen), planWeeks, A.raceTail);
@@ -287,6 +288,10 @@ function slidCardio(cfg: EngineCfg, A: EngineA, by: number, planWeeks: number): 
 // protect) — same but swim preferred over bike; easy — hard runs regressed to easy
 // conversational volume; reduce (ankle workaround) — easy AND shortened; swimout
 // (shoulder) — swim sessions rerouted to run/bike, running untouched.
+/** A run an injury swaps is never under this many minutes: a shakeout or a taper's ten minutes of work is not worth the trip. */
+const HURT_LEAST = 15;
+/** The mile best typed on the run goal, in seconds, null when blank. */
+const _mileSecs: (cfg: Cfg) => number | null = cfg => { const g = cfg.cardioGoals && cfg.cardioGoals.run; return g && g.mileBestMins !== undefined && g.mileBestMins !== '' ? (+g.mileBestMins||0)*60 + (+g.mileBestSecs!||0) : null; };
 function injurySweepCardio(schedule: CardioSchedule,cfg: Cfg): void{
   const P=injuryPlan(cfg);
   if(!P||!P.cardioMode||!schedule) return;
@@ -294,6 +299,16 @@ function injurySweepCardio(schedule: CardioSchedule,cfg: Cfg): void{
   const mode=P.cardioMode;
   const pickAlt: (prefer: CardioType[]) => CardioType | null=prefer=>prefer.find(t=>types.includes(t))||null;
   const minsOf: (s: CardioSession) => number=s=>{const m=/(\d{1,3})\s*[-–]?\s*min/i.exec(s.detail||'');const v=m?+m[1]:0;return (v>=10&&v<=180)?v:35;};
+  // P-HURTRUNS: a run's length is its own: the speed day's whole length, its dose's minutes, its miles or its efforts at
+  // their pace. The words are read only where nothing else says (the benchmark run).
+  const _runMins: (s: CardioSession) => number=s=>{
+    const whole=/Whole run about (\d+):00/.exec(s.detail||''), d=s.dose;
+    if(whole) return +whole[1];
+    if(d&&d.k==='time'&&d.mins) return d.mins;
+    if(d&&d.k==='dist'&&d.mi&&d.tgt) return d.mi*d.tgt/60;
+    if(d&&d.k==='reps_dist'&&d.reps&&d.m&&d.tgt) return 10+(d.reps*d.m/1609.344*d.tgt+(d.reps-1)*(d.rec?(d.rec.lo+d.rec.hi)/2:0))/60;   // 10: the card's own warm up, its short end
+    return minsOf(s);
+  };
   const HARD=/interval|tempo|speed|hill|fartlek|repeat|race pace|threshold/i;
   // D103a (V208): a keyed NSW run is judged by its key, never by a word in its copy ("Not a
   // tempo" read every NSW easy run as hard). Two sets, two jobs. Halfstep halves the quality
@@ -307,9 +322,9 @@ function injurySweepCardio(schedule: CardioSchedule,cfg: Cfg): void{
     const wk=schedule[w]; if(!wk) return;
     Object.keys(wk).forEach(d=>{
       const s=wk[d]; if(!s) return;
-      const mins=minsOf(s);
       if(mode==='swimout'){
         if(s.type!=='swim') return;
+        const mins=minsOf(s);
         const alt=pickAlt(['run','bike']);
         wk[d]=alt?{type:alt,subtype:'Cross-Train',detail:'Easy '+mins+' minutes, conversational effort. The shoulder stays out of it.',note:'Swapped off the swim while the shoulder cools down. Same slot, same engine.',week:s.week,goalId:s.goalId,legLoad:false}:null;
         return;
@@ -324,6 +339,7 @@ function injurySweepCardio(schedule: CardioSchedule,cfg: Cfg): void{
       // grammar matches, the session is left intact and the note tells the athlete
       // to self-cut: a wrong prescription is worse than an honest instruction.
       if(mode==='halfstep'){
+        if(s.isNRC) return;   // P-HURTRUNS: the race plans build this week's lighter speed day themselves (buildNRCSession)
         const isHardH=_hardBy(s,_HALFSTEP_HARD_KEYS);
         if(!isHardH) return;
         let d=s.detail||'', changed=false;
@@ -340,25 +356,32 @@ function injurySweepCardio(schedule: CardioSchedule,cfg: Cfg): void{
         }
         return;
       }
+      // P-HURTRUNS: the race is the athlete's own call. It is marked and never swapped.
+      if(s.isNRC&&/RACE DAY/.test(s.subtype)){ s.hurt=true; return; }
+      const cut=mode==='reduce'?HURT_CUT:1, long=!!s.isNRC&&/^Long Run/.test(s.subtype)&&!/TIME TRIAL/.test(s.subtype);
       if(mode==='easy'||mode==='reduce'){
-        const isHard=_hardBy(s,_PROTECT_PARK_KEYS);
-        const outMins=mode==='reduce'?Math.max(15,Math.round(mins*0.6)):mins;
+        // A race plan's run is judged by its kind: a recovery run on a second speed day's slot keeps that slot's leg load.
+        const isHard=s.isNRC?/^(Speed|Long) Run/.test(s.subtype):_hardBy(s,_PROTECT_PARK_KEYS);
         // already easy, leave it alone. V208 (2b): except its strides finisher, which is speed work
         // and is parked with the rest: the block goes whole, the minutes stay.
         if(!isHard&&mode==='easy'){ s.detail=(s.detail||'').replace(/\nFinish with 4 x 20 sec strides\.[\s\S]*?while the engine builds\./,''); s.subtype=(s.subtype||'').replace(' + Strides',''); return; }
-        s.subtype='Easy Run (protected)';
-        s.detail='Easy '+outMins+' minutes, fully conversational. Pain free the whole way or you shut it down.';
+        const mi=long&&s.dose&&s.dose.k==='dist'?(cut<1?Math.max(1,Math.floor(s.dose.mi!*cut*2+1e-9)/2):s.dose.mi!):0;
+        const outMins=Math.max(HURT_LEAST,Math.round(_runMins(s)*cut));
+        const row=s.isNRC?nrcChartRow(cfg.experience,_mileSecs(cfg)):null, pace=row?{tgt:Math.round(row.recovery),cap:steadyCapSec(row)}:{key:'easy' as const};
+        s.subtype=long?'Long Run':'Easy Run';
+        s.detail=(mi?mi+' mile run, easy and fully conversational.':'Easy '+outMins+' minutes, fully conversational.')+' Pain free the whole way or you shut it down.';
         s.note='Hard running is parked while this heals. Easy volume keeps the engine without poking the injury.';
-        s.legLoad=false;
-        if(s.dose&&s.dose.key) s.dose.key='easy';   // D103a: the key describes the card it now is
+        s.legLoad=false; s.hurt=true;
+        s.dose=mi?{k:'dist',mi,...pace}:{k:'time',mins:outMins,...pace};   // the card's own length, never the run's it replaced
         return;
       }
-      // noimpact / noimpact_swim — the run is replaced, the slot is not.
+      // noimpact / noimpact_swim — the run is replaced, the slot is not. Never past 75 minutes, D18's line for a long day.
+      const mins=Math.min(75,Math.max(HURT_LEAST,Math.round(_runMins(s))));
       const alt=mode==='noimpact_swim'?pickAlt(['swim','bike']):pickAlt(['bike','swim']);
       if(alt){
-        wk[d]={type:alt,subtype:'Cross-Train',detail:(alt==='bike'?'Easy spin, ':'Easy swim, ')+mins+' minutes at 5 to 6 out of 10. Holds your aerobic base while the injury heals.',note:'Impact is off the table for now. Same slot, same engine, different tool.',week:s.week,goalId:s.goalId,legLoad:false};
+        wk[d]={type:alt,subtype:'Cross-Train',detail:(alt==='bike'?'Easy spin, ':'Easy swim, ')+mins+' minutes at 5 to 6 out of 10. Holds your aerobic base while the injury heals.',note:'Impact is off the table for now. Same slot, same engine, different tool.',week:s.week,goalId:s.goalId,legLoad:false,hurt:true};
       } else {
-        wk[d]={type:'run',subtype:'Incline Walk',detail:'Brisk incline walk, '+mins+' minutes, 5 out of 10 effort, pain free the whole way. No running.',note:'No bike or pool on hand, so we walk with intent. It counts.',week:s.week,goalId:s.goalId,legLoad:false};
+        wk[d]={type:'run',subtype:'Incline Walk',detail:'Brisk incline walk, '+mins+' minutes, 5 out of 10 effort, pain free the whole way. No running.',note:'No bike or pool on hand, so we walk with intent. It counts.',week:s.week,goalId:s.goalId,legLoad:false,hurt:true};
       }
     });
   });

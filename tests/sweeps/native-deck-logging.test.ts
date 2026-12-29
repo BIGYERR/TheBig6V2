@@ -34,7 +34,7 @@ test('the ten seeded programs: every training day of the week in view, at each s
       void name; void stage;
       const B = both(T);
       const { week, days } = weekInView(B);
-      for (const d of days) workDay(B, week, d, n++, C);
+      T.hold(() => { for (const d of days) workDay(B, week, d, n++, C); });
       nextMorning(B);
       stages++;
     });

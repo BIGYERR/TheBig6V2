@@ -218,3 +218,114 @@ Which plans hold no explosive work, and why a lower back holds no push press: D3
   stands in for is tried before it is built), on a field bound as the Angular screen will bind it, Reset made and
   read after a pick; a value written as an attribute after the field was drawn may be what WebKit's Reset goes back to.
 - **Released:** not yet (queued for a Fable build).
+
+## D370 P-HURTRUNS: a hurt athlete's runs keep their real length, the long run steps back up, and race day stays the race (v1.16.0)
+
+- **Who:** Mario, working around a lower back on the half: what does "protected" mean, and does the change reach the
+  watch. The main session measured and wrote this in the coach hat. **Concurred by Mario
+  2026-12-28** with the version ("MINOR, 1.16.0"), call 7 in his own form. **Shipped:** v1.16.0.
+- **Finding** (`tests/measure/injury-overlays_run-lengths.md`, 56 programs, healthy against hurt;
+  `tests/measure/injury-overlays_return-options.md`; code: `injurySweepCardio`, `core/src/engine/engine-a-b-calendar.ts`):
+  1. *35 minutes is a fallback, not a prescription.* The sweep reads a run's length from the words "N min" on its card. A
+     race plan's speed day ends on "Whole run about 40:00" and its long run is in miles, so all 472 speed days and 336 of
+     352 long runs print 35 minutes. The long runs were 91 minutes on average. Test goals' long slow distance: 96 of 96.
+  2. *Race day is swapped too,* 32 of 32, in every plan that changes running. A half marathon prints "Easy 35 minutes".
+  3. *The card says two things.* The swapped run keeps the old dose, so This Week shows the old miles ("5.5 mi") over
+     "Easy 35 minutes" on 336 of 352 long runs. The log reads the same dose.
+  4. *The long run comes back all at once.* The second week back prints the plan's long run in full. After four weeks
+     hurt that is a median 170% over the last four weeks' longest on the half (6 of 7 starts double) and 227% on the
+     marathon (11 of 11). The plans' own rises reach 22%.
+  5. *The second week back does not cut a race plan's speed day.* 456 of 472 print whole, with a note to do about half.
+     The pop-up promises reduced volume.
+  6. *Some easy runs are swapped as hard:* 32 recovery runs in a second speed day's place, by their leg load flag.
+- **What changes:**
+  1. **Length comes from the run, never from its words:** the speed day's whole length, the dose's minutes, or the miles
+     at the easy pace. The ankle and calf plans keep their 60% of it. A protected region's bike, swim or walk takes it too,
+     up to 75 minutes. No swapped run is under 15 minutes, the ankle plan's own floor.
+  2. **The long run drops once, then steps.** The first hurt week is three quarters of the longest long run before the
+     injury (A7's own start for an early long run), never past the plan's. Each week after rises by the entry gate's step
+     (D357 A6: half a mile on the 5K, a mile on the 10K and half, a mile and a half on the marathon, or the plan's own
+     rise when that is more), hurt or not, until it meets the plan. I'm back does not make it jump. Protected, the steps
+     start the first week running returns.
+  3. **Race day is never swapped.** The race card stays, with the bandage of call 7 and no line of its own.
+  4. **The card carries its own dose,** so This Week, the log, the recorder, the lifting beside it and the watch all read
+     the run that is printed.
+  5. **The second week back runs the plan's own week 1 speed session** when it holds less hard work (A6's easing in), in
+     place of the whole session and a note, and it is that week's one speed day. Test goals keep their halved reps.
+  6. **A recovery run is left alone** by the easy plans, whatever day it sits on.
+  7. **The word "protected" leaves the run's name.** It is also the name of the other choice on the sheet. The run reads
+     `Easy Run` or `Long Run`, with a small bandage beside the name and no words (Mario, 2026-12-28: "I don't want to add
+     more words to the page"). Not red letters: burnt orange is the app's one live colour, and red beside it reads as an
+     error. VoiceOver says "Injury" (race day wears the mark and is not eased). On the watch the run is `Easy Run`; a name there holds no symbol. Days
+     already saved keep their old name, and are still read.
+- **What does not change:** the lifting plans of every region; which runs are parked; the light first week back; shoulder and
+  elbow plans; a program with no injury (it must be equal to the byte); days already trained.
+- **Before and after, the half, 8:00 mile, hurt in week 4:**
+
+  | Week | 3 | 4 hurt | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | Plan, miles | 5.5 | 6.5 | 6.5 | 7.5 | 9 | 10 | 11 | 8 | 12 | 8 | 6 | race |
+  | Today, still hurt | 5.5 | 35 min | 35 min | 35 min | 35 min | 35 min | 35 min | 35 min | 35 min | 35 min | 35 min | 35 min |
+  | Ruled | 5.5 | 4 | 5 | 6 | 7 | 8 | 9 | 8 | 10 | 8 | 6 | race |
+
+- **Options measured, the half, four weeks hurt** (worst rise after, median; longest run reached of 12): A today, 170%, 12.
+  B full length kept easy, 9%, 12, but a fresh sprain runs its plan's longest runs. C three quarters until I'm back, then steps, 22%, 7.5.
+  **D as ruled, 13%, 9.5.** No option but A doubles a run on any plan.
+- **Tests at build time (hand values):** the grid above; a 40:00 tempo is 40 easy minutes; race day prints the race under
+  every region and tier; no swapped card's dose differs from its words; no long run after an injury is over double the
+  longest of the four weeks before; an uninjured program does not move.
+- **How sure:** the step rests on one observational study (Frandsen 2025, read in A6). Three quarters is A7's number,
+  carried here by judgement. No study read tests a return from a sprain.
+- **Counter:** the long run keeps rising while the athlete is still hurt, and the app does not know if it is healing. The
+  card's "Pain free the whole way or you shut it down" and the two week check in are the only brakes.
+- **As built:**
+  - `hurtRuns` (`state-overlays.ts`) reads the span off the overlays at every launch, `cfg._hurtRuns` carries it to the base
+    build and every variant, and it is gone before the cfg is stored. `hurtGate` (`nrc-race-bike-swim.ts`) holds the long run.
+  - I'm back takes the injury off the program, so the light week now keeps the day it began (`was: {from, tier}`, stored only
+    where running was off or eased). A light week stored before v1.16.0 has none and steps up from its own first day.
+  - Two injuries at once are one span; a slid race plan (`_slide`) reads the span on its own weeks.
+  - The mile nudge does not judge a run an injury changed.
+- **The lifting beside it** (6,384 race plan days a plan, v1.15.0 against this): with the long run known again, the leg day
+  before it goes from 432 of 1,296 leg days to 0 under every worked around plan; lifting days off the healthy plan's from
+  4,437 to 1,872 (2,424 on an ankle); race week is the healthy plan's again, where race day and the days off before it had lifts. A long
+  run of 75 minutes brings its Post-Run Mobility, which now goes through the injury filter: a hurt ankle or calf is not stretched.
+- **What moved** (the 864 program lattice): 540 of 540 programs with running hurt, 0 of 324 healthy, shoulder or elbow. HALF_MANNY does not move.
+- **Tests:** `tests/integration/hurt-runs.test.ts`.
+- **Found, not fixed:** the pace clock (D2b) forgets the hurt weeks at I'm back: four weeks held the day before, one the day
+  after, while the pop-up says the paces resume where they were left. Pace goals only. `was` now holds what a fix needs.
+
+## D371 P-PAINFREE: after a hurt athlete's long run, one question sets the next one (concurred 2026-12-28, not built)
+
+- **Who:** Mario, on D370's climb: "if you heal quicker would what be an intuitive way to get them back on track?" He was given
+  three ways and picked the question after each long run: "I like A let's do that". **Concurred by
+  Mario 2026-12-28:** "Yes to the quarter rule and asking while hurt". MINOR proposed; he picks the version before the build.
+- **Finding** (`tests/measure/injury-overlays_pain-free.md`, 118 cases: four race plans, a lower back worked around 1 to 6 weeks from every start):
+  1. D370's climb is as steep as the plan's own, so the long run is the plan's for good a median 4 weeks after I'm back on
+     the half (10 at worst) and 5 on the marathon (13), and the half's 12 miles are reached in 5 cases of 39.
+  2. The 1.5 mile step he was shown is the wrong rule: the same median on the half, nothing on the 5K, and a worst jump of
+     35% on the half and 45% on the 10K. The plans' own biggest is 22 to 25%.
+  3. **Up to a quarter past the longest since the injury**, the plans' own biggest rise: 25% at worst on the half and marathon,
+     the 12 miles reached in 20 of 39, the marathon back in 3 weeks (6 at worst). The 5K does not move and the 10K barely does.
+- **What changes:**
+  1. After a hurt or returning athlete's long run is logged, by hand, from the recorder or from the watch, the coach's sheet
+     asks "Any pain on that run?": **Pain free** or **Sore**. It is the mile nudge's sheet. Asked once a run, never of a skipped
+     one, and never again once the long run is the plan's.
+  2. **Pain free**, once I'm back is tapped: the next long run is up to a quarter longer, or D370's step when that is more, never past the plan.
+  3. **Sore:** the next one repeats the distance, still hurt or back. This is the brake D370 lacked.
+  4. **No answer**, or pain free while still hurt: D370's step.
+  5. What it did is said after the answer, never before it: "Next long run 7.5 mi. Full plan by week 9." Shown first, the miles a
+     sore answer costs would buy a pain free one.
+- **What does not change:** I'm back and its two weeks; speed days; lifting; race day; test goals; a program with no injury.
+- **Before and after, the half, 8:00 mile, hurt in week 4, back in week 6:**
+
+  | Week | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+  |---|---|---|---|---|---|---|---|---|
+  | Plan | 7.5 | 9 | 10 | 11 | 8 | 12 | 8 | 6 |
+  | D370, and no answer | 6 | 7 | 8 | 9 | 8 | 10 | 8 | 6 |
+  | Pain free every time | 6 | 7.5 | 9 | 11 | 8 | 12 | 8 | 6 |
+  | Sore once, week 7 | 6 | 7.5 | 7.5 | 9 | 8 | 11 | 8 | 6 |
+
+- **How sure:** the quarter is judgement, held to what the plans already ask. Frandsen 2025 puts a 10 to 30% rise in one risk band; D370's
+  step is in it too. No study read tests a pain free answer after a sprain.
+- **Counter:** one pain free run does not prove a back has healed, and athletes round up.
+- **Found beside it, for v1.16.1:** I'm back's pop-up says "Full prescription the week after". Since D370 that is not true of a race plan's long run.

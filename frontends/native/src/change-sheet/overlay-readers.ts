@@ -28,6 +28,8 @@ export interface StoredOverlay {
   patch: { injury?: { region: string; tier: string; bridge?: boolean; halfstep?: boolean }; equipment?: string } | null;
   note?: string;
   created?: number;
+  /** The light week back only: the injury it took the place of, from the day it began (P-HURTRUNS). */
+  was?: { from: string; tier: string };
   lastAsk?: number;
 }
 /** The program in hand, as far as the overlays go (today's activeProg). */

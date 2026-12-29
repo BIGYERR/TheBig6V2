@@ -311,7 +311,7 @@ test('elbow workaround on bodyweight: the swept chest volume pushups hold at RPE
   }
 });
 
-test('ankle workaround on bodyweight: the chest volume burpees are gone from every Monday, and no burpee prints anywhere', () => {
+test('ankle workaround on bodyweight: the chest volume burpees are gone from every push day, and no burpee prints anywhere', () => {
   // the ruled D197-2 cell: bodyweight | hypertrophy | ankle/workaround | intermediate | 55+ | seed 4242 | sun,wed (the D149
   // lattice's mk(): goal run_half, cardioTypes run)
   const cfg = { name: 'M', primaryPath: 'goal', cardioTypes: ['run'], cardioGoals: { run: { id: 'run_half', label: 'run_half', mileBestMins: '8', mileBestSecs: '30', baselineDist: '3', baseline: '3mi' } },
@@ -320,8 +320,8 @@ test('ankle workaround on bodyweight: the chest volume burpees are gone from eve
   const p = IA.buildProgram(cfg);
   assert.equal(Object.keys(p.weeks).length, 11);
   for (const w of [1, 2, 3, 5, 6, 7, 9, 10, 11]) {
-    const labels = card(p.weeks[w].mon).map(([l]) => l);
-    assert.ok(labels.includes('Main — Pushups (slow 3s eccentric)') && !labels.includes('Chest volume'), `W${w} mon: ${labels.join(' | ')}`);
+    const labels = card(p.weeks[w].tue).map(([l]) => l);   // P-HURTRUNS: the healthy plan's push day
+    assert.ok(labels.includes('Main — Pushups (slow 3s eccentric)') && !labels.includes('Chest volume'), `W${w} tue: ${labels.join(' | ')}`);
   }
   assert.deepEqual(I.cardsOf(p).filter((c) => /burpee/i.test(c.n)).map((c) => `W${c.w} ${c.d} ${c.n}`), []);
 });
@@ -483,14 +483,14 @@ test('working around a calf: no calf raise and no jump anywhere in the block, ev
   assert.deepEqual(items.filter((x) => JUMP_NAMES.test(x.n)).map((x) => x.w + ' ' + x.d + ' ' + x.n), []);
   const runs = Object.keys(p.weeks).flatMap((w) => Object.values(p.weeks[w]).flatMap((day: any) => ([] as any[]).concat((day && day.cardio) || []).filter((c) => c && c.type === 'run')));
   assert.ok(runs.length >= 50, 'runs ' + runs.length);
-  assert.deepEqual([...new Set(runs.map((c) => c.subtype))], ['Easy Run (protected)']);
-  assert.ok(runs.every((c) => c.legLoad === false));
-  // Week 9 keeps its days (one speed day, D243 and D244) and every run on them is the protected easy run.
+  assert.deepEqual([...new Set(runs.map((c) => c.subtype))], ['Easy Run', 'Long Run', 'Long Run — RACE DAY']);
+  assert.ok(runs.every((c) => c.hurt === true && (c.legLoad === false || /RACE DAY/.test(c.subtype))));
+  // Week 9 keeps its days (one speed day, D243 and D244) and every run on them is an easy one, the long run by its own name (P-HURTRUNS).
   const wk9 = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => {
     const day = p.weeks['9'][d]; if (!day || day.rest) return d + ':x';
     const r = ([] as any[]).concat(day.cardio || []).find((c) => c && c.type === 'run'); return d + ':' + (r ? r.subtype : '-');
   }).join(' | ');
-  assert.equal(wk9, 'mon:Easy Run (protected) | tue:Easy Run (protected) | wed:x | thu:- | fri:Easy Run (protected) | sat:Easy Run (protected) | sun:x');
+  assert.equal(wk9, 'mon:Easy Run | tue:Easy Run | wed:x | thu:- | fri:Easy Run | sat:Long Run | sun:x');
   const kept = items.filter((x) => /^Foot & ankle/.test(x.s)).map((x) => x.n);
   assert.ok(kept.some((n) => /tibialis raise/i.test(n)) && kept.some((n) => /dorsiflexion|ankle rocks/i.test(n)), kept.join(', '));
 });

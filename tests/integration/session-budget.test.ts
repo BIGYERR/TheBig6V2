@@ -266,6 +266,7 @@ test('on a sample of the shard the lens only adds back what the budget had cut, 
   // D195-B-b on 12 shard configs and the typed B-3 and B-2 cells (the 650 are in the sweep). D239 (v0.241.0) moved the
   // B-3 cell's prehab draw, and without the lens that day now keeps the Glute-ham raise and its partner, so the one
   // removal D195-B printed there (the good morning re-picked away) no longer happens: the lens removes nothing.
+  // P-HURTRUNS (v1.16.0) moved the cell's leg day to Monday, the healthy plan's; there the lens restores the raise again.
   assert.equal(countIn(SB.BUDGET_OFF_SWITCH), 1);
   const rows = SB.costLensShard().filter((_, i) => i % 54 === 0).concat([SB.B3, SB.B2]);
   const r = SB.costLensDiff(rows);
@@ -280,7 +281,7 @@ test('on a sample of the shard the lens only adds back what the budget had cut, 
   const b3 = r.b3;
   assert.ok(b3, 'the B-3 cell changed');
   const secA = b3.a.filter((x) => x[2] === SB.B3.label).map((x) => x[0]), secB = b3.b.filter((x) => x[2] === SB.B3.label).map((x) => x[0]);
-  assert.deepEqual(secA.slice().sort(), [SB.B3.partner, SB.B3.restored].sort(), 'without the lens the cell keeps the Glute-ham raise and its partner');
+  assert.deepEqual(secA, [SB.B3.partner], 'without the lens the cell keeps the partner alone');
   assert.deepEqual(secB.slice().sort(), [SB.B3.partner, SB.B3.restored].sort());
   assert.ok(SB.HINGE_HAND.test(SB.B3.gone) && SB.HINGE_HAND.test(SB.B3.partner));
   assert.ok(b3.bo.map((x) => x[0]).includes(SB.B3.restored));

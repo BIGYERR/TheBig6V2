@@ -52,12 +52,13 @@ describe('Send to watch: every run card the engine writes is read', () => {
     }
     assert.ok(runs > 3500 && totals > 900, runs + ' runs, ' + totals + ' totals');
   });
-  test('an injury\'s runs are read too, but for a fartlek whose headline was cut and whose line was not', () => {
+  test('every run an injury leaves is read too, the second week back among them', () => {
     const unread = new Set<string>();
     for (const goal of GOALS) for (const injury of [{ region: 'knee', tier: 'workaround' }, { region: 'knee', tier: 'protect' }, { region: 'ankle', tier: 'workaround' }, { region: 'knee', tier: 'workaround', halfstep: true }]) {
       for (const experience of ['beginner', 'advanced']) for (const c of cards(build(goal, { injury, experience }))) if (!runWorkout(c)!.read) unread.add(c.subtype!);
     }
-    assert.deepStrictEqual([...unread], ['Speed Run — Fartlek (re-entry)']);
+    // P-HURTRUNS (v1.16.0): a race plan runs its own first speed day that week, whole, so the cut fartlek no word could read is gone.
+    assert.deepStrictEqual([...unread], []);
   });
 });
 

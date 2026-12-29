@@ -56,7 +56,7 @@ test('HALF_MANNY through the standard history: every training day of the week in
   T.each<string>('stage', (stage) => {
     const B = both(T);
     const { week, days } = weekInView(B);
-    for (const d of days) swapDay(B, week, d, n++, C);
+    T.hold(() => { for (const d of days) swapDay(B, week, d, n++, C); });
     // The next morning, both launch on what the day's swaps left: the records are replayed by each launch.
     const before = launches.compared;
     nextMorning(B);

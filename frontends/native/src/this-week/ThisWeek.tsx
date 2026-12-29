@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
 import { DISPLAY, type Palette, TEXT } from '../theme';
-import { Bag, Calendar, Check, CoreIcon, Cross, Die, Dumbbell, DumbbellMoving, Fade, Flag, Glow, Play, RecDot, Runner, WildcardMark } from './marks';
+import { Bag, Calendar, Check, CoreIcon, Cross, Die, Dumbbell, DumbbellMoving, Fade, Flag, Glow, HurtMark, Play, RecDot, Runner, WildcardMark } from './marks';
 import type { CardioRx } from '../day-detail/cardio-card-model';
 import { type CardioOnly, cardRoute, recordWorkout } from '../day-detail/cardio-sheet-model';
 import { type SheetOpen, type SheetProgram, sheetView } from '../day-detail/sheet-screen';
@@ -683,7 +683,10 @@ export function Card({ k, p, when, onStart, onReopen, onLiftBack, onCardio, onRe
           {!k.first && (k.kind === 'lift' ? (broke ? <DumbbellMoving color={p.signal} at={broke} /> : <Dumbbell color={p.signal} broken={off} />) : <Runner color={p.signal} />)}
           <Text numberOfLines={1} style={[s.label, { color: p.muted }]}>{k.label}</Text>
         </View>
-        <Text style={[k.first ? s.name : s.nameSecond, { color: p.text }]}>{k.title}</Text>
+        <View style={s.nameRow}>
+          <Text style={[k.first ? s.name : s.nameSecond, s.nameFit, { color: p.text }]}>{k.title}</Text>
+          {k.hurt && <HurtMark color={p.text} size={k.first ? 24 : 19} />}
+        </View>
         {k.meta !== '' && <Text style={[s.meta, { color: p.text }]}>{k.meta}</Text>}
         {k.blurb !== '' && <Text numberOfLines={k.first ? undefined : 1} style={[s.blurb, { color: p.muted }]}>{k.blurb}</Text>}
         {k.done && (
@@ -792,6 +795,8 @@ const styles = StyleSheet.create({
   headSkip: { minHeight: 32, paddingRight: 118 },
   label: { flex: 1, fontFamily: TEXT, fontSize: 15, fontWeight: '700' },
   name: { fontFamily: DISPLAY, fontSize: 34, fontWeight: '700', letterSpacing: -0.68, lineHeight: 34.68 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  nameFit: { flexShrink: 1 },
   nameSecond: { fontFamily: DISPLAY, fontSize: 26, fontWeight: '700', letterSpacing: -0.52, lineHeight: 27.3 },
   meta: { fontFamily: TEXT, fontSize: 15, fontWeight: '700' },
   blurb: { fontFamily: TEXT, fontSize: 14, lineHeight: 19.6 },

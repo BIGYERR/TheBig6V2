@@ -107,10 +107,10 @@ const multiLimb = (mix: string): string | null => (mix === 'gk pace+bike' ? 'gk'
 // ── instrumented copies ───────────────────────────────────────────────────────────────────────────────────────
 const RENAME_AT = '        it.name=to;\n';
 const RENAME_LOG = '        (globalThis.__DM_REN||(globalThis.__DM_REN=[])).push({day:B,was:it.name,to:to,w:+wB,d:dB,pw:+wA,pd:dA});\n';
-const VIEW_AT = 'function _d18View(A, wA, dA){';
-const VIEW_WRAP = 'function _d18View(A, wA, dA){ const __s=JSON.stringify(A), __r=_d18View__dm(A, wA, dA); globalThis.__DM_VC=(globalThis.__DM_VC||0)+1;'
+const VIEW_AT = 'function _d18View(A, wA, dA, cfg){';
+const VIEW_WRAP = 'function _d18View(A, wA, dA, cfg){ const __s=JSON.stringify(A), __r=_d18View__dm(A, wA, dA, cfg); globalThis.__DM_VC=(globalThis.__DM_VC||0)+1;'
   + ' if(JSON.stringify(A)!==__s) globalThis.__DM_VM=(globalThis.__DM_VM||0)+1; if(A&&__r===A) globalThis.__DM_VS=(globalThis.__DM_VS||0)+1; return __r; }\n'
-  + 'function _d18View__dm(A, wA, dA){';
+  + 'function _d18View__dm(A, wA, dA, cfg){';
 /** The app with the rename logger and the _d18View wrapper. */
 function instrumentedApp(text: string): App {
   let t = D.replaceOnce(text, RENAME_AT, RENAME_LOG + RENAME_AT, 'the dedupe rename writer');

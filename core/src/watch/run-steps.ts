@@ -216,8 +216,9 @@ function sentenceSteps(text: string, sub: string): { parts: WatchPart[]; name: s
     if (strides) parts.push({ repeats: Number(strides[1]), steps: [{ kind: 'work', secs: Number(strides[2]) }, { kind: 'rest', open: true }] });
     return { parts, name: (/Long/.test(sub) ? 'Long Run · ' : strides ? 'Easy Run + Strides · ' : 'Easy Run · ') + m[1] + ' min' };
   }
-  // An injury's easy run, and a swim turned into a run for a sore shoulder.
-  if ((m = /^Easy (\d+) minutes, (?:fully conversational|conversational effort)\./.exec(text))) return { parts: [{ ...easy, secs: Number(m[1]) * 60 }], name: 'Easy Run · ' + m[1] + ' min' };
+  // An injury's long run in miles (P-HURTRUNS), its easy run, and a swim turned into a run for a sore shoulder.
+  if ((m = /^([\d.]+) mile run, easy and fully conversational\./.exec(text))) return { parts: [{ ...easy, metres: metresOf(m[1]!) }], name: 'Long Run · ' + m[1] + ' mi' };
+  if ((m = /^Easy (\d+) minutes, (?:fully conversational|conversational effort)\./.exec(text))) return { parts: [{ ...easy, secs: Number(m[1]) * 60 }], name: (/^Long/.test(sub) ? 'Long Run · ' : 'Easy Run · ') + m[1] + ' min' };
   if ((m = /^Brisk incline walk, (\d+) minutes,/.exec(text))) return { parts: [{ kind: 'work', secs: Number(m[1]) * 60 }], name: 'Incline Walk · ' + m[1] + ' min' };
   if ((m = /^(\d+) min continuous at Tempo Pace: (\d+:\d\d)\/mi /.exec(text))) return { parts: [{ kind: 'work', secs: Number(m[1]) * 60, pace: band(m[2]!) }], name: 'Tempo · ' + m[1] + ' min' };
   if ((m = /^(\d+) min steady at (\d+:\d\d)\/mi /.exec(text))) return { parts: [{ kind: 'work', secs: Number(m[1]) * 60, pace: band(m[2]!) }], name: 'Steady Run · ' + m[1] + ' min' };

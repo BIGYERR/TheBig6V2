@@ -416,12 +416,22 @@ export class Tape {
     if (!c.rollIn) c.rollIn = { left: e[1] as number, n: e[1] as number, want: '', hash: createHash('sha256'), first: '' };
     if (--c.rollIn.left <= 0) { c.rollIn = null; c.at++; }
   }
+  private held = false;
+  /**
+   * A stretch that ends in a launch the walk makes itself (`pump(1)`). Pinning again, a day that draws more than the
+   * old record held would else run on into that launch and set it off early.
+   */
+  hold(body: () => void): void {
+    const was = this.held;
+    this.held = true;
+    try { body(); } finally { this.held = was; }
+  }
   /**
    * From the record: every step with a handler that the record holds next, replayed now; or, given `limit`, the
    * first that many of them (the one launch a walk makes itself, where the page's next launches follow it).
    */
   pump(limit = Infinity): void {
-    if (this.mode === 'record') return;
+    if (this.mode === 'record' || (this.held && this.mode === 'repin' && limit === Infinity)) return;
     const c = this.open();
     // Pinning again, a walk that asks for its own next launch may have made fewer comparisons than the old record holds
     // before it (a day with fewer cards): those are passed over, as they are before an input.

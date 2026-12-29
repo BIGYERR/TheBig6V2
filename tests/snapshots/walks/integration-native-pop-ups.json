@@ -504,7 +504,7 @@
    ["store","the launch at 2026-12-08T09:00:00, after the reminder",{"set":{},"del":[]}],
    ["store","at the end the two stores are one",{"set":{},"del":[]}]
   ]},
-  "a backup loaded after a pop-up and after an accepted nudge leaves the beta's store the file's, key for key and hash for hash": {"seal": "21380b34baf30a45639a", "entries": [
+  "a backup loaded after a pop-up and after an accepted nudge leaves the beta's store the file's, key for key and hash for hash": {"seal": "a9585805cb7987d343c1", "entries": [
    ["mark","stage","0 generated"],
    ["mark","stage","1 first week"],
    ["mark","stage","2 second week"],
@@ -583,7 +583,7 @@
    ["eq","week 3, mon, after a swap of Kettlebell swing for Double Kettlebell deadlift: the toasts, the cards and the fields of every move","6951c13a827f921e9d8f",1579],
    ["eq","week 3, mon: the nudge's words","e52abdb8d4ab791197ef",235],
    ["eq","week 3, mon, drawn again after Make the change: the cards as drawn","f89adba5f6a9390a5c99",6722],
-   ["eq","week 3, mon: the program in hand after Make the change","5ed6763d947fbec9a1e5",92083],
+   ["eq","week 3, mon: the program in hand after Make the change","f7b5b0fe8fa3177c1bb6",91838],
    ["store","week 3, mon, after Make the change: the stores",{"set":{"ia_programs":"02fb569d54c5cc486fe5","ia_swapct_prog_1788008400000":"ac6b1ff7a8f2659312a4"},"del":[]}],
    ["eq","week 3, mon, after Make the change: the toasts, the cards and the fields of every move","47410286bc970ffac58a",1560],
    ["eq","week 3, mon, drawn again after a put back: the cards as drawn","1fc913e6dda4b1a04930",6555],

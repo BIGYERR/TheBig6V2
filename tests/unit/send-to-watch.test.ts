@@ -85,6 +85,11 @@ describe('Send to watch: a card read as steps', () => {
     assert.deepStrictEqual([timed.name, timed.parts, far.name, far.parts], ['Recovery Run · 25 min', [{ kind: 'work', zone: 2, secs: 1500 }], 'Recovery Run · 2 mi', [{ kind: 'work', zone: 2, metres: 3219 }]]);
     // 2.5 mi is 4,023 m.
     assert.deepStrictEqual(one('Long Run', '2.5 Mile Run: 2.5 mile run, run as a progression. Start slower.').parts, [{ kind: 'work', zone: 2, metres: 4023 }]);
+    // An injury's long run (P-HURTRUNS): 4.5 mi is 7,242 m; one the plan gives in minutes keeps the long run's name.
+    const hurt = one('Long Run', '4.5 mile run, easy and fully conversational. Pain free the whole way or you shut it down.');
+    assert.deepStrictEqual([hurt.read, hurt.name, hurt.parts], [true, 'Long Run · 4.5 mi', [{ kind: 'work', zone: 2, metres: 7242 }]]);
+    assert.equal(one('Long Run', 'Easy 110 minutes, fully conversational. Pain free').name, 'Long Run · 110 min');
+    assert.equal(one('Easy Run', 'Easy 40 minutes, fully conversational. Pain free').name, 'Easy Run · 40 min');
     // 6 mi is 9,656 m, 2 mi is 3,219 m.
     assert.deepStrictEqual(one('Long Run — Dress Rehearsal', '8 Mile Dress Rehearsal: 6 miles easy, then the last 2 at Half Marathon Pace (9:30/mi). Easy means').parts,
       [{ kind: 'work', zone: 2, metres: 9656 }, { kind: 'work', metres: 3219, pace: [565, 575] }]);
