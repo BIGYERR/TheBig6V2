@@ -293,3 +293,39 @@ Which plans hold no explosive work, and why a lower back holds no push press: D3
 - **Tests:** `tests/integration/hurt-runs.test.ts`.
 - **Found, not fixed:** the pace clock (D2b) forgets the hurt weeks at I'm back: four weeks held the day before, one the day
   after, while the pop-up says the paces resume where they were left. Pace goals only. `was` now holds what a fix needs.
+
+## D371 P-PAINFREE: after a hurt athlete's long run, one question sets the next one (concurred 2026-12-28, not built)
+
+- **Who:** Mario, on D370's climb: "if you heal quicker would what be an intuitive way to get them back on track?" He was given
+  three ways and picked the question after each long run: "I like A let's do that". **Concurred by
+  Mario 2026-12-28:** "Yes to the quarter rule and asking while hurt". MINOR proposed; he picks the version before the build.
+- **Finding** (`tests/measure/injury-overlays_pain-free.md`, 118 cases: four race plans, a lower back worked around 1 to 6 weeks from every start):
+  1. D370's climb is as steep as the plan's own, so the long run is the plan's for good a median 4 weeks after I'm back on
+     the half (10 at worst) and 5 on the marathon (13), and the half's 12 miles are reached in 5 cases of 39.
+  2. The 1.5 mile step he was shown is the wrong rule: the same median on the half, nothing on the 5K, and a worst jump of
+     35% on the half and 45% on the 10K. The plans' own biggest is 22 to 25%.
+  3. **Up to a quarter past the longest since the injury**, the plans' own biggest rise: 25% at worst on the half and marathon,
+     the 12 miles reached in 20 of 39, the marathon back in 3 weeks (6 at worst). The 5K does not move and the 10K barely does.
+- **What changes:**
+  1. After a hurt or returning athlete's long run is logged, by hand, from the recorder or from the watch, the coach's sheet
+     asks "Any pain on that run?": **Pain free** or **Sore**. It is the mile nudge's sheet. Asked once a run, never of a skipped
+     one, and never again once the long run is the plan's.
+  2. **Pain free**, once I'm back is tapped: the next long run is up to a quarter longer, or D370's step when that is more, never past the plan.
+  3. **Sore:** the next one repeats the distance, still hurt or back. This is the brake D370 lacked.
+  4. **No answer**, or pain free while still hurt: D370's step.
+  5. What it did is said after the answer, never before it: "Next long run 7.5 mi. Full plan by week 9." Shown first, the miles a
+     sore answer costs would buy a pain free one.
+- **What does not change:** I'm back and its two weeks; speed days; lifting; race day; test goals; a program with no injury.
+- **Before and after, the half, 8:00 mile, hurt in week 4, back in week 6:**
+
+  | Week | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+  |---|---|---|---|---|---|---|---|---|
+  | Plan | 7.5 | 9 | 10 | 11 | 8 | 12 | 8 | 6 |
+  | D370, and no answer | 6 | 7 | 8 | 9 | 8 | 10 | 8 | 6 |
+  | Pain free every time | 6 | 7.5 | 9 | 11 | 8 | 12 | 8 | 6 |
+  | Sore once, week 7 | 6 | 7.5 | 7.5 | 9 | 8 | 11 | 8 | 6 |
+
+- **How sure:** the quarter is judgement, held to what the plans already ask. Frandsen 2025 puts a 10 to 30% rise in one risk band; D370's
+  step is in it too. No study read tests a pain free answer after a sprain.
+- **Counter:** one pain free run does not prove a back has healed, and athletes round up.
+- **Found beside it, for v1.16.1:** I'm back's pop-up says "Full prescription the week after". Since D370 that is not true of a race plan's long run.
