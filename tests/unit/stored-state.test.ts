@@ -1292,6 +1292,12 @@ test('the pace clock: days hurt are counted once, from the first Monday to the i
   assert.deepEqual(paceShiftMap(prog([inj('knee', '2026-08-17'), inj('ankle', '2026-08-28')]), now), ONE, '7 days before week 2, 10 before each later week: one week each');
   assert.deepEqual(paceShiftMap(prog([inj('knee', '2026-08-25', '2026-08-25')]), now), ONE, 'one day hurt still holds the clock a week');
   assert.deepEqual(paceShiftMap(prog([inj('knee', '2026-08-24')]), at(2026, 9, 16)), [0, 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3], '7, 14 and 21 days before weeks 2, 3 and 4, then 24 to the instant');
+  // I'm back on Monday 14 September: 21 days hurt, then a light week of 7. The second week back is no hurt day (D370 A1).
+  const light = (was?: object): Overlay[] => [{ ...inj('knee', '2026-09-14', '2026-09-20', { bridge: true }), ...(was ? { was } : {}) } as Overlay, inj('knee', '2026-09-21', '2026-09-27', { halfstep: true })];
+  const HURT = { from: '2026-08-24', tier: 'protect' };
+  assert.deepEqual(paceShiftMap(prog(light(HURT)), at(2026, 9, 14)), [0, 0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4], 'the weeks hurt still count after I\'m back, and the light week is the fourth');
+  assert.deepEqual(paceShiftMap(prog(light(HURT)), at(2026, 10, 20)), paceShiftMap(prog(light(HURT)), at(2026, 9, 14)), 'and they stay counted once the light week is over');
+  assert.deepEqual(paceShiftMap(prog(light()), at(2026, 9, 14)), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1], 'a light week with no first day stored counts itself alone');
   assert.deepEqual([paceShiftMap(prog([inj('shoulder', '2026-08-24')]), now), paceShiftMap(prog([inj('knee', '2026-08-24', null, { halfstep: true })]), now), paceShiftMap(prog([]), now),
     paceShiftMap(prog([trip()]), now), paceShiftMap({ startDate: null, totalWeeks: 11, overlays: [inj('knee', '2026-08-24')] } as OverlaidProgram, now), paceShiftMap(null, now)], [null, null, null, null, null, null]);
 });

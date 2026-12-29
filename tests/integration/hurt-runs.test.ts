@@ -9,7 +9,8 @@ import { hurtRuns } from '@ia/core/engine/state-overlays.ts';
 import { refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
 import { memoryStore } from '@ia/core/engine/state-store.ts';
 import { easyTarget } from '../../frontends/native/src/mile-nudge/mile-nudge-model.ts';
-import { imBackFromInjury } from '../../frontends/native/src/change-sheet/overlay-writes.ts';
+import { imBackFromInjury, removeOverlay } from '../../frontends/native/src/change-sheet/overlay-writes.ts';
+import { overlayChips } from '../../frontends/native/src/change-sheet/overlay-readers.ts';
 import { cardioCard } from '../../frontends/native/src/day-detail/cardio-card-model.ts';
 import { runMeta } from '../../frontends/native/src/this-week/week-view-model.ts';
 
@@ -162,5 +163,38 @@ describe('the bandage, and who else reads a hurt run', () => {
     const c = { type: 'run', subtype: 'Long Run', dose: { tgt: 630 } };
     assert.equal(easyTarget({ cardio: c }), 630);
     assert.equal(easyTarget({ cardio: { ...c, hurt: true } }), null);
+  });
+});
+
+describe('I\'m back, a pace goal and the pop-up', () => {
+  const PACE = cfg('run_pace_goal'); Object.assign(PACE.cardioGoals.run, { targetDist: '1.5', targetMins: '10', targetSecs: '30' });
+  const tap = (tier: string, day: number, at: number, c: Any): Any => { const s = { store: memoryStore(), prog: stored([hurt('lowback', tier, at)], c) }; return { sub: (imBackFromInjury(s as Any, 'a', noon(day), loud) as Any).pop.opts.sub, overlays: s.prog.overlays }; };
+  /** The interval pace by week, as a clock, from `from` on. */
+  const intervals = (p: Any, from: number): string[] => Array.from({ length: p.totalWeeks - from + 1 }, (_, i) => { const t = runs(p).find(([w, , c]) => w === from + i && /Interval/.test(c.subtype) && !c.hurt)?.[2].dose.tgt; return t ? Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') : ''; });
+  test('hurt weeks 3 to 5: after the light week the intervals go on from week 3\'s pace, not the calendar\'s', () => {
+    assert.deepEqual(intervals(launch([], 35, PACE), 3), ['7:52', '7:52', '7:46', '7:43', '7:40', '7:40', '7:34', '7:31', '7:28'], 'no injury');
+    const { sub, overlays } = tap('workaround', 35, 14, PACE);
+    assert.deepEqual(intervals(launch(overlays, 35, PACE), 7), ['7:52', '7:52', '7:46', '7:43', '7:40'], 'three weeks hurt and one light: four weeks behind');
+    assert.deepEqual(intervals(launch(overlays, 63, PACE), 10), ['7:43', '7:40'], 'and a launch a month later still holds them');
+    assert.match(sub, /Full prescription the week after\. Your pace targets resume where you left off, not where the calendar says\. Reaching the original goal pace now needs about 4 more weeks than this block has\./);
+  });
+  test('✕ on the return week gives back the plan\'s days and keeps the weeks hurt, the day of the tap or three days in', () => {
+    for (const day of [35, 38]) {
+      const s = { store: memoryStore(), prog: stored([hurt('lowback', 'workaround', 14)], PACE) }; imBackFromInjury(s as Any, 'a', noon(35), loud);
+      const light = structuredClone(s.prog.overlays), p = (removeOverlay(s as Any, light[0].id, noon(day), loud) as Any).prog;
+      assert.deepEqual(p.overlays.map((o: Any) => [o.from, o.to]), [[iso(35), iso(day - 1)], [iso(42), iso(48)]]);
+      assert.deepEqual(overlayChips(p, noon(day)).map((c) => c.title), ['Injury · Week 7'], 'its chip is gone, the second week\'s stays');
+      const lifts = (q: Any): string => JSON.stringify(ISO.slice(day - 35).map((d) => q.weeks[6][d].sections)), plan = lifts(launch([], day, PACE));
+      assert.notEqual(lifts(launch(light, day, PACE)), plan); assert.equal(lifts(p), plan, 'the rest of the week is the plan\'s');
+      // 21 days hurt, and 0 or 3 light ones: three weeks held. The pace moves 3 seconds a week, and week 8 keeps the week before's.
+      assert.deepEqual(intervals(launch(p.overlays, day, PACE), 8), ['7:49', '7:43', '7:40', '7:37']);
+    }
+  });
+  const SHORT = 'This week stays light, held at RPE 7. Next week your quality running returns at pace with reduced volume. Everything but the long run is back in full the week after. The long run builds back in steps.';
+  const FULL = 'This week stays light, held at RPE 7. Next week your quality running returns at pace with reduced volume. Full prescription the week after.';
+  test('a race plan whose long run is still short two weeks on says so, and one that is back on the plan does not', () => {
+    assert.equal(tap('workaround', 35, 21, cfg()).sub, SHORT);   // week 6: the grid above is 8 against 10 in week 8
+    assert.equal(tap('workaround', 63, 21, cfg()).sub, FULL, 'back in week 10: weeks 12 and 13 are the plan\'s own 8 and 6');
+    assert.equal(tap('workaround', 35, 14, cfg('run_base')).sub, FULL, 'a test goal has no steps');
   });
 });

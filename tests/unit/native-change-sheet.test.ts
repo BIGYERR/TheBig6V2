@@ -143,6 +143,8 @@ describe('native change sheet: the chips (renderOverlayChip)', () => {
     assert.deepEqual(chips([ov('e', { type: 'injury', from: '2026-09-16', to: '2026-09-22', patch: { injury: { region: 'hip', tier: 'workaround', bridge: true } } })]),
       [{ kind: 'chip', id: 'e', title: 'Return week · Sep 16–22', sub: 'Return week · Hip / Glute. One light week, then full send.', back: false }]);
     assert.deepEqual(chips([ov('e', { type: 'injury', from: '2026-09-16', to: '2026-09-22', patch: { injury: { region: 'neck', tier: 'workaround', bridge: true } } })])[0]!.sub, 'Return week · Injury. One light week, then full send.');
+    const both = [ov('e', { type: 'injury', from: '2026-09-16', to: '2026-09-22', patch: { injury: { region: 'hip', tier: 'workaround', bridge: true } } }), ov('f', { type: 'injury', from: '2026-09-23', to: '2026-09-29', patch: { injury: { region: 'hip', tier: 'workaround', halfstep: true } } })];
+    assert.equal(chips(both)[0]!.sub, 'Return week · Hip / Glute. One light week, then one to ease back in.', 'where running stopped, a second week follows the light one');
     assert.deepEqual(chips([ov('f', { type: 'injury', from: '2026-09-23', to: '2026-09-29', patch: { injury: { region: 'hip', tier: 'workaround', halfstep: true } } })]),
       [{ kind: 'chip', id: 'f', title: 'Injury · Sep 23–29', sub: 'Hip / Glute (working around it). Back to normal Wed Sep 30.', back: true }]);
   });

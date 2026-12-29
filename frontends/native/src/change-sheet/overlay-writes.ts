@@ -15,9 +15,10 @@
 // week (the halfstep) still offers I'm back; a change that has ended stays stored.
 //
 // tests/support/native-change-sheet.ts holds the store equal to today's page, key for key, after every one of them.
+import { buildProgram } from '@ia/core/engine/budget-engine-d.ts';
 import { _parseLocalDate } from '@ia/core/engine/calendar.ts';
 import { INJURY_REGIONS, injuryPlan } from '@ia/core/engine/injury.ts';
-import { overlayWeekRange, paceShiftMap } from '@ia/core/engine/state-overlays.ts';
+import { overlayWeekRange, paceShiftMap, weekOfDate } from '@ia/core/engine/state-overlays.ts';
 import { readPrograms, writePrograms } from '@ia/core/engine/state-programs.ts';
 import { type RefreshReport, type StoredProgram, refreshStoredProgram } from '@ia/core/engine/state-refresh.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
@@ -98,16 +99,31 @@ export function applyInjuryDraft(s: OverlaySession, d: OverlayDraft, now: number
   return { toast: T === 'protect' ? OVERLAY_TOASTS.protect : OVERLAY_TOASTS.workaround, closed: true, prog: refresh(s, now, failed) };
 }
 
-/** The page's removeOverlay (a chip's ✕): the change leaves the program, which is rebuilt. Null with no list in hand. */
+/**
+ * The page's removeOverlay (a chip's ✕): the change leaves the program, which is rebuilt. Null with no list in hand.
+ * A return week that holds the day its injury began ends yesterday instead, and stays stored as a change that has ended
+ * does: the days left are the plan's, and the weeks hurt still count (D370 A1).
+ */
 export function removeOverlay(s: OverlaySession, id: string, now: number, failed: RefreshReport): OverlayTap | null {
   if (!Array.isArray(s.prog.overlays)) return null;
-  s.prog.overlays = s.prog.overlays.filter((o) => o && o.id !== id);
+  const day = new Date(now);
+  s.prog.overlays = s.prog.overlays.filter((o) => o && (o.id !== id || o.was)).map((o) => (o.id === id ? { ...o, to: addDaysIso(isoToday(day), -1, day) } : o));
   saveOverlays(s);
   return { toast: OVERLAY_TOASTS.removed, closed: false, prog: refresh(s, now, failed) };
 }
 
 /** The cardio modes that took running away (the page's _RUNSUP). */
 const RUN_SUPPRESSED: Record<string, 1> = { easy: 1, reduce: 1, noimpact: 1, noimpact_swim: 1 };
+
+/** Whether a race plan's long run is still under the plan's from the week of `from` on (D370 A1): the program in hand against the same one built with no injury. */
+function longRunShort(prog: OverlayProgram, from: string): boolean {
+  const long = (w: unknown): number => {
+    const run = Object.values((w || {}) as Record<string, { cardio?: { subtype?: string; dose?: { mi?: number; mins?: number } } }>).find((d) => /^Long Run/.test(d?.cardio?.subtype || ''))?.cardio?.dose;
+    return run?.mi ?? run?.mins ?? 0;
+  };
+  const first = weekOfDate(prog, from), plan = buildProgram({ ...prog.cfg } as never).weeks as Record<string, unknown>, now = (prog as { weeks?: Record<string, unknown> }).weeks || {};
+  return first !== null && Object.keys(plan).some((w) => +w >= first && long(now[w]) > 0 && long(now[w]) < long(plan[w]) - 0.01);
+}
 
 /**
  * The page's imBackFromInjury. The injury leaves and one return week takes its place, the same region worked around
@@ -142,6 +158,9 @@ export function imBackFromInjury(s: OverlaySession, id: string, now: number, fai
     };
   }
   let sub = 'This week stays light, held at RPE 7. Next week your quality running returns at pace with reduced volume. Full prescription the week after.';
+  try {
+    if (longRunShort(prog, addDaysIso(today, 14, day))) sub = sub.replace('Full prescription the week after.', 'Everything but the long run is back in full the week after. The long run builds back in steps.');
+  } catch { /* the pop-up goes up with its own line */ }
   try {
     const cfg = prog.cfg || {};
     const rg = (cfg.cardioGoals || {}).run || {};

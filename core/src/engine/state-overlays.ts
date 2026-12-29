@@ -88,21 +88,25 @@ function paceShiftMap(prog: OverlaidProgram | null | undefined, now: number): nu
   const mon=getWeekMonday(prog!.startDate);
   const end=new Date(mon.getTime()+tw*7*86400000-86400000);
   const spans: number[][]=[];
+  const add: (region: string, tier: InjuryTier, f: Date | null, t: number) => void = (region,tier,f,t)=>{
+    const P=injuryPlan({injury:{region,tier}} as Cfg);
+    if(!f||!P||!P.cardioMode||!SUP[P.cardioMode]) return;
+    const lo=Math.max(f.getTime(),mon.getTime());
+    const hi=Math.min(t,end.getTime());
+    if(hi>=lo) spans.push([lo,hi]);
+  };
   prog!.overlays.forEach(ov=>{
     if(!ov||ov.type!=='injury'||!ov.patch||!ov.patch.injury) return;
     const inj=ov.patch.injury;
     if(inj.halfstep) return;
-    const P=injuryPlan({injury:{region:inj.region,tier:inj.tier}} as Cfg);
-    if(!P||!P.cardioMode||!SUP[P.cardioMode]) return;
-    const f=_parseLocalDate(ov.from); if(!f) return;
+    const f=_parseLocalDate(ov.from);
     // Open-ended live injury: every day hurt so far counts. The map grows as the
     // injury runs, which is correct: each day the athlete cannot run quality is
     // another day the clock holds.
-    let t=ov.to?_parseLocalDate(ov.to):today;
-    if(!t) t=today;
-    const lo=Math.max(f.getTime(),mon.getTime());
-    const hi=Math.min(t.getTime(),end.getTime());
-    if(hi>=lo) spans.push([lo,hi]);
+    const t=(ov.to?_parseLocalDate(ov.to):today)||today;
+    add(inj.region,inj.tier,f,t.getTime());
+    // D370 A1: I'm back takes the injury off the list, and its light week keeps the day it began.
+    if(ov.was&&f) add(inj.region,ov.was.tier,_parseLocalDate(ov.was.from),f.getTime()-86400000);
   });
   if(!spans.length) return null;
   spans.sort((a,b)=>a[0]-b[0]);

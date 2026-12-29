@@ -291,8 +291,45 @@ Which plans hold no explosive work, and why a lower back holds no push press: D3
   run of 75 minutes brings its Post-Run Mobility, which now goes through the injury filter: a hurt ankle or calf is not stretched.
 - **What moved** (the 864 program lattice): 540 of 540 programs with running hurt, 0 of 324 healthy, shoulder or elbow. HALF_MANNY does not move.
 - **Tests:** `tests/integration/hurt-runs.test.ts`.
-- **Found, not fixed:** the pace clock (D2b) forgets the hurt weeks at I'm back: four weeks held the day before, one the day
+- **Found, not fixed here (A1 below):** the pace clock (D2b) forgets the hurt weeks at I'm back: four weeks held the day before, one the day
   after, while the pop-up says the paces resume where they were left. Pace goals only. `was` now holds what a fix needs.
+
+### D370 A1: I'm back keeps the weeks the pace clock stood still, and its pop-up says what is still short (v1.17.1)
+
+- **Who:** found building D370; Mario picked the version (PATCH, 1.17.1, after the race follow-ups' v1.17.0) and the pop-up's line ("Say what's still short"), and
+  took in changes 3 and 4 ("we need to fix thoze leftovers"), 2026-12-28.
+- **Finding** (`tests/measure/injury-overlays_pace-clock.md`):
+  1. *Every pace goal, every time:* 390 of 390 cases. I'm back takes the injury off the list the pace clock counts, so only the light week
+     is held. Every week after it is wrong (1,998 of 1,998): the intervals ask for a median 3 s/mi too fast after one week hurt, 6 after
+     two, 12 after four and 18 after six (20 at worst).
+  2. *The pop-up's "Full prescription the week after"* is not true of a race plan's long run in 108 of 160 cases that week. No other
+     run is short that week, 0 of 160.
+- **What changes:**
+  1. The pace clock counts the days from the day the injury began to I'm back, read off the light week's `was`, by D2b's own rule. The
+     days hurt and the light week hold it; the second week back does not.
+  2. Where a race plan's long run is still under the plan from two weeks after I'm back on, the pop-up reads "Everything but the long run
+     is back in full the week after. The long run builds back in steps." in place of "Full prescription the week after."
+  3. ✕ on the return week ends it yesterday, where it was taken off the list: the days left are the plan's, as they were, and the weeks hurt
+     still count for the pace clock and the long run's steps. ✕ on the injury itself still takes it away whole: that is an injury marked by mistake.
+  4. The return week's chip reads "One light week, then one to ease back in." where the second week follows it. A shoulder, an elbow or a
+     return week whose second week was taken off keeps "then full send."
+- **What does not change:** the paces while still hurt; race plans' paces; a light week stored before v1.16.0, which has no `was`; every
+  pop-up where the long run is the plan's; the pop-up's head.
+- **Before and after, 1.5 miles in 10:30, 8:00 mile, hurt weeks 3 to 5, back in week 6, the interval pace:**
+
+  | Week | 3 | 4 | 5 | 6 light | 7 | 8 | 9 | 10 | 11 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | No injury | 7:52 | 7:52 | 7:46 | 7:43 | 7:40 | 7:40 | 7:34 | 7:31 | 7:28 |
+  | v1.16.0 | hurt | hurt | hurt | light | 7:43 | 7:43 | 7:37 | 7:34 | 7:31 |
+  | Ruled | hurt | hurt | hurt | light | 7:52 | 7:52 | 7:46 | 7:43 | 7:40 |
+
+- **Counter:** an athlete who kept their fitness through a short injury is handed slower intervals than they could run. That is D2b's
+  ruling, already in force the day before I'm back; this only stops the tap from undoing it.
+- **What moved:** `HALF_MANNY` and every program output record, nothing. Two walk records, 1,045 of 13,064 steps, each read against v1.17.0's:
+  1,009 the chip's line alone, 16 the pop-up, 20 the I'm back tap (the list of held weeks, and a pace goal's paces). That list moves on every
+  program with running hurt; only a pace goal reads it, so the base, bike, swim and race programs read (84 cases) are the same day for day.
+- **Found, not fixed:** the second week's own chip says "Back to normal" the day after it, where a race plan's long run may still be short.
+- **Tests:** `tests/integration/hurt-runs.test.ts`, `tests/unit/stored-state.test.ts`, `tests/unit/native-change-sheet.test.ts`.
 
 ## D371 P-PAINFREE: after a hurt athlete's long run, one question sets the next one (concurred 2026-12-28, not built)
 
@@ -328,4 +365,4 @@ Which plans hold no explosive work, and why a lower back holds no push press: D3
 - **How sure:** the quarter is judgement, held to what the plans already ask. Frandsen 2025 puts a 10 to 30% rise in one risk band; D370's
   step is in it too. No study read tests a pain free answer after a sprain.
 - **Counter:** one pain free run does not prove a back has healed, and athletes round up.
-- **Found beside it, for v1.16.1:** I'm back's pop-up says "Full prescription the week after". Since D370 that is not true of a race plan's long run.
+- **Found beside it:** I'm back's pop-up said "Full prescription the week after", untrue of a race plan's long run since D370. Fixed in v1.17.1 (D370 A1).
