@@ -179,7 +179,7 @@ const CARDIO_GOALS = object<CardioGoals>('cardioGoals', { run: opt(CARDIO_GOAL),
 const HURT_RUN = object<HurtRun>('hurtRun', { at: req(int), run: opt(int), full: opt(int) });
 const INJURY = object<Injury>('injury', { region: req(str), tier: req(oneOf(...INJURY_TIERS)), bridge: opt(oneOf(true)), halfstep: opt(oneOf(true)) });
 
-const RUN_OPEN = object<RunOpen>('runOpen', { week: req(int), mi: opt(num), ease: opt(int), weekly: opt(num), early: opt(num) });
+const RUN_OPEN = object<RunOpen>('runOpen', { week: req(int), mi: opt(num), ease: opt(int), weekly: opt(num), early: opt(num), back: opt(num) });
 const RACE_SLIDE = object<RaceSlide>('slide', { by: req(int),
   before: opt(object<NonNullable<RaceSlide['before']>>('slide.before', { goal: req(CARDIO_GOAL), weeks: req(int), by: opt(int), open: opt(RUN_OPEN) })) });
 

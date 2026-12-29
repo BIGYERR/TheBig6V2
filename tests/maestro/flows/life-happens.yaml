@@ -28,7 +28,7 @@ appId: com.bigyerr.ironasylum
 - tapOn:
     id: change-apply
 - extendedWaitUntil:
-    visible: "Injury Week · Knee"
+    visible: "Injury Week"
     timeout: 15000
 # Training anyway? on Sunday: Saturday's session moves onto it.
 - tapOn:
@@ -111,7 +111,7 @@ appId: com.bigyerr.ironasylum
     timeout: 15000
 # The knee and the move both stand.
 - scrollUntilVisible:
-    element: "Injury Week · Knee"
+    element: "Injury Week"
     direction: UP
 - tapOn:
     id: week-day-0

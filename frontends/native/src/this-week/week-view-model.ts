@@ -244,7 +244,7 @@ export function goalKind(p: WeekProgram): 'test' | 'cardio' | 'none' {
   return g.length ? 'cardio' : 'none';
 }
 
-/** The title after the program's last week: the race on a race plan, else the last day. */
+/** The title after the program's last week, which holds its last Sunday alone: the race when it is that day, else the last day (D372). */
 export function lastTitle(race: boolean): string {
   return race ? 'Race Day' : 'Last day';
 }
@@ -433,7 +433,8 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
   // The program week the title's pill, overlays and injury read: its own, or the last week under the last title.
   const week = Math.min(shown, totalWeeks);
   const al = d.alignment();
-  const race = !!al;
+  // The race under the last title: only a Sunday's (D372). Any other race day is under its own week's title.
+  const raceDate = al ? d.parseDate(al.raceIso) : null, race = !!raceDate && raceDate.getDay() === 0;
   const nm = p.name.length > 26 ? p.name.slice(0, 26) + '…' : p.name;
   const tapered = !!(p.taperWeeks && p.taperWeeks.length > 0);
   const isTaper = Array.isArray(p.taperWeeks) && p.taperWeeks.includes(week);
@@ -462,7 +463,8 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
   }
   let pill: WeekView['pill'];
   if (last && race) pill = { html: 'Race Day', cls: ' phase-pill--recovery' };
-  else if (injury) pill = { html: escapeHtml('Injury Week · ' + (d.regionLabel(injury.region) || 'Injury')), cls: ' phase-pill--injury' };
+  // The words alone (D373): the button beside the title names the injury, and its longest name cut the race countdown.
+  else if (injury) pill = { html: 'Injury Week', cls: ' phase-pill--injury' };
   else if (travelWeek) pill = { html: 'Maintenance Week', cls: ' phase-pill--recovery' };
   else if (isTaper) pill = { html: d.icon('🏁', 13) + (week === totalWeeks ? ' Race Week' : ' Race Taper'), cls: ' phase-pill--recovery' };
   else {
@@ -478,8 +480,7 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
   const titles = weekTitles(totalWeeks, race).map((title, k) => ({ n: k + 1, title, active: k + 1 === shown }));
   let row: Row;
   if (al) {
-    const rd = d.parseDate(al.raceIso);
-    const out = rd ? Math.round((rd.getTime() - i.today.getTime()) / DAY_MS) : 0;
+    const out = raceDate ? Math.round((raceDate.getTime() - i.today.getTime()) / DAY_MS) : 0;
     row = { kind: 'race', ...raceRow(out, d.shortDay(al.raceIso)), iso: (p.cfg && p.cfg.raceDate) || al.raceIso };
   } else {
     row = {

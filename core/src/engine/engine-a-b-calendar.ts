@@ -229,6 +229,8 @@ function engineB_cardio(cfg: EngineCfg, A: EngineA): EngineB{
   // convert a 5K plan to a bike plan, he replaces each run with a time-matched easy
   // non-impact session). Slot and progression clock survive the injury.
   injurySweepCardio(cardioSchedule,cfg);
+  const cut=cfg._racePin?.cut;   // D357 A8: the easy run a Thursday race's last long run ships as, hurt like any other
+  if(cut){ const one: CardioSchedule={1:{[cut.d]:cut.run}}; injurySweepCardio(one,cfg); cut.run=one[1][cut.d]!; }
   const includeHip=true; // glute-med / hip-stability prehab is core to overall strength and every endurance modality (run and bike especially), so it rides every leg day regardless of cardio type. Was run-only.
   return { cardioSchedule, includeHip, taperWks: taper.taperWks, inTaper: taper.inTaper };
 }

@@ -112,7 +112,7 @@ export function setProgRace(store: StateStore, prog: DatedProgram | null, dateSt
   keep(store, prog);
   const next = refreshStoredProgram(store, prog as unknown as StoredProgram, now, failed) as unknown as DatedProgram;
   const day = 'Race day ' + fmtStartDay(al.raceIso);
-  if (prog.startDate !== start || prog.startDate === al.start) return { toast: day + ' — plan starts ' + fmtStartDay(al.start) + ' ✓', prog: next, set: true };
+  if (prog.startDate !== start || prog.startDate === al.start) return { toast: day + '. Your plan starts ' + fmtStartDay(al.start) + '.', prog: next, set: true };
   return { toast: starts ? day + '. Your plan starts ' + ((c as Partial<Cfg>)._slide?.before?.goal.id === c.cardioGoals!.run!.id ? 'over ' : '') + fmtStartDay(starts) + '.' : day + '. Your plan lines up with it.', prog: next, set: true };
 }
 

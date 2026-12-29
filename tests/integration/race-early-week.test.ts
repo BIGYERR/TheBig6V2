@@ -1,4 +1,5 @@
-// A race early in the week, and the day before any race (D357 A7 call 17, docs/decisions/race-plans.md). The plan counts to
+// A race early in the week, a race on a Thursday (D357 A8), and the day before any race (D357 A7 call 17,
+// docs/decisions/race-plans.md). The plan counts to
 // the Sunday nearest the race, so a race on a Monday, Tuesday or Wednesday comes one to three days after its last week and
 // the program ends on one more calendar week. The day before is the shakeout, 2 miles on the marathon, and no hard run is
 // in the last two days of any race.
@@ -216,9 +217,73 @@ describe('every race day', () => {
   });
   test('a Thursday race with nothing further out to trade with: the shakeout comes back, and with none the day rests', () => {
     const race = after('run_marathon', -3), last = (rest: string[]): string => runsAt(racing('run_marathon', race, rest).prog, race, [4, 3, 2, 1, 0]);
-    assert.equal(last(['mon']), '10, -, 3.1, 2, 26.2');
-    assert.equal(last(['mon', 'wed']), '10, -, 2, -, 26.2');
-    assert.equal(last(['mon', 'fri']), '10, -, -, 2, 26.2');
+    assert.equal(last(['mon']), '25m, -, 3.1, 2, 26.2');
+    assert.equal(last(['mon', 'wed']), '30m, -, 2, -, 26.2');
+    assert.equal(last(['mon', 'fri']), '30m, -, -, 2, 26.2');
+  });
+});
+
+// D357 A8. The easy run's minutes are the plan's own that week: 25, 25, 20 on the 5K; 30, 30, 20 on the 10K; 20, 25, 20 on
+// the half; 35, 30, 25 on the marathon. The lifting test and the last two guard behaviour that must not change.
+describe('a race on a Thursday', () => {
+  const thursday = (goal: string): string => after(goal, -3);
+  const isLong = (d: any): boolean => /^Long Run/.test(d?.cardio?.subtype || '');
+  test('four days before, the long run is an easy run, and the one a week earlier is the plan\'s', () => {
+    const ROWS: [string, string][] = [
+      ['run_5k', '4, 20m, speed, 3.1, 0.62, 3.1'], ['run_10k', '7, 20m, speed, 3.1, 1, 6.2'],
+      ['run_half', '8, 20m, speed, 20m, 2, 13.1'], ['run_marathon', '12, 25m, speed, 3.1, 2, 26.2'],
+    ];
+    for (const [goal, want] of ROWS) assert.equal(runsAt(racing(goal, thursday(goal), []).prog, thursday(goal), [11, 4, 3, 2, 1, 0]), want, goal);
+  });
+  test('Sunday a rest day: the long run five days before is an easy run too, at every distance', () => {
+    for (const [goal, want] of [['run_5k', '4, 20m, speed'], ['run_10k', '7, 20m, speed'], ['run_half', '8, 20m, speed'], ['run_marathon', '12, 25m, speed']] as const)
+      assert.equal(runsAt(racing(goal, thursday(goal), ['sun']).prog, thursday(goal), [12, 5, 3]), want, goal);
+  });
+  test('no long run in the last five days on any rest pattern, and the last one is 11, 12 or, resting the weekend, 6 days out', () => {
+    const last: Record<number, number> = {};
+    for (const goal of RACES) for (const rest of PATTERNS) {
+      const race = thursday(goal), p = racing(goal, race, rest).prog, n = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].find((k) => isLong(out(p, race, k)))!;
+      assert.ok(n > 5, `${goal}, rest ${rest}: ${n}`); last[n] = (last[n] || 0) + 1;
+    }
+    assert.deepEqual(last, { 6: 4, 11: 88, 12: 24 });
+  });
+  test('the lifting is the Sunday race\'s that week, day for day: nothing is added where the long run was', () => {
+    for (const goal of RACES) for (const rest of PATTERNS) {
+      const lift = (p: any): string => J(ISO.map((d) => { const x = p.weeks[WEEKS[goal]! - 1][d]; return [x.title, x.rest, x.tags, x.sections]; }));
+      assert.equal(lift(racing(goal, thursday(goal), rest).prog), lift(racing(goal, after(goal, 0), rest).prog), `${goal}, rest ${rest}`);
+    }
+    const d = out(racing('run_marathon', thursday('run_marathon'), []).prog, thursday('run_marathon'), 4);
+    assert.deepEqual([d.title, labels(d)], ['Post-Run Mobility', 'Post-run mobility / Taper']);
+  });
+  test('typed miles make that week\'s other easy runs longer, never this one', () => {
+    const race = thursday('run_marathon'), p = racing('run_marathon', race, [], '', '40').prog;
+    assert.equal(runsAt(p, race, [10, 8, 7, 4]), '45m, 45m, 45m, 25m');
+  });
+  test('hurt that week, the day is swapped at the easy run\'s length, never the long run\'s', () => {
+    const race = thursday('run_marathon'), p = racing('run_marathon', race, []).prog;
+    const c = JSON.parse(J(p.cfg)); c.injury = { region: 'knee', tier: 'protect' };
+    const d = out({ ...(buildProgram(c) as any), startDate: p.startDate }, race, 4);
+    assert.equal(d.cardio.subtype, 'Incline Walk');
+    assert.match(d.cardio.detail, /25 minutes/);
+  });
+  test('a race moved to a Thursday with six weeks trained ends the same way', () => {
+    const t = racing('run_half', after('run_half', 0), []), comp: any = {}, day = plus(MONDAY, 42), race = plus(thursday('run_half'), 7);
+    for (let w = 1; w <= 6; w++) for (const d of ISO) comp[`w${w}_${d}`] = { ts: at(plus(MONDAY, (w - 1) * 7 + ISO.indexOf(d))), status: 'complete' };
+    t.store.set('ia_comp_' + t.prog.id, J(comp));
+    const p = atInstant(at(day), () => setProgRace(t.store, launch(t.store, day), race, at(day), boom))!.prog;
+    assert.deepEqual([p.startDate, raceDays(p), runsAt(p, race, [11, 4, 3, 2, 1, 0])], [MONDAY, [race], '8, 20m, speed, 20m, 2, 13.1']);
+    assert.equal('_racePin' in p!.cfg!, false);
+  });
+  test('a Friday, Saturday or Sunday race keeps its last long run where it was', () => {
+    for (const [goal, mi] of [['run_5k', '3.1'], ['run_10k', '6.2'], ['run_half', '6'], ['run_marathon', '10']] as const)
+      for (const days of [-2, -1, 0]) assert.equal(runsAt(racing(goal, after(goal, days), []).prog, after(goal, days), [7 + days]), mi, `${goal}, ${days}`);
+  });
+  test('up to that week a Thursday race is the Sunday race\'s own plan', () => {
+    for (const goal of RACES) {
+      const a = racing(goal, thursday(goal)).prog, b = racing(goal, after(goal, 0)).prog;
+      assert.deepEqual([a.startDate, a.totalWeeks], [b.startDate, b.totalWeeks], goal);
+      for (let w = 1; w < WEEKS[goal]! - 1; w++) assert.equal(J(a.weeks[w]), J(b.weeks[w]), `${goal}, week ${w}`);
+    }
   });
 });
 

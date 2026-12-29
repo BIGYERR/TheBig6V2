@@ -82,7 +82,7 @@ describe('This Week', () => {
   it('puts an injury before travel, the taper and a recovery week in the pill, and washes the screen only for an injury', () => {
     const knee = { ...PROG, overlays: [{ type: 'injury', from: '2026-10-01', patch: { injury: { region: 'knee' } } }] };
     const hurt = weekView(input({ prog: knee }), deps({ weekRange: () => ({ fromWeek: 1, toWeek: 2 }) }));
-    assert.deepEqual([hurt.pill, hurt.injuryWeek, hurt.hurt.label, hurt.hurt.injured], [{ html: 'Injury Week · Knee', cls: ' phase-pill--injury' }, true, 'Knee', true]);
+    assert.deepEqual([hurt.pill, hurt.injuryWeek, hurt.hurt.label, hurt.hurt.injured], [{ html: 'Injury Week', cls: ' phase-pill--injury' }, true, 'Knee', true]);
     assert.deepEqual(weekView(input({ prog: { ...PROG, overlays: [] } }), deps({ isTravel: (day) => !!day && !day.rest })).pill, { html: 'Maintenance Week', cls: ' phase-pill--recovery' });
     assert.deepEqual(weekView(input({ shown: 6, prog: { ...PROG, taperWeeks: [5, 6] } }), deps()).pill, { html: '[🏁/13] Race Week', cls: ' phase-pill--recovery' });
     assert.deepEqual(weekView(input({ shown: 5, prog: { ...PROG, taperWeeks: [5, 6] } }), deps()).pill.html, '[🏁/13] Race Taper');
@@ -98,6 +98,15 @@ describe('This Week', () => {
     // Wednesday Oct 7 to Sunday Nov 15 is 39 days.
     assert.deepEqual(v.row, { kind: 'race', big: '39 days out', small: 'Race day day(2026-11-15)', iso: '2026-11-15' });
     assert.deepEqual(weekView(input({ shown: 7, prog: { ...PROG, cfg: { raceDate: '2026-11-15' } } }), race).pill, { html: 'Race Day', cls: ' phase-pill--recovery' });
+  });
+
+  it('ends the titles on Last day when the race is not on that Sunday, and the pill there reads Race Week (D372)', () => {
+    // Monday 9 to Saturday 14 November 2026: six race days, none of them the program's last Sunday.
+    for (const iso of ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14']) {
+      const race = deps({ alignment: () => ({ raceIso: iso }) }), prog = { ...PROG, taperWeeks: [5, 6], cfg: { raceDate: iso } };
+      const v = weekView(input({ shown: 7, prog }), race);
+      assert.deepEqual([v.titles[6]!.title, v.pill.html, v.row.kind], ['Last day', '[🏁/13] Race Week', 'race'], iso);
+    }
   });
 
   it('draws the day strip Sunday first: week 1\'s Sunday empty, a done day ticked, a Wildcard marked, a skipped day crossed, sessions to come filled', () => {

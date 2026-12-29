@@ -115,9 +115,10 @@ export type CardioGoals = Partial<Record<CardioType, CardioGoal>>;
  * speed day was still ahead. No `ease` when they had already trained: a moved race is not a new start. `weekly` is the
  * miles a week they already run (D357 A7). Each answer is there only when it was given. Once the longest run they typed
  * is four weeks old and they have trained, `mi` is what they ran in the last four weeks and `early` the longer of the two,
- * which the early long runs of an athlete with `weekly` still start from.
+ * which the early long runs of an athlete with `weekly` still start from. `back` is the longest run of the last four weeks
+ * when a race moved or a goal was switched with training done (D357 A8): the early long runs start from it, typed or not.
  */
-export interface RunOpen { week: number; mi?: number; ease?: number; weekly?: number; early?: number }
+export interface RunOpen { week: number; mi?: number; ease?: number; weekly?: number; early?: number; back?: number }
 
 /**
  * A race plan lined up with its race under a program already trained in (D357 A7 call 16): program week `w` runs the
