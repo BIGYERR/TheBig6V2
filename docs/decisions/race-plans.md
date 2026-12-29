@@ -1198,7 +1198,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
     - *Measured on 116 programs a race day:* 24 Monday and 20 Tuesday programs had the gap at beginner and intermediate and none has it now. Advanced: 24 of 24 Monday, 17 of 20 Tuesday. Of every pattern with three rest days, only the one resting the three days before the shakeout still has it.
     - *Left, by ruling:* at advanced, three Tuesday and nine Wednesday programs (12 and 24 with three rest days counted alone) have four days with no run a week out, after the last long run. Coach: that is recovery, and an easy run, the speed run and another easy run follow it.
     - *Strongest counter (coach's):* it is polish, and four days off costs no fitness.
-  - *For a later release, coach's (queue 03d):* a trained program pushed back starts its long runs again at three quarters of the longest done; a Thursday race goes with the Sunday before it, with a race week of its own.
+  - *Left for a later release (queue 03d), answered in A8:* a trained program pushed back, and a Thursday race.
 
   - *Seen in the simulator, all three:* a marathon on a Wednesday three days out, a 5K on a Friday, and a half switched to a marathon with the real buttons (9 miles next). The switch sheet still named the week they were in ("week 6 of a bigger build") where the plan now counts back from the race; it names the week they join (`joins`, `goal-sheet-model.ts`), week 10 there, eight weeks before race week. With no race ahead it is the week they are in, as before.
 
@@ -1215,3 +1215,45 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 | C: marathon on a Thursday, resting Wednesday: two days before | 3.1 | **2** |
 
 - **Released:** v1.15.0.
+
+### D357 A8: a race pushed back, and a race on a Thursday (CONCURRED by Mario, 2026-12-28; built, v1.17.0)
+
+- **Ruled by:** the coach agent, both, and Mario. Call 1, 2026-12-27: "Go on 1 and 3." Call 2, 2026-12-28, after the coach agent saw both versions evenly: "yes, build it with the five day cut for every distance".
+
+**Call 1. A race pushed back, or a goal switched, with training done.**
+- *The finding:* the long runs started again at the plan's own early weeks unless the athlete had typed their miles a week. A half runner nine weeks in, longest run 11, race eight weeks later: 4.5 miles next. Typing 3 and 10 at setup gave 4.5 too: an answer their training had long passed still decided it.
+- *The ruling:* the early long runs start at three quarters of the longest long run done in the last four weeks, until the plan passes that, whatever was typed. Call 4's tops stand (the plan's longest; 75 minutes on the 5K and 10K), and calls 5 and 13 (under 75 minutes when that costs a mile or less). Easy weeks and the taper do not move, nor do easy runs or speed days. Nothing run in four weeks: as before. It never lowers a run.
+- *Measured,* 1,548 programs at an 8:00 mile (every plan, every number of weeks trained, races two weeks sooner to 20 later, every switch, five sets of answers): 396 move, 278 of 924 pushed back, 118 of 396 switched, 0 of 228 pulled in. No trained week changes and no long run is lowered. A next long run under half the recent longest falls from 23 to 7 of 308, all marathon, on easy and taper weeks. A raised week passes the biggest of the last four in 2 programs, by 0.4 of a mile at most.
+- *Rejected:* waiving call 13 to give 8 at every speed, which drops that day's lifting for one mile; the typed answer when it is higher, as old as the program; the longest run ever done, since a month off costs some of it.
+- *Strongest counter:* a marathoner off an 18 mile run whose race moves 20 weeks out runs 13.5 most weeks until the plan opens. That is a lot of long runs with no race near.
+
+| Next long runs, the race moved | Before | After |
+|---|---|---|
+| Half, nine weeks in, longest 11, eight weeks later, 8:00 mile | 4.5, 5.5, 6.5, 6.5, 7.5, 9 | **7, 7, 7, 7,** 7.5, 9 |
+| The same at 7:00, 9:00, 10:00 or 12:00 | 4.5, 5.5, 6.5, 6.5, 7.5, 9 | **8, 8, 8, 8, 8,** 9 |
+| 10K, six weeks in, longest 7, six weeks later | 3.1, 3.7, 4.5, 5.5, 6.2, 7 | **5, 5, 5,** 5.5, 6.2, 7 |
+| 5K, six weeks in, longest 4, six weeks later | 2, 2.5, 3, 3, 3.5, 4 | **3, 3,** 3, 3, 3.5, 4 |
+| Half to 10K after nine weeks, longest 11 | 5.5, 6.2, 7, 6.2 | **7, 7,** 7, 6.2 |
+
+**Call 2. No long run in the last five days before a Thursday race.**
+- *The finding:* 116 programs, four distances on 29 rest patterns. The plan's last long run was four days before the race in 88, five in 24 and six in 4: 3.1 miles on the 5K, 6.2 on the 10K, 6 on the half, 10 on the marathon, with the speed run the day after.
+- *The ruling:* the long run on the Saturday or the Sunday before a Thursday race is an easy run, the plan's own shortest that week: 20 minutes on the 5K, 10K and half and 25 on the marathon, or 25 and 30 where fewer run days leave the longer ones. Typed miles do not lengthen it. The start, the length and every other run stay.
+- *The lifting does not move.* That day and the day before carry what they carried around the long run (the marathon's day stays post run mobility alone). The first drawing gave 22 of 29 marathons an upper body primer back; the coach agent caught it.
+- *Coach:* "The last weeks should get steadily lighter, and same week does that at almost the plan's own rate." "Ten miles four days before a marathon can only tire you." Against its own pick: "Wednesday already uses the Sunday before, so a race one day later moves the 18 miler from 31 days out to 25. Sunday before also gives fresher legs, and fresh is the safer mistake." About 75% sure on the half and marathon; on the 5K and 10K "close to a coin flip, so one rule wins".
+- *Mario went past coach on one point:* five days out is cut at every distance, not the marathon alone. Coach would have left the 5K, 10K and half there, runs short enough to recover from. It is one rule, and it takes a full 10K out of a 10K's last five days.
+- *Measured as built:* 112 of 116 Thursday programs change, one day each; no other race day's programs move; no title or lifting moves on any day. The last long run is 11 days out in 88, 12 in 24, and six in the four that rest both Saturday and Sunday.
+- *Rejected:* the Sunday before, with a race week of its own (coach's first line, dropped when it saw both): all 116 change, the 18 miler lands 32 days out, and a late starter loses a building week. Half the long run: five miles four days out is neither long nor easy.
+- *Left, its own ruling:* a Friday race has its last long run five days out in most programs (22 of 29 marathons). Coach would follow the same rule, measured first. The speed run three days before a Thursday race stays.
+
+| Thursday race, no rest day: 11, 4, 3, 2 and 1 day out | Before | After |
+|---|---|---|
+| 5K | 4, 3.1, speed, 3.1, 0.62 | 4, **20 min,** speed, 3.1, 0.62 |
+| 10K | 7, 6.2, speed, 3.1, 1 | 7, **20 min,** speed, 3.1, 1 |
+| Half | 8, 6, speed, 20 min, 2 | 8, **20 min,** speed, 20 min, 2 |
+| Marathon | 12, 10, speed, 3.1, 2 | 12, **25 min,** speed, 3.1, 2 |
+| Marathon, resting Sunday: 12 and 5 days out | 12, 10 | 12, **25 min** |
+
+- **A saved program** with a Thursday race ahead takes call 2 at its next launch, on untrained days alone. Call 1 waits for a race to be moved or a goal switched.
+- **Proof:** `tests/integration/race-move.test.ts`, six new tests, four red on v1.15.0 and two guards, with five older rows moved by call 1; `race-early-week.test.ts`, nine new, six red and three guards, with one older row moved by call 2; one row each in `entry-gate.test.ts` and `more-miles.test.ts` holds the new stamp.
+- **On top of v1.16.0 (D370, a hurt athlete's runs), measured 2026-12-28:** five injuries, two tiers and none, hurt four weeks and three days before the race: 384 of 384 Thursday programs change on the run four days out alone, and 0 of 384 Sunday programs. The short run takes the injury's own rule: an ankle or calf worked around runs 15 minutes, a protected back, knee, ankle or calf walks. A half runner pushed back, then hurt in the back two weeks later, runs the 7 the healthy one runs.
+- **Released:** v1.17.0.

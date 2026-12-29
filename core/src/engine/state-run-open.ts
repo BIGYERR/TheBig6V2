@@ -107,16 +107,18 @@ export function runOpenOf(store: StateStore, prog: OpeningProgram, now: number):
   };
   const week = first(isLong, Math.max(1, by + 1));
   if(week === null) return null;
-  const open: RunOpen = weekly === null ? {week} : {week, weekly};
-  if(answer === null) return open;
   const cents: (x: number) => number = x => Math.round(x*100)/100;
+  const month = new Date(today); month.setDate(month.getDate() - 28);
+  // A8: what they ran in those four weeks starts the early long runs, whatever they typed. Nothing run in them, nothing here.
+  const back = trained && raceGoal(prog.cfg) ? cents(longestDone(store, prog, month)) : 0;
+  const open: RunOpen = {week, ...(weekly === null ? {} : {weekly}), ...(back ? {back} : {})};
+  if(answer === null) return open;
   if(trained){
     const done = cents(longestDone(store, prog)), best = Math.max(answer, done);
-    const month = new Date(today); month.setDate(month.getDate() - 28);
     const asked = prog.created ? new Date(prog.created).setHours(0,0,0,0) : Infinity;
     if(typed === null || asked > month.getTime()) return {...open, mi: best};
     // Nothing run in those four weeks: what they did before them, and with no long run done at all, what they typed.
-    const mi = cents(longestDone(store, prog, month)) || done || typed;
+    const mi = back || done || typed;
     return weekly !== null && best > mi ? {...open, mi, early: best} : {...open, mi};
   }
   const ease = first(isSpeed, week);

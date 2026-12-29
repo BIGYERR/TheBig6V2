@@ -2952,7 +2952,7 @@
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the week holding today",1],
    ["eq","a phone with three weeks of runs, the seed turned down on event, Generate: This Week after it","100ed52cfed55b839744",1837]
   ]},
-  "the Expo app's cardio goals, tap for tap against today's page > goals by taps to Generate: the start a race sets, the shorter plan's link under it, the pop-up with Go Back, a refusal": {"seal": "a95b18903941b765c354", "entries": [
+  "the Expo app's cardio goals, tap for tap against today's page > goals by taps to Generate: the start a race sets, the shorter plan's link under it, the pop-up with Go Back, a refusal": {"seal": "baeefcf20ccfbe9fd43f", "entries": [
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","an empty phone, run_10k on event, a race day 10 days out, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -3011,7 +3011,7 @@
    ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: the program in hand","eb5adb96fcfe9306f9ff",63555],
    ["store","an empty phone, run_10k on event, a race day 10 days out, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","an empty phone, run_10k on event, a race day 10 days out, Generate: the week holding today",7],
-   ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: This Week after it","a298ae88173be6f88540",1945],
+   ["eq","an empty phone, run_10k on event, a race day 10 days out, Generate: This Week after it","7e38049b584ebae4b121",1945],
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","an empty phone, run_half on event, a race day 119 days out, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],
@@ -3057,7 +3057,7 @@
    ["eq","an empty phone, run_half on event, a race day 119 days out, Generate: the program in hand","4aeb4d878c4b8ca8b592",101467],
    ["store","an empty phone, run_half on event, a race day 119 days out, Generate: the store after This Week's launch",{"set":{},"del":[]}],
    ["is","an empty phone, run_half on event, a race day 119 days out, Generate: the week holding today",1],
-   ["eq","an empty phone, run_half on event, a race day 119 days out, Generate: This Week after it","920c4fba41713b66a8ab",2745],
+   ["eq","an empty phone, run_half on event, a race day 119 days out, Generate: This Week after it","31c143e0cea2e3d033f2",2745],
    ["keys","the keys the wizard opens on",{"set":{},"del":[]}],
    ["in","the instant",1788008400000],
    ["eq","an empty phone, run_pace_goal on both, Build New Program: the step, the draft, the bar, the step's markup","591146377b2d5904c806",3434],

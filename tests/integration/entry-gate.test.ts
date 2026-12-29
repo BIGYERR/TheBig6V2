@@ -191,7 +191,7 @@ describe('when the gate is set', () => {
     // Monday 21 September is week 4, and stays so. The race goes to the Sunday that makes it the plan's week 8.
     const now = at('2026-09-21'), p = launch(store, '2026-09-21');
     const near = atInstant(now, () => setProgRace(store, p, plus('2026-09-21', 6 * 7 + 6), now, boom))!.prog as any;
-    assert.deepEqual(near.cfg._runOpen, { week: 4, mi: 5 });
+    assert.deepEqual(near.cfg._runOpen, { week: 4, back: 5, mi: 5 });
     assert.equal(longs(near, 4), '6, 7, 8, 9, 8, 6');
     assert.deepEqual(speed(near, 4), ['10 × 2:00 at 5K Pace — 20:00 of work']);
   });

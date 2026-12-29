@@ -1142,6 +1142,13 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
       hurtGate(g!.id, runGate(g!.id, cfg._runOpen, exp, mile, layout), cfg._runOpen, cfg._hurtRuns, _longDay, exp, mile),   // D357 A6, A7; P-HURTRUNS
       !!(cfg.injury && cfg.injury.halfstep));
   };
+  // The week's i-th easy run at the plan's own length, never the longer one typed miles make of it (D357 A8).
+  const _planEasy: (w: number, i: number) => CardioSession = (w, i) => {
+    const g = cardioGoals.run!, exp = cfg.experience||'intermediate';
+    const mile = (g.mileBestMins !== undefined && g.mileBestMins !== '') ? (+g.mileBestMins||0)*60 + (+g.mileBestSecs!||0) : null;
+    const gate = runGate(g.id, cfg._runOpen, exp, mile, _runLayout);
+    return buildNRCSession(g.id, w, tw, 'nrc_recovery', exp, mile, i, _runLayout.easySlots, _runLayout.speed2, i, cfg.eventTargeted !== false, gate && {...gate, easy: {}});
+  };
   cardioTrainDays.forEach((dayKey, dayIdx) => {
     const type = dayToSport[dayIdx];
     if(!type) { for(let w = 1; w <= tw; w++) schedule[w][dayKey] = null; return; } // lift-only day
@@ -1355,6 +1362,18 @@ function buildCardioProgression(cardioTypes: CardioType[] | null | undefined, ca
         const _sh = buildRunSession(_g.id, _ev.w, Math.max(0, cardioTrainDays.indexOf(_ev.d)), tw, _rbm, cfg.experience||'intermediate', null, cfg.eventTargeted !== false, 'lsd_easy',
           _pg.tDist, _pg.tTotalSecs, cfg.ageBracket||'18-35', _mbs, isBaseCardio, null, _taperFor(_ev.w), cfg._paceShift || null, false, false, null);
         if(_sh){ _sh.legLoad = false; schedule[_ev.w][_ev.d] = _sh; if(_ev.w === _pin.w) _pin.rest = (_pin.rest||[]).filter(d => d !== _ev.d); }
+      }
+    }
+    // D357 A8: no long run in the last five days before a Thursday race. The Saturday's or the Sunday's ships as the
+    // plan's own shortest easy run of that week, whatever miles the athlete typed. It rides the pin, not the schedule,
+    // so the lifting is laid out around the long run as before and gains nothing (engineD_synthesis writes it last).
+    const _eve = schedule[_pin.w - 1];
+    if(!_pin.test && _pin.race === 'thu' && _eve){
+      const d = (['sat','sun'] as DayKey[]).find(x => _eve[x] && _eve[x]!.type === 'run' && /^long run/i.test(_eve[x]!.subtype||''));
+      if(d){
+        const mins: (s: CardioSession) => number = s => s.dose!.k === 'dist' ? s.dose!.mi! * s.dose!.tgt! / 60 : s.dose!.mins!;
+        const easy = [0, 1, 2].map(i => _planEasy(_pin.w - 1, i));
+        _pin.cut = {d, run: {...easy.reduce((a, b) => mins(b) < mins(a) ? b : a), legLoad: false}};
       }
     }
   }

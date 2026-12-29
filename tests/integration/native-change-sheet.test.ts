@@ -70,7 +70,7 @@ describe('native change sheet: The Half Manny', () => {
 
   test('the race date: set again, a week on, a week back, three days on, and a blank box', () => {
     assert.equal(datesWalk(S, C, 'half manny, the race date'), 'race');
-    need(['race date set', 'race date: a blank box does nothing', 'This Week: the row is the race date', 'toast: Race day <day> — plan starts <day> ✓']);
+    need(['race date set', 'race date: a blank box does nothing', 'This Week: the row is the race date', 'toast: Race day <day>. Your plan starts <day>.']);
   });
 
   test('the copy button: the text handed to the clipboard and the toast once it answers', async () => {

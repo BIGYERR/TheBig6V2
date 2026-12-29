@@ -692,6 +692,8 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
   d189DefaultAnchorNote(weeks, {...cfg, cardioTypes, cardioGoals});   // V226 (D189 S1): after every note writer; a throwaway spread, cfg untouched
   explosiveHingeDayPass(weeks);   // D358, the net: whatever a pass above put back, before the sweep that settles what it leaves
   singletonSupersetSweep(weeks);
+  // D357 A8: after every lifting pass, so the day keeps what it carried around the long run and gains nothing.
+  { const _p=cfg._racePin, _day=_p?.cut && weeks[_p.w-1]?.[_p.cut.d]; if(_day&&_day.cardio) _day.cardio=_p!.cut!.run as Cardio; }
   delete cfg._racePin;   // V188 (D14a): derived at build time, never stored — refreshProgram recomputes it
   // V208 (coach): a program with no lifting day prints no lift-placement note, on every arm. Read after
   // the last pass that can strip a section; a lifting day is the week strip's (dayCode): a non-rest day

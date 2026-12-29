@@ -16,8 +16,9 @@ export interface RaceCountdown { days: number; weeks: number }
  *  last of them comes after the plan's own, for a race on a Monday, Tuesday or Wednesday (D357 A7 call 17). */
 export interface RaceAlignment { tw: number; tail: 0 | 1; raceIso: string; raceDay: DayKey; raceMon: string; start: string; weeksOut: number; openWeek: number; floor: number; underFloor: boolean; futureWeeks: number; behindWeeks: number }
 /** The race week's pin (raceWeekPin), carried on the cfg for one build (cfg._racePin, deleted before the cfg is stored).
- *  `lead` is the week before a race that comes after its plan: the days that rest, and `bare`, a run day with no lifting. */
-export interface RacePin { w: number; race: DayKey; from: string | null; rest: string[]; test?: boolean; slots?: { w: number; d: DayKey; t: string }[]; shakeout?: string; lead?: { w: number; rest: string[]; bare?: string } }
+ *  `lead` is the week before a race that comes after its plan: the days that rest, and `bare`, a run day with no lifting.
+ *  `cut` is the week before a Thursday race: the long run's day, and the easy run it ships with (D357 A8). */
+export interface RacePin { w: number; race: DayKey; from: string | null; rest: string[]; test?: boolean; slots?: { w: number; d: DayKey; t: string }[]; shakeout?: string; cut?: { d: DayKey; run: CardioSession }; lead?: { w: number; rest: string[]; bare?: string } }
 /** One week of a race plan: the long run (`block`: its last miles at race pace), the speed sessions, the first the week's main one, and the recovery runs (minutes, or a distance). */
 export interface NrcWeek {
   long: { val: number; unit: 'mi' | 'min'; label: string; race?: boolean; rehearsal?: boolean; peak?: boolean; taper?: boolean; cutback?: boolean; hold?: boolean; block?: { mi: number; pace: 'half' | 'marathon' } };
@@ -248,7 +249,7 @@ function runGate(goalId: string | null | undefined, open: RunOpen | null | undef
   const table = NRC_TABLES[goalId || ''];
   if(!table || !open || !(open.week >= 1)) return null;
   const answered = typeof open.mi === 'number' && open.mi >= 0, from = answered ? open.mi! : 0, early = Math.max(from, open.early || 0);
-  const weekly = layout && open.weekly! > 0 ? open.weekly! : 0;
+  const weekly = layout && open.weekly! > 0 ? open.weekly! : 0, back = layout && open.back! > 0 ? open.back! : 0;
   if(!answered && !weekly) return null;
   const rec = nrcChartRow(experience, mileBestSecs).recovery, last = table.length - 1;   // the race is never held
   const plan = table.slice(0, last).map(w => w.long.unit === 'min' ? w.long.val * 60 / rec : nrcLongMiles(goalId!, w.long, rec));
@@ -263,11 +264,13 @@ function runGate(goalId: string | null | undefined, open: RunOpen | null | undef
   };
   const sum: (a: number[]) => number = a => a.reduce((x, y) => x + y, 0);
   const planRest = plan.map((_, i) => { if(!weekly) return 0; const r = rest(i, false, null); return (r.speed + sum(r.easy)) * 60 / rec; });
-  // A7 calls 4 and 5: the early long run from three quarters of their longest.
-  const line = half(74.9 * 60 / rec), ceiling = !weekly ? 0 : layout!.lifting ? line : last === 7 ? Math.max(planLongest, line) : planLongest;
+  // A7 calls 4 and 5: the early long run from three quarters of their longest. A8: of the longest run of their last four
+  // weeks when a race moved or a goal was switched with training done, whatever they typed, under the same tops.
+  const line = half(74.9 * 60 / rec), ceiling = !weekly && !back ? 0 : layout!.lifting ? line : last === 7 ? Math.max(planLongest, line) : planLongest;
   const want = plan.map((mi, i) => {
-    const up = weekly && !soft(i) ? Math.min(half(early * 0.75), ceiling, half(weekly - planRest[i])) : 0;
-    const to = weekly && !layout!.lifting && up > line && up - line <= 1.01 ? line : up;   // call 13
+    const typed = weekly && !soft(i) ? Math.min(half(early * 0.75), ceiling, half(weekly - planRest[i])) : 0;
+    const up = Math.max(typed, back && !soft(i) ? Math.min(half(back * 0.75), ceiling) : 0);
+    const to = (weekly || back) && !layout!.lifting && up > line && up - line <= 1.01 ? line : up;   // call 13
     return to > mi + 0.01 ? to : mi;
   });
   const run: number[] = []; let far = from, any = false;
@@ -285,7 +288,7 @@ function runGate(goalId: string | null | undefined, open: RunOpen | null | undef
     const n = typeof open.ease === 'number' ? w - open.ease : -1, hard = NRC_HARD_MIN[goalId!];
     const eased = held && (n === 0 || n === 1) && !L.taper && !L.rehearsal && hard[n] < hard[w-1];
     // A hold rests on the jump before it: five weeks the same length hold nothing (A7 call 8).
-    const jumped = !weekly || before > (k > 1 ? run[k-2] : from) + 0.01;
+    const jumped = !(weekly || back) || before > (k > 1 ? run[k-2] : from) + 0.01;
     weeks[w] = {mi, held, raised: mi > plan[w-1], speedWeek: eased ? n + 1 : null,
       cutback: !!L.cutback && mi < before - 0.01, hold: !!L.hold && jumped && Math.abs(mi - before) < 0.01,
       peak: !!L.peak && run.every((x, j) => j === k || x < mi - 0.01), taper: !!L.taper && mi < Math.max(from, ...run.slice(0, k)) - 0.01};

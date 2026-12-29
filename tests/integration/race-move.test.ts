@@ -6,7 +6,8 @@
 // 5K or 10K is 8 weeks (race day 25 October), a half 14 (6 December), a marathon 18 (3 January). Programs are the wizard's
 // own Generate, both halves (support/race-opening.ts), so the length it stores is on them.
 //
-// Five tests guard behaviour that must not change, and pass on 1.14.1 too: a race moved with nothing trained, a race already
+// A test named "guards what must not change" guards behaviour that must not change (A8), and passes on 1.15.0 too.
+// Five more pass on 1.14.1 too: a race moved with nothing trained, a race already
 // behind them, a switch and a move there and back, and a config built twice.
 process.env['TZ'] = 'America/New_York';
 import { describe, test } from 'vitest';
@@ -84,7 +85,7 @@ describe('nothing trained yet: the program starts where the plan counts back fro
   });
   test('a moved race date moves the start by as much', () => {
     const t = after('run_half', 0), r = move(t, '2026-12-13');
-    assert.deepEqual([r.prog.startDate, r.prog.totalWeeks, r.toast], ['2026-09-07', 14, 'Race day Sun, Dec 13 — plan starts Mon, Sep 7 ✓']);
+    assert.deepEqual([r.prog.startDate, r.prog.totalWeeks, r.toast], ['2026-09-07', 14, 'Race day Sun, Dec 13. Your plan starts Mon, Sep 7.']);
     holds(t, r.prog, 0, '2026-12-13', 'half');
   });
 });
@@ -96,9 +97,9 @@ describe('with training on the record: the record stays and the plan slides', ()
       // A week later, they run the plan's third week again. A week sooner, its fifth is next, no more than a mile past their longest.
       ['2026-12-13', 15, '5.5, 6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6', 'Race day Sun, Dec 13. Your plan lines up with it.'],
       ['2026-11-29', 13, '6.5, 7.5, 9, 10, 11, 8, 12, 8, 6', 'Race day Sun, Nov 29. Your plan lines up with it.'],
-      // Six weeks later, the plan they are on carries them to its new first week, 12 October.
-      ['2027-01-17', 20, '6.5, 6.5, 7.5, 3.7, 4.5, 5.5, 6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6', 'Race day Sun, Jan 17. Your plan starts over Mon, Oct 12.'],
-      ['2026-12-06', 14, '6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6', 'Race day Sun, Dec 6 — plan starts Mon, Aug 31 ✓'],
+      // Six weeks later, the plan they are on carries them to its new first week, 12 October: three quarters of 5.5 miles (A8).
+      ['2027-01-17', 20, '6.5, 6.5, 7.5, 4, 4.5, 5.5, 6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6', 'Race day Sun, Jan 17. Your plan starts over Mon, Oct 12.'],
+      ['2026-12-06', 14, '6.5, 6.5, 7.5, 9, 10, 11, 8, 12, 8, 6', 'Race day Sun, Dec 6. Your plan starts Mon, Aug 31.'],
     ];
     for (const [race, weeks, ahead, words] of ROWS) {
       const t = after('run_half', 3), r = move(t, race);
@@ -109,7 +110,7 @@ describe('with training on the record: the record stays and the plan slides', ()
   test('one race switched for another after three weeks: the long runs still to come', () => {
     const ROWS: [string, string, string, string, string][] = [
       // The half carries them to the 10K's first week, 12 October.
-      ['run_half', 'run_10k', '2026-12-06', '6.5, 6.5, 7.5, 3.1, 3.7, 4.5, 5.5, 6.2, 7, 6.2', 'Goal switched. Your new plan starts Mon, Oct 12.'],
+      ['run_half', 'run_10k', '2026-12-06', '6.5, 6.5, 7.5, 4, 4, 4.5, 5.5, 6.2, 7, 6.2', 'Goal switched. Your new plan starts Mon, Oct 12.'],
       // Eight weeks to a half from a longest run of 4.5 miles: a mile a week, never the plan's own 11 and 12.
       ['run_10k', 'run_half', '2026-10-25', '5.5, 6.5, 7.5, 6', 'Goal switched. Program rebuilt from this week.'],
       // The same length: from a longest run of 3 miles, a mile a week, not the plan's 5.5 and 7.
@@ -171,17 +172,18 @@ describe('with training on the record: the record stays and the plan slides', ()
   test('with nothing typed, the plan they land in climbs from what they have run', () => {
     // One 2 mile long run done, seven weeks to a marathon: a mile and a half a week, not the plan's 16.
     const t = after('run_5k', 1), p = swap(t, 'run_marathon').prog;
-    assert.deepEqual([p.cfg._runOpen, longs(p, 2)], [{ week: 2, mi: 2 }, '3.5, 5, 6.5, 8, 9.5, 10']);
+    assert.deepEqual([p.cfg._runOpen, longs(p, 2)], [{ week: 2, back: 2, mi: 2 }, '3.5, 5, 6.5, 8, 9.5, 10']);
   });
   test('with no race date, a switch joins the new plan at the same week, or earlier when too few would be left', () => {
     const ROWS: [string, string, number, number, string, boolean][] = [
-      // Week 10 of a half: a 5K needs four weeks, so its last four are ahead and it ends in week 13.
-      ['run_half', 'run_5k', 9, 13, '3.5, 4, 3.1', true],
+      // Week 10 of a half: a 5K needs four weeks, so its last four are ahead and it ends in week 13. Off 11 miles, 7 is as
+      // far as a 5K's long run goes under 75 minutes (A8).
+      ['run_half', 'run_5k', 9, 13, '7, 7, 3.1', true],
       // Week 4 of a 5K: the half's week 4, climbing from 3 miles, and ten more after it.
       ['run_5k', 'run_half', 3, 14, '4, 5, 6, 7, 8, 9, 8, 10, 8, 6', true],
       // With no event the half is 11 weeks, and week 10 joins it with its six still ahead.
       ['run_5k', 'run_half', 3, 11, '4, 5, 6, 7, 8, 9, 8', false],
-      ['run_marathon', 'run_half', 9, 15, '7.5, 9, 10, 11, 8', false],
+      ['run_marathon', 'run_half', 9, 15, '9, 9, 10, 11, 8', false],
     ];
     for (const [goal, to, k, weeks, ahead, eventTargeted] of ROWS) {
       const t = after(goal, k, '', { raceDate: '', eventTargeted }), { prog: p } = swap(t, to), what = goal + ' to ' + to;
@@ -221,7 +223,7 @@ describe('with training on the record: the record stays and the plan slides', ()
   test('changed twice before the new plan opens, the weeks until then are still the first plan\'s', () => {
     const t = after('run_half', 3), once = swap(t, 'run_10k').prog, { prog: twice, toast } = move(t, '2026-12-13');
     assert.equal(toast, 'Race day Sun, Dec 13. Your plan starts Mon, Oct 19.', 'a 10K they have not begun does not start over');
-    assert.equal(longs(twice, 4), '6.5, 6.5, 7.5, 9, 3.1, 3.7, 4.5, 5.5, 6.2, 7, 6.2');
+    assert.equal(longs(twice, 4), '6.5, 6.5, 7.5, 9, 4, 4, 4.5, 5.5, 6.2, 7, 6.2');
     assert.equal(J(twice.weeks[5]), J(once.weeks[5]));
   });
   test('a race day behind them, or before a week they trained, is refused and nothing is stored', () => {
@@ -243,5 +245,41 @@ describe('with training on the record: the record stays and the plan slides', ()
     const [a, b] = [buildProgram(JSON.parse(cfg)), buildProgram(JSON.parse(cfg))];
     assert.equal(J(a.weeks), J(b.weeks));
     assert.equal(J(p.cfg), cfg);
+  });
+});
+
+// D357 A8. Three quarters of the longest long run of the last four weeks, to the half mile below, until the plan passes it.
+describe('a race pushed back, or a goal switched, with training done: the long runs start from what they ran', () => {
+  const mile = (goal: string, m: string): any => ({ cardioGoals: { run: { id: goal, label: goal, mileBestMins: m, mileBestSecs: '00', baseline: '' } } });
+  const HALF = '9, 10, 11, 8, 12, 8, 6';
+  test('nine weeks into a half, longest 11, the race eight weeks later: 7 miles next, whatever they typed', () => {
+    // Three quarters of 11 is 8. At an 8:00 mile that is 84 minutes and 7 is 74, so it is 7 (call 13). 4.5 before.
+    for (const [answer, weekly] of [['', ''], ['3', '10'], ['10', ''], ['10', '25']] as const) {
+      const t = after('run_half', 9, answer, {}, weekly), p = move(t, '2027-01-31').prog;
+      assert.equal(longs(p, 10), '7, 7, 7, 7, 7.5, ' + HALF, answer + '/' + weekly);
+      holds(t, p, 9, '2027-01-31', answer + '/' + weekly);
+    }
+  });
+  test('at a mile time where 8 miles is not one mile past 75 minutes, it is 8', () => {
+    for (const m of ['7', '9', '10', '12']) assert.equal(longs(move(after('run_half', 9, '', mile('run_half', m)), '2027-01-31').prog, 10), '8, 8, 8, 8, 8, ' + HALF, m + ':00');
+  });
+  test('the 5K and the 10K six weeks in, six weeks later, and a half switched to a 10K', () => {
+    assert.equal(longs(move(after('run_5k', 6), '2026-12-06').prog, 7), '3, 3, 3, 3, 3.5, 4, 3.1', 'longest 4');
+    assert.equal(longs(move(after('run_10k', 6), '2026-12-06').prog, 7), '5, 5, 5, 5.5, 6.2, 7, 6.2', 'longest 7');
+    assert.equal(longs(swap(after('run_half', 9), 'run_10k').prog, 10), '7, 7, 7, 6.2', 'longest 11');
+  });
+  test('the easy weeks and the taper keep the plan\'s own long run', () => {
+    // Twelve weeks into a marathon, longest 16: 12 miles, but for the easy week of 7.
+    assert.equal(longs(move(after('run_marathon', 12), '2027-02-28').prog, 13).split(', ').slice(0, 3).join(', '), '12, 12, 7');
+  });
+  test('guards what must not change: nothing run in the last four weeks, the plan\'s own climb', () => {
+    const t = after('run_half', 9), late = { ...t, day: '2026-11-30', now: at('2026-11-30') }, p = move(late, '2027-01-31').prog;
+    assert.equal(p.cfg._runOpen.back, undefined);
+    assert.equal(longs(p, 14).split(', ').slice(0, 4).join(', '), '7.5, 9, 10, 11');
+  });
+  test('guards what must not change: a race pulled in, and one moved there and back', () => {
+    assert.equal(longs(move(after('run_half', 9), '2026-11-29').prog, 10), '12, 8, 6');
+    const t = after('run_half', 9); move(t, '2027-01-31');
+    assert.equal(J(move(t, '2026-12-06').prog.weeks), J(t.before.weeks));
   });
 });

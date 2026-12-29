@@ -232,7 +232,7 @@ describe('where the answer lives', () => {
     // Monday 14 September is week 3. The 10K opens in the program's week 7, eight weeks out from the race.
     const now = at('2026-09-14');
     atInstant(now, () => commitGoalChange(store, { progId: prog.id, sport: 'run', sel: 'run_10k', inputs: {} }, prog.id, now, boom));
-    assert.deepEqual(stored(store).cfg._runOpen, { week: 7, mi: 5, weekly: 20 });
+    assert.deepEqual(stored(store).cfg._runOpen, { week: 7, back: 5, mi: 5, weekly: 20 });
   });
   test('a race switched for a goal that is not one drops both answers', () => {
     const { store, prog, now } = open('run_half', 1, '10', {}, MONDAY, '25');

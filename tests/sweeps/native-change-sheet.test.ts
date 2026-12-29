@@ -162,7 +162,7 @@ test('what the ten programs showed: every kind the screens draw, every toast, ev
 
   // ── The row's date (week-dates.ts): 30 walks on the ten and the dated test goal's.
   assert.ok(seen.race === 12 && seen.start === 18, 'four of the ten are laid back from a race: ' + JSON.stringify(seen));
-  all(D, ['race date set', 'race date: a blank box does nothing', 'toast: Race day <day> — plan starts <day> ✓', 'This Week: the row is the race date'], 12);
+  all(D, ['race date set', 'race date: a blank box does nothing', 'toast: Race day <day>. Your plan starts <day>.', 'This Week: the row is the race date'], 12);
   all(D, ['start date set', 'start date: a blank box does nothing', 'toast: Start date set ✓', 'toast: Start date set. Short first week ✓', 'This Week: the row is Program Start'], 18);
   all(D, ['toast: Nothing to train that week. Starts <day> ✓'], 10);
   all(D, ['toast: That week holds your test. Nothing left to train before it ✓'], 1);

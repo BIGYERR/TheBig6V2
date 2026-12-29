@@ -1000,3 +1000,24 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
   marathon's weeks, the 5K, swim 500, both 1.5 mile test goals, no dash on any week of the ten programs) and the
   view model's unit tests; the This Week, wizard, change sheet, rest sheet and deck walks repinned for the pill's dot
   and the lift's mark.
+
+## D372 P-LASTTITLE: the last title is the race's only when the race is that Sunday (CONCURRED by Mario, 2026-12-27; built, v1.17.0)
+
+- **Ruled by:** the main session as coach. Mario: "Go on 1 and 3." **Amends** D276 item 2.
+- **The finding:** the strip runs Sunday first, so each week's Sunday sits under the next title and the program's last Sunday has a title of its own. It was ruled `Race Day`, "its Sunday the race". On the six other race days the race is under its own week's title, and the last one read `Race Day` over a rest day: 696 of 812 programs.
+- **The ruling:** the last title and its pill read `Race Day` when the race is that Sunday. Otherwise the title reads `Last day`, the word every other plan has there, and the pill reads its week's own, `Race Week`. No new words. Sunday races, HALF_MANNY among them, do not change.
+- **With it, the copy rule (Mario, 2026-12-28: "Fix?"):** moving a race said `Race day Thu, Jan 28 — plan starts Mon, Oct 26 ✓`, a dash mid sentence. It says `Race day Thu, Jan 28. Your plan starts Mon, Oct 26.`, the form its other cases already had.
+- **Rejected:** dropping the title, since that Sunday would have no place on the screen; moving `Race Day` to the race's own week, since the day already says RACE and the title would lose its number.
+- **Strongest counter:** it is cosmetic, and `Last day` over a rest day after the race says little.
+- **Proof:** a unit test in `week-view-model.test.ts`, a race on each of Monday to Saturday, red on v1.15.0. The change sheet's and the wizard's walks are repinned, two in the integration suite and two in the sweeps: with this change off, all four files pass on their old records.
+- **Released:** v1.17.0.
+
+## D373 P-INJURYPILL: the pill says Injury Week and nothing more (Mario, 2026-12-29; built, v1.17.0)
+
+- **Ruled by:** Mario, on the before and after picture: "just say injury week", then "Yessir !".
+- **The finding:** the pill repeated the injury the button beside the week title already names. With the longest name, `Injury Week · Ankle / Foot / Shin`, the race row beside it was cut to `17 da…` over `Race day…`.
+- **The ruling:** the pill reads `Injury Week` for every injury. The button keeps the name. When the pill shows, its color, and the screen's wash do not change.
+- **Rejected:** a shorter name for each region, a second list of names to keep; shrinking the text, which reads as a smaller warning.
+- **Strongest counter:** the pill no longer says which injury by itself.
+- **Proof:** the injury row of `tests/unit/week-view-model.test.ts`, red before; the walks that draw a hurt week are repinned for the pill alone. The injury journey (`tests/maestro/flows/life-happens.yaml`) looks for the new words.
+- **Released:** v1.17.0.
