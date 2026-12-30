@@ -9,6 +9,9 @@
 //
 // Two tests pass on 1.13.0 too. Each guards behaviour that must not change: the 5K and the 10K say nothing more under
 // the race date, and a program with a day trained keeps its plan and its bytes.
+//
+// The first speed day of a start (D357 A9) is here too. Four of its tests pass on 1.19.0: each guards behaviour that must
+// not change (the 10K, half and marathon are run, a start in the taper, no harder day for a lighter one, a trained day).
 process.env['TZ'] = 'America/New_York';
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
@@ -22,10 +25,11 @@ import { ISO, MONDAY, boom, J, atInstant, at, plus, draftOf, open, stored, launc
 
 const BUILDER = '21:00 fartlek — 0:30 building to 1:30 hard, easy twice as long';
 const BUILDER5 = '21:00 fartlek — 0:30 then 1:00 hard, easy twice as long';
+const WALKED5 = '21:00 fartlek — 0:30 then 1:00 hard, walk twice as long';
 const EIGHT = '8 × 1:00 at 5K Pace — 8:00 of work';
 const SIXES = '3 × 6:00 at Tempo Pace — 18:00 of work';
 const PROG = '23:00 progression tempo — Marathon Pace to 10K Pace';
-const TEMPO20 = '20:00 tempo at 9:25/mi';
+const TEMPO20 = '20:00 tempo at 9:25/mi', TEMPO30 = '30:00 tempo at 9:25/mi';
 
 describe('the long run climbs from the longest run named', () => {
   const ROWS: [string, number, string, string][] = [
@@ -52,8 +56,8 @@ test('no answer, no gate: nothing is stored and the weeks are the plan\'s own', 
   assert.deepEqual(stored(open('run_half', 8, '5').store).cfg._runOpen, { week: 8, mi: 5, ease: 8 }, 'and one that is answered is stored once, with the program');
 });
 
-test('an athlete the opening week suits gets the plan to the byte, on all four plans, and at a late start with the miles for it', () => {
-  for (const [goal, week, answer] of [['run_5k', 1, '1.5'], ['run_10k', 1, '3'], ['run_half', 1, '3'], ['run_marathon', 1, '4'], ['run_marathon', 6, '10'], ['run_marathon', 6, '8'], ['run_half', 8, '9']] as const) {
+test('an athlete the opening week suits gets the plan to the byte, on all four plans', () => {
+  for (const [goal, week, answer] of [['run_5k', 1, '3.5'], ['run_10k', 1, '3'], ['run_half', 1, '3'], ['run_marathon', 1, '4']] as const) {
     const { prog } = open(goal, week, answer), { _runOpen, ...plain } = prog.cfg;
     assert.deepEqual(_runOpen, { week, mi: +answer, ease: week }, goal);
     assert.equal(J(prog.weeks), J((buildProgram(plain) as any).weeks), `${goal} week ${week}, ${answer} mi`);
@@ -63,7 +67,7 @@ test('an athlete the opening week suits gets the plan to the byte, on all four p
 describe('speed is eased in while the long run is held', () => {
   // The first two speed days of a start, the plan's own first two when those hold less hard work.
   const ROWS: [string, number, string, string, string][] = [
-    ['run_5k', 4, '1', BUILDER5, EIGHT],
+    ['run_5k', 4, '1', WALKED5, EIGHT],
     ['run_10k', 4, '3', EIGHT, SIXES],
     ['run_half', 4, '3', BUILDER, SIXES],
     ['run_half', 4, '5', BUILDER, PROG],   // the long run met the plan in week 5: the plan's own speed day
@@ -98,6 +102,104 @@ describe('speed is eased in while the long run is held', () => {
     const { prog } = open('run_marathon', 6, '1'), { _runOpen: _, ...plain } = prog.cfg, plan = buildProgram(plain) as any;
     assert.equal(says(long(prog, 6)), '2 mi', 'the long run is held');
     for (const w of from(prog, 6)) assert.deepEqual(easy(prog, w), easy(plan, w), 'week ' + w);
+  });
+});
+
+// D357 A9. At an 8:00 mile an easy mile is 10:30, so 3 miles is 31:30 and 3.5 is 36:45: a first speed day of 36:00 is over
+// a tenth longer than the first and not the second.
+describe('a new 5K runner walks the easy parts of a first speed day longer than any run they have done', () => {
+  const card = (p: any, w: number): any => runs(p, w).find((c) => /^Speed Run/.test(c.subtype));
+  test('the whole card: the same hard minutes, the rest walked, 36:00 as before', () => {
+    assert.deepEqual(card(open('run_5k', 1, '1').prog, 1).detail.split('\n'), [
+      '21:00 fartlek — 0:30 then 1:00 hard, walk twice as long', '10:00 walk to warm up', '4 × 0:30 hard, 1:00 walk after each', '5 × 1:00 hard, 2:00 walk after each',
+      'Go by feel. Strong, never a sprint. Run the last surge as hard as the first.', '5:00 walk to cool down', 'Whole run about 36:00']);
+  });
+  test('from 3 miles down it is walked, from 3.5 up it is run, and with no answer it is run', () => {
+    for (const [answer, line] of [['0', WALKED5], ['2', WALKED5], ['3', WALKED5], ['3.5', BUILDER5], ['6', BUILDER5], ['', BUILDER5]] as const) assert.deepEqual(speed(open('run_5k', 1, answer).prog, 1), [line], answer + ' mi');
+  });
+  test('the first speed day alone: the second is the plan\'s own, and nothing else of the program moves', () => {
+    const { prog } = open('run_5k', 1, '2'), { _runOpen: _, ...plain } = prog.cfg, plan = buildProgram(plain) as any;
+    assert.deepEqual([speed(prog, 1), speed(prog, 2)], [[WALKED5], [EIGHT]]);
+    const day = ISO.find((d) => prog.weeks[1][d]?.cardio?.detail.startsWith(WALKED5))!;
+    prog.weeks[1][day].cardio.detail = plan.weeks[1][day].cardio.detail;
+    assert.equal(J(prog.weeks), J(plan.weeks));
+  });
+  test('the 10K, the half and the marathon are run, whatever the athlete has run', () => {
+    for (const [goal, line] of [['run_10k', EIGHT], ['run_half', BUILDER], ['run_marathon', BUILDER]] as const) {
+      const { prog } = open(goal, 1, '1');
+      assert.deepEqual(speed(prog, 1), [line], goal);
+      assert.doesNotMatch(card(prog, 1).detail, /walk/, goal);
+    }
+  });
+  test('a long run done before the first speed day counts', () => {
+    // Opened on Saturday 5 September, week 5's speed day gone by: Sunday's long run is a mile and a half, and the first speed
+    // day is week 6's. From 3 miles Sunday's is 3.5 (36:45), so the same day is run.
+    const at5 = (answer: string): any => open('run_5k', 5, answer, { startDate: '2026-09-05' }, '2026-09-05').prog;
+    const low = at5('1'), up = at5('3');
+    assert.deepEqual([low.cfg._runOpen, up.cfg._runOpen], [{ week: 5, mi: 1, ease: 6 }, { week: 5, mi: 3, ease: 6 }]);
+    assert.deepEqual([says(long(low, 5)), says(long(up, 5))], ['1.5 mi', '3.5 mi']);
+    assert.deepEqual([speed(low, 6), speed(up, 6)], [[WALKED5], [BUILDER5]]);
+  });
+  test('a start in the taper keeps that week\'s own speed day', () => {
+    assert.deepEqual(speed(open('run_5k', 7, '1').prog, 7), ['10K bookends around 5K and Mile reps — 15:30 of work, 8 efforts']);
+  });
+  test('an advanced athlete runs one speed day that week and two the next, and the lifting stays on its days', () => {
+    const { prog } = open('run_5k', 1, '3', { experience: 'advanced', restDays: ['mon', 'fri'] }), { _runOpen: _, ...plain } = prog.cfg, plan = buildProgram(plain) as any;
+    assert.deepEqual([1, 2].map((w) => speed(prog, w).length), [1, 2]);
+    assert.equal(runs(prog, 1).length, runs(plan, 1).length, 'as many days run');
+    for (const w of [1, 2, 5, 8]) assert.deepEqual(ISO.map((d) => prog.weeks[w][d]?.title), ISO.map((d) => plan.weeks[w][d]?.title), 'week ' + w);
+  });
+});
+
+describe('a late starter whose long run is up to the plan takes week 1\'s speed day first, one day and not two', () => {
+  const ROWS: [string, number, string, string, string][] = [
+    ['run_5k', 4, '4', BUILDER5, '5 × 4:00 at 5K Pace — 20:00 of work'],
+    ['run_10k', 4, '6', EIGHT, '10 × 2:00 at 5K Pace — 20:00 of work'],
+    ['run_half', 8, '9', BUILDER, TEMPO30],
+    ['run_marathon', 6, '10', BUILDER, TEMPO20],
+  ];
+  for (const [goal, week, answer, a, b] of ROWS) test(`${goal} joined at week ${week} with ${answer} mi: only the first speed day moves`, () => {
+    const { prog } = open(goal, week, answer), { _runOpen: _, ...plain } = prog.cfg, plan = buildProgram(plain) as any;
+    assert.deepEqual([speed(prog, week), speed(prog, week + 1)], [[a], [b]]);
+    const moved = from(prog, 1).flatMap((w) => ISO.filter((d) => J(prog.weeks[w][d]) !== J(plan.weeks[w][d])).map((d) => 'w' + w + ' ' + /^[A-Z][a-z]+ Run/.exec(plan.weeks[w][d].cardio.subtype)![0]));
+    assert.deepEqual(moved, ['w' + week + ' Speed Run']);
+  });
+  test('never a harder day for a lighter one, nor in the taper or the dress rehearsal\'s week', () => {
+    for (const [goal, week, answer] of [['run_marathon', 4, '8'], ['run_half', 6, '9'], ['run_half', 12, '9'], ['run_marathon', 15, '18']] as const) {
+      const { prog } = open(goal, week, answer), { _runOpen: _, ...plain } = prog.cfg;
+      assert.equal(J(prog.weeks), J((buildProgram(plain) as any).weeks), goal + ' week ' + week);
+    }
+  });
+  test('an advanced athlete runs one speed day that week and two the next', () => {
+    const { prog } = open('run_half', 8, '10', { experience: 'advanced' });
+    assert.deepEqual([speed(prog, 8), speed(prog, 9).length], [[BUILDER], 2]);
+  });
+  test('typed miles still fill the week: the easy runs take what the shorter speed day leaves', () => {
+    // Half week 8 at 28 miles a week, 9 its longest: 294 minutes at 10:30. The long run is 105 and the speed day 36.
+    const { prog } = open('run_half', 8, '10', {}, MONDAY, '28');
+    const mins = easy(prog, 8).reduce((a, b) => a + b, 0) + 36 + long(prog, 8).dose.mi * 10.5;
+    assert.ok(mins > 294 - 5.01 && mins <= 294.01, String(mins));
+  });
+});
+
+describe('an update from the release before, on a program under way', () => {
+  /** The store as the release before left it: week 8's speed day the plan's own, in full. */
+  function before(): { store: StateStore; id: string; key: string; day: string; old: string } {
+    const { prog, store } = open('run_half', 8, '9'), { _runOpen: _, ...plain } = prog.cfg, weeks = (buildProgram(plain) as any).weeks;
+    const day = ISO.find((d) => /^Speed Run/.test(weeks[8][d]?.cardio?.subtype || ''))!;
+    store.set('ia_programs', J([{ ...stored(store), weeks }]));
+    return { store, id: prog.id, key: 'w8_' + day, day, old: J(weeks[8][day].cardio) };
+  }
+  test('the first speed day still ahead becomes week 1\'s, and no other day moves', () => {
+    const { store, day } = before(), was = stored(store).weeks, p = launch(store, MONDAY);
+    assert.deepEqual(speed(p, 8), [BUILDER]);
+    for (const w of from(p, 8)) for (const d of ISO) if (w !== 8 || d !== day) assert.equal(J(p.weeks[w][d]), J(was[w][d]), 'w' + w + ' ' + d);
+  });
+  test('a first speed day already trained stays as it was run, that week and at the next launch', () => {
+    const { store, id, key, day, old } = before();
+    store.set('ia_comp_' + id, J({ [key]: { ts: 1, status: 'complete' } }));
+    for (const at of ['2026-09-04', '2026-09-08']) assert.equal(J(launch(store, at).weeks[8][day].cardio), old, at);
+    assert.deepEqual(speed(launch(store, '2026-09-08'), 9), [TEMPO30], 'and the next is the plan\'s own');
   });
 });
 

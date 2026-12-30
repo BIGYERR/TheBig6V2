@@ -1158,7 +1158,7 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 | Switched to the 10K, same race day | seven race days, 25 October on | 6.5, 6.5, 7.5, then the 10K from 12 October |
 
 - **Measured on calls 15 and 16:** every plan switched to every other and moved by -14, -7, 7, 14, 42 and 140 days, at 0, 1, 3 and 6 weeks trained, with and without a longest run typed: 284 programs. One race day in each, on the race date; no trained day changed; the next launch hands back the same program. `tests/integration/race-move.test.ts` holds it.
-- **Concurred the same day and not built, each its own release:** (a) a new 5K runner whose first speed day is longer than their longest run so far walks its easy parts, with the same hard minutes; (b) a late starter whose long run is already up to the plan takes week 1's speed day as their first, one day and not two (two costs 7 to 21% of the hard minutes they have left); it ships with (a);
+- **Concurred the same day and not built, each its own release** ((a) and (b) since built, v1.20.0, A9)**:** (a) a new 5K runner whose first speed day is longer than their longest run so far walks its easy parts, with the same hard minutes; (b) a late starter whose long run is already up to the plan takes week 1's speed day as their first, one day and not two (two costs 7 to 21% of the hard minutes they have left); it ships with (a);
   (c) on Race / Event alone, one more easy run on a training day that has none, never a rest day, when the miles still do not fit, under calls 11 and 12, measured first; (d) the 12:00 row of the pace chart, whose marathon is under twice its half as the source prints it, corrected with D364 before D364 carries it to slower miles, the new numbers put to Mario first. The chart is otherwise the source plans' own.
 - **Proof:** `tests/integration/more-miles.test.ts`, 29 tests, 22 of them red on 1.14.1 and seven that guard what must not change; calls 15 and 16 are `tests/integration/race-move.test.ts`, 21 tests, 16 red without them and five guards; the ruling's rows are typed by hand there. The wizard's recorded walk moves by this ruling: with the new row left out of the walk's drawing, all 58 of its tests pass on the old record. The program list's recorded goal switches move by calls 14 to 16: with each turned off, all 24 of its tests pass on the record before it. The change sheet's recorded race dates move by call 16: with the date code before it put back, all 23 pass on the old record.
 - **Seen in the simulator** (iPhone 17, installed over an earlier build, 2026-12-27): a half with no mile time, a longest run of 10 and 25 miles a week opened on a 7.5 mile long run where the plan has 3.7, with easy runs of 60, 60 and 55 minutes where it has 20, 30 and 20 (before calls 11 to 14). The engine gave the same numbers, and they hold after a relaunch. A program made before the update did not move. The first look found the new question's label touching the box above it; it now has the gap the mile time has. Not seen on a phone.
@@ -1257,3 +1257,32 @@ Digest before a01b89a7f5dc45ff → after 622f74ca6df2532d
 - **Proof:** `tests/integration/race-move.test.ts`, six new tests, four red on v1.15.0 and two guards, with five older rows moved by call 1; `race-early-week.test.ts`, nine new, six red and three guards, with one older row moved by call 2; one row each in `entry-gate.test.ts` and `more-miles.test.ts` holds the new stamp.
 - **On top of v1.16.0 (D370, a hurt athlete's runs), measured 2026-12-28:** five injuries, two tiers and none, hurt four weeks and three days before the race: 384 of 384 Thursday programs change on the run four days out alone, and 0 of 384 Sunday programs. The short run takes the injury's own rule: an ankle or calf worked around runs 15 minutes, a protected back, knee, ankle or calf walks. A half runner pushed back, then hurt in the back two weeks later, runs the 7 the healthy one runs.
 - **Released:** v1.17.0.
+
+### D357 A9: the first speed day of a start (CONCURRED by Mario, 2026-12-26 and 2026-12-30; built, v1.20.0)
+
+- **Ruled by:** Mario. A7's two calls concurred and not built, (a) and (b), and on 2026-12-30 how far (a) reaches: "Just the 5k, anybody is is starting another loftier race goal I would imagine is a little more motivated and ambitious".
+- **The finding** (`tests/measure/race-plans_first-speed-day.md`, v1.19.0, 4 mile times, 13 longest runs, 3 levels, 3 rest patterns, opened Monday and Friday):
+  - *(a)* the 5K's first speed day is 36 minutes for 7 hard ones. It is over a tenth longer than anything the athlete has run in 1,539 of 3,744 starts, and 3.4 times their longest from one mile at an 8:00 mile. The second speed day is over double only from half a mile.
+  - *(b)* a late starter whose long run is held was eased into speed (A6); one whose long run was up to the plan got that week's speed day in full, up to 30 hard minutes on the half.
+- **Call 1, (a).** On the 5K, when the first speed day is over a tenth longer than the longest run so far (the answer, or a long run the plan gives before that day), its easy parts are walked: the warm up, every gap, the cool down. The hard efforts and the 36 minutes stay. That one day alone.
+- **Call 2, (b).** On all four plans, the first speed day of a start is week 1's when that holds less hard work than the week's own, whether or not the long run is held. The second is the plan's second only while the long run is held, as A6 has it. Not in the taper or the dress rehearsal's week.
+- **Call 3, the session's.** A week whose speed day is eased is one speed day for an advanced athlete too, an easy run in the other's place, as A6 has it while the long run is held. The lifting is still placed around the plan's own week 1 (`Cardio.forSpeed`): without that, an advanced 5K runner's split moved in all eight weeks.
+- **What does not move:** an athlete who gave no longest run; one whose race moved or goal changed with training done (no `ease` on the stamp); a trained day; the long runs; race week. A hurt athlete's second week back is as D370 has it.
+- **Send to watch** reads the walked card: the same steps, the walked ones by time alone, no heart rate zone.
+- **Mario went past the recommendation:** all four plans was put to him, since a one mile runner meets a first speed day of 30 to 36 minutes on each. His reason is above: someone who picks a longer race is likelier to be ready for it.
+- **Strongest counter:** on the 10K, half and marathon the same one mile runner is still told to run the whole 30 to 36 minutes.
+- *Rejected:* two eased speed days for a late starter who is not held (up to 50% of a 5K's hard minutes left, 25% of a half's); walking the second speed day.
+
+| At an 8:00 mile, one speed day a week | Before | After |
+|---|---|---|
+| 5K from week 1, longest run 3 miles or less | 36:00: 7 hard, 29 easy running | 36:00: 7 hard, **29 walked** |
+| 5K from week 1, longest run 3.5 or more | 36:00: 7 hard, 29 easy running | the same |
+| 5K joined at week 4, longest 4: first two, hard minutes | 18, 20 | **7,** 20 |
+| 10K joined at week 4, longest 6 | 25, 20 | **8,** 20 |
+| Half joined at week 8, longest 10 | 20, 30 | **7,** 30 |
+| Marathon joined at week 6, longest 8 | 15, 20 | **7,** 20 |
+
+- **Measured as built,** 2,800 programs against v1.19.0 (every plan, intermediate and advanced, with and without a lifting goal, 0, 12 and 30 miles a week): 984 move. In all 984 it is the first speed day (288 walked). Where miles were typed, the easy runs of that week fill what it leaves; 42 easy runs in later weeks move five minutes. On 15 days where an easy run took a second speed day's place, the lifting gains a small exercise. Nothing before the first week moves, and no other week's lifting.
+- **A saved program** takes both at its next launch when its first speed day is still ahead; a day already trained keeps the run it had.
+- **Proof:** `tests/integration/entry-gate.test.ts` and `tests/unit/send-to-watch.test.ts`, rows typed by hand. Fourteen tests for changed behaviour are red on v1.19.0, and four guard what must not change. 25 walk records are repinned (13 integration, 12 sweeps); with both calls turned off, every one passes on the record before. `HALF_MANNY` and the 864 program lattice do not move. Not seen on a phone.
+- **Released:** v1.20.0.

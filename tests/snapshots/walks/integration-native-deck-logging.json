@@ -3761,7 +3761,7 @@
    ["eq","week 1, mon: the day drawn again after the deck closed","853cd3f7b649357a2246",13162],
    ["store","every key the beta holds is the page's, and the page holds no other",{"set":{},"del":[]}]
   ]},
-  "three programs: a stale load from another program than the warning named carries that program's name on its pill, and both apps keep it through a skip": {"seal": "07ac17a0b62d2c41d604", "entries": [
+  "three programs: a stale load from another program than the warning named carries that program's name on its pill, and both apps keep it through a skip": {"seal": "2b023303e866fd2a95b7", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -3878,7 +3878,7 @@
    ["in","the instant",1797942600000],
    ["store","the launch at 2026-12-22T07:30:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"2de7424dbfe88262b7aa","ia_programs":"d859c3ecff838529d65e","ia_remind_last_prog_1792501200000":"ed1c35150a3a580af5b2","ia_reminded_prog_1792501200000":"b27fd4e18fd588856efe"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-12-22T07:30:00: the program the seam hands back is not the one the page holds","874ac2a8cdea15977735",81876],
+   ["eq","the launch at 2026-12-22T07:30:00: the program the seam hands back is not the one the page holds","777399f4b4e7b0c67f84",81918],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-12-22T07:30:00"],
@@ -3887,7 +3887,7 @@
    ["in","the instant",1797942600000],
    ["store","the launch at 2026-12-22T07:30:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-12-22T07:30:00: the program the seam hands back is not the one the page holds","874ac2a8cdea15977735",81876],
+   ["eq","the launch at 2026-12-22T07:30:00: the program the seam hands back is not the one the page holds","777399f4b4e7b0c67f84",81918],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1797942600000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],

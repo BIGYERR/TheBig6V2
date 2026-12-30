@@ -261,7 +261,7 @@ function _nrcRunShape(wk1: Record<string, CardioSession | null>, trainDays: DayK
   let long = null as DayKey | null, base = false; const speed = new Set<DayKey>(), easy = new Set<DayKey>();
   trainDays.forEach(d => { const c = wk1[d]; if(!c || c.type!=='run') return;
     if(c.isNRC){
-      if(/^long run/i.test(c.subtype||'')) long = d; else if(/^speed run/i.test(c.subtype||'')) speed.add(d); else easy.add(d);
+      if(/^long run/i.test(c.subtype||'')) long = d; else if(c.forSpeed || /^speed run/i.test(c.subtype||'')) speed.add(d); else easy.add(d);
     } else if(_paceFam(c.goalId)){
       // D103a (V208): a keyed session reads its key, never its label; a test is neither the
       // speed day nor the long run, so it never enters the shape. Unkeyed: the label, as before.

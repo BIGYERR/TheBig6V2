@@ -3688,7 +3688,7 @@
    ["is","week 6, sat: the form's cardio nodes",{}],
    ["eq","week 6, sat: the add sheet","47f7c80b18676ebe1d1e",1767]
   ]},
-  "a double day: a jog logged on a rest day, then a session moved onto it, stands above the work on both": {"seal": "145f9450cdde03d0891c", "entries": [
+  "a double day: a jog logged on a rest day, then a session moved onto it, stands above the work on both": {"seal": "26f76c1c1e1f94c30c7e", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -3709,7 +3709,7 @@
    ["in","the instant",1788357600000],
    ["store","the launch at 2026-09-02T10:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_programs":"625f5d2c00c0cfae6ca0"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-02T10:00:00: the program the seam hands back is not the one the page holds","14ba99639e98b212d135",81756],
+   ["eq","the launch at 2026-09-02T10:00:00: the program the seam hands back is not the one the page holds","4ae009722cd3453a80cb",81924],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the first whole week and its rest day, a walk logged on it and a session moved onto it",{"first":1,"rest":"wed"}],
    ["keys","the keys both apps launch on",{"set":{"ia_logs_prog_1788008400000":"{\"w1_wed\":{\"restLog\":{\"walk\":{\"mins\":25,\"rpe\":3}},\"week\":1,\"ts\":1788357600000}}","ia_moves_prog_1788008400000":"{\"w1_wed\":{\"from\":\"sat\",\"ts\":1788357600000}}","ia_pop_idx_prog_1788008400000":"{\"reminder\":2}","ia_programs":["#","72a50307c0bb4647e8fb8b75"],"ia_remind_last_prog_1788008400000":"2026-9-2","ia_reminded_prog_1788008400000":"{\"w1_tue\":true}"},"del":[]}],
@@ -3749,7 +3749,7 @@
    ["store","a double day, after reopened: the stores",{"set":{},"del":[]}],
    ["eq","a double day, after reopened: the form","a022aaa882f3c342b8d5",152]
   ]},
-  "an added move on a day touched in no other way: both apps hold it the next morning": {"seal": "6e0c61b023ed95e785ce", "entries": [
+  "an added move on a day touched in no other way: both apps hold it the next morning": {"seal": "3b9b292d47583df507df", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -3805,7 +3805,7 @@
    ["in","the instant",1788258600000],
    ["store","the launch at 2026-09-01T06:30:00: the launch left the store other than the page's own launch left it",{"set":{"ia_programs":"625f5d2c00c0cfae6ca0"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-01T06:30:00: the program the seam hands back is not the one the page holds","4e7e92a6054e7c0ca6e7",81878],
+   ["eq","the launch at 2026-09-01T06:30:00: the program the seam hands back is not the one the page holds","9628c0398458c69431ad",82046],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys both apps launch on",{"set":{},"del":[]}],
    ["mark","launch","the launch at 2026-09-01T06:30:00"],
@@ -3814,7 +3814,7 @@
    ["in","the instant",1788258600000],
    ["store","the launch at 2026-09-01T06:30:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-01T06:30:00: the program the seam hands back is not the one the page holds","4e7e92a6054e7c0ca6e7",81878],
+   ["eq","the launch at 2026-09-01T06:30:00: the program the seam hands back is not the one the page holds","9628c0398458c69431ad",82046],
    ["in","the page's toasts for an overlay that failed",0],
    ["in","the instant both apps launch at",1788258600000],
    ["store","after its own launch the beta holds the keys today's launch left",{"set":{},"del":[]}],
@@ -3834,7 +3834,7 @@
    ["in","the instant",1788777000000],
    ["store","the launch at 2026-09-07T06:30:00: the launch left the store other than the page's own launch left it",{"set":{"ia_programs":"9d55efb9fb1b0ef94d4b"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-07T06:30:00: the program the seam hands back is not the one the page holds","605278f053fdc6ad0fac",81998],
+   ["eq","the launch at 2026-09-07T06:30:00: the program the seam hands back is not the one the page holds","2237f422e13def37ba6c",82166],
    ["in","the page's toasts for an overlay that failed",0]
   ]}
  }

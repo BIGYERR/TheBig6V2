@@ -137,6 +137,8 @@ export interface Cardio {
   isNRC?: true;
   /** Optional, and true when present: the run as an injury left it. The screens draw a bandage (P-HURTRUNS). */
   hurt?: true;
+  /** An easy run in week 1 where the plan has a second speed day (D357 A9): the lifting is placed around the plan's own. */
+  forSpeed?: true;
 }
 
 export const DOSE_KINDS = ['time', 'dist', 'reps_time', 'reps_dist'] as const;
