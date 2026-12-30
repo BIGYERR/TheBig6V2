@@ -219,7 +219,7 @@ const SEGMENT = object<CardioSegment>('segment', { label: req(str), yd: req(num)
 const CARDIO = object<Cardio>('cardio', {
   type: req(CARDIO_TYPE), subtype: req(str), detail: req(str), note: req(str), week: req(int),
   goalId: req(oneOf(...CARDIO_GOAL_IDS)), legLoad: req(bool),
-  dose: opt(DOSE), segments: opt(arrayOf(SEGMENT)), isNRC: opt(oneOf(true)), hurt: opt(oneOf(true)),
+  dose: opt(DOSE), segments: opt(arrayOf(SEGMENT)), isNRC: opt(oneOf(true)), hurt: opt(oneOf(true)), forSpeed: opt(oneOf(true)),
 });
 
 const REST_DAY = object<RestDay>('day', {

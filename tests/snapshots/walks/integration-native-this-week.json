@@ -952,7 +952,7 @@
    ["eq","the launch at 2026-09-01T08:05:00: the program the seam hands back is not the one the page holds","29009dbfe1f61b0a4c8f",81594],
    ["in","the page's toasts for an overlay that failed",0]
   ]},
-  "a trip to a mini gym, a swap on a trip day, an overlay the engine cannot build and a program stored with no length: the grid in hand and what each stores are in the records": {"seal": "907c3facc21639fd8671", "entries": [
+  "a trip to a mini gym, a swap on a trip day, an overlay the engine cannot build and a program stored with no length: the grid in hand and what each stores are in the records": {"seal": "4eb2b47f3738927fe5d8", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -973,7 +973,7 @@
    ["in","the instant",1788300000000],
    ["store","the launch at 2026-09-01T18:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_programs":"2d1ccb9249c6d831f557"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-01T18:00:00: the program the seam hands back is not the one the page holds","0973bbc7874abb184e9b",84619],
+   ["eq","the launch at 2026-09-01T18:00:00: the program the seam hands back is not the one the page holds","0a2ec252591ae457da16",84787],
    ["in","the page's toasts for an overlay that failed",0],
    ["mark","launch","the launch at 2026-09-02T18:00:00"],
    ["in","the zone","America/New_York"],
@@ -992,7 +992,7 @@
    ["eq","the launch at 2026-09-03T18:00:00: the program the seam hands back is not the one the page holds","d2b547e44dbbcc7524a1",84617],
    ["in","the page's toasts for an overlay that failed",0]
   ]},
-  "swaps, edits and a moved session on days not yet trained are laid back at each launch, and a trained day comes back from its snapshot with nothing laid on it": {"seal": "3e8a9dfb27922d805775", "entries": [
+  "swaps, edits and a moved session on days not yet trained are laid back at each launch, and a trained day comes back from its snapshot with nothing laid on it": {"seal": "60464b03d43b366e21d5", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -1013,7 +1013,7 @@
    ["in","the instant",1788357600000],
    ["store","the launch at 2026-09-02T10:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_edits_prog_1788008400000":"96202e94646a65cc9fda","ia_programs":"625f5d2c00c0cfae6ca0","ia_swapct_prog_1788008400000":"45a60d5a2d9fb974fce7","ia_swaps_prog_1788008400000":"cf03caa31f720f072f4d"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-02T10:00:00: the program the seam hands back is not the one the page holds","a94e966f30ac22ad070b",81918],
+   ["eq","the launch at 2026-09-02T10:00:00: the program the seam hands back is not the one the page holds","c266493a17ecc63f1d73",82086],
    ["in","the page's toasts for an overlay that failed",0],
    ["mark","launch","the launch at 2026-09-03T07:00:00"],
    ["in","the zone","America/New_York"],
@@ -1021,7 +1021,7 @@
    ["in","the instant",1788433200000],
    ["store","the launch at 2026-09-03T07:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_moves_prog_1788008400000":"47209425abd3cfd8cf2f","ia_pop_idx_prog_1788008400000":"8a6d129a087fe19a07ee","ia_programs":"80362847e2e93b42661e","ia_remind_last_prog_1788008400000":"bfd4b5915aee1ca6aecd","ia_reminded_prog_1788008400000":"270c5686a3bebfd45b08","ia_swapct_prog_1788008400000":"815a88221804d8a3ef5a","ia_swaps_prog_1788008400000":"7ed5304e03cba88ef6c4"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-03T07:00:00: the program the seam hands back is not the one the page holds","8b98661f350e222a1a1c",81971],
+   ["eq","the launch at 2026-09-03T07:00:00: the program the seam hands back is not the one the page holds","65f06c2aa7de36236903",82139],
    ["in","the page's toasts for an overlay that failed",0],
    ["mark","launch","the launch at 2026-09-04T07:00:00"],
    ["in","the zone","America/New_York"],
@@ -1230,7 +1230,7 @@
    ["eq","the launch at 2026-08-31T07:00:00: the program the seam hands back is not the one the page holds","7038230fe04c0538da13",38818],
    ["in","the page's toasts for an overlay that failed",0]
   ]},
-  "older and damaged programs, by hand: no config, no seed anywhere, a seed missing from the second program, no start date, old moves, a stored week missing days, a config the engine cannot build, and a renamed program": {"seal": "151bdeaa40acdeecba45", "entries": [
+  "older and damaged programs, by hand: no config, no seed anywhere, a seed missing from the second program, no start date, old moves, a stored week missing days, a config the engine cannot build, and a renamed program": {"seal": "69211a15d0f4dc3b3490", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -1339,7 +1339,7 @@
    ["in","the instant",1788300000000],
    ["store","the launch at 2026-09-01T18:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"625f5d2c00c0cfae6ca0"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-01T18:00:00: the program the seam hands back is not the one the page holds","14ba99639e98b212d135",81756],
+   ["eq","the launch at 2026-09-01T18:00:00: the program the seam hands back is not the one the page holds","4ae009722cd3453a80cb",81924],
    ["in","the page's toasts for an overlay that failed",0],
    ["mark","launch","the launch at 2026-09-02T07:00:00"],
    ["in","the zone","America/New_York"],

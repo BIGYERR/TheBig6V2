@@ -75,6 +75,14 @@ describe('Send to watch: a card read as steps', () => {
     const c = speed('Fartlek', '21:00 fartlek — 2:00 hard, 1:00 easy', '10:00 easy warm up', '21:00 fartlek: alternate 2:00 hard running and 1:00 easy running for 21:00', '5:00 easy cool down');
     assert.deepStrictEqual(steps(c).parts[1], { repeats: 7, steps: [{ kind: 'work', secs: 120 }, { kind: 'rest', secs: 60 }] });
   });
+  test('a 5K first speed day with its easy parts walked: the same efforts, walks by time alone, and no Zone 2 anywhere (D357 A9)', () => {
+    const c = speed('Fartlek', '21:00 fartlek — 0:30 then 1:00 hard, walk twice as long', '10:00 walk to warm up', '4 × 0:30 hard, 1:00 walk after each', '5 × 1:00 hard, 2:00 walk after each',
+      'Go by feel. Strong, never a sprint. Run the last surge as hard as the first.', '5:00 walk to cool down', 'Whole run about 36:00');
+    assert.equal(steps(c).read, true);
+    assert.deepStrictEqual(steps(c).parts, [{ kind: 'warm', secs: 600 },
+      { repeats: 4, steps: [{ kind: 'work', secs: 30 }, { kind: 'rest', secs: 60 }] },
+      { repeats: 5, steps: [{ kind: 'work', secs: 60 }, { kind: 'rest', secs: 120 }] }, { kind: 'cool', secs: 300 }]);
+  });
   test('easy running goes by heart rate Zone 2; the race pace long run is two steps; a race holds its pace over its own distance', () => {
     const one = (subtype: string, detail: string) => steps({ type: 'run', subtype, detail });
     assert.deepStrictEqual(one('Recovery Run', '25 min recovery run at Recovery Pace (10:30/mi). 4–5/10 effort.').parts, [{ kind: 'work', zone: 2, secs: 1500 }]);

@@ -1001,7 +1001,7 @@
    ["store","run base, week 7 of 9, the mile's pencil: the store is not today's, key for key",{"set":{},"del":[]}],
    ["is","run base, week 7 of 9: the mile pencil's sheet is not today's",{"facts":[{"k":"Week","v":"7 of 9"}],"kind":"lock"}]
   ]},
-  "native program list: what The Half Manny does not draw > a race program with no date stored: No date set, and no Time out": {"seal": "a2a48f1ee64590fc472d", "entries": [
+  "native program list: what The Half Manny does not draw > a race program with no date stored: No date set, and no Time out": {"seal": "d84ac13547dc5b4e7dff", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -1014,7 +1014,7 @@
    ["in","the instant",1788955200000],
    ["store","the launch at 2026-09-09T08:00:00: the launch left the store other than the page's own launch left it",{"set":{"ia_active":"f8fb8f34d53c69c9c3fc","ia_programs":"ea415a043e1c3c6e3078"},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T08:00:00: the program the seam hands back is not the one the page holds","5fbb48f268aa3a7327d6",53598],
+   ["eq","the launch at 2026-09-09T08:00:00: the program the seam hands back is not the one the page holds","60df400cb7467ac03334",53604],
    ["in","the page's toasts for an overlay that failed",0],
    ["mark","launch","the launch at 2026-09-09T08:00:00"],
    ["in","the zone","America/New_York"],
@@ -1022,7 +1022,7 @@
    ["in","the instant",1788955200000],
    ["store","the launch at 2026-09-09T08:00:00: the launch left the store other than the page's own launch left it",{"set":{},"del":[]}],
    ["in","the page holds a program",true],
-   ["eq","the launch at 2026-09-09T08:00:00: the program the seam hands back is not the one the page holds","5fbb48f268aa3a7327d6",53598],
+   ["eq","the launch at 2026-09-09T08:00:00: the program the seam hands back is not the one the page holds","60df400cb7467ac03334",53604],
    ["in","the page's toasts for an overlay that failed",0],
    ["keys","the keys the phone's launch left",{"set":{},"del":[]}],
    ["in","the instant",1788955200000],

@@ -2859,7 +2859,7 @@
    ["eq","an empty phone, a dated test with no day rested, the race day 2027-03-27: the step, the draft, the bar, the lines repainted in place","3257c0f74d1a9c3c59e8",1790],
    ["store","an empty phone, a dated test with no day rested, the race day 2027-03-27: the store",{"set":{},"del":[]}]
   ]},
-  "the Expo app's cardio goals, tap for tap against today's page > the seed offer on a phone with logged recovery paces: Use this data, Start fresh, and what Generate stores of it": {"seal": "0111f8fdc615ce3494c9", "entries": [
+  "the Expo app's cardio goals, tap for tap against today's page > the seed offer on a phone with logged recovery paces: Use this data, Start fresh, and what Generate stores of it": {"seal": "83b9bd609166e27c28a2", "entries": [
    ["keys","the keys the wizard opens on",{"set":{"ia_active":"prog_1788008400000","ia_comp_prog_1788008400000":["#","b209b12745065fccf31c19c5"],"ia_hist_prog_1788008400000":["#","7b37c1d2888e4428f5649cc3"],"ia_logs_prog_1788008400000":["#","22f7648c02a79b5c522e9d0a"],"ia_pop_dismiss_prog_1788008400000":"{\"date\":\"2026-9-19\",\"idx\":0}","ia_pop_idx_prog_1788008400000":"{\"workout\":13,\"reminder\":1,\"streak\":2}","ia_programs":["#","f9d9f822e05aed3b91959522"],"ia_remind_last_prog_1788008400000":"2026-9-23","ia_reminded_prog_1788008400000":"{\"w1_thu\":true,\"w2_thu\":true,\"w3_thu\":true,\"w4_tue\":true}"},"del":[]}],
    ["in","the instant",1790168400000],
    ["eq","a phone with three weeks of runs, the seed used on event, Build New Program: the step, the draft, the bar, the step's markup","12c0f38bfb3b5fb94fd6",3434],
@@ -2945,7 +2945,7 @@
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the refusal's toast, or none",[]],
    ["eq","a phone with three weeks of runs, the seed turned down on event, Generate: the draft as the generating screen opens (the pins written)","82ce0198548075f20428",871],
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the generating screen's lines",["Building your 8-week program...","Analyzing your goals...","Your 8-week program is ready!"]],
-   ["store","a phone with three weeks of runs, the seed turned down on event, Generate: the store",{"set":{"ia_programs":"32f45711f8d92c051c15"},"del":[]}],
+   ["store","a phone with three weeks of runs, the seed turned down on event, Generate: the store",{"set":{"ia_programs":"62ba24b4c35882d53a9b"},"del":[]}],
    ["is","a phone with three weeks of runs, the seed turned down on event, Generate: the active program","prog_1790168400000"],
    ["eq","a phone with three weeks of runs, the seed turned down on event, Generate: the program in hand","7fc5b20cc8462f872d14",51524],
    ["store","a phone with three weeks of runs, the seed turned down on event, Generate: the store after This Week's launch",{"set":{},"del":[]}],

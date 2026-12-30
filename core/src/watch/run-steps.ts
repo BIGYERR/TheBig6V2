@@ -6,7 +6,7 @@
 // target and the card's words beside it. A card cut by hand of an injury's first week back is read as it stands, so
 // its words win over the dose the build left on it.
 // TARGETS (the ruling's table). An effort with a pace: that pace, 5 seconds a mile either side. Easy running, a warm up
-// and a cool down: the athlete's own heart rate Zone 2. A rest, a hill, a fartlek and Fast: time alone.
+// and a cool down: the athlete's own heart rate Zone 2. A rest, a hill, a fartlek, Fast and anything walked: time alone.
 // A RANGE ON A CARD ("10 to 15 minutes", "3:58 to 4:57") takes its longer end: a watch's step is cut short by a press
 // and cannot be made longer.
 
@@ -103,7 +103,7 @@ function speedSteps(lines: readonly string[]): { parts: WatchPart[]; hills: stri
   const efforts: Effort[] = [], hills: string[] = [];
   const nth: Record<number, number> = {};
   let warm: number | null = null, cool: number | null = null, between: number | null = null, betweenRounds: number | null = null;
-  let continuous = false, rounds: { n: number; from: number } | null = null, headFartlek: number | null = null;
+  let warmWalk = false, coolWalk = false, continuous = false, rounds: { n: number; from: number } | null = null, headFartlek: number | null = null;
   const closeRounds = (): void => {
     if (!rounds) return;
     const one = efforts.splice(rounds.from);
@@ -115,8 +115,8 @@ function speedSteps(lines: readonly string[]): { parts: WatchPart[]; hills: stri
     let m: RegExpExecArray | null;
     if (i === 0) { m = /^(\d+:\d\d) fartlek/.exec(line); headFartlek = m ? secsOf(m[1]!) : null; continue; }
     if (!inner) closeRounds();
-    if ((m = /^(\d+:\d\d) easy warm up$/.exec(line))) { warm = secsOf(m[1]!); continue; }
-    if ((m = /^(\d+:\d\d) easy cool down$/.exec(line))) { cool = secsOf(m[1]!); continue; }
+    if ((m = /^(\d+:\d\d) (easy|walk to) warm up$/.exec(line))) { warm = secsOf(m[1]!); warmWalk = m[2] !== 'easy'; continue; }
+    if ((m = /^(\d+:\d\d) (easy|walk to) cool down$/.exec(line))) { cool = secsOf(m[1]!); coolWalk = m[2] !== 'easy'; continue; }
     if (SPOKEN.test(line)) { if (/continuous progression:$/.test(line)) continuous = true; continue; }
     if ((m = /^(\d+) rounds of:$/.exec(line))) { rounds = { n: Number(m[1]), from: efforts.length }; continue; }
     if ((m = /^(\d+:\d\d) fartlek: alternate (\d+:\d\d) hard running and (\d+:\d\d) easy running for (\d+:\d\d)$/.exec(line))) {
@@ -141,7 +141,7 @@ function speedSteps(lines: readonly string[]): { parts: WatchPart[]; hills: stri
     if (!aim || n < 1) return null;
     let each: number | null = null, first = false, other: { at: number[]; pace: [number, number] } | null = null, t: RegExpExecArray | null;
     if (!tail) { /* its rest is another line's */ }
-    else if ((t = /^(\d+:\d\d) (?:easy|recovery)( after each| after the first)?$/.exec(tail))) {
+    else if ((t = /^(\d+:\d\d) (?:easy|recovery|walk)( after each| after the first)?$/.exec(tail))) {
       each = secsOf(t[1]!); first = t[2] === ' after the first';
     } else if ((t = /^run #(\d+) and #(\d+) at (?:10K|5K|Mile) Pace \((\d+:\d\d)\/mi\)$/.exec(tail))) other = { at: [Number(t[1]), Number(t[2])], pace: band(t[3]!) };
     else return null;
@@ -175,7 +175,7 @@ function speedSteps(lines: readonly string[]): { parts: WatchPart[]; hills: stri
   // rest is kept: the watch then counts 1 of 8 to 8 of 8, and it runs on into the cool down.
   let main = fold(steps);
   if (last) { const even = fold([...steps, { kind: 'rest', secs: last }]); if (even.length === 1) main = even; }
-  return { parts: [{ kind: 'warm', secs: warm, zone: 2 }, ...main, { kind: 'cool', secs: cool, zone: 2 }], hills };
+  return { parts: [{ kind: 'warm', secs: warm, ...(warmWalk ? {} : { zone: 2 }) }, ...main, { kind: 'cool', secs: cool, ...(coolWalk ? {} : { zone: 2 }) }], hills };
 }
 const roundOf = (efforts: readonly Effort[]): boolean => efforts.some((e) => e.round > 0);
 
