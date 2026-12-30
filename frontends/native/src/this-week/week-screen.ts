@@ -233,7 +233,7 @@ export function pillParts(html: string): PillParts {
 }
 
 /**
- * The pill's words with a leading arrow apart ("↓ Recovery Week"): the arrow with its space, and the words after it.
+ * The pill's words with a leading arrow apart ("↓ Deload"): the arrow with its space, and the words after it.
  * The screen draws the arrow in the system font, which holds one at the pill's weight; '' when the words open with none.
  */
 export function pillArrow(text: string): { arrow: string; words: string } {

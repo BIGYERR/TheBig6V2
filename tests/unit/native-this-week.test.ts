@@ -33,7 +33,7 @@ describe('native This Week: what writes, and drawn with Expo SDK 58\'s own packa
   const all = files.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
 
   test('the folder holds the screen, its marks, the Skip pill\'s motion, its readers and the two copies', () => {
-    assert.deepStrictEqual(files.sort(), ['ThisWeek.tsx', 'marks.tsx', 'skip-motion.ts', 'week-readers.ts', 'week-screen.ts', 'week-strip.ts', 'week-tips.ts', 'week-view-model.ts']);
+    assert.deepStrictEqual(files.sort(), ['ThisWeek.tsx', 'marks.tsx', 'phase-words.ts', 'skip-motion.ts', 'week-readers.ts', 'week-screen.ts', 'week-strip.ts', 'week-tips.ts', 'week-view-model.ts']);
   });
 
   test('the launch\'s three writes and the Skip pill\'s are the only ones in the folder: the pointer set or removed, the folded lift log (D289), the day snapshotted and its part skipped (D284)', () => {
@@ -389,15 +389,15 @@ describe('native This Week: what React Native draws from the model', () => {
   test('the phase pill\'s markup splits into its icon and its plain words', () => {
     const svg = '<svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 21V4"/></svg>';
     assert.deepStrictEqual(pillParts(svg + ' Race Week'), { icon: svg, text: 'Race Week' });
-    assert.deepStrictEqual(pillParts('Phase 3 · Peak'), { icon: null, text: 'Phase 3 · Peak' });
+    assert.deepStrictEqual(pillParts('Peak'), { icon: null, text: 'Peak' });
     assert.deepStrictEqual(pillParts('Injury Week · Foot &amp; Ankle'), { icon: null, text: 'Injury Week · Foot & Ankle' });
-    assert.deepStrictEqual(pillParts('↓ Recovery Week'), { icon: null, text: '↓ Recovery Week' });
+    assert.deepStrictEqual(pillParts('↓ Deload'), { icon: null, text: '↓ Deload' });
     assert.deepStrictEqual(pillParts(''), { icon: null, text: '' });
   });
 
   test('a pill that opens with an arrow hands it over apart, for the font that holds one', () => {
-    assert.deepStrictEqual(screen.pillArrow('↓ Recovery Week'), { arrow: '↓ ', words: 'Recovery Week' });
-    assert.deepStrictEqual(screen.pillArrow('Phase 3 · Peak'), { arrow: '', words: 'Phase 3 · Peak' });
+    assert.deepStrictEqual(screen.pillArrow('↓ Deload'), { arrow: '↓ ', words: 'Deload' });
+    assert.deepStrictEqual(screen.pillArrow('Peak'), { arrow: '', words: 'Peak' });
     assert.deepStrictEqual(screen.pillArrow('Race Week'), { arrow: '', words: 'Race Week' });
     assert.deepStrictEqual(screen.pillArrow(''), { arrow: '', words: '' });
   });
@@ -561,7 +561,7 @@ describe('native This Week: the screen from a store', () => {
     assert.equal(v.overline, 'TEST PLAN');
     assert.deepStrictEqual(v.titles, [{ n: 1, title: 'Week 1', active: true }, { n: 2, title: 'Week 2', active: false }, { n: 3, title: 'Last day', active: false }]);
     assert.deepStrictEqual(v.row, { kind: 'start', shown: 'Nov 9, 2026', iso: '2026-11-09' });
-    assert.deepStrictEqual(v.pill, { html: 'Phase 1 · Rebuild', cls: '' });
+    assert.deepStrictEqual(v.pill, { html: 'Base', cls: '' });
     assert.deepStrictEqual(v.hurt, { injured: false, label: 'Hurt?' });
     const d = v.days!;
     // Sunday first: the Sunday before week 1 is no program day; then the 9th to the 14th.

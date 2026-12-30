@@ -23,7 +23,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildProgram } from '@ia/core/engine/budget-engine-d.ts';
 import { PROGRAMS, RUN, cfg } from '../support/programs.ts';
-import { phaseLabel } from '../../frontends/native/src/this-week/week-view-model.ts';
+
+/** The label by length as 1.6.0 to 1.18.0 read it, kept here: D374 took it out of the app. */
+function phaseLabel(week: number, totalWeeks: number, tapered: boolean): string {
+  if (totalWeeks <= 6) return ['Phase 1 · Rebuild', 'Phase 2 · Load', 'Phase 3 · Peak'][Math.min(2, Math.floor((week - 1) / (totalWeeks / 3)))]!;
+  if (totalWeeks <= 8) return ['Phase 1 · Base', 'Phase 2 · Build', 'Phase 3 · Peak'][Math.min(2, Math.floor((week - 1) / (totalWeeks / 3)))]!;
+  const f = (week - 1) / totalWeeks;
+  const p4 = tapered ? (totalWeeks > 12 ? 'Taper' : 'Race Prep') : 'Peak & Hold';
+  return f < 0.3 ? 'Phase 1 · ' + (totalWeeks >= 16 ? 'Foundation' : 'Base') : f < 0.6 ? 'Phase 2 · Build' : f < 0.82 ? 'Phase 3 · Peak' : 'Phase 4 · ' + p4;
+}
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const J = JSON.stringify;

@@ -200,6 +200,10 @@ const NRC_10K_TABLE: NrcWeek[] = [
 
 
 const NRC_TABLES: Record<string, NrcWeek[]> = {run_5k:NRC_5K_TABLE, run_10k:NRC_10K_TABLE, run_half:NRC_HALF_TABLE, run_marathon:NRC_MARATHON_TABLE};
+/** The week a race plan's table holds its longest run in, 0 for any other goal (the phase pill, D374). */
+function racePlanPeak(goalId: string | null | undefined): number{
+  return (NRC_TABLES[goalId || ''] || []).findIndex(w => w.long.peak) + 1;
+}
 /** The chart row a race plan's paces come from: the mile best when typed, else the experience's own. */
 function nrcChartRow(experience: Experience | null | undefined, mileBestSecs: number | null | undefined): ReturnType<typeof paceChartLookup> {
   const expCurrentPace = {beginner:690, intermediate:570, advanced:450}[experience||'intermediate'] || 570;
@@ -947,5 +951,5 @@ function buildSwimSession(goalId: string, week: number, dayIdx: number, totalWee
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
   HURT_CUT, NRC_10K_TABLE, NRC_5K_TABLE, NRC_GOALS, NRC_PLAN_FLOOR, NRC_SHORTER, PACE_GOALS, PACE_IMPROVE, buildBikeSession, buildNRCSession,
-  buildSwimSession, getNRCSessionTypes, hurtGate, nrcChartRow, raceAlignment, raceCountdown, raceCountdownWords, raceWeekPin, runGate, testWeekIndex,
+  buildSwimSession, getNRCSessionTypes, hurtGate, nrcChartRow, raceAlignment, racePlanPeak, raceCountdown, raceCountdownWords, raceWeekPin, runGate, testWeekIndex,
 };

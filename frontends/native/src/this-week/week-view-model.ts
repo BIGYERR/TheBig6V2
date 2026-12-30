@@ -5,7 +5,7 @@
 // a last title, one word per day, the race row, and D272's run and lift cards (docs/decisions/gps-recording.md).
 
 import { runEffort } from '@ia/core';
-import { PACE_GOALS } from '@ia/core/engine/nrc-race-bike-swim.ts';
+import { phaseWords } from './phase-words.ts';
 
 /** One scheduled day of a week, as far as the screen reads it. */
 export interface WeekDay {
@@ -48,7 +48,7 @@ export interface WeekProgram {
   overlays?: Overlay[];
   primaryPath?: string;
   liftingFocus?: string;
-  cfg?: { raceDate?: string | null; cardioGoals?: Record<string, { id?: string } | null | undefined> | null };
+  cfg?: { raceDate?: string | null; cardioGoals?: Record<string, { id?: string } | null | undefined> | null; _slide?: { by: number }; _runOpen?: { week: number } | null };
   weeks: Record<number, Record<string, WeekDay | undefined> | undefined>;
 }
 
@@ -217,32 +217,6 @@ const ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const DAY_MS = 86400000;
 /** A week title's width in the strip, px. */
 export const TITLE_W = 240;
-
-/**
- * The phase label by the program's length: thirds up to eight weeks, a four-part split past that. Its parts join with
- * the middle dot (D319; D355 item 4, 1.6.0).
- */
-export function phaseLabel(week: number, totalWeeks: number, tapered: boolean): string {
-  if (totalWeeks <= 6) return ['Phase 1 · Rebuild', 'Phase 2 · Load', 'Phase 3 · Peak'][Math.min(2, Math.floor((week - 1) / (totalWeeks / 3)))]!;
-  if (totalWeeks <= 8) return ['Phase 1 · Base', 'Phase 2 · Build', 'Phase 3 · Peak'][Math.min(2, Math.floor((week - 1) / (totalWeeks / 3)))]!;
-  const f = (week - 1) / totalWeeks;
-  const p4 = tapered ? (totalWeeks > 12 ? 'Taper' : 'Race Prep') : 'Peak & Hold';
-  return f < 0.3 ? 'Phase 1 · ' + (totalWeeks >= 16 ? 'Foundation' : 'Base') : f < 0.6 ? 'Phase 2 · Build' : f < 0.82 ? 'Phase 3 · Peak' : 'Phase 4 · ' + p4;
-}
-/** The week the plan itself names (D355 item 2): a session the engine calls "… — Cutback", "… — Peak" or "… — Taper". */
-export function namedPhase(wk: Record<string, WeekDay | undefined> | undefined): 'cutback' | 'peak' | 'taper' | null {
-  const subs = ORDER.map((k) => wk && wk[k]).filter((d) => d && !d.rest && d.cardio).map((d) => String(d!.cardio!.subtype || ''));
-  if (subs.some((s) => /— Cutback$/.test(s))) return 'cutback';
-  if (subs.some((s) => /— Peak$/.test(s))) return 'peak';
-  if (subs.some((s) => /— Taper$/.test(s))) return 'taper';
-  return null;
-}
-/** Which way the pill reads a program: a test goal (its last day is the Test Day), another cardio goal, or none. */
-export function goalKind(p: WeekProgram): 'test' | 'cardio' | 'none' {
-  const g = Object.values((p.cfg && p.cfg.cardioGoals) || {}).filter((x): x is { id?: string } => !!x && !!x.id);
-  if (g.some((x) => PACE_GOALS.has(x.id))) return 'test';
-  return g.length ? 'cardio' : 'none';
-}
 
 /** The title after the program's last week, which holds its last Sunday alone: the race when it is that day, else the last day (D372). */
 export function lastTitle(race: boolean): string {
@@ -436,9 +410,6 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
   // The race under the last title: only a Sunday's (D372). Any other race day is under its own week's title.
   const raceDate = al ? d.parseDate(al.raceIso) : null, race = !!raceDate && raceDate.getDay() === 0;
   const nm = p.name.length > 26 ? p.name.slice(0, 26) + '…' : p.name;
-  const tapered = !!(p.taperWeeks && p.taperWeeks.length > 0);
-  const isTaper = Array.isArray(p.taperWeeks) && p.taperWeeks.includes(week);
-  const isRecov = Array.isArray(p.liftRecoveryWeeks) && p.liftRecoveryWeeks.includes(week);
   const live = (ov: Overlay | undefined, w: number) => {
     if (!ov || !ov.from) return false;
     const to = ov.to ? d.parseDate(ov.to) : null;
@@ -466,14 +437,12 @@ export function weekView(i: WeekInput, d: WeekDeps): WeekView {
   // The words alone (D373): the button beside the title names the injury, and its longest name cut the race countdown.
   else if (injury) pill = { html: 'Injury Week', cls: ' phase-pill--injury' };
   else if (travelWeek) pill = { html: 'Maintenance Week', cls: ' phase-pill--recovery' };
-  else if (isTaper) pill = { html: d.icon('🏁', 13) + (week === totalWeeks ? ' Race Week' : ' Race Taper'), cls: ' phase-pill--recovery' };
   else {
-    // D355 P-PHASEPLAN (1.6.0): the weeks the plan names, before the length split. A test goal keeps today's pill. On a
-    // cardio goal a week where only the lifting deloads reads its cardio phase (Mario, 2026-12-20).
-    const kind = goalKind(p), named = kind === 'test' ? null : namedPhase(p.weeks && p.weeks[week]);
-    const recovery = named === 'cutback' || (isRecov && kind !== 'cardio');
-    const label = named === 'peak' ? 'Phase 3 · Peak' : named === 'taper' ? 'Phase 4 · ' + (totalWeeks > 12 ? 'Taper' : 'Race Prep') : phaseLabel(week, totalWeeks, tapered);
-    pill = recovery ? { html: '↓ Recovery Week', cls: ' phase-pill--recovery' } : { html: escapeHtml(label), cls: '' };
+    // D374 P-PHASEWORDS: one word a week. The flag stays on the taper and the last week, the arrow on a deload.
+    const word = phaseWords(p)[week - 1]!;
+    if (word === 'Deload') pill = { html: '↓ Deload', cls: ' phase-pill--recovery' };
+    else if (word === 'Base' || word === 'Build' || word === 'Peak') pill = { html: word, cls: '' };
+    else pill = { html: d.icon('🏁', 13) + ' ' + word, cls: ' phase-pill--recovery' };
   }
 
   const liveInj = injury || d.liveInjury();
