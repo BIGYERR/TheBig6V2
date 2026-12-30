@@ -35,7 +35,7 @@ if (!tree && !merging && !checking) { console.error('usage: node tests/measure/n
 const only = arg('--only');
 const part = arg('--part') ? arg('--part').split('/').map(Number) : null;
 const TESTS = tree ? join(tree, 'tests') : '';
-const FAST = ['unit/native-random-workout.test.ts', 'integration/native-random-workout.test.ts', 'integration/wildcard-undo.test.ts', 'integration/wildcard-tracker.test.ts'];
+const FAST = ['unit/native-random-workout.test.ts', 'integration/native-random-workout.test.ts', 'integration/wildcard-undo.test.ts', 'integration/wildcard-tracker.test.ts', 'integration/wildcard-alone.test.ts'];
 const SLOW = ['sweeps/native-random-workout.test.ts'];
 const N = 'frontends/native/src/';
 const RS = N + 'random-workout/random-screen.ts', RW = N + 'random-workout/random-writes.ts', MODEL = N + 'random-workout/random-workout-model.ts', POOLS = N + 'random-workout/random-pools.ts';
@@ -43,12 +43,11 @@ const RWX = N + 'random-workout/RandomWorkout.tsx', DW = N + 'deck/deck-writes.t
 const SS = N + 'day-detail/sheet-screen.ts', SHEET = N + 'day-detail/SessionSheet.tsx', WEEK = N + 'this-week/ThisWeek.tsx', APP = N + 'App.tsx';
 
 const ORIGIN = "const hit = (wild.swaps || []).filter((e) => e && e.to === name).pop();";
-const READS = "const reads = deckReads(store, inUnit(prog), week, hand.dayKey as string, nowMs, hand.warn);";
 const COUNTER = "return randCount(prog ? readWildcardDone(store, prog.id) : [], RAND_POOLS, goalOf(prog));";
 const DIFF = "const diff = Math.round((d.getTime() - mon.getTime()) / 86400000);";
 const PUSH = "if (!done.some((d) => d.title === title)) done.push({ title, ts: now.getTime(), week: slot ? slot.week : null, dayKey: slot ? slot.dayKey : null });";
-const TRAIN = "return { toast: title + ' logged ✓', isTraining: !!(day && !day.rest) };";
-const SUB = "sub: isTraining ? 'Streak: ' + computeStreak(store, prog as DatedProgram, prog.id, midnight(now)) + '.' : 'Streak holds.',";
+const COUNTS = "return { toast: title + ' logged ✓', counts: !!slot };";
+const SUB = "sub: counts ? 'Streak: ' + computeStreak(store, prog as DatedProgram, prog.id, midnight(now)) + '.' : 'Streak holds.',";
 const SKIP_DAY = "function skipMove(s: Session, name: string, off: boolean, wild?: WildDay | null): string | null {\n  const day = wild || dayOf(s);";
 const ROUND_DAY = "function skipRound(s: Session, secIdx: number, off: boolean, wild?: WildDay | null): string | null {\n  const day = wild || dayOf(s);";
 const SWAP_DAY = "  if (!ctx || !s.prog || !s.prog.id) return null;\n  const day = wild || dayOf(s);";
@@ -70,15 +69,20 @@ const BREAKS = [
   [RS, "the working day is the pool's own sections", "sections: JSON.parse(JSON.stringify(w.sections || [])) as ExSection[], swaps: []", "sections: (w.sections || []) as ExSection[], swaps: []"],
   [RS, "the head is read against no record", "head: randView(w, readWildcardDone(store, prog.id), goal)", "head: randView(w, [], goal)"],
   [RS, "the head's badge is the balanced goal's", "head: randView(w, readWildcardDone(store, prog.id), goal)", "head: randView(w, readWildcardDone(store, prog.id), 'balanced')"],
-  [RS, "a fresh draw's cards are read a day late", "return { ...o, sections: wildSections(store, prog, hand, week, o.wild, nowMs) };", "return { ...o, sections: wildSections(store, prog, hand, week, o.wild, nowMs + 86400000 * 30) };"],
+  [RS, "a fresh draw's cards are read a day late", "return { ...o, sections: wildSections(store, prog, o.wild, nowMs) };", "return { ...o, sections: wildSections(store, prog, o.wild, nowMs + 86400000 * 30) };"],
   // ── The cards' reads (random-screen.ts) ──
   [RS, "the swap chip names the oldest swap", ORIGIN, "const hit = (wild.swaps || []).filter((e) => e && e.to === name)[0];"],
   [RS, "the swap chip reads the lift swapped out", ORIGIN, "const hit = (wild.swaps || []).filter((e) => e && e.from === name).pop();"],
   [RS, "the swap chip names the lift swapped in", "return (hit && hit.from) || null;", "return (hit && hit.to) || null;"],
   [RS, "a card is read in the program's unit", "return { ...prog, cfg: { ...(prog.cfg || {}), unit: progUnit(prog) } };", "return { ...prog, cfg: { ...(prog.cfg || {}), unit: 'lbs' } };"],
-  [RS, "the cards start the stale warning afresh", READS, "const reads = deckReads(store, inUnit(prog), week, hand.dayKey as string, nowMs);"],
-  [RS, "the cards are read under no day", READS, "const reads = deckReads(store, inUnit(prog), week, null as unknown as string, nowMs, hand.warn);"],
-  [RS, "the cards are read under the first week", READS, "const reads = deckReads(store, inUnit(prog), 1, hand.dayKey as string, nowMs, hand.warn);"],
+  // ── 1.19.0: the cards read the Wildcard's own log alone (D356 P-WILDALONE) ──
+  [RS, "the cards read the program's lift log", "    entries: (k) => wildEntries(store, prog, wild.w.title, k),\n", ""],
+  [RS, "a card reads another workout's log", "(readWildLog(store, prog.id)[title] || [])", "Object.values(readWildLog(store, prog.id)).flat()"],
+  [RS, "a card reads the load of another program", "    crossLast: () => null,\n", ""],
+  // Not a break: `readDraft: () => null` gone. A Wildcard's cards are read under a date, and no draft is kept under one.
+  [RS, "a card reads logged on any later day", "isoDay(new Date(nowMs)), nowMs)", "(readWildLog(store, prog.id)[wild.w.title] || [{ date: '' }])[0]!.date, nowMs)"],
+  [RS, "a card asks if its load still holds", "    warnShown: () => true,\n", ""],
+  [RS, "a kilogram load reads to the half", "Math.round(+(x as number) * KG_LB * 100) / 100", "Math.round(+(x as number) * KG_LB * 2) / 2"],
   // Not breaks since 1.6.0 (D301 P-WILDLOG): the Wildcard session's week, day and unit. A card's Log writes the tracker
   // through logWildMove alone and a set changed stays on the sheet, while the swap and the minus store nothing (D250),
   // so what the session names reaches no store; and the cards read the program's unit with or without inUnit, since
@@ -124,16 +128,18 @@ const BREAKS = [
   [RW, "the record carries no time", PUSH, PUSH.replace("ts: now.getTime()", "ts: 0")],
   [RW, "the record is stamped with the week's day swapped for its week", PUSH, PUSH.replace("week: slot ? slot.week : null, dayKey: slot ? slot.dayKey : null", "week: slot ? 1 : null, dayKey: slot ? slot.dayKey : null")],
   [RW, "Complete stores nothing", "  writeWildcardDone(store, prog.id, done);\n", ""],
-  [RW, "the toast leaves out the title", TRAIN, TRAIN.replace("title + ' logged ✓'", "'Logged ✓'")],
-  [RW, "a rest day is a training day", TRAIN, TRAIN.replace("!!(day && !day.rest)", "!!day")],
-  [RW, "no day is a training day", TRAIN, TRAIN.replace("!!(day && !day.rest)", "false")],
-  [RW, "a day off the calendar is a training day", TRAIN, TRAIN.replace("!!(day && !day.rest)", "!(day && day.rest)")],
+  [RW, "the toast leaves out the title", COUNTS, COUNTS.replace("title + ' logged ✓'", "'Logged ✓'")],
+  [RW, "no day adds to the streak", COUNTS, COUNTS.replace("!!slot", "false")],
+  [RW, "a rest day does not add to the streak", COUNTS, COUNTS.replace("!!slot", "!!slot && !prog.weeks[slot.week]![slot.dayKey]!.rest")],
+  [RW, "a day off the calendar adds to the streak", COUNTS, COUNTS.replace("!!slot", "true")],
+  [N + 'this-week/week-readers.ts', "a Wildcard on a rest day adds nothing", "const days = blockDays(prog, today);", "const days = blockDays(prog, today).filter((x) => !x.rest);"],
+  [N + 'this-week/week-readers.ts', "a rest day's stored status counts", "const st = rest ? null : dayStatus(", "const st = dayStatus("],
   [RW, "the pop-up follows at once", "export const WILD_POP_MS = 380;", "export const WILD_POP_MS = 0;"],
   [RW, "the pop-up is a streak's", "return { tier: 'workout', opts: {", "return { tier: 'streak', opts: {"],
   [RW, "the pop-up's kicker", "kicker: 'Wildcard done',", "kicker: 'Workout done',"],
   [RW, "the pop-up's line", "msg: 'You showed up. That is the whole game.',", "msg: 'You showed up.',"],
-  [RW, "a rest day names the streak", SUB, SUB.replace("sub: isTraining ?", "sub: true ?")],
-  [RW, "a training day's streak only holds", SUB, SUB.replace("sub: isTraining ?", "sub: false ?")],
+  [RW, "a day off the calendar names the streak", SUB, SUB.replace("sub: counts ?", "sub: true ?")],
+  [RW, "a day of the program's streak only holds", SUB, SUB.replace("sub: counts ?", "sub: false ?")],
   [RW, "the streak reads without its full stop", SUB, SUB.replace("+ '.' : 'Streak holds.'", ": 'Streak holds.'")],
   [RW, "the reset leaves the record", "  writeWildcardDone(store, prog.id, []);\n", ""],
   [RW, "the reset's words", "return 'Wildcard counter reset ✓';", "return 'Reset ✓';"],
@@ -200,7 +206,7 @@ const BREAKS = [
   [WEEK, "a sheet opened from This Week leaves the app's day alone", "const view = sheetView(store, grid, week, key, Date.now(), inHand);", "const view = sheetView(store, grid, week, key, Date.now());"],
   [SHEET, "a sheet's redraw leaves the app's day alone", "const next = sheetView(store, g, open.week, open.dayKey, Date.now(), inHand);", "const next = sheetView(store, g, open.week, open.dayKey, Date.now());"],
   [APP, "Random Workout opens under the first week", "const prog = s.prog as unknown as RandProgram, week = hand.own || 1;", "const prog = s.prog as unknown as RandProgram, week = 1;"],
-  [APP, "the pop-up reads every day as a rest day", "fireWildcardPopup(phoneStore, prog, r.isTraining, now)", "fireWildcardPopup(phoneStore, prog, false, now)"],
+  [APP, "the pop-up reads every day as off the calendar", "fireWildcardPopup(phoneStore, prog, r.counts, now)", "fireWildcardPopup(phoneStore, prog, false, now)"],
   [APP, "the pop-up is raised at once", "            }, WILD_POP_MS));", "            }, 0));"],
   [APP, "Complete leaves This Week as drawn", "            const prog = random.prog;\n            setWrites((n) => n + 1);", "            const prog = random.prog;"],
   [APP, "the reset leaves This Week's counter as drawn", "onWrote={() => setWrites((n) => n + 1)}", "onWrote={() => {}}"],

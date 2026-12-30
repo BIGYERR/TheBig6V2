@@ -57,7 +57,8 @@ test('the ten seeded programs: Random Workout worked through on both apps at eac
   assert.ok(C.sheets >= 90 && C.picks >= 90 && C.unswaps >= 45, 'swaps: ' + J(C));
   assert.ok(C.skips >= 140 && C.undos >= 80 && C.steps >= 150 && C.typed >= 140 && C.logs >= 160, 'the minus and set logging: ' + J(C));
   assert.ok(C.resets >= 50 && C.completes >= 90 && C.weeks >= 90, 'the reset and Complete: ' + J(C));
-  for (const k of ['a training day → Streak: N.', 'a rest day → Streak holds.']) assert.ok((C.landed[k] || 0) >= 10, k + ': ' + J(C.landed));
-  for (const k of ['head: not done', 'cardio: run-block', 'note', 'section: block', 'section: round', 'section: a skipped round', 'item: skipped', 'card: swapped in', 'card: logged on the day in hand',
-    'card: a reuse pill', 'card: a stale reuse pill', 'card: the stale warning spoken']) assert.ok((C.kinds[k] || 0) + (S.kinds[k] || 0) >= 1, k + ' was never drawn: ' + J(C.kinds));
+  for (const k of ['a training day → Streak: N.', 'a rest day → Streak: N.']) assert.ok((C.landed[k] || 0) >= 10, k + ': ' + J(C.landed));
+  for (const k of ['head: not done', 'cardio: run-block', 'note', 'section: block', 'section: round', 'section: a skipped round', 'item: skipped', 'card: swapped in']) assert.ok((C.kinds[k] || 0) + (S.kinds[k] || 0) >= 1, k + ' was never drawn: ' + J(C.kinds));
+  // No card reads what a program day logged: none is logged, and none offers a load (D356).
+  for (const k of ['card: logged on the day in hand', 'card: a reuse pill', 'card: a stale reuse pill', 'card: the stale warning spoken']) assert.equal((C.kinds[k] || 0) + (S.kinds[k] || 0), 0, k + ': ' + J(C.kinds));
 });

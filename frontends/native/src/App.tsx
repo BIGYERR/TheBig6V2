@@ -458,9 +458,9 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
       ovDraft.current = draft;
       setChange({ session: s, draft, n: ++changeN.current });
     } else if (ask.kind === 'random') {
-      // The page's openRandom: a fresh draw under the week in hand, its cards read as the last opened day left things.
+      // The page's openRandom: a fresh draw, its cards read off the Wildcard tracker alone (D356).
       const prog = s.prog as unknown as RandProgram, week = hand.own || 1;
-      setRandom({ prog, week, opened: openRandom(randState, phoneStore, prog, inHand, week, Math.random, now.getTime()), n: ++randomN.current });
+      setRandom({ prog, week, opened: openRandom(randState, phoneStore, prog, Math.random, now.getTime()), n: ++randomN.current });
     } else if (ask.kind === 'remove') took(s, removeOverlay(s, ask.id, now.getTime(), report));
     else if (ask.kind === 'back') took(s, imBackFromInjury(s, ask.id, now.getTime(), report));
     else if (ask.kind === 'answer') took(s, injReassess(s, ask.id, ask.ans, now.getTime()));
@@ -547,7 +547,7 @@ function Shell({ afresh, onAfresh }: { afresh: boolean; onAfresh: () => void }) 
             setWrites((n) => n + 1);
             timers.current.push(setTimeout(() => {
               const ps = { store: phoneStore, prog } as unknown as PopSession, now = new Date();
-              raise(ps, popOf(ps, fireWildcardPopup(phoneStore, prog, r.isTraining, now), now, Math.random), null);
+              raise(ps, popOf(ps, fireWildcardPopup(phoneStore, prog, r.counts, now), now, Math.random), null);
             }, WILD_POP_MS));
           }} />
       )}

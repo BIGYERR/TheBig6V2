@@ -127,19 +127,17 @@ describe('native Random Workout: the draw', () => {
   test('a draw reads the store and writes nothing', () => {
     const s = filled({ ['ia_wild_' + PID]: [] });
     const before = JSON.stringify(held(s));
-    const o = openRandom(newRandState(), s, prog(), newDayInHand(), 1, draws(0.1), at(2026, 11, 3).getTime());
+    const o = openRandom(newRandState(), s, prog(), draws(0.1), at(2026, 11, 3).getTime());
     assert.equal(o.sections.length, 1);
     assert.equal(JSON.stringify(held(s)), before);
   });
 });
 
-describe('native Random Workout: the cards are read off the working day, under the day last opened', () => {
+describe('native Random Workout: the cards are read off the working day', () => {
   const now = at(2026, 11, 3).getTime();
 
   test('each section is the working day\'s, never the program\'s day in hand', () => {
-    const hand = newDayInHand();
-    hand.dayKey = 'thu';
-    const v = wildSections(memoryStore(), prog(), hand, 1, wildDay(), now);
+    const v = wildSections(memoryStore(), prog(), wildDay(), now);
     assert.deepStrictEqual(cards(v).map((x) => x.name), ['Back squat', 'Chinups', 'Dips']);
     assert.deepStrictEqual(v.map((s) => (s.kind === 'section' ? s.body.kind : s.kind)), ['block', 'round']);
     assert.deepStrictEqual(Object.keys(wildFields(v)).sort(), ['back_squat', 'chinups', 'dips']);
@@ -150,44 +148,26 @@ describe('native Random Workout: the cards are read off the working day, under t
     assert.equal(wildOrigin(wild, 'Back squat'), null);
     wild.swaps.push({ from: 'Front squat', to: 'Back squat', rx: [] }, { from: 'Goblet squat', to: 'Back squat', rx: [] });
     assert.equal(wildOrigin(wild, 'Back squat'), 'Goblet squat');
-    assert.equal(cards(wildSections(memoryStore(), prog(), newDayInHand(), 1, wild, now))[0]!.swappedFrom, 'Goblet squat');
+    assert.equal(cards(wildSections(memoryStore(), prog(), wild, now))[0]!.swappedFrom, 'Goblet squat');
     // A record the program's day holds is not a Wildcard's.
     const s = filled({ ['ia_swaps_' + PID]: { w1_mon: [{ from: 'Deadlift', to: 'Back squat', rx: [], ts: 1 }] } });
-    const hand = newDayInHand();
-    hand.dayKey = 'mon';
-    assert.equal(cards(wildSections(s, prog(), hand, 1, wildDay(), now))[0]!.swappedFrom, null);
+    assert.equal(cards(wildSections(s, prog(), wildDay(), now))[0]!.swappedFrom, null);
   });
 
   test('the unit is the program\'s own, whatever day was last opened (D301 item 3)', () => {
     const kg = prog({ cfg: { unit: 'kg' } });
-    const hand = newDayInHand();
-    assert.equal(cards(wildSections(memoryStore(), kg, hand, 1, wildDay(), now))[0]!.log!.load!.unit, 'kg', 'no day opened');
-    hand.unit = 'kg';
-    assert.equal(cards(wildSections(memoryStore(), prog(), hand, 1, wildDay(), now))[0]!.log!.load!.unit, 'lbs', 'a kilogram day opened last');
+    assert.equal(cards(wildSections(memoryStore(), kg, wildDay(), now))[0]!.log!.load!.unit, 'kg');
+    assert.equal(cards(wildSections(memoryStore(), prog(), wildDay(), now))[0]!.log!.load!.unit, 'lbs');
     assert.deepStrictEqual(inUnit(kg).cfg, { unit: 'kg' });
     assert.deepStrictEqual(inUnit(prog()).cfg, { unit: 'lbs' });
     assert.equal(kg.cfg!.unit, 'kg', 'the program in hand is left as it was');
   });
 
-  test('a card reads as logged where the lift log holds its move on the week in hand and the day last opened', () => {
-    const s = filled({ ['ia_exw_' + PID]: { back_squat: { name: 'Back squat', entries: [{ weight: 225, setsReps: '3×5', setsDone: [5, 5, 5], setsW: [], week: 1, day: 'mon', ts: at(2026, 11, 2).getTime() }] } } });
-    const hand = newDayInHand();
-    assert.equal(cards(wildSections(s, prog(), hand, 1, wildDay(), now))[0]!.logged, false, 'no day opened');
-    hand.dayKey = 'mon';
-    assert.equal(cards(wildSections(s, prog(), hand, 1, wildDay(), now))[0]!.logged, true);
-    assert.equal(cards(wildSections(s, prog(), hand, 2, wildDay(), now))[0]!.logged, false, 'another week in hand');
-    hand.dayKey = 'sat';
-    assert.equal(cards(wildSections(s, prog(), hand, 1, wildDay(), now))[0]!.logged, false, 'another day last opened');
-  });
-
-  test('the stale warning is the app\'s one: a draw here never starts it afresh', () => {
-    const old = at(2026, 9, 1).getTime();
-    const s = filled({ ['ia_exw_' + PID]: { back_squat: { name: 'Back squat', entries: [{ weight: 225, setsReps: '3×5', setsDone: [5, 5, 5], setsW: [], week: 1, day: 'mon', ts: old }] } } });
-    const hand = newDayInHand();
-    const first = cards(wildSections(s, prog(), hand, 2, wildDay(), now))[0]!.log!.load!;
-    assert.ok(first.warn && /^That 225 lbs is /.test(first.warn) && / Still where you are\?$/.test(first.warn), String(first.warn));
-    assert.equal(hand.warn.shown, true);
-    assert.equal(cards(wildSections(s, prog(), hand, 2, wildDay(), now))[0]!.log!.load!.warn, null, 'the next draw of the cards does not speak it again');
+  test('a card reads nothing of the program\'s lift log, this program\'s or another\'s (D356)', () => {
+    const e = { weight: 225, setsReps: '3×5', setsDone: [5, 5, 5], setsW: [225, 225, 225], week: 1, day: 'tue', ts: now };
+    const s = filled({ ['ia_exw_' + PID]: { back_squat: { name: 'Back squat', entries: [e] } }, ia_exw_other: { back_squat: { name: 'Back squat', entries: [e] } }, ia_programs: [{ id: PID, name: 'This' }, { id: 'other', name: 'Other' }] });
+    const x = cards(wildSections(s, prog(), wildDay(), now))[0]!;
+    assert.deepStrictEqual([x.logged, x.log!.load!.value, x.log!.load!.reuse, x.log!.load!.warn], [false, '', null, null]);
   });
 });
 
@@ -222,16 +202,16 @@ describe('native Random Workout: Complete, its pop-up and the reset', () => {
 
   test('Complete stores the title once in the Wildcard\'s record alone, stamped with today\'s day of the program', () => {
     const s = memoryStore(), tue = at(2026, 11, 3);
-    assert.deepStrictEqual(completeWildcard(s, prog(), 'Heavy 5x5', tue), { toast: 'Heavy 5x5 logged ✓', isTraining: false });
+    assert.deepStrictEqual(completeWildcard(s, prog(), 'Heavy 5x5', tue), { toast: 'Heavy 5x5 logged ✓', counts: true });
     assert.deepStrictEqual(held(s), { ['ia_wild_' + PID]: [{ title: 'Heavy 5x5', ts: tue.getTime(), week: 1, dayKey: 'tue' }] });
     // The same title again, another day: the record keeps its one entry and its first stamp.
-    assert.deepStrictEqual(completeWildcard(s, prog(), 'Heavy 5x5', at(2026, 11, 7)), { toast: 'Heavy 5x5 logged ✓', isTraining: true });
+    assert.deepStrictEqual(completeWildcard(s, prog(), 'Heavy 5x5', at(2026, 11, 7)), { toast: 'Heavy 5x5 logged ✓', counts: true });
     assert.deepStrictEqual(held(s), { ['ia_wild_' + PID]: [{ title: 'Heavy 5x5', ts: tue.getTime(), week: 1, dayKey: 'tue' }] });
-    // A lift day is a training day; a run alone is one too; a day off the calendar stamps no day.
-    assert.equal(completeWildcard(s, prog(), 'Max Effort Bench', at(2026, 11, 9)).isTraining, true);
-    assert.equal(completeWildcard(s, prog(), 'Max Effort Squat', at(2026, 11, 11)).isTraining, true);
+    // Every day of the program counts, a rest day (that Tuesday) too (D356); a day off the calendar stamps none and does not.
+    assert.equal(completeWildcard(s, prog(), 'Max Effort Bench', at(2026, 11, 9)).counts, true);
+    assert.equal(completeWildcard(s, prog(), 'Max Effort Squat', at(2026, 11, 11)).counts, true);
     const far = at(2027, 3, 1);
-    assert.equal(completeWildcard(s, prog(), 'Deadlift PR Day', far).isTraining, false);
+    assert.equal(completeWildcard(s, prog(), 'Deadlift PR Day', far).counts, false);
     assert.deepStrictEqual((held(s)['ia_wild_' + PID] as unknown[]).slice(1), [
       { title: 'Max Effort Bench', ts: at(2026, 11, 9).getTime(), week: 2, dayKey: 'mon' },
       { title: 'Max Effort Squat', ts: at(2026, 11, 11).getTime(), week: 2, dayKey: 'wed' },
@@ -240,10 +220,10 @@ describe('native Random Workout: Complete, its pop-up and the reset', () => {
     assert.deepStrictEqual(s.keys(), ['ia_wild_' + PID], 'a Wildcard never marks a day done (D64)');
   });
 
-  test('the pop-up is the Wildcard\'s own: the streak on a training day, which the Wildcard itself rescues (D71)', () => {
+  test('the pop-up is the Wildcard\'s own: the streak on a day of the program, which the Wildcard itself adds to (D71, D356)', () => {
     const s = memoryStore(), mon = at(2026, 11, 2);
     const r = completeWildcard(s, prog(), 'Heavy 5x5', mon);
-    assert.deepStrictEqual(fireWildcardPopup(s, prog(), r.isTraining, mon), { tier: 'workout', opts: { kicker: 'Wildcard done', msg: 'You showed up. That is the whole game.', sub: 'Streak: 1.' } });
+    assert.deepStrictEqual(fireWildcardPopup(s, prog(), r.counts, mon), { tier: 'workout', opts: { kicker: 'Wildcard done', msg: 'You showed up. That is the whole game.', sub: 'Streak: 1.' } });
     assert.equal(fireWildcardPopup(memoryStore(), prog(), true, mon).opts.sub, 'Streak: 0.', 'with no record the unmarked Monday is no streak');
     assert.equal(fireWildcardPopup(s, prog(), false, mon).opts.sub, 'Streak holds.');
     assert.equal(WILD_POP_MS, 380);
@@ -334,40 +314,36 @@ describe('native Random Workout: a card\'s Log goes to the Wildcard tracker alon
   const now = at(2026, 11, 3, 18);
   const TITLE = 'Strength Draw';
   /** Log on the first card (Back squat, 3×5) of a draw, with the sets' loads typed and the load field as given. */
-  const logOn = (s: StateStore, p: RandProgram, dayKey: string | null, load: string, setLoad: string, when = now) => {
-    const hand = newDayInHand();
-    hand.dayKey = dayKey;
-    const v = wildSections(s, p, hand, 2, wildDay(), when.getTime()), x = cards(v)[0]!;
+  const logOn = (s: StateStore, p: RandProgram, load: string, setLoad: string, when = now) => {
+    const v = wildSections(s, p, wildDay(), when.getTime()), x = cards(v)[0]!;
     const F = wildFields(v), f = F[x.exKey]!;
     return logWildMove(s, p, TITLE, { ...F, [x.exKey]: { ...f, load: { ...f.load!, value: load }, loads: f.loads.map((c) => ({ ...c, value: setLoad })) } }, x, when);
   };
 
-  test('with no day opened, or one opened, the tracker is the one key written: no lift history, no day\'s log, no snapshot', () => {
-    for (const day of [null, 'sat']) {
-      const s = memoryStore();
-      assert.equal(logOn(s, prog(), day, '100', '100').toast, '100 lbs logged ✓');
-      assert.deepStrictEqual(s.keys(), ['ia_wildlog_' + PID], String(day));
-      assert.deepStrictEqual(held(s)['ia_wildlog_' + PID], {
-        [TITLE]: [{ ts: now.getTime(), date: '2026-11-03', moves: { 'Back squat': { reps: [5, 5, 5], loads: [100, 100, 100], unit: 'lbs' } } }],
-      });
-    }
+  test('the tracker is the one key written: no lift history, no day\'s log, no snapshot', () => {
+    const s = memoryStore();
+    assert.equal(logOn(s, prog(), '100', '100').toast, '100 lbs logged ✓');
+    assert.deepStrictEqual(s.keys(), ['ia_wildlog_' + PID]);
+    assert.deepStrictEqual(held(s)['ia_wildlog_' + PID], {
+      [TITLE]: [{ ts: now.getTime(), date: '2026-11-03', moves: { 'Back squat': { reps: [5, 5, 5], loads: [100, 100, 100], unit: 'lbs' } } }],
+    });
   });
 
   test('a kilogram program: the loads as typed, in kilograms; the load field alone stands for every set', () => {
     const s = memoryStore(), kg = prog({ cfg: { unit: 'kg' } });
-    assert.equal(logOn(s, kg, null, '100', '').toast, '100 kg logged ✓');
+    assert.equal(logOn(s, kg, '100', '').toast, '100 kg logged ✓');
     assert.deepStrictEqual((held(s)['ia_wildlog_' + PID] as Record<string, { moves: Record<string, unknown> }[]>)[TITLE]![0]!.moves['Back squat'], { reps: [5, 5, 5], loads: [100, 100, 100], unit: 'kg' });
   });
 
   test('a second Log the same day replaces that move\'s; a later day starts a new log; the card reads the last', () => {
     const s = memoryStore();
-    logOn(s, prog(), null, '', '100');
-    logOn(s, prog(), null, '', '110', new Date(now.getTime() + 60000));
+    logOn(s, prog(), '', '100');
+    logOn(s, prog(), '', '110', new Date(now.getTime() + 60000));
     const list = () => (held(s)['ia_wildlog_' + PID] as Record<string, { ts: number; date: string; moves: Record<string, { loads: number[] }> }[]>)[TITLE]!;
     assert.deepStrictEqual(list().map((e) => [e.date, e.moves['Back squat']!.loads]), [['2026-11-03', [110, 110, 110]]]);
-    logOn(s, prog(), null, '', '120', at(2026, 11, 10, 18));
+    logOn(s, prog(), '', '120', at(2026, 11, 10, 18));
     assert.deepStrictEqual(list().map((e) => [e.date, e.moves['Back squat']!.loads]), [['2026-11-03', [110, 110, 110]], ['2026-11-10', [120, 120, 120]]]);
-    const v = wildSections(s, prog(), newDayInHand(), 2, wildDay(), now.getTime());
+    const v = wildSections(s, prog(), wildDay(), now.getTime());
     assert.deepStrictEqual(wildLastLines(s, prog(), TITLE, v), { back_squat: 'Last time: 5, 5, 5 at 120 lbs' });
     assert.deepStrictEqual(wildLastLines(s, prog(), 'Another Draw', v), {}, 'another workout\'s card reads none');
   });
@@ -381,7 +357,7 @@ describe('native Random Workout: a card\'s Log goes to the Wildcard tracker alon
 
   test('nothing to log logs nothing', () => {
     const s = memoryStore();
-    const v = wildSections(s, prog(), newDayInHand(), 2, wildDay(), now.getTime()), x = cards(v)[0]!;
+    const v = wildSections(s, prog(), wildDay(), now.getTime()), x = cards(v)[0]!;
     const F = wildFields(v), f = F[x.exKey]!;
     const r = logWildMove(s, prog(), TITLE, { ...F, [x.exKey]: { ...f, reps: [], loads: [], load: { ...f.load!, value: '', placeholder: '' } } }, x, now);
     assert.equal(r.toast, 'Nothing to log here');
@@ -446,12 +422,12 @@ describe('native Random Workout: which files write, and what the screens say', (
     assert.ok(screen.includes('reset.pending = false;\n    const toast = resetWildcards(store, prog);\n    setAsked((n) => n + 1);\n    onWrote();\n    say(toast);'), 'the second empties the record, has This Week read its counter again, and says so');
     assert.ok(screen.includes("{reset.pending ? RAND_WORDS.again : RAND_WORDS.reset}") && screen.includes('color: reset.pending ? p.red : p.muted'));
     // A filter is kept, then a fresh draw is made where the tap lands; Complete writes, speaks and hands on before the sheet slides away.
-    assert.ok(screen.includes('st.filter = f;\n    const o = openRandom(st, store, prog, hand, week, Math.random, Date.now());\n    setOpen(o);\n    drawn(o.sections);'));
+    assert.ok(screen.includes('st.filter = f;\n    const o = openRandom(st, store, prog, Math.random, Date.now());\n    setOpen(o);\n    drawn(o.sections);'));
     assert.ok(screen.includes('away(() => {\n      const r = completeWildcard(store, prog, open.head.title, new Date());\n      say(r.toast);\n      onComplete(r);\n    });'));
     assert.ok(screen.includes('{v.done ? RAND_WORDS.badgeDone : RAND_WORDS.badge}') && screen.includes('{v.done ? (') && screen.includes('{RAND_WORDS.doneBlock}') && screen.includes('{RAND_WORDS.complete}') && screen.includes('asyIcon(RAND_WORDS.completeIcon, 14)'));
     assert.ok(screen.includes("const on = st.filter === f.id;") && screen.includes('{RAND_FILTERS.map((f) => {') && screen.includes('{f.label}'));
     // Each redraw after an edit reads the cards off the working day again and starts every field afresh.
-    assert.ok(screen.includes('const redraw = (): void => drawn(wildSections(store, prog, hand, week, open.wild, Date.now()));') && screen.includes('setSections(next);\n    apply(wildFields(next));\n    setSetsOpen({});'));
+    assert.ok(screen.includes('const redraw = (): void => drawn(wildSections(store, prog, open.wild, Date.now()));') && screen.includes('setSections(next);\n    apply(wildFields(next));\n    setSetsOpen({});'));
   });
 
   test('the done block\'s Undo asks a second tap, then takes the Wildcard back, draws the head again and has This Week read its counter (D300)', () => {
@@ -472,8 +448,8 @@ describe('native Random Workout: which files write, and what the screens say', (
     assert.ok(!/accessibilityState=\{\{ disabled: true \}\}/.test(weekScreen), 'the button is no longer drawn as off');
     // Today's button stands its words on two centred lines between its mark and its counter at this width.
     assert.ok(weekScreen.includes('<Text style={[s.actionText, s.randomText, { color: p.text }]}>Random Workout</Text>') && weekScreen.includes("randomText: { flex: 1, textAlign: 'center', lineHeight: 19.85 },"));
-    assert.ok(/ask\.kind === 'random'/.test(app) && /openRandom\(randState, phoneStore, prog, inHand, week, Math\.random, /.test(app));
-    assert.ok(/fireWildcardPopup\(phoneStore, prog, r\.isTraining, now\)/.test(app) && /\}, WILD_POP_MS\)/.test(app));
+    assert.ok(/ask\.kind === 'random'/.test(app) && /openRandom\(randState, phoneStore, prog, Math\.random, /.test(app));
+    assert.ok(/fireWildcardPopup\(phoneStore, prog, r\.counts, now\)/.test(app) && /\}, WILD_POP_MS\)/.test(app));
     assert.ok(app.includes('const prog = s.prog as unknown as RandProgram, week = hand.own || 1;'), 'the week in hand is This Week\'s own');
     assert.ok(app.includes('const prog = random.prog;\n            setWrites((n) => n + 1);\n            timers.current.push(setTimeout(() => {'), 'Complete draws This Week again before the pop-up\'s wait');
     assert.ok(app.includes('onClose={() => setRandom(null)} onWrote={() => setWrites((n) => n + 1)}'), 'the reset has This Week read its counter again');

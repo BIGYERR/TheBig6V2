@@ -378,7 +378,7 @@ describe('native This Week: the Wildcard and the streak', () => {
   });
 
   test('the words under WILDCARD DONE', () => {
-    assert.equal(wildcardSub({ week: 1 }, { rest: true }), 'Rest day. The streak sits this one out.');
+    assert.equal(wildcardSub({ week: 1 }, { rest: true }), 'Rest day. It adds to your streak.');
     assert.equal(wildcardSub({ week: 1 }, { title: 'Leg Strength' }), 'Leg Strength is still on the board.');
     assert.equal(wildcardSub({ week: 1 }, null), 'Your session is still on the board.');
     assert.equal(wildcardSub(null, { title: 'Leg Strength' }), null);

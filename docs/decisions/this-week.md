@@ -1071,4 +1071,6 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - **Strongest counter:** the half gets one Peak week, and week 9 says Build at 11 miles. Mario was offered Peak from week 9
   and took the tables as they are.
 - **Tests:** every pill typed by hand in `tests/integration/phase-pill.test.ts`.
-- **Released:** not yet.
+- **As built:** `frontends/native/src/this-week/phase-words.ts phaseWords`; core's `racePlanPeak` gives the plan's own peak
+  week. Ten walk records are repinned; with the pill blanked, the old and the new code recorded the ten alike.
+- **Released:** v1.19.0 (Minor, Mario 2026-12-29).

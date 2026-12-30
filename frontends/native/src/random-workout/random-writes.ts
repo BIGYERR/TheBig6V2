@@ -44,8 +44,8 @@ export function wildcardDayFor(prog: RandProgram | null | undefined, now: Date):
   return { week, dayKey };
 }
 
-/** What Complete did: the toast, and whether today holds a training day (the pop-up's sub line reads it). */
-export interface Completed { toast: string; isTraining: boolean }
+/** What Complete did: the toast, and whether today is a day of the program, which adds to the streak (the pop-up's sub line reads it). */
+export interface Completed { toast: string; counts: boolean }
 
 /**
  * The page's completeWildcard: the title joins the record once, stamped with today's day of the program when there
@@ -56,22 +56,21 @@ export function completeWildcard(store: StateStore, prog: RandProgram, title: st
   const slot = wildcardDayFor(prog, now);
   if (!done.some((d) => d.title === title)) done.push({ title, ts: now.getTime(), week: slot ? slot.week : null, dayKey: slot ? slot.dayKey : null });
   writeWildcardDone(store, prog.id, done);
-  const wk = slot ? prog.weeks[slot.week] : null;
-  const day = (slot && wk && wk[slot.dayKey]) || null;
-  return { toast: title + ' logged ✓', isTraining: !!(day && !day.rest) };
+  return { toast: title + ' logged ✓', counts: !!slot };
 }
 /** The pop-up follows Complete by this long. */
 export const WILD_POP_MS = 380;
 
 /**
  * The page's fireWildcardPopup: its own dispatcher, never the completion's (which raises the season banner on the
- * last scheduled day). The streak is read when the pop-up is raised, after the record was written.
+ * last scheduled day). A training day and a rest day both add to the streak (D356); before the program starts and
+ * after it ends, none does. The streak is read when the pop-up is raised, after the record was written.
  */
-export function fireWildcardPopup(store: StateStore, prog: RandProgram, isTraining: boolean, now: Date): PopCall {
+export function fireWildcardPopup(store: StateStore, prog: RandProgram, counts: boolean, now: Date): PopCall {
   return { tier: 'workout', opts: {
     kicker: 'Wildcard done',
     msg: 'You showed up. That is the whole game.',
-    sub: isTraining ? 'Streak: ' + computeStreak(store, prog as DatedProgram, prog.id, midnight(now)) + '.' : 'Streak holds.',
+    sub: counts ? 'Streak: ' + computeStreak(store, prog as DatedProgram, prog.id, midnight(now)) + '.' : 'Streak holds.',
   } };
 }
 

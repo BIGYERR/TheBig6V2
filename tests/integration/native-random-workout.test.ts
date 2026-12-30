@@ -64,12 +64,12 @@ test('HALF_MANNY: every workout of See All is the same sheet on both apps, in th
   const K = C.kinds;
   // Every kind the model's builders can hand back, drawn and compared. The floors sit under what was measured.
   for (const k of ['head: not done', 'cardio: none', 'cardio: run-block', 'note', 'section: block', 'section: round',
-    'item: card', 'card: offers a swap', 'card: offers a minus', 'card: a log', 'card: set rows', 'card: a load field', 'card: a reuse pill', 'card: a stale reuse pill', 'card: the stale warning spoken']) {
+    'item: card', 'card: offers a swap', 'card: offers a minus', 'card: a log', 'card: set rows', 'card: a load field']) {
     assert.ok((K[k] || 0) >= 1, k + ' was never drawn: ' + J(K));
   }
   assert.ok((K['item: card'] || 0) >= 1300, J(K));
-  // The warning is the app's one: it speaks on the first stale load drawn, and no later workout speaks it again.
-  assert.equal(K['card: the stale warning spoken'], 1, J(K));
+  // Nothing was logged on a Wildcard, so no card reads logged or offers a load, whatever the program's days hold (D356).
+  for (const k of ['card: logged on the day in hand', 'card: a reuse pill', 'card: a stale reuse pill', 'card: the stale warning spoken']) assert.equal(K[k] || 0, 0, k + ': ' + J(K));
 });
 
 test('HALF_MANNY through the standard history: Random Workout worked through on both apps at each stretch, the stores equal after every tap', () => {
@@ -90,7 +90,8 @@ test('HALF_MANNY through the standard history: Random Workout worked through on 
   assert.ok(C.steps >= 10 && C.typed >= 10 && C.logs >= 12, 'set logging: ' + J(C));
   assert.ok(C.resets >= 4 && C.completes >= 8 && C.weeks >= 8, 'the reset and Complete: ' + J(C));
   const K = C.kinds;
-  for (const k of ['head: not done', 'section: a skipped round', 'item: skipped', 'card: swapped in', 'card: logged on the day in hand']) assert.ok((K[k] || 0) >= 1, k + ' was never drawn: ' + J(K));
+  for (const k of ['head: not done', 'section: a skipped round', 'item: skipped', 'card: swapped in']) assert.ok((K[k] || 0) >= 1, k + ' was never drawn: ' + J(K));
+  assert.equal(K['card: logged on the day in hand'] || 0, 0, 'a lift logged on the day opened first is not logged on a Wildcard (D356): ' + J(K));
   // What each tap stored, on both apps (the measure's table, tests/measure/native-row7_today.md): a draw, a filter,
   // a swap, a minus and each put back store nothing; Complete and the reset store the Wildcard's record alone. From
   // 1.6.0 (D301 P-WILDLOG) a step and a typed set store nothing, and Log stores the Wildcard tracker alone.
@@ -124,8 +125,8 @@ test('HALF_MANNY: Complete on each day of a week and a year on stores the same r
     assert.equal(R.sheet.head.done, true);
   }
   assert.equal(C.completes, 8);
-  // Typed from the page's fireWildcardPopup: a training day names the streak, a rest day and a day off the calendar do not.
-  assert.deepStrictEqual(Object.keys(C.landed).sort(), ['a rest day → Streak holds.', 'a training day → Streak: N.', 'no day of the program → Streak holds.']);
+  // Typed from D356: a training day and a rest day name the streak, a day off the calendar does not.
+  assert.deepStrictEqual(Object.keys(C.landed).sort(), ['a rest day → Streak: N.', 'a training day → Streak: N.', 'no day of the program → Streak holds.']);
   assert.ok((C.kinds['head: done before'] || 0) >= 8, J(C.kinds));
 });
 

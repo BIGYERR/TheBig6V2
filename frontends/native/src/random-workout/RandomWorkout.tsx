@@ -86,12 +86,12 @@ export function RandomWorkout({ palette: p, store, prog, week, hand, opened, sta
     apply(wildFields(next));
     setSetsOpen({});
   };
-  const redraw = (): void => drawn(wildSections(store, prog, hand, week, open.wild, Date.now()));
+  const redraw = (): void => drawn(wildSections(store, prog, open.wild, Date.now()));
   /** A filter's tap, as the Angular setFilter: the filter kept, then a fresh draw. */
   const filter = (f: RandFilter): void => {
     leave();
     st.filter = f;
-    const o = openRandom(st, store, prog, hand, week, Math.random, Date.now());
+    const o = openRandom(st, store, prog, Math.random, Date.now());
     setOpen(o);
     drawn(o.sections);
   };

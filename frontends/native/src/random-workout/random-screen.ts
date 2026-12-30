@@ -10,18 +10,20 @@
 //
 // The cards are the session sheet's own (sectionsView), read as the Angular sectionReads reads them with the source
 // 'wild': each section off the working day, each swap chip off the working day's own swaps, and everything else as
-// the session sheet reads it for the week in hand and the day last opened. That is today's own, carried as it stands
-// and not ruled (tests/measure/native-row7_today.md), except that a card is drawn in the program's own unit and its
-// Log goes to the Wildcard tracker alone (D301 P-WILDLOG, 1.6.0), whose "Last time" line each card reads.
+// the workout's own logs in the Wildcard tracker (D356 P-WILDALONE, 1.19.0): the check, the sets and the last load are
+// the ones logged on a Wildcard, never a program day's. A card is drawn in the program's own unit and its Log goes to
+// that tracker alone (D301 P-WILDLOG, 1.6.0), whose "Last time" line each card reads.
 // Nothing here writes a key: what the sheet writes is random-writes.ts and ../deck/deck-writes.ts.
+import { exStoreKey } from '@ia/core/engine/exercise-library.ts';
 import { type WildLogMove, lastWildMove, readWildcardDone, readWildLog } from '@ia/core/engine/state-programs.ts';
 import type { StateStore } from '@ia/core/engine/state-store.ts';
 
-import type { ExCard, ExSection, SectionView } from '../day-detail/session-sections-model';
+import type { ExCard, ExEntry, ExSection, SectionView } from '../day-detail/session-sections-model';
 import { sectionsView } from '../day-detail/session-sections-model';
 import type { Session, WildDay } from '../deck/deck-writes';
 import { type DayInHand, type DeckProgram, type Fields, deckReads } from '../deck/deck-screen';
 import { fieldsOf } from '../deck/set-fields';
+import { isoDay } from '../this-week/week-view-model';
 import { RAND_POOLS } from './random-pools';
 import { type RandFilter, type RandView, type RandWorkout, randCount, randDraw, randPool, randView } from './random-workout-model';
 
@@ -76,14 +78,33 @@ export function wildSession(store: StateStore, prog: RandProgram, hand: DayInHan
   return { store, prog, week, dayKey: hand.dayKey || '', label: progUnit(prog) };
 }
 
+const KG_LB = 0.453592;
+/** A Wildcard has no week of the program: its entries carry this one, and their day is their date. */
+const WILD_WEEK = 1;
 /**
- * The Angular drawSections(): the working day's cards, on every draw and again after a swap or a minus on one. The
- * stale warning is the app's one, as the last open left it: no draw here starts it afresh.
+ * The workout's own logs of a move, as a card reads a lift's entries (D356): one a date, in pounds, newest last. A
+ * card reads logged for as long as today's date holds the move, on this sheet and on the next one opened.
  */
-export function wildSections(store: StateStore, prog: RandProgram, hand: DayInHand, week: number, wild: WildDraw, nowMs: number): SectionView[] {
-  const reads = deckReads(store, inUnit(prog), week, hand.dayKey as string, nowMs, hand.warn);
+function wildEntries(store: StateStore, prog: RandProgram, title: string, exKey: string): ExEntry[] {
+  return (readWildLog(store, prog.id)[title] || []).flatMap((e) => Object.entries(e.moves).filter(([name]) => exStoreKey(name) === exKey).map(([, m]) => {
+    const lb = m.loads.map((v) => (m.unit === 'kg' ? v / KG_LB : v));
+    return { weight: lb.length ? Math.max(...lb) : 0, setsDone: m.reps, setsW: lb, week: WILD_WEEK, day: e.date, ts: e.ts };
+  }));
+}
+
+/** The Angular drawSections(): the working day's cards, on every draw and again after a swap or a minus on one. */
+export function wildSections(store: StateStore, prog: RandProgram, wild: WildDraw, nowMs: number): SectionView[] {
+  const kg = progUnit(prog) === 'kg';
   return sectionsView(wild.sections, undefined, {
-    ...reads,
+    ...deckReads(store, inUnit(prog), WILD_WEEK, isoDay(new Date(nowMs)), nowMs),
+    entries: (k) => wildEntries(store, prog, wild.w.title, k),
+    entryDay: (e) => (e as { day?: string }).day || '',
+    crossLast: () => null,
+    readDraft: () => null,
+    // As typed: a program's load is shown to the half kilogram, and this one was never turned to whole pounds.
+    toDispW: (x) => (x === '' || x == null ? '' : kg ? Math.round(+(x as number) * KG_LB * 100) / 100 : +(x as number)),
+    // "Last time" says when a load is from, so no card asks if it still holds.
+    warnShown: () => true,
     daySection: (i) => wild.sections[i] || null,
     swapOrigin: (n) => wildOrigin(wild, n),
   });
@@ -111,11 +132,11 @@ export function wildLastLines(store: StateStore, prog: RandProgram, title: strin
 export interface RandSheet extends RandOpen { sections: SectionView[] }
 /**
  * The Angular open() and setFilter(): a fresh draw and its cards. Made where the tap lands, never while the screen
- * draws: a draw moves the last index on, and its cards may speak the stale warning, each once.
+ * draws: a draw moves the last index on.
  */
-export function openRandom(st: RandState, store: StateStore, prog: RandProgram, hand: DayInHand, week: number, random: () => number, nowMs: number): RandSheet {
+export function openRandom(st: RandState, store: StateStore, prog: RandProgram, random: () => number, nowMs: number): RandSheet {
   const o = drawRandom(st, store, prog, random);
-  return { ...o, sections: wildSections(store, prog, hand, week, o.wild, nowMs) };
+  return { ...o, sections: wildSections(store, prog, o.wild, nowMs) };
 }
 
 /** Every move's card of the sheet, in order. */

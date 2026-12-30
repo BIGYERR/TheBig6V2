@@ -104,7 +104,7 @@ export class TwoRandoms {
 
   // ── Drawing ────────────────────────────────────────────────────────────────────────────────────────────────────
   private betaDraw(): void {
-    this.sheet = { ...this.sheet, sections: wildSections(this.store, this.grid, this.hand, this.week, this.sheet.wild, this.now) };
+    this.sheet = { ...this.sheet, sections: wildSections(this.store, this.grid, this.sheet.wild, this.now) };
     this.fields = wildFields(this.sheet.sections);
   }
   /** After a draw on both: the same sheet, whole, and the same working day under it. */
@@ -204,7 +204,7 @@ export class TwoRandoms {
   /** The Angular reroll(): the beta's own, from the pinned sequence the page drew from with its own Math.random and pools. */
   private drawBoth(name: string, kind: string, when: string): void {
     this.tap(name, kind, () => {
-      this.sheet = openRandom(this.st, this.store, this.grid, this.hand, this.week, this.random, this.now);
+      this.sheet = openRandom(this.st, this.store, this.grid, this.random, this.now);
       this.fields = wildFields(this.sheet.sections);
       this.sameSheet(when);
       return [];
@@ -234,7 +234,7 @@ export class TwoRandoms {
   }
   private shownBoth(mine: RandWorkout, which: string): void {
     const wild: WildDraw = { w: mine, sections: plain(mine.sections || []) as ExSection[], swaps: [] };
-    this.sheet = { wild, head: randView(mine, readWildcardDone(this.store, this.grid.id), this.goal), sections: wildSections(this.store, this.grid, this.hand, this.week, wild, this.now) };
+    this.sheet = { wild, head: randView(mine, readWildcardDone(this.store, this.grid.id), this.goal), sections: wildSections(this.store, this.grid, wild, this.now) };
     this.fields = wildFields(this.sheet.sections);
     const was = this.T.draws;
     this.sameSheet(which + ', ' + mine.title);
@@ -316,16 +316,16 @@ export class TwoRandoms {
   /** Complete on the workout in hand: the record, the toast, the sheet gone, then the pop-up 380 ms on, the same on both. */
   complete(): void {
     const title = this.sheet.head.title, now = new Date(this.now);
-    let isTraining = false;
+    let counts = false;
     this.tap('Complete on ' + title, 'Complete', () => {
       const r = completeWildcard(this.store, this.grid, title, now);
-      isTraining = r.isTraining;
+      counts = r.counts;
       return [r.toast];
     });
     const ps = { store: this.store, prog: this.grid } as unknown as PopSession;
-    const v = sameView(this.X, ps, fireWildcardPopup(this.store, this.grid, isTraining, now), now, this.random, this.what + ', the Wildcard\'s pop-up');
+    const v = sameView(this.X, ps, fireWildcardPopup(this.store, this.grid, counts, now), now, this.random, this.what + ', the Wildcard\'s pop-up');
     const slot = wildcardDayFor(this.grid, now);
-    bump(this.T.landed, (slot ? (isTraining ? 'a training day' : 'a rest day') : 'no day of the program') + ' → ' + String(v.sub).replace(/\d+/, 'N'));
+    bump(this.T.landed, (slot ? (this.grid.weeks[slot.week]![slot.dayKey]!.rest ? 'a rest day' : 'a training day') : 'no day of the program') + ' → ' + String(v.sub).replace(/\d+/, 'N'));
     this.T.completes++;
     this.sheet = undefined as unknown as RandSheet;
     this.fields = {};

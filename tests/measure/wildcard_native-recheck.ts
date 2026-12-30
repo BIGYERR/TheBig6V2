@@ -180,7 +180,7 @@ say();
         openedDay(hand, prog, later);
       } else if (where.endsWith('next week')) week = 4;
       const before = held(base.store);
-      const sheet = openRandom(newRandState(), base.store, prog, hand, week, () => 0.37, ms);
+      const sheet = openRandom(newRandState(), base.store, prog, () => 0.37, ms);
       const x = wildMoves(sheet.sections).find((m) => m.log && m.log.sets && m.log.load);
       if (!x) { bump(T, where + ': the draw holds no card with a load'); continue; }
       let F = wildFields(sheet.sections);
@@ -203,7 +203,7 @@ say();
     st.filter = 'mine';
     const seen = new Set<string>();
     for (let i = 0; i < 400; i++) {
-      const sh = openRandom(st, base.store, prog, newDayInHand(), 3, () => (i * 0.6180339) % 1, dayMs(prog, 3, 'mon'));
+      const sh = openRandom(st, base.store, prog, () => (i * 0.6180339) % 1, dayMs(prog, 3, 'mon'));
       if (seen.has(sh.head.title)) continue;
       seen.add(sh.head.title);
       const names = new Set(wildMoves(sh.sections).map((m) => m.name));
