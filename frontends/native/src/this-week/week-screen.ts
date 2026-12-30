@@ -135,7 +135,7 @@ export function wildBefore(store: StateStore, prog: ScreenProgram): string[] {
 /** The words under WILDCARD DONE (the Angular sheet-marks-model's wildcardSub, D71), or null with no Wildcard. */
 export function wildcardSub(on: unknown, day: { rest?: unknown; title?: string } | null | undefined): string | null {
   if (!on) return null;
-  return day && day.rest ? 'Rest day. The streak sits this one out.' : ((day && day.title) || 'Your session') + ' is still on the board.';
+  return day && day.rest ? 'Rest day. It adds to your streak.' : ((day && day.title) || 'Your session') + ' is still on the board.';
 }
 
 /** Today at midnight, as the screen counts days. */
@@ -233,7 +233,7 @@ export function pillParts(html: string): PillParts {
 }
 
 /**
- * The pill's words with a leading arrow apart ("↓ Recovery Week"): the arrow with its space, and the words after it.
+ * The pill's words with a leading arrow apart ("↓ Deload"): the arrow with its space, and the words after it.
  * The screen draws the arrow in the system font, which holds one at the pill's weight; '' when the words open with none.
  */
 export function pillArrow(text: string): { arrow: string; words: string } {

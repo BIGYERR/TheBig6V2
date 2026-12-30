@@ -559,7 +559,7 @@ function engineD_synthesis(cfg: EngineCfg, A: EngineA, B: EngineB, plan: Calenda
     weeks[w]={} as Week;
     // Lifting keys off the TRUE program week (not a cycled 1-6 index) so the wave
     // tiles across the full program, exercise rotation keeps advancing, and the
-    // deload cadence + "↓ Recovery Week" badge stay in sync with the actual load.
+    // deload cadence + "↓ Deload" badge stay in sync with the actual load.
     // Two full-body days in a week are alternated upper/lower so they never render identically.
     let fullSeen=0;
     const fullTotal=allDaysList.filter(d=>!cfg.restDays.includes(d)&&(dayRoles[d]||'full')==='full').length;

@@ -259,7 +259,11 @@ export function wildcardOn(store: StateStore, programId: string | null, week: nu
 
 /** The page's scheduledDays: every training day inside the block up to a date, oldest first. */
 export function scheduledDays(prog: ReadProgram | null | undefined, cutoff?: Date): { week: number; d: string; date: Date }[] {
-  const out: { week: number; d: string; date: Date }[] = [];
+  return blockDays(prog, cutoff).filter((x) => !x.rest);
+}
+/** Every day inside the block up to a date, its rest days too, oldest first. */
+function blockDays(prog: ReadProgram | null | undefined, cutoff?: Date): { week: number; d: string; date: Date; rest: boolean }[] {
+  const out: { week: number; d: string; date: Date; rest: boolean }[] = [];
   if (!prog?.weeks) return out;
   const tw = prog.totalWeeks || Object.keys(prog.weeks).length;
   for (let w = 1; w <= tw; w++) {
@@ -267,26 +271,30 @@ export function scheduledDays(prog: ReadProgram | null | undefined, cutoff?: Dat
     if (!wk) continue;
     ALL_DAYS_ORDER.forEach((d) => {
       const day = wk[d];
-      if (!day || day.rest) return;
+      if (!day) return;
       const dt = _progDayDate(prog, w, d);
       if (!dt) return;
       if (dayBeforeStart(prog, w, d)) return;
       if (cutoff && dt > cutoff) return;
-      out.push({ week: w, d, date: dt });
+      out.push({ week: w, d, date: dt, rest: !!day.rest });
     });
   }
   out.sort((a, b) => a.date.getTime() - b.date.getTime());
   return out;
 }
 
-/** The page's computeStreak (V195 D71): the trailing run of scheduled days done, a Wildcard rescuing a skip. */
+/**
+ * The page's computeStreak (V195 D71): the trailing run of scheduled days done, a Wildcard rescuing a skip. A Wildcard
+ * on a rest day adds one too (D356); a rest day without one neither adds nor breaks.
+ */
 export function computeStreak(store: StateStore, prog: ReadProgram | null | undefined, programId: string | null, today: Date): number {
-  const days = scheduledDays(prog, today);
+  const days = blockDays(prog, today);
   let n = 0;
   for (let i = days.length - 1; i >= 0; i--) {
-    const st = dayStatus(store, programId, days[i]!.week, days[i]!.d);
+    const { week, d, rest } = days[i]!;
+    const st = rest ? null : dayStatus(store, programId, week, d);
     if (st === 'complete' || st === 'partial') { n++; continue; }
-    if (wildcardOn(store, programId, days[i]!.week, days[i]!.d)) { n++; continue; }
+    if (wildcardOn(store, programId, week, d)) { n++; continue; }
     if (st === 'skipped') break;
   }
   return n;

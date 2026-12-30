@@ -21,7 +21,7 @@ export function modTags(tags: readonly string[] | undefined, pal: Record<string,
 /** The legacy wildcardTagHTML's words under WILDCARD DONE, or null when no Wildcard was done in the day's place. */
 export function wildcardSub(on: unknown, day: { rest?: unknown; title?: string } | null | undefined): string | null {
   if (!on) return null;
-  return day && day.rest ? 'Rest day. The streak sits this one out.' : ((day && day.title) || 'Your session') + ' is still on the board.';
+  return day && day.rest ? 'Rest day. It adds to your streak.' : ((day && day.title) || 'Your session') + ' is still on the board.';
 }
 
 /** A benchmark run logged in a week: its distance, its minutes, its seconds per mile. */

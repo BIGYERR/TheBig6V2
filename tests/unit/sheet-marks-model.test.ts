@@ -20,10 +20,10 @@ describe('the session sheet\'s marks', () => {
     assert.deepEqual(modTags(undefined, pal, meta), []);
   });
 
-  it('says the session is still on the board under a Wildcard, or that a rest day sits out, and nothing without one', () => {
+  it('says the session is still on the board under a Wildcard, or that it adds to the streak on a rest day, and nothing without one', () => {
     assert.equal(wildcardSub(true, { title: 'Push' }), 'Push is still on the board.');
     assert.equal(wildcardSub(true, null), 'Your session is still on the board.');
-    assert.equal(wildcardSub({ title: 'x' }, { rest: true, title: 'Rest' }), 'Rest day. The streak sits this one out.');
+    assert.equal(wildcardSub({ title: 'x' }, { rest: true, title: 'Rest' }), 'Rest day. It adds to your streak.');
     assert.equal(wildcardSub(null, { title: 'Push' }), null);
   });
 

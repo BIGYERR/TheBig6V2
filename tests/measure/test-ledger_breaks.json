@@ -212,8 +212,8 @@
  {
   "test": "tests/sweeps/native-this-week.test.ts",
   "file": "frontends/native/src/this-week/week-screen.ts",
-  "from": "  return day && day.rest ? 'Rest day. The streak sits this one out.' : ((day && day.title) || 'Your session') + ' is still on the board.';",
-  "to": "  return day || day.rest ? 'Rest day. The streak sits this one out.' : ((day && day.title) || 'Your session') + ' is still on the board.';",
+  "from": "  return day && day.rest ? 'Rest day. It adds to your streak.' : ((day && day.title) || 'Your session') + ' is still on the board.';",
+  "to": "  return day || day.rest ? 'Rest day. It adds to your streak.' : ((day && day.title) || 'Your session') + ' is still on the board.';",
   "what": "a both turned either"
  },
  {

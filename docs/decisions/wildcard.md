@@ -239,5 +239,19 @@ and `frontends/app/test/unit/random-workout.test.ts`; the Expo app's are `tests/
   sits this one out." on This Week and "Streak holds." on the pop-up. A rest day with no Wildcard still neither adds nor
   breaks, and a skipped training day with no Wildcard still breaks the streak. Not asked and not changed: before the
   program starts, a Wildcard still adds nothing (D299).
-- **To settle in the build's measure:** when a card stops reading "logged" (the same date, or the same sheet).
-- **Released:** not built. The build asks for its bump.
+- **The button reads "Complete" (Mario, 2026-12-21, from 1.6.0 on his phone: "take out the \"- mark done\" extra shit
+  man we dont need that"):** it read "Complete — Mark Done", which also broke the copy rule on dashes. Its check icon
+  stays. Written on `chat/wildcard-this-week`, waiting for this build to ship.
+- **Settled in the build (2026-12-29, the main session):** a card reads "logged" for the rest of the local date it was
+  logged on, the tracker's own rule (one log a date, D301). Reopened that evening it still holds its sets; the next day it
+  is open again and offers that load to reuse. The counter argument, the same sheet only: a workout closed by accident
+  would then read as never logged.
+- **The words:** on a rest day This Week and the session sheet say "Rest day. It adds to your streak.", and the pop-up
+  says "Streak: N.". "Streak holds." is left for a Wildcard off the program's calendar.
+- **Measured** (the ten seeded programs' walk, `tests/sweeps/native-random-workout.test.ts`): on 1.18.0, of 10,474
+  Wildcard cards 24 read logged off the program and 1,085 offered a program's load; now 0 and 0.
+- **As built:** `random-screen.ts wildSections` answers every log read from the workout's own `ia_wildlog_` entries (kept
+  as typed; kilograms read back to two decimals), takes no day in hand, and asks no "still good?" of an old load. The
+  streak walks rest days too, and one counts only with a Wildcard on it (`week-readers.ts computeStreak`).
+- **Tests:** `tests/integration/wildcard-alone.test.ts`; the two Random Workout walk records are repinned.
+- **Released:** v1.19.0 (Minor, Mario 2026-12-29).

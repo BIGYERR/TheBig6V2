@@ -120,11 +120,15 @@ const BREAKS = [
   // ── 1.6.0: a Wildcard done before the program starts (D299 P-WILDBEFORE) ──
   [N + 'this-week/week-view-model.ts', "a Wildcard before the start draws no W", "return { empty: true, letter: LETTER[col]!, num, wild: true };", "return { empty: true, letter: LETTER[col]!, num };"],
   [N + 'this-week/week-view-model.ts', "a Wildcard before the start says nothing on today's card", "  if (wildcard === null && shown === liveT && i.beforeWild.includes(isoDay(i.today))) wildcard = WILD_BEFORE;\n", ""],
-  // ── 1.6.0: the week's phase pill reads the weeks the plan names (D355 P-PHASEPLAN) ──
-  [N + 'this-week/week-view-model.ts', "the pill reads every week's phase by its place", "named = kind === 'test' ? null : namedPhase(p.weeks && p.weeks[week]);", "named = null as string | null;"],
-  [N + 'this-week/week-view-model.ts', "a test goal's pill reads the plan's named weeks", "named = kind === 'test' ? null : namedPhase(p.weeks && p.weeks[week]);", "named = namedPhase(p.weeks && p.weeks[week]);"],
-  [N + 'this-week/week-view-model.ts', "a cardio goal shows its lifting deloads", "const recovery = named === 'cutback' || (isRecov && kind !== 'cardio');", "const recovery = named === 'cutback' || isRecov;"],
-  [N + 'this-week/week-view-model.ts', "the pill joins its words with a dash", "if (totalWeeks <= 6) return ['Phase 1 · Rebuild', 'Phase 2 · Load', 'Phase 3 · Peak']", "if (totalWeeks <= 6) return ['Phase 1 — Rebuild', 'Phase 2 — Load', 'Phase 3 — Peak']"],
+  // ── 1.19.0: the pill's words (D374 P-PHASEWORDS) ──
+  [N + 'this-week/phase-words.ts', "a moved race's plan is read by the program's weeks", "(p.cfg && p.cfg._slide && p.cfg._slide.by) || 0", "0"],
+  [N + 'this-week/phase-words.ts', "a late starter's climb past the plan's peak is a taper", "if (w > first && !taper.includes(w)) peak = w;", ""],
+  [N + 'this-week/phase-words.ts', "another sport's lighter week names a race plan's", ".filter((c) => !race || c.type === 'run')", ""],
+  [N + 'this-week/phase-words.ts', "a swim plan's lighter week is not seen", "says(c, /INT|CHI/)", "says(c, /— Cutback$/)"],
+  [N + 'this-week/phase-words.ts', "a cardio goal shows its lifting deloads", "((test || !ids.length) && (p.liftRecoveryWeeks || []).includes(w))", "(p.liftRecoveryWeeks || []).includes(w)"],
+  [N + 'this-week/phase-words.ts', "the plan's peak week reads the split", "else if (tapers && w >= first) out.push('Peak');", ""],
+  [N + 'this-week/phase-words.ts', "a lighter week right before the taper is a Deload", "  if (tapers) for (let i = out.indexOf('Taper') - 1; i >= 0 && out[i] === 'Deload'; i--) out[i] = 'Taper';\n", ""],
+  [N + 'this-week/week-view-model.ts', "a deload loses its arrow", "html: '↓ Deload'", "html: 'Deload'"],
   // ── 1.6.0: an added move holds whatever else the day had (D304 P-EDITSKEEP, D305 P-ADDEDLIKEANY) ──
   [C + 'state-refresh.ts', "an added move goes at the next launch", "        applyDayAdds(rebuilt,_ed);\n", ""],
   [C + 'state-refresh.ts', "a swap on an added move goes at the next launch", "        if(Object.keys(_swLive).length) applyAddedSwaps(rebuilt,_swLive);\n", ""],

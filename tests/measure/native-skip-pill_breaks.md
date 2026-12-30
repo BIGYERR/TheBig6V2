@@ -2,7 +2,7 @@
 
 Written by `node tests/measure/native-skip-pill_breaks.mjs` (read-only here; each break is made in a copy of the tree and put back).
 
-- The fast files, run on each break: `unit/native-skip-pill.test.ts`, `unit/calendar-days.test.ts`, `unit/mile-nudge-model.test.ts`, `unit/native-this-week.test.ts`, `unit/native-live-bar.test.ts`, `unit/native-deck.test.ts`, `unit/week-view-model.test.ts`, `integration/lift-done.test.ts`, `integration/wildcard-before-start.test.ts`, `integration/phase-pill.test.ts`, `integration/day-edits.test.ts`. Unbroken, they hold 214 tests and all pass.
+- The fast files, run on each break: `unit/native-skip-pill.test.ts`, `unit/calendar-days.test.ts`, `unit/mile-nudge-model.test.ts`, `unit/native-this-week.test.ts`, `unit/native-live-bar.test.ts`, `unit/native-deck.test.ts`, `unit/week-view-model.test.ts`, `integration/lift-done.test.ts`, `integration/wildcard-before-start.test.ts`, `integration/phase-pill.test.ts`, `integration/day-edits.test.ts`. Unbroken, they hold 222 tests and all pass.
 - What the pill writes is held key for key in the fast files; no sweep reads it.
 
 | # | File | The rule broken | Files red | Tests red | Which |
@@ -78,12 +78,16 @@ Written by `node tests/measure/native-skip-pill_breaks.mjs` (read-only here; eac
 | 69 | `week-screen.ts` | Reopen on the lift's own mark takes no snapshot | **1** | 1 | unit/native-this-week 1 |
 | 70 | `week-view-model.ts` | a Wildcard before the start draws no W | **1** | 1 | integration/wildcard-before-start 1 |
 | 71 | `week-view-model.ts` | a Wildcard before the start says nothing on today's card | **1** | 2 | integration/wildcard-before-start 2 |
-| 72 | `week-view-model.ts` | the pill reads every week's phase by its place | **2** | 4 | integration/phase-pill 3, unit/week-view-model 1 |
-| 73 | `week-view-model.ts` | a test goal's pill reads the plan's named weeks | **1** | 1 | unit/week-view-model 1 |
-| 74 | `week-view-model.ts` | a cardio goal shows its lifting deloads | **2** | 4 | integration/phase-pill 3, unit/week-view-model 1 |
-| 75 | `week-view-model.ts` | the pill joins its words with a dash | **2** | 3 | unit/native-this-week 1, unit/week-view-model 2 |
-| 76 | `state-refresh.ts` | an added move goes at the next launch | **1** | 5 | integration/day-edits 5 |
-| 77 | `state-refresh.ts` | a swap on an added move goes at the next launch | **1** | 1 | integration/day-edits 1 |
-| 78 | `state-day-edits.ts` | an added move's skip is not kept | **1** | 1 | integration/day-edits 1 |
+| 72 | `phase-words.ts` | a moved race's plan is read by the program's weeks | **1** | 1 | integration/phase-pill 1 |
+| 73 | `phase-words.ts` | a late starter's climb past the plan's peak is a taper | **1** | 1 | integration/phase-pill 1 |
+| 74 | `phase-words.ts` | another sport's lighter week names a race plan's | **1** | 1 | integration/phase-pill 1 |
+| 75 | `phase-words.ts` | a swim plan's lighter week is not seen | **1** | 1 | integration/phase-pill 1 |
+| 76 | `phase-words.ts` | a cardio goal shows its lifting deloads | **2** | 7 | integration/phase-pill 6, unit/week-view-model 1 |
+| 77 | `phase-words.ts` | the plan's peak week reads the split | **1** | 3 | integration/phase-pill 3 |
+| 78 | `phase-words.ts` | a lighter week right before the taper is a Deload | **1** | 1 | unit/week-view-model 1 |
+| 79 | `week-view-model.ts` | a deload loses its arrow | **2** | 11 | integration/phase-pill 9, unit/week-view-model 2 |
+| 80 | `state-refresh.ts` | an added move goes at the next launch | **1** | 5 | integration/day-edits 5 |
+| 81 | `state-refresh.ts` | a swap on an added move goes at the next launch | **1** | 1 | integration/day-edits 1 |
+| 82 | `state-day-edits.ts` | an added move's skip is not kept | **1** | 1 | integration/day-edits 1 |
 
-- Breaks made: **78** of 78. Let through by every file: **0**.
+- Breaks made: **82** of 82. Let through by every file: **0**.

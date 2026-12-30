@@ -1021,3 +1021,56 @@ and the app's `frontends/app/test/unit/week-view.test.ts`.
 - **Strongest counter:** the pill no longer says which injury by itself.
 - **Proof:** the injury row of `tests/unit/week-view-model.test.ts`, red before; the walks that draw a hurt week are repinned for the pill alone. The injury journey (`tests/maestro/flows/life-happens.yaml`) looks for the new words.
 - **Released:** v1.17.0.
+
+## D374 P-PHASEWORDS: the pill says Base, Build, Peak, Deload, Taper and Race Week (Mario, 2026-12-29; ruled, not built)
+
+- **Ruled by:** Mario. On 1.6.0 on his phone (2026-12-21): "week 12 is recovery week and then rolls into taper right
+  after that then race week? which is also a taper? shit if im confused its not intuitive". "i want simple shit, base,
+  build, peak, deload and taper then race day". On the tables below (2026-12-29): "yeah i liek them". **Amends** D355
+  (its items 1 to 3, and its change 2: a test goal now reads these words too). Closes D355's parked question (b).
+- **The words.** One each, with no "Phase 2 ·" in front:
+  - **Base, Build, Peak.** Peak runs up to and including the longest run.
+  - **Deload:** a lighter week with more building after it.
+  - **Taper:** every week after the longest run until race week.
+  - **Race Week**, or **Test Week** when the last week is a test or a time trial.
+  - **Race Day, Injury Week, Maintenance Week** stay as they are (D372, D373).
+  - Gone: Foundation, Rebuild, Load, Race Prep, Peak & Hold, Recovery Week, Race Taper.
+- **How a week reads, first match wins:** Race Day; Injury Week; Maintenance Week; then
+  1. the last week of a plan that tapers, or of a test goal: Race Week or Test Week;
+  2. after the peak: Taper. On a race plan the peak is its table's longest run (5K and 10K week 6, half 11, marathon 14),
+     or a later week when a late starter sets a new longest run before the engine's taper weeks. On any other plan it is
+     the week before the engine's taper weeks;
+  3. a lighter week: Deload. On a race plan, a run the plan names a cutback. On another cardio goal, any session it names
+     one, or a swim plan's fourth week. On a test goal or with no cardio goal, the lifting's deload. A lighter week right
+     before the taper has no building after it, so it reads Taper;
+  4. the peak week itself: Peak;
+  5. the length split: Base under 0.30 of the plan, Build under 0.60, then Peak; in thirds up to eight weeks.
+- **A race moved mid plan** reads the plan's own weeks. The weeks before the new plan opens read Base (or Deload), because
+  that athlete goes back to the plan's first weeks. A week they trained as Build can then read Base, so the order never
+  goes backwards.
+- **A second sport:** with a race goal on, only its runs name the weeks. A bike cutback on a half does not say Deload.
+- **What stands:** on a cardio goal a week where only the lifting deloads reads the cardio phase (Mario, 2026-12-20). The
+  arrow stays on Deload and the flag on Taper and the last week. No workout changes, and nothing is stored.
+- **Before and after:**
+
+  | Plan | Before (1.18.0) | After |
+  |---|---|---|
+  | Half, 14 weeks | 1–5 Phase 1 · Base, 6–9 Phase 2 · Build, 10 Recovery Week, 11–12 Phase 3 · Peak, 13 Race Taper, 14 Race Week | 1–5 Base, 6–9 Build, 10 Deload, 11 Peak, 12–13 Taper, 14 Race Week |
+  | Marathon, 18 weeks | 1–3 Foundation, 4 Recovery Week, 5–6 Foundation, 7 Recovery Week, 8–11 Build, 12 Peak, 13 Recovery Week, 14 Peak, 15–16 Phase 4 · Taper, 17 Race Taper, 18 Race Week | 1–3 Base, 4 Deload, 5–6 Base, 7 Deload, 8–11 Build, 12 Peak, 13 Deload, 14 Peak, 15–17 Taper, 18 Race Week |
+  | 5K and 10K, 8 weeks | 1–3 Base, 4–5 Build, 6 Peak, 7 Race Taper, 8 Race Week | 1–3 Base, 4–5 Build, 6 Peak, 7 Taper, 8 Race Week (Test Week with no date) |
+  | 1.5 mile test, 11 weeks | 1–3 Base, 4 Recovery Week, 5–7 Build, 8 Recovery Week, 9–10 Peak, 11 Peak & Hold | 1–3 Base, 4 Deload, 5–7 Build, 8 Deload, 9–10 Peak, 11 Test Week |
+  | Swim 500, 12 weeks | 1–4 Base, 5–8 Build, 9–10 Peak, 11–12 Peak & Hold | 1–3 Base, 4 Deload, 5–7 Build, 8 Deload, 9–12 Peak |
+  | Bike century, 17 weeks | Foundation, Build, Peak, Peak & Hold, Recovery Week in 4, 8, 12 and 16 | 1–3 Base, 4 Deload, 5–6 Base, 7 Build, 8 Deload, 9–11 Build, 12 Deload, 13–15 Peak, 16 Deload, 17 Peak |
+  | Lifting only, 6 weeks | 1–2 Rebuild, 3–4 Load, 5–6 Peak | 1–2 Base, 3–4 Build, 5–6 Peak |
+
+- **Measured** (`tests/measure/this-week_phase-words.md`): 3,544 programs, 49,063 weeks. The order goes backwards 0
+  times, a Deload follows the taper's start 0, no plan lacks a Peak. In 361 the long run still creeps up in a Taper week,
+  all from short starts, moves or a healed injury.
+- **Coaching argument:** these are the words runners and their plans use, and each one tells the athlete what to do with
+  the week. The half's week 12 is 8 miles after the longest run of 12: that is the taper, not a recovery week.
+- **Strongest counter:** the half gets one Peak week, and week 9 says Build at 11 miles. Mario was offered Peak from week 9
+  and took the tables as they are.
+- **Tests:** every pill typed by hand in `tests/integration/phase-pill.test.ts`.
+- **As built:** `frontends/native/src/this-week/phase-words.ts phaseWords`; core's `racePlanPeak` gives the plan's own peak
+  week. Ten walk records are repinned; with the pill blanked, the old and the new code recorded the ten alike.
+- **Released:** v1.19.0 (Minor, Mario 2026-12-29).
