@@ -29,7 +29,7 @@ ruled: `tests/measure/race-plans_pace-chart.md` (D357 call 7).
   The program card's line on base says "Your easy runs take their pace from this row." there: they have no ceiling. The Progress page's easy run chart draws a run against its limit, so a run by feel is not on it.
 - **Who moves at 12:00 or faster.** Nothing at an 11:30 mile or faster, and nothing on the 5K, the 10K and base. From 11:31 to 12:00, 1 of 70 run cards on the half and 3 of 90 on the marathon, and call 2's run. No lifting. D31's two step version of the 23 minute progression no longer prints at 12:00: half pace is not slower than marathon pace on any row now. Its text stays for a chart that inverts.
 - **Rejected:** *6:15 at 14:20*, the chart's own 15 minutes a row up to 10:30: less hopeful, and the strongest counter, since few people run a marathon in only twice their half. It fits neither the two rows above nor the formula. *A half of 3:00 at 13:45:* it errs fast and sits further from the formula.
-- **Released:** v1.21.0.
+- **Released:** v1.21.0; build 175 is good on Mario's phone (2027-01-01).
 
 ## D364 P-SLOWMILE: past a 12:00 mile the paces keep slowing, easy runs go by feel, and a long run ends at 3:52 (CONCURRED by Mario, 2026-12-26, MINOR; not built)
 
