@@ -690,10 +690,11 @@ test('the constants: a 21-day window, three runs, RPE 3 to 4, and the five class
   assert.deepEqual(RUN_CLASS_ORDER, ['Recovery', 'Easy', 'Long', 'Tempo', 'Interval']);
 });
 
-test('a pace reads as seconds a mile, and the pace table walks both ways, clamped at its edges', () => {
+test('a pace reads as seconds a mile, and the pace table walks both ways past a 12:00 mile, clamped at 5:00 and 25:00', () => {
   assert.deepEqual(['10:26/mi', ' 7:30 ', '7:3', 'abc', '', null].map(paceSeconds), [626, 450, null, null, null, null]);
-  assert.deepEqual([400, 420, 437.5, 630, 870, 900, 0].map(mileFromRecoveryPace), [300, 300, 315, 480, 720, 720, null]);
-  assert.deepEqual([280, 300, 315, 720, 800, 0].map(halfFromMilePace), [4680, 4680, 4890, 11100, 11100, null]);
+  assert.deepEqual([400, 420, 437.5, 630, 870, 1813, 2000, 0].map(mileFromRecoveryPace), [300, 300, 315, 480, 720, 1500, 1500, null]);
+  assert.equal(Math.round(mileFromRecoveryPace(1080)!), 894, 'easy runs logged at 18:00 seed a 14:54 mile');
+  assert.deepEqual([280, 300, 315, 720, 900, 1500, 1600, 0].map(halfFromMilePace), [4680, 4680, 4890, 11100, 13875, 23125, 23125, null]);
 });
 
 test('a run\'s class comes from its session name, long intervals as tempo and benchmarks as none', () => {

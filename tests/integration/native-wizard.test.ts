@@ -68,7 +68,7 @@ describe('the Expo app\'s cardio goals, tap for tap against today\'s page', () =
     goalsWalk(S, C, 'an empty phone', 'event', ['', '25', '60'], [-3, 0, 7, 28, 119]);
     kinds(C, ['form: baseline, run', 'form: baseline, bike', 'form: baseline, swim', 'form: run pace goal', 'form: swim 500', 'form: swim 100 (the 500 row too)', 'race block: the date field', 'race block: the holds copy',
       'race block: the time trial copy', 'the line for more than one sport', 'no box under the cards', 'repaints in place', 'whole draws', 'pace line shown', 'pace line hidden', 'swim pace line shown', 'swim pace line hidden',
-      'mile help: required', 'mile help: optional, a N mile', 'mile advisory: required', 'mile advisory: none', 'mile advisory: not a real time', 'mile advisory: the chart\'s fastest row', 'mile advisory: the chart\'s slowest row',
+      'mile help: required', 'mile help: optional, a N mile', 'mile advisory: required', 'mile advisory: none', 'mile advisory: not a real time', 'mile advisory: the chart\'s fastest row', 'mile advisory: plan to walk',
       'swim advisory: required, the 500', 'swim advisory: required, the 100', 'swim advisory: not a real time', 'swim advisory: 500 pace faster than the 100', 'swim advisory: none',
       'length line: set by the longest goal', 'length line: the test sets it', 'length line: the test sets it (1 week)',
       'card under the date: the date has passed [red]', 'card under the date: less than a week away [red]', 'card under the date: race plan starts later [run]', 'card under the date: short for this goal [red]',

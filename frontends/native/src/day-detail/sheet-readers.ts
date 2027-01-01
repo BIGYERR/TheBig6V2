@@ -37,7 +37,7 @@ export const RPE_LABELS: Record<number, string> = { 1: 'Very Easy', 2: 'Easy', 3
 /** The page's _IAW_SPEC: the wheels of the cardio log, by kind. */
 export const IAW_SPEC: Record<string, WheelSpec> = {
   dist: { fmt: 'dec3', cap: 'Miles', cols: [{ min: 0, max: 99, wrap: false }, { min: 0, max: 9, dot: true }, { min: 0, max: 9 }] },
-  pace: { fmt: 'clock', cap: 'Pace / mile', cols: [{ min: 4, max: 17, nil: true }, { min: 0, max: 59, pad: 2 }] },
+  pace: { fmt: 'clock', cap: 'Pace / mile', cols: [{ min: 4, max: 30, nil: true }, { min: 0, max: 59, pad: 2 }] },
   rept: { fmt: 'clock', cap: 'Typical rep', cols: [{ min: 0, max: 9, wrap: false }, { min: 0, max: 59, pad: 2 }] },
   hms: { fmt: 'hms', cap: 'Time', cols: [{ min: 0, max: 9, wrap: false }, { min: 0, max: 59, pad: 2 }, { min: 0, max: 59, pad: 2 }] },
 };

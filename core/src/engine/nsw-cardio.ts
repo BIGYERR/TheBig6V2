@@ -1,6 +1,6 @@
 import { _clkMS } from './clock-format.ts';
 import { NRC_GOALS, PACE_IMPROVE } from './nrc-race-bike-swim.ts';
-import { paceChartLookup, rowPaceAt, steadyCapSec, taperWeeksFor } from './cardio-progression.ts';
+import { WALK_WHENEVER, easyByFeel, easyPace, paceChartLookup, rowPaceAt, steadyCapSec, taperWeeksFor } from './cardio-progression.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 import type { Cardio, CardioDose, CardioGoal, CardioGoals, CardioType, Experience } from '../domain/index.ts';
 
@@ -804,6 +804,7 @@ function buildRunSession(goalId: string, week: number, dayIdx: number, totalWeek
   const _mileBestSecs = arguments[12] ? arguments[12] : null;
   const _anchorSec = _mileBestSecs || _expCurrentPace;
   const _chartRow = paceChartLookup('mile', _anchorSec);
+  const _feel = easyByFeel(_chartRow);   // P-SLOWMILE: the athlete's own mile, never this week's row on a pace goal
   const _fmtPace: (s: number) => string = s => _clkMS(s) + '/mi';   // D126 (V204): seconds limb owned by _clkMS
 
   // Inject pace params onto function for run_pace_goal before calling progression builder
@@ -953,17 +954,16 @@ function buildRunSession(goalId: string, week: number, dayIdx: number, totalWeek
       // the lsd_easy branch for the full doctrine note. Same conversion, same ceiling;
       // this is simply the week's LONGER easy run. run_base never tapers (V157), so no
       // taper text here by construction.
-      const _steadySecL = steadyCapSec(_row);
       const _minsL = Math.max(15, Math.round((dist * _row.recovery / 60) / 5) * 5);
       subtype = 'Easy Run — Long';
-      detail = _minsL + ' min easy and conversational (RPE 3-4 out of 10). Around ' + recPace + ' is right for you. Do not run faster than ' + _fmtPace(_steadySecL) + '. This is the longest run of your week. Time on feet is the goal. Log the distance you covered.';
-      if(_row.recovery > 840) detail += ' Walk breaks are fine and smart: run 3 min, walk 1 min, repeat. Effort stays conversational either way.';
+      detail = _minsL + ' min easy and conversational (RPE 3-4 out of 10). Around ' + recPace + ' is right for you. ' + (_feel ? WALK_WHENEVER : 'Do not run faster than ' + _fmtPace(steadyCapSec(_row)) + '.') + ' This is the longest run of your week. Time on feet is the goal. Log the distance you covered.';
+      if(_row.recovery > 840 && !_feel) detail += ' Walk breaks are fine and smart: run 3 min, walk 1 min, repeat. Effort stays conversational either way.';
       note = 'EASY RUN: The aerobic engine builds at conversational effort. Time in the zone is the dose, not miles and not speed. If it feels almost too easy, it is working.' + (isCardioCutbackWeek(week, tw) ? ' CUTBACK WEEK: less time on purpose this week so the training absorbs. Same effort. Do not add minutes.' : '');
-      _dose = {k:'time', mins:_minsL, tgt:Math.round(_row.recovery), cap:_steadySecL};
+      _dose = {k:'time', mins:_minsL, ...easyPace(_row)};
     } else {
-      detail = dist + ' mi at Recovery Pace: ' + recPace + ' (Zone 2).' + (isTaperWeek ? ' Taper week. Distance reduced intentionally.' : '') + '\n60–70% max HR. You must be able to speak in full sentences the entire time. If you cannot, slow down. Bring water if over 5 miles.';
+      detail = dist + ' mi at Recovery Pace: ' + recPace + ' (Zone 2).' + (isTaperWeek ? ' Taper week. Distance reduced intentionally.' : '') + '\n60–70% max HR. You must be able to speak in full sentences the entire time. If you cannot, ' + (_feel ? 'walk' : 'slow down') + '. Bring water if over 5 miles.';
       note = isTaperWeek ? 'TAPER: Your body is absorbing weeks of training. Resist the urge to add miles. Show up to the start line fresh, not tired from one last big effort.' : 'LSD: The foundation of endurance. Go easy. The aerobic engine builds here, not in the fast runs.';
-      _dose = {k:'dist', mi:dist, tgt:Math.round(_row.recovery)};
+      _dose = {k:'dist', mi:dist, tgt:Math.round(_row.recovery), ...(_feel ? {feel:true as const} : {})};
     }
   } else if(sType === 'lsd_easy') {
     const dist = prog.easy[wIdx];
@@ -983,7 +983,6 @@ function buildRunSession(goalId: string, week: number, dayIdx: number, totalWeek
       // "slightly faster than easy": anything quicker than steady IS the quality
       // session, so an easy run capped at steady can never silently become one.
       // Single-clock rule holds: everything still derives from one chart row.
-      const _steadySec = steadyCapSec(_row);
       // V159: the scheduler's weekly-budget split arrives as arguments[19] and wins over
       // the dist-derived minutes (which remain the unfrozen path's source). A budgeted
       // session past 40 min is the block's designated long run — label it so.
@@ -992,17 +991,17 @@ function buildRunSession(goalId: string, week: number, dayIdx: number, totalWeek
       const _strides = arguments[17] === true;
       subtype = 'Easy Run' + ((_minsOv && _minsOv > 40) ? ' — Long' : '') + (_strides ? ' + Strides' : '');
       if(_minsOv && _minsOv > 40) _key = 'long';
-      detail = _mins + ' min easy and conversational (RPE 3-4 out of 10). Around ' + recPace + ' is right for you. Do not run faster than ' + _fmtPace(_steadySec) + '. Distance is not the goal; time on feet is. Log the distance you covered.';
+      detail = _mins + ' min easy and conversational (RPE 3-4 out of 10). Around ' + recPace + ' is right for you. ' + (_feel ? WALK_WHENEVER : 'Do not run faster than ' + _fmtPace(steadyCapSec(_row)) + '.') + ' Distance is not the goal; time on feet is. Log the distance you covered.';
       // Below ~14:00/mi continuous running mechanics genuinely degrade — doctrine's
       // answer (Galloway, NRC beginner audio runs) is run/walk, not a faster easy pace.
-      if(_row.recovery > 840) detail += ' Walk breaks are fine and smart: run 3 min, walk 1 min, repeat. Effort stays conversational either way.';
+      if(_row.recovery > 840 && !_feel) detail += ' Walk breaks are fine and smart: run 3 min, walk 1 min, repeat. Effort stays conversational either way.';
       if(_strides) detail += '\nFinish with 4 x 20 sec strides. Fast but relaxed, about 90% speed, walk back for full recovery. Strides keep your legs fast while the engine builds.';
       note = 'EASY RUN: The aerobic engine builds at conversational effort. Time in the zone is the dose, not miles and not speed. If it feels almost too easy, it is working.' + (isCardioCutbackWeek(week, tw) ? ' CUTBACK WEEK: less time on purpose this week so the training absorbs. Same effort. Do not add minutes.' : '');
-      _dose = {k:'time', mins:_mins, tgt:Math.round(_row.recovery), cap:_steadySec};
+      _dose = {k:'time', mins:_mins, ...easyPace(_row)};
     } else {
       detail = dist + ' mi at Recovery Pace: ' + recPace + ' (Zone 2).\n60–70% max HR. Full sentences, no gasping. This is your recovery run. Not a tempo, not a push. If in doubt, go slower.';
       note = 'LSD: Recovery and base building. These runs feel almost too easy. That is correct. Do not push the pace here.';
-      _dose = {k:'dist', mi:dist, tgt:Math.round(_row.recovery)};
+      _dose = {k:'dist', mi:dist, tgt:Math.round(_row.recovery), ...(_feel ? {feel:true as const} : {})};
     }
   } else if(sType === 'chi') {
     const chiMins = chi.minPerRep;

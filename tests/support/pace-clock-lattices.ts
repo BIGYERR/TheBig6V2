@@ -5,7 +5,8 @@
 //
 // The oracles here are typed by hand, never read from the app:
 //   * the NRC pace chart, doctrine/nikerunclub5k.txt page 8 (mile, 5K, 10K, half and marathon average paces in s/mi;
-//     the 12:00 row's half 14:05 = 845 and marathon 13:45 = 825 invert, the only row that does);
+//     the 12:00 row's marathon is 14:10 = 850, D364 A1's correction of the printed 13:45, and the 25:00 row is that row
+//     times 25/12, D364 call 1);
 //   * the ruled reading of a chart row at a goal distance (D100, amended): columns at their true distances in miles,
 //     log interpolation between the bracketing columns, a running maximum across the columns in distance order, and
 //     a clamp to the table's own bounds;
@@ -34,7 +35,8 @@ export const HAND = {
     [390, 425, 440, 455, 480], [420, 460, 475, 500, 515], [450, 485, 505, 525, 550],
     [480, 520, 540, 570, 585], [510, 550, 570, 595, 615], [540, 580, 600, 640, 650],
     [570, 615, 635, 665, 685], [600, 640, 665, 705, 720], [630, 675, 695, 730, 755],
-    [660, 700, 720, 775, 780], [690, 735, 755, 795, 800], [720, 760, 785, 845, 825],
+    [660, 700, 720, 775, 780], [690, 735, 755, 795, 800], [720, 760, 785, 845, 850],
+    [1500, 1583, 1635, 1760, 1771],
   ].map((r): ChartRow => ({ mile: r[0]!, fiveK: r[1]!, tenK: r[2]!, half: r[3]!, marathon: r[4]! })),
 };
 export const secs = (mm: string | number, ss: string | number): number => +mm * 60 + +ss;
@@ -330,9 +332,8 @@ function appendixLatticeCases(IA: App, label: string, lattice: AppendixLattice):
 }
 
 // ── The beginner's mile (D188): a beginner may enter a mile and every engine read uses it ──
-// The chart rows typed from doctrine/nikerunclub5k.txt page 8: the 12:00 row (:160) is mile 12:00, 5K 12:40, 10K 13:05,
-// tempo 13:35, recovery 14:30. A 13:00 mile (780 s) is slower than the chart's slowest row (720 s), so it reads 12:00.
-export const ROW_1200: Record<string, string> = { Mile: '12:00', '5K': '12:40', '10K': '13:05', Tempo: '13:35', Recovery: '14:30' };
+// The 13:00 row as D364 prints it: past 12:00 every pace is the 12:00 row's, slowed by the same share as the mile.
+export const ROW_1300: Record<string, string> = { Mile: '13:00', '5K': '13:43', '10K': '14:10', Tempo: '14:43', Recovery: '15:43' };
 const RACE_GOALS = new Set(['run_5k', 'run_10k', 'run_half', 'run_marathon']);
 /** The D188 lattice cfg: hybrid (event for a race goal, raced 2027-01-31), balanced, crossfit, rest Sunday and Wednesday. */
 export function mileCfg(goal: string, exp: string, seed: number, mileSec: number, tgt?: [string, string]): Record<string, any> {
@@ -379,31 +380,31 @@ function beginnerMileLatticeCases(IA: App, progDigest: (p: any) => string, label
   for (const goal of ['run_5k', 'run_half']) {
     // Weeks 1 to 3: the half's week 1 speed day is a fartlek run by feel, which prints no pace, and since D357 (v1.8.0)
     // week 2's is at Tempo Pace, so its first 5K Pace label is week 3's 5 x 3:00.
-    out.push([`${label}: a beginner's 13:00 mile on ${goal} prints every week 1 to 3 labelled pace off the 12:00 chart row, 5K included, and no easy run names one`, () => {
+    out.push([`${label}: a beginner's 13:00 mile on ${goal} prints every week 1 to 3 labelled pace off the 13:00 row, 5K included, and no easy run names one`, () => {
       for (const s of seeds) {
         const p = build(mileCfg(goal, 'beginner', s, 780));
         const labs = ([] as [string, string][]).concat(...w1Runs(p).concat(w1Runs(p, 2), w1Runs(p, 3)).filter((c) => /^Speed Run|^Recovery Run|^Long Run/.test(c.st)).map((c) => labeled(c.detail)));
-        assert.deepEqual(labs.filter(([k, v]) => ROW_1200[k] !== v), [], `seed ${s}`);
+        assert.deepEqual(labs.filter(([k, v]) => ROW_1300[k] !== v), [], `seed ${s}`);
         assert.ok(labs.some(([k]) => k === '5K'), `seed ${s}: 5K is on the week`);
-        // D360: a recovery run and a long run go by effort under their limit, (815 + 870) / 2 = 842.5, so 14:03.
+        // D364: past a 12:00 mile a recovery run and a long run go by feel, and no limit is printed.
         const easy = w1Runs(p).filter((c) => /^Recovery Run|^Long Run/.test(c.st)).map((c) => paceToks(c.detail).join());
-        assert.deepEqual([...new Set(easy)], ['14:03/mi'], `seed ${s}: an easy run prints its limit alone`);
+        assert.deepEqual([...new Set(easy)], [''], `seed ${s}: an easy run prints no pace`);
       }
     }]);
   }
-  out.push([`${label}: a beginner's 13:00 mile on run_base prints the 12:00 row's recovery, 14:30, as the easy run's Around pace`, () => {
+  out.push([`${label}: a beginner's 13:00 mile on run_base prints the 13:00 row's recovery, 15:43, as the easy run's Around pace`, () => {
     for (const s of seeds) {
       const arounds = w1Runs(build(mileCfg('run_base', 'beginner', s, 780))).map((c) => (/Around (\d{1,2}:\d\d)\/mi/.exec(c.detail) || [])[1]).filter(Boolean);
       assert.ok(arounds.length > 0, `seed ${s}: an Around pace`);
-      assert.deepEqual([...new Set(arounds)], [ROW_1200['Recovery']], `seed ${s}`);
+      assert.deepEqual([...new Set(arounds)], [ROW_1300['Recovery']], `seed ${s}`);
     }
   }]);
-  out.push([`${label}: a beginner's 13:00 mile on a 1.5 mi pace goal prints week 1's short intervals at 11:58/mi off a 12:14/mi goal pace`, () => {
-    // The 12:00 row: mile 720, 5K 760. Read at 1.5 mi (D100): 720 + 40 x ln 1.5 / ln 3.107 = 734.31 s = 12:14 (goal pace).
-    // Guide A (physicaltrainingguide2020.txt:251): 4 s per 400 m = 16 s/mi faster: 718.31 s = 11:58.
-    const gp = 720 + (40 * Math.log(1.5)) / Math.log(3.107);
-    assert.equal(clk(gp), '12:14');
-    assert.equal(clk(gp - 16), '11:58');
+  out.push([`${label}: a beginner's 13:00 mile on a 1.5 mi pace goal prints week 1's short intervals at 12:59/mi off a 13:15/mi goal pace`, () => {
+    // The 13:00 row: mile 780, 5K 823. Read at 1.5 mi (D100): 780 + 43 x ln 1.5 / ln 3.107 = 795.38 s = 13:15 (goal pace).
+    // Guide A (physicaltrainingguide2020.txt:251): 4 s per 400 m = 16 s/mi faster: 779.38 s = 12:59.
+    const gp = 780 + (43 * Math.log(1.5)) / Math.log(3.107);
+    assert.equal(clk(gp), '13:15');
+    assert.equal(clk(gp - 16), '12:59');
     let cells = 0;
     for (const tgt of [['12', '0'], ['13', '30']] as [string, string][])
       for (const rest of [['sun', 'wed'], ['sat', 'sun']])
@@ -411,7 +412,7 @@ function beginnerMileLatticeCases(IA: App, progDigest: (p: any) => string, label
           const si = w1Runs(build(Object.assign(mileCfg('run_pace_goal', 'beginner', s, 780, tgt), { restDays: rest }))).filter((c) => c.detail.includes('4x400m at'));
           assert.ok(si.length > 0, `${tgt.join(':')} ${rest.join('/')} seed ${s}: a "4x400m at" card in week 1`);
           for (const c of si) {
-            assert.ok(c.detail.includes('4x400m at 11:58/mi') && c.detail.includes('goal pace is 12:14/mi'), c.detail.slice(0, 160));
+            assert.ok(c.detail.includes('4x400m at 12:59/mi') && c.detail.includes('goal pace is 13:15/mi'), c.detail.slice(0, 160));
           }
           cells++;
         }

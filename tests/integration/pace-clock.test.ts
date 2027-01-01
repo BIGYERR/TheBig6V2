@@ -109,7 +109,7 @@ test('the chart row reader returns the mile column at one mile, converts the beg
   assert.ok(Math.abs(rowAt(RBEG, 1.5) - 706.09) < 0.01, 'the 11:30 row (690/735) read at 1.5 mi is 706.09');
   assert.ok(Math.abs(rowAt(RBEG, 1.5) - handRowPaceAt(RBEG, 1.5)) < 1e-9);
   const INVERTED = { mile: 720, fiveK: 760, tenK: 785, half: 845, marathon: 825 };
-  assert.equal(rowAt(INVERTED, 26.219), 845, 'a longer distance is never a faster pace (the 12:00 row inverts)');
+  assert.equal(rowAt(INVERTED, 26.219), 845, 'a longer distance is never a faster pace (a row that inverts, as the source prints its 12:00 row)');
   assert.equal(rowAt(INVERTED, 20), 845);
   assert.equal(rowAt(R495, 0.5), R495.mile);
   assert.equal(rowAt(R495, 0.1), R495.mile);

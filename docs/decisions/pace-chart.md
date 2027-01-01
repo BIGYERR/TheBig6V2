@@ -4,6 +4,33 @@
 from it. Measure: `tests/measure/pace-chart_slow-miles.md`. The chart against published formulas, and our own chart, still to be
 ruled: `tests/measure/race-plans_pace-chart.md` (D357 call 7).
 
+## D364 A1: the 12:00 row's marathon is 6:10, and four things the ruling left open (CONCURRED by Mario, 2027-01-01, MINOR, v1.21.0)
+
+- **Who:** the main session, measuring on 1.20.0, then in the coach hat; Mario saw the new numbers and answered before any edit: "yes, build it as v1.21.0 with both fixes" (2027-01-01). Measure: `tests/measure/pace-chart_corrected-row.md`.
+- **The finding.** The 12:00 row is the only one whose marathon is under twice its half: 3:05 and 6:00. Its marathon pace, 13:45, is faster than its half pace, 14:05. D364 carries that row to every slower mile, so it is corrected first (D357 A7, part (d)).
+- **Call 1, the row.** The marathon is **6:10, at 14:10 a mile**. That is twice the half, as the 11:00 and 11:30 rows print it, and Daniels and Gilbert's formula says 6:10 at 14:06. Nothing else in the row moves. The longer chart's marathon column follows it; every other number in D364's tables stands.
+
+| Mile | Marathon pace, D364 as first printed | After | Marathon finish |
+|---|---|---|---|
+| 11:30 | 13:20 | the same | 5:50 |
+| 11:45 | 13:33 | **13:45** | 6:00 |
+| 12:00 | 13:45 | **14:10** | 6:10 |
+| 13:00 | 14:54 | **15:21** | 6:41 |
+| 15:00 | 17:11 | **17:43** | 7:43 |
+| 18:00 | 20:38 | **21:15** | 9:15 |
+
+- **Call 2, race pace slower than the easy limit.** From an 11:49 mile the marathon's week 15, and from 11:57 the half's week 12, would say to run easy no faster than 14:03 and then finish at 14:10. On that one run the limit goes, in the card, the log and the recorder, and the walking line takes its place:
+  "13 miles easy, then the last 2 at Marathon Pace (14:10/mi). Easy means you can talk in full sentences. Walk whenever talking gets hard." Every other easy run up to a 12:00 mile keeps its limit.
+- **Call 3, the shorter race.** D364 expected D357 A6's offer to come by itself. It does not: that line shows only when the athlete's own longest run holds the plan back. It now also shows when 3:52 is what ends the plan's longest run under A6's line: 15 miles on the marathon, from a 12:49 mile, and 8 on the half, from a 24:01 mile, where it offers the 10K.
+  "Your longest run will reach 12.5 miles before race day. The half marathon plan fits this window better." It needs no answer about their longest run. The plan they picked still builds.
+- **Call 4, an injured athlete's easy run** carries the chart's target and limit since D370. Past 12:00 it goes by feel too. Its words do not move: they never named a limit.
+- **Call 5, a label only when it is true** (D357 A6's rule, carried here). Where 3:52 levels the long runs, "Cutback" and "Taper" print only on a run shorter than what came before it. A 15:00 marathon's week 15 is 12.5 miles, as week 14 is, and does not say the distance was reduced.
+- **How it is carried.** The dose of an easy run that goes by feel holds `feel` and no `cap`. It keeps its `tgt`, which the engine, the mile nudge and the seed read; a screen asks `runEffort` (D360) before it names one. Past 12:00 is the athlete's own mile, never the week's row on a pace goal.
+  The program card's line on base says "Your easy runs take their pace from this row." there: they have no ceiling. The Progress page's easy run chart draws a run against its limit, so a run by feel is not on it.
+- **Who moves at 12:00 or faster.** Nothing at an 11:30 mile or faster, and nothing on the 5K, the 10K and base. From 11:31 to 12:00, 1 of 70 run cards on the half and 3 of 90 on the marathon, and call 2's run. No lifting. D31's two step version of the 23 minute progression no longer prints at 12:00: half pace is not slower than marathon pace on any row now. Its text stays for a chart that inverts.
+- **Rejected:** *6:15 at 14:20*, the chart's own 15 minutes a row up to 10:30: less hopeful, and the strongest counter, since few people run a marathon in only twice their half. It fits neither the two rows above nor the formula. *A half of 3:00 at 13:45:* it errs fast and sits further from the formula.
+- **Released:** v1.21.0.
+
 ## D364 P-SLOWMILE: past a 12:00 mile the paces keep slowing, easy runs go by feel, and a long run ends at 3:52 (CONCURRED by Mario, 2026-12-26, MINOR; not built)
 
 - **Who:** the main session, measuring, then in the coach hat; Mario: "concur minor" (2026-12-26). Measured on 1.13.0, on programs the engine built. Found by D357 A6's measure, which named it and did not rule it.
@@ -75,4 +102,4 @@ ruled: `tests/measure/race-plans_pace-chart.md` (D357 call 7).
 - **Order.** Build it after the entry gate: both edit the race plans' long run.
 - **Recommendation:** concur, and build it as MINOR, since it changes what a program prescribes. **Strongest counter:** past about a 15:00 mile this is walking, and a 5K rep "at 15:50" gives a walker false precision. A base block would serve them better than any race plan, and the app could say so more
   firmly. The paces stay because the alternative printed today is one they cannot run at all, and the base block is offered where they type the mile.
-- **Released:** not yet. MINOR (Mario, 2026-12-26); its number is set when it builds, after the entry gate.
+- **Released:** v1.21.0, with A1 above. The marathon column in the table here is the first printing; A1's is the one that shipped.

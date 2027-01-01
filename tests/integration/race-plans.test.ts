@@ -5,8 +5,7 @@
 //   the marathon's longest run stops at 3:30 at the athlete's easy pace, never under 16 miles;
 //   three ways to run a hill day with no long hill; Fast where the cards said Best; a tempo's pace in its title.
 //
-// Two tests here guard behaviour that must not change, and pass on v1.7.0 too: the lifting deloads' own clock, and the
-// progression run on the chart's slowest rows.
+// One test here guards behaviour that must not change, and passes on v1.7.0 too: the lifting deloads' own clock.
 //
 // Oracles: typed by hand from the ruling's tables, and the paces from the pace chart's 8:00 row (5K 8:40, 10K 9:00, tempo
 // 9:25, half 9:30, marathon 9:45, recovery 10:30, easy limit 9:58). The tables are never asked. Seeds are pinned.
@@ -215,8 +214,8 @@ describe('race pace closes one long run on the half and one on the marathon (D35
     }
   });
   test('the recorder never calls it too fast for an athlete who runs every easy mile at the limit and the last two at race pace', () => {
-    // At 8:00, 10:00 and 12:00 miles. Half: 6 easy + 2. Easy limit and half pace off the chart: 9:58/9:30, 12:10/11:45, 14:03/14:05.
-    for (const [mile, limit, race] of [['8', 598, 570], ['10', 730, 705], ['12', 843, 845]] as const) {
+    // At 8:00, 10:00 and 11:00 miles. Half: 6 easy + 2. Easy limit and half pace off the chart: 9:58/9:30, 12:10/11:45, 13:10/12:55.
+    for (const [mile, limit, race] of [['8', 598, 570], ['10', 730, 705], ['11', 790, 775]] as const) {
       const c = long(build('run_half', 'intermediate', mile), 12);
       const g = runGuard(c.subtype, c.dose as any)!;
       assert.equal(g.kind, 'avg');
@@ -239,8 +238,7 @@ test('the marathon\'s longest run stops at 3:30 at easy pace: 18 miles to a 9:00
   assert.deepEqual(others.map((w) => longSays(long(slow, w))), others.map((w) => PLANS['run_marathon']![w - 1]![0]));
 });
 
-test('at a 12:00 mile, where the chart\'s half pace is no faster than its marathon pace, the progression run drops the half pace step', () => {
-  const lines = (mile: string) => speed(build('run_half', 'intermediate', mile), 5)[0]!.detail.split('\n').filter((l) => /Pace \(/.test(l)).map((l) => l.replace(/ \(.*/, ''));
-  assert.deepEqual(lines('8'), ['8:00 at Marathon Pace', '8:00 at Half Marathon Pace', '7:00 at 10K Pace']);
-  assert.deepEqual(lines('12'), ['12:00 at Marathon Pace', '11:00 at 10K Pace']);
+test('the progression run has its three steps at a 12:00 mile too, each faster than the one before (D364 A1)', () => {
+  const lines = (mile: string) => speed(build('run_half', 'intermediate', mile), 5)[0]!.detail.split('\n').filter((l) => /Pace \(/.test(l));
+  assert.deepEqual(lines('12'), ['8:00 at Marathon Pace (14:10/mi)', '8:00 at Half Marathon Pace (14:05/mi)', '7:00 at 10K Pace (13:05/mi)']);
 });

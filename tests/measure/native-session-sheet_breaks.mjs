@@ -51,7 +51,7 @@ const BREAKS = [
   [READERS, 'the Core tag wears the hip colour', "core: ['var(--core)', 'rgba(var(--core-rgb),0.15)']", "core: ['var(--hip)', 'rgba(var(--hip-rgb),0.15)']"],
   [READERS, 'the Lift tag reads Lifting', "lift: { cls: 't-lift', label: 'Lift' }", "lift: { cls: 't-lift', label: 'Lifting' }"],
   [READERS, 'effort 7 reads Hard', "7: 'Very Hard',", "7: 'Hard',"],
-  [READERS, 'the pace wheel starts at 5 minutes', "cols: [{ min: 4, max: 17, nil: true }", "cols: [{ min: 5, max: 17, nil: true }"],
+  [READERS, 'the pace wheel starts at 5 minutes', "cols: [{ min: 4, max: 30, nil: true }", "cols: [{ min: 5, max: 30, nil: true }"],
   [READERS, 'a move with a prescription is not counted as loggable', "  if (parseRx(detail, name)) return true;\n", ''],
   [READERS, 'a skipped round is counted in the day\'s moves', "    if (sec && sec._skipped) return;\n", ''],
   [READERS, 'a skipped move is counted in the day\'s moves', "      if (i && i._skipped) return;\n", ''],

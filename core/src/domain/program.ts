@@ -151,6 +151,8 @@ export interface CardioDose {
   tgt?: number;
   /** Optional: the easy-day ceiling pace in seconds. */
   cap?: number;
+  /** Optional, and true when present: an easy run that goes by feel (P-SLOWMILE). No ceiling, and no screen names its `tgt`. */
+  feel?: true;
   /** Optional: miles. */
   mi?: number;
   /** Optional: minutes. */

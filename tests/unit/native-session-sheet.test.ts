@@ -84,10 +84,10 @@ describe('native session sheet: the page\'s tables', () => {
   test('the effort slider\'s ten words', () => {
     assert.deepStrictEqual(RPE_LABELS, { 1: 'Very Easy', 2: 'Easy', 3: 'Moderate', 4: 'Somewhat Hard', 5: 'Hard', 6: 'Hard+', 7: 'Very Hard', 8: 'Very Hard+', 9: 'Max Effort', 10: 'All Out' });
   });
-  test('the four wheels: miles to the hundredth, pace from 4 to 17 minutes with a dash, a rep under ten minutes, time under ten hours', () => {
+  test('the four wheels: miles to the hundredth, pace from 4 to 30 minutes with a dash, a rep under ten minutes, time under ten hours', () => {
     assert.deepStrictEqual(Object.keys(IAW_SPEC).sort(), ['dist', 'hms', 'pace', 'rept']);
     assert.deepStrictEqual(IAW_SPEC['dist'], { fmt: 'dec3', cap: 'Miles', cols: [{ min: 0, max: 99, wrap: false }, { min: 0, max: 9, dot: true }, { min: 0, max: 9 }] });
-    assert.deepStrictEqual(IAW_SPEC['pace'], { fmt: 'clock', cap: 'Pace / mile', cols: [{ min: 4, max: 17, nil: true }, { min: 0, max: 59, pad: 2 }] });
+    assert.deepStrictEqual(IAW_SPEC['pace'], { fmt: 'clock', cap: 'Pace / mile', cols: [{ min: 4, max: 30, nil: true }, { min: 0, max: 59, pad: 2 }] });
     assert.deepStrictEqual(IAW_SPEC['rept'], { fmt: 'clock', cap: 'Typical rep', cols: [{ min: 0, max: 9, wrap: false }, { min: 0, max: 59, pad: 2 }] });
     assert.deepStrictEqual(IAW_SPEC['hms'], { fmt: 'hms', cap: 'Time', cols: [{ min: 0, max: 9, wrap: false }, { min: 0, max: 59, pad: 2 }, { min: 0, max: 59, pad: 2 }] });
   });

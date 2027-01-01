@@ -27,7 +27,7 @@ export interface Cardio {
   note?: string;
   isNRC?: true;
   hurt?: true;
-  dose?: { k?: string; mins?: number; mi?: number; tgt?: number; cap?: number; key?: string } | null;
+  dose?: { k?: string; mins?: number; mi?: number; tgt?: number; cap?: number; feel?: true; key?: string } | null;
 }
 
 /** A stored overlay, as far as the screen reads it. */
@@ -358,12 +358,12 @@ const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).map((x) => x.trim()).f
 
 /**
  * The coaching line: the note's first sentence (its LABEL: dropped), then the ceiling the session names ("Do not run
- * faster than", "Average no faster than"); with no note, the detail's first sentence.
+ * faster than", "Average no faster than") or the walking that takes its place (P-SLOWMILE); with no note, the detail's first sentence.
  */
 export function runBlurb(c: Cardio): string {
   const note = String(c.note || '').replace(/^[A-Z][A-Z0-9 &'’-]*:\s*/, '');
   const detail = sentences(String(c.detail || '').split('\n')[0]!);
-  const ceiling = detail.find((s) => /^(Do not run faster than|Average no faster than)/.test(s)) || '';
+  const ceiling = detail.find((s) => /^(Do not run faster than|Average no faster than|Walk whenever)/.test(s)) || '';
   const lead = sentences(note)[0] || (ceiling ? '' : detail[0] || '');
   return [lead, ceiling].filter(Boolean).join(' ');
 }

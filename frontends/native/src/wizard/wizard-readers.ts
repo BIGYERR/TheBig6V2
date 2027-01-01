@@ -18,7 +18,7 @@ import { isSpeedGoal, runAnchorInfo, sportDayTargets } from '@ia/core/engine/car
 import { _clkMS, _fmtMileAnchor } from '@ia/core/engine/clock-format.ts';
 import { LIFTING_FOCUS_TO_GOAL } from '@ia/core/engine/exercise-library.ts';
 import { asyIcon } from '@ia/core/engine/icons.ts';
-import { NRC_SHORTER, raceAlignment, raceCountdown, raceCountdownWords, runGate } from '@ia/core/engine/nrc-race-bike-swim.ts';
+import { NRC_SHORTER, nrcPlanLongs, raceAlignment, raceCountdown, raceCountdownWords, runGate } from '@ia/core/engine/nrc-race-bike-swim.ts';
 import { longestRunAnswer } from '@ia/core/engine/state-run-open.ts';
 import { calcProgramLength, paceGoalTarget } from '@ia/core/engine/nsw-cardio.ts';
 import { readPrograms } from '@ia/core/engine/state-programs.ts';
@@ -176,17 +176,22 @@ const REACH_FLOOR: Record<string, number> = { run_marathon: 15, run_half: 8 };
 const fitsBetter = (sh: string): string => ' The <a onclick="offerShorterPlan(\'' + sh + '\')">' + RACE_GOAL_LBL[sh] + '</a> fits this window better.';
 /**
  * How far the long run gets on a marathon or a half held to what the athlete has run (D357 A6), and whether a shorter
- * race is the better one. Null when the plan is not held, or reaches its own longest run anyway. The long run is the
+ * race is the better one. Null when the plan is not held, or reaches its own longest run anyway, unless that one is
+ * short: past a 12:00 mile it ends at 3:52 (P-SLOWMILE), whatever the athlete has run. The long run is the
  * week's last training day, so an athlete who opens after it starts on the next week's.
  */
 export function longRunReach(d: Draft, al: Alignment, now: Date): { miles: number; short: boolean } | null {
   const g = d.cardioGoals['run']!, floor = REACH_FLOOR[g.id as string], mi = longestRunAnswer(d as never);
-  if (!floor || mi === null) return null;
+  if (!floor) return null;
   const longDay = _ISO_ORDER.filter((k) => !d.restDays.includes(k)).pop();
   const past = !al.futureWeeks && !!longDay && (now.getDay() + 6) % 7 > _ISO_ORDER.indexOf(longDay);
   const secs = (+(g['mileBestMins'] as string) || 0) * 60 + (+(g['mileBestSecs'] as string) || 0);
-  const gate = runGate(g.id, { week: al.openWeek + (past ? 1 : 0), mi }, d.experience as never, secs || null);
-  return gate && gate.longest < gate.planLongest - 0.01 ? { miles: Math.floor(gate.longest * 2 + 1e-9) / 2, short: gate.longest < floor - 0.01 } : null;
+  const week = al.openWeek + (past ? 1 : 0), plan = nrcPlanLongs(g.id as string, d.experience as never, secs || null);
+  const gate = mi === null ? null : runGate(g.id, { week, mi }, d.experience as never, secs || null);
+  const held = !!gate && gate.longest < gate.planLongest - 0.01;
+  if (!held && (Math.max(...plan) >= floor - 0.01 || week > plan.length)) return null;
+  const longest = held ? gate.longest : Math.max(...plan.slice(week - 1));
+  return { miles: Math.floor(longest * 2 + 1e-9) / 2, short: longest < floor - 0.01 };
 }
 /** The copy under a start set by a race date (alignedStartCopy), as the page writes it, the shorter plan's link and all. */
 export function alignedStartCopy(d: Draft, al: Alignment, now: Date): string {

@@ -258,7 +258,7 @@ describe('the Expo app\'s wizard: what the walks drew', () => {
     cg('race block: the date field', 4000); cg('race block: the holds copy', 800); cg('race block: the time trial copy', 20); cg('race block: none (not the race path)', 2300);
     cg('seed banner: the offer', 4); cg('seed banner: applied line', 8); cg('seed banner: none', 5000);
     cg('mile help: required', 1800); cg('mile help: optional, a N mile', 1600); cg('mile help: optional, an N mile', 900);
-    for (const [k, n] of [['none', 3000], ['required', 350], ['not a real time', 130], ['under 3:00', 50], ['over 25:00', 190], ['the chart\'s fastest row', 100], ['the chart\'s slowest row', 280]] as [string, number][]) cg('mile advisory: ' + k, n);
+    for (const [k, n] of [['none', 3000], ['required', 350], ['not a real time', 130], ['under 3:00', 50], ['over 25:00', 190], ['the chart\'s fastest row', 100], ['plan to walk', 280]] as [string, number][]) cg('mile advisory: ' + k, n);
     for (const [k, n] of [['none', 800], ['required, the 500', 200], ['required, the 100', 10], ['not a real time', 100], ['500 pace faster than the 100', 70]] as [string, number][]) cg('swim advisory: ' + k, n);
     cg('length line: set by the longest goal', 5000); cg('length line: the test sets it', 100); cg('length line: the test sets it (1 week)', 1500); cg('length line: your mile time sets it', 130);
     cg('pace reach: hidden', 1400); cg('pace reach: from the mile entered', 900); cg('pace reach: from the level default', 120);

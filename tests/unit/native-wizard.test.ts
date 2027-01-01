@@ -809,7 +809,7 @@ describe('native wizard: the cardio goals\' taps and repaints (the second sessio
     p = editCardioField(st, p, 'mile', 'run', 'mileBestMins', '2', NOW);
     assert.deepEqual(p.mileAdvisory, { text: 'Under 3:00 is not a mile time. The world record is 3:43. Check the entry.', color: 'var(--signal)' });
     p = editCardioField(st, p, 'mile', 'run', 'mileBestMins', '13', NOW);
-    assert.deepEqual(p.mileAdvisory, { text: 'At 13:00 your paces come from the 12:00 row, the chart’s slowest. Consider a base block first.', color: 'var(--muted)' });
+    assert.deepEqual(p.mileAdvisory, { text: 'At 13:00, plan to walk part of your runs. Consider a base block first.', color: 'var(--muted)' });
     p = editCardioField(st, p, 'swimTarget', 'swim', 'targetMins', '10', NOW);
     assert.match(p.swimPace!, /<\/svg> 10:00 is 2:00 per 100 yd\.$/, '500 yards in 10:00 is 2:00 a hundred');
     p = editCardioField(st, p, 'swimBase', 'swim', 'baseSecs', '75', NOW);

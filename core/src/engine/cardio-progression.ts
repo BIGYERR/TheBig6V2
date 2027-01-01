@@ -76,13 +76,27 @@ const PACE_CHART: PaceRow[] = [
   {mile:630, fiveKbest:2100, fiveK:675, tenKbest:4320, tenK:695, tempo:720, halfBest:9600, half:730, marBest:19800, marathon:755, recovery:800},
   {mile:660, fiveKbest:2175, fiveK:700, tenKbest:4500, tenK:720, tempo:755, halfBest:10200,half:775, marBest:20400, marathon:780, recovery:825},
   {mile:690, fiveKbest:2280, fiveK:735, tenKbest:4710, tenK:755, tempo:780, halfBest:10500,half:795, marBest:21000, marathon:800, recovery:845},
-  {mile:720, fiveKbest:2370, fiveK:760, tenKbest:4890, tenK:785, tempo:815, halfBest:11100,half:845, marBest:21600, marathon:825, recovery:870},
+  // D364 A1: the source prints this marathon at 6:00 and 825, under twice its half. Twice the half, as the two rows above.
+  {mile:720, fiveKbest:2370, fiveK:760, tenKbest:4890, tenK:785, tempo:815, halfBest:11100,half:845, marBest:22200, marathon:850, recovery:870},
+  // P-SLOWMILE (D364): the slowest mile the app takes, the row above times 25/12, so the paces keep slowing in its proportions.
+  {mile:1500, fiveKbest:4938, fiveK:1583, tenKbest:10188, tenK:1635, tempo:1698, halfBest:23125, half:1760, marBest:46250, marathon:1771, recovery:1813},
 ];
 
 // V203 (D117): the single owner of the steady ceiling. Easy days never run faster than
 // the midpoint of Tempo and Recovery Pace; every easy-run cap in the app reads this and
 // nothing else, so there is exactly one place the ceiling can be wrong.
 function steadyCapSec(row: PaceRow): number{ return Math.round((row.tempo + row.recovery)/2); }
+
+// P-SLOWMILE (D364): past this mile an easy run goes by feel. Its card names no limit and walking is part of it; its dose
+// keeps the target the engine reads, with `feel` in the limit's place, and no screen names either (runEffort).
+const SLOW_MILE = 720;
+const easyByFeel: (row: PaceRow) => boolean = row => row.mile > SLOW_MILE;
+const WALK_WHENEVER = 'Walk whenever talking gets hard.';
+/** What an easy run's dose carries of its pace, by the athlete's own row. */
+function easyPace(row: PaceRow): { tgt: number; cap: number } | { tgt: number; feel: true } {
+  const tgt = Math.round(row.recovery);
+  return easyByFeel(row) ? {tgt, feel:true} : {tgt, cap:steadyCapSec(row)};
+}
 
 // Find the row from any anchor and interpolate between bracketing rows.
 // anchorType: 'mile' | 'fiveKbest' | 'tenKbest' | 'halfBest' | 'marBest'
@@ -112,11 +126,10 @@ function paceChartLookup(anchorType: PaceCol, anchorSec: number): PaceRow {
 // 2 km, 5 mi), so the row is READ at that distance:
 //   * columns sit at their true distances in miles (unit conversions, not coaching numbers);
 //   * interpolation is in LOG distance between the two bracketing columns — fitted over all
-//     15 rows, log beat linear in 15/15, pooled RMSE 5.46 s vs 17.75 s;
+//     the source's 15 rows, log beat linear in 15/15, pooled RMSE 5.46 s vs 17.75 s;
 //   * a running maximum runs across the columns in distance order, because a longer distance
-//     is never a faster pace. That is the definition of what the chart tabulates, and it is
-//     reachable: row 15 (mile 12:00) inverts, half 845 → marathon 825, and the goal-distance
-//     input carries min="0.1" with no max;
+//     is never a faster pace. That is the definition of what the chart tabulates. No row inverts
+//     since D364 A1 corrected the 12:00 one; the rule stays for a chart that does;
 //   * outside the table the value clamps to the table's own bounds at both ends.
 // rowPaceAt(row, 1.0) returns the mile column exactly.
 var ROW_PACE_COLS: { d: number; k: PaceCol }[] = [
@@ -1533,6 +1546,6 @@ function runAnchorInfo(cfg: Cfg | null | undefined): RunAnchorInfo | null{
 
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
-  PACE_CHART, buildCardioProgression, isSpeedGoal, paceChartLookup, programTaperWindow, raceAfterPlan, rowPaceAt, runAnchorInfo,
+  PACE_CHART, WALK_WHENEVER, buildCardioProgression, easyByFeel, easyPace, isSpeedGoal, paceChartLookup, programTaperWindow, raceAfterPlan, rowPaceAt, runAnchorInfo,
   sportDayTargets, steadyCapSec, taperWeeksFor,
 };

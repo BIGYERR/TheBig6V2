@@ -3,7 +3,7 @@
  "zone": "America/New_York",
  "rolled": false,
  "tests": {
-  "native program list: The Half Manny through the standard history > the list at each stretch, the goal sheet and the mile pencil before anything is trained, then a second program beside it": {"seal": "5962b39e711bab5cbac7", "entries": [
+  "native program list: The Half Manny through the standard history > the list at each stretch, the goal sheet and the mile pencil before anything is trained, then a second program beside it": {"seal": "fc7de91076a868c2ae7b", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -236,7 +236,7 @@
    ["eq","half manny, 0 generated, 13:0, the mile's pencil: the toast, the list, what is kept between draws, the active program","60efc709090310d1f76d",2319],
    ["store","half manny, 0 generated, 13:0, the mile's pencil: the store is not today's, key for key",{"set":{},"del":[]}],
    ["is","half manny, 0 generated, 13:0: the mile pencil's sheet is not today's",{"kind":"edit","mins":"10","progId":"prog_1788008400000","secs":"30"}],
-   ["eq","half manny, 0 generated, 13:0, Update my mile: the toast, the list, what is kept between draws, the active program, the program in hand","1e468890aa1843f25429",89684],
+   ["eq","half manny, 0 generated, 13:0, Update my mile: the toast, the list, what is kept between draws, the active program, the program in hand","bdceca4d94f66251008f",89765],
    ["store","half manny, 0 generated, 13:0, Update my mile: the store is not today's, key for key",{"set":{"ia_programs":"32f59771007b901b4ea2"},"del":[]}],
    ["mark","launch","the launch at 2026-08-31T06:30:00"],
    ["in","the zone","America/New_York"],

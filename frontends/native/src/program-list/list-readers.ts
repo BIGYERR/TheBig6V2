@@ -10,7 +10,7 @@
 // The goal tables and the mile's validator are the wizard's own; the wizard reads them from here once it is built
 // in this app (row 6). tests/unit/native-program-list.test.ts holds each table equal to the page's.
 import { ALL_DAYS_ORDER, _isoOf } from '@ia/core/engine/calendar.ts';
-import { type RunAnchorInfo, runAnchorInfo } from '@ia/core/engine/cardio-progression.ts';
+import { type RunAnchorInfo, easyByFeel, runAnchorInfo } from '@ia/core/engine/cardio-progression.ts';
 import { _fmtMileAnchor } from '@ia/core/engine/clock-format.ts';
 import { DEFAULT_1RM } from '@ia/core/engine/exercise-library.ts';
 import { NRC_GOALS, raceCountdown, raceCountdownWords } from '@ia/core/engine/nrc-race-bike-swim.ts';
@@ -64,7 +64,7 @@ export function runAnchorSentence(a: RunAnchorInfo): string {
   const art = /^(8|11|18):/.test(m) ? 'an' : 'a';
   const tail = (a.goalId === 'run_pace_goal')
     ? ' Week 1 runs off this row. Every week after it moves toward your goal.'
-    : (a.goalId === 'run_base') ? ' Your easy runs take their pace and their ceiling from this row. Benchmark runs prescribe no pace.'
+    : (a.goalId === 'run_base') ? ' Your easy runs take their pace' + (easyByFeel(a.row) ? '' : ' and their ceiling') + ' from this row. Benchmark runs prescribe no pace.'
     : ' Every pace in this program comes from this row.';
   if (a.clamped) {
     const raw = a.rawSec > 0 ? `the ${_fmtMileAnchor(a.rawSec)} you entered` : 'the mile time you entered';
@@ -200,7 +200,7 @@ export function goalInputsValid(draft: GoalDraft): boolean {
   return hasTime;
 }
 
-/** What the mile's validator says of an entry: refused with its words, or taken, with a line when the chart clamps it. */
+/** What the mile's validator says of an entry: refused with its words, or taken, with a line when the chart clamps it or walking is part of the plan (P-SLOWMILE). */
 export interface MileEntry { ok: boolean; blank?: boolean; msg?: string; adv?: string }
 /** The page's _mileEntryState, given the goal and the experience (the mile pencil's call; the wizard's draft is not read here). */
 export function mileEntryState(g: StoredGoal | null | undefined, exp: string): MileEntry {
@@ -215,6 +215,6 @@ export function mileEntryState(g: StoredGoal | null | undefined, exp: string): M
   if (sec < 180) return { ok: false, msg: 'Under 3:00 is not a mile time. The world record is 3:43. Check the entry.' };
   if (sec > 1500) return { ok: false, msg: 'Over 25:00 reads as a walk, not a run. Check the entry.' };
   if (sec < 300) return { ok: true, adv: 'At ' + _fmtMileAnchor(sec) + ' your paces come from the chart’s fastest row, 5:00. It tops out there.' };
-  if (sec > 720) return { ok: true, adv: 'At ' + _fmtMileAnchor(sec) + ' your paces come from the 12:00 row, the chart’s slowest. Consider a base block first.' };
+  if (sec > 720) return { ok: true, adv: 'At ' + _fmtMileAnchor(sec) + ', plan to walk part of your runs.' + (g.id === 'run_base' ? '' : ' Consider a base block first.') };
   return { ok: true };
 }
