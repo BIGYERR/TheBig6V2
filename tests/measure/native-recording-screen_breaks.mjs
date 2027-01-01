@@ -43,7 +43,7 @@ const RS = N + 'run-recorder/RecordingScreen.tsx', OP = N + 'run-recorder/Record
 const SW = N + 'day-detail/sheet-writes.ts', SS = N + 'day-detail/SessionSheet.tsx';
 
 // ── Texts broken more than one way ──
-const G_NONE = "  if (!dose || byReps(dose)) return null;";
+const G_NONE = "  if (!dose || byReps(dose) || dose.feel) return null;";
 const G_KIND = "  return { kind: LONG_RUN.test(sessionKind || '') ? 'avg' : 'mile', tgt, cap };";
 const G_REPS = "const byReps = (dose: RunDose): boolean => dose.k === 'reps_dist' || dose.k === 'reps_time';";
 const F_NOTHING = "  if (!(seconds > 0) || !(Number(dist) > 0)) return null;";
@@ -81,7 +81,7 @@ const K_REC = "handLog: () => openSheet(week, key, head), prog: prog as unknown 
 // [file, the rule broken (its name), the text in the file, what it becomes]
 const BREAKS = [
   // ── Core: the pace guard's kind (run-log.ts) ──
-  [RL, 'a dose by reps gets a guard', G_NONE, "  if (!dose) return null;"],
+  [RL, 'a dose by reps gets a guard', G_NONE, "  if (!dose || dose.feel) return null;"],
   [RL, 'a dose that names no target gets a guard', "  if (!(tgt > 0)) return null;\n", ""],
   [RL, 'a target with no ceiling gets no guard', "  if (!(cap > 0)) return { kind: 'tgt', tgt, cap: null };", "  if (!(cap > 0)) return null;"],
   [RL, 'a target with no ceiling is called a mile guard', "  if (!(cap > 0)) return { kind: 'tgt', tgt, cap: null };", "  if (!(cap > 0)) return { kind: 'mile', tgt, cap: null };"],

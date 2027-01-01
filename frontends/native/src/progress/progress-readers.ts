@@ -27,7 +27,7 @@ export type LedgerLog = Record<string, { name?: string; entries?: LedgerEntry[] 
 /** A day's frozen card (an ia_hist_ entry), as far as Progress reads it. */
 export interface HistDay {
   sections?: { label?: string; items?: ({ name?: string; detail?: string } | null)[] }[];
-  cardio?: { type?: string; subtype?: string; dose?: { tgt?: number | string; cap?: number | string } | null } | null;
+  cardio?: { type?: string; subtype?: string; dose?: { tgt?: number | string; cap?: number | string; feel?: true } | null } | null;
 }
 export type Hist = Record<string, HistDay | undefined> | null | undefined;
 
@@ -209,6 +209,7 @@ export function easyVsPrescribed(logs: Record<string, { run_pace?: unknown; swap
     const cls = runClassOf(c.subtype);
     if (cls !== 'Recovery' && cls !== 'Easy') return;
     const d = c.dose || {};
+    if (d.feel) return;                                // by feel (P-SLOWMILE): no limit to draw it against
     const tgt = (+d.tgt! > 0) ? +d.tgt! : 0;
     if (!tgt) return;                                  // no anchor -> excluded
     const sec = paceSeconds(e.run_pace); if (!sec) return;

@@ -648,6 +648,10 @@ const D109_SUPERSEDED: Supersession[] = [
   { ruling: 'D360', entry: 37,
     was: '${recMin} min recovery run at Recovery Pace (${paces.recovery}). 4–5/10 effort, easy enough to talk, laugh, or argue freely.',
     now: '${recMin} min recovery run. Easy, 4 to 5 out of 10.' },
+  // P-SLOWMILE: past a 12:00 mile the limit's sentence gives its place to the walking line, so the two are joined in code.
+  { ruling: 'D364', entry: 6, was: "' is right for you. Do not run faster than '", now: "' is right for you. '" },
+  { ruling: 'D364', entry: 7, was: "'. This is the longest run of your week. Time on feet is the goal. Log the distance you covered.'",
+    now: "' This is the longest run of your week. Time on feet is the goal. Log the distance you covered.'" },
   // D357 A4: "Best" is Fast, and the card itself says what it means, so the note's line is retired: no copy of it stands.
   { ruling: 'D357', entry: 35, n: 0, was: ' Best Pace is your call. It is the pace where you feel at your best. At the top of a ladder that means faster than Mile.',
     now: ' Best Pace is your call. It is the pace where you feel at your best. At the top of a ladder that means faster than Mile.' },

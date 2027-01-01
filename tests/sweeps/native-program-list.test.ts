@@ -72,7 +72,7 @@ test('what the ten programs showed: every card, both sheets, every write', () =>
   assert.ok(at(M, 'mile saved: rebuilt') === 60 && at(M, 'mile saved with the chart\'s advice') === 40 && at(M, 'mile: the lock') === 4 && at(M, 'mile lock: the week alone') === 2 && at(M, 'mile lock: with the race') === 2, 'the mile: ' + JSON.stringify(M));
   assert.ok(at(M, 'mile refused: Put in both the minutes and the seconds.') === 40 && at(M, 'mile refused: That mile time is not a real time. Check the minutes and seconds.') === 20
     && at(M, 'mile refused: Under 3:00 is not a mile time. The world record is 3:43. Check the entry.') === 20 && at(M, 'mile refused: Over 25:00 reads as a walk, not a run. Check the entry.') === 20, 'the refusals: ' + JSON.stringify(M));
-  assert.ok(at(M, 'sentence: edited from a time') === 60 && at(M, 'sentence: clamped fast') === 20 && at(M, 'sentence: clamped slow') === 20, 'the sentence after a save: ' + JSON.stringify(M));
+  assert.ok(at(M, 'sentence: edited from a time') === 80 && at(M, 'sentence: clamped fast') === 20 && !M['sentence: clamped slow'], 'the sentence after a save: ' + JSON.stringify(M));
   // Two programs: Set Active (and again on the one already active), the three ways out by Archive and by Delete Forever.
   assert.ok(at(W, 'switch: Set Active') === 20 && at(W, 'Set Active refused') === 20 && at(W, 'switch: past days marked as asked') === 10, 'Set Active: ' + JSON.stringify(W));
   assert.ok(at(W, 'archive: not the active program') === 10 && at(W, 'archive: the active one hands on') === 10 && at(W, 'archive: the last one, no active program left') === 10, 'Archive: ' + JSON.stringify(W));

@@ -177,12 +177,13 @@ describe('native progress: the run readers the page keeps (easyVsPrescribed, D26
     assert.deepEqual(easyVsPrescribed(logs, hist, 8), []);
   });
   test('a card frozen with a target and no ceiling takes the engine\'s own: tempo and recovery from one row of the pace table, clamped together at its edges', () => {
-    // The table's first row holds tempo 365 and recovery 420, its second 395 and 455, its last 815 and 870 (cardio-progression.ts).
+    // The table's first row holds tempo 365 and recovery 420, its second 395 and 455, its 12:00 row 815 and 870, its last 1698 and 1813 (cardio-progression.ts).
     const cap = (tgt: number): number | undefined => easyVsPrescribed({ w1_mon: { run_pace: '20:00' } }, { w1_mon: run('Easy Run', { tgt }) } as Hist, 4)[0]?.cap;
     assert.equal(cap(420), 393, '(365 + 420) / 2, rounded');
     assert.equal(cap(1), 393, 'a target below the table reads as its first row, whole');
     assert.equal(cap(437.5), 409, 'half way between two rows: tempo 380, so (380 + 437.5) / 2');
-    assert.equal(cap(900), 843, 'a target above the table reads as its last row: (815 + 870) / 2');
+    assert.equal(cap(870), 843, 'a 12:00 miler\'s: (815 + 870) / 2');
+    assert.equal(cap(1900), 1756, 'a target above the table reads as its last row: (1698 + 1813) / 2');
   });
   test('a program that starts off a Monday has a short first week (D26)', () => {
     assert.equal(partialWeek1({ startDate: '2026-08-31' }), false, 'a Monday');

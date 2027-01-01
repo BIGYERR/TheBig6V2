@@ -212,7 +212,7 @@ const SECTION = object<Section>('section', {
 const DOSE_RANGE = object<DoseRange>('doseRange', { lo: req(num), hi: req(num) });
 const DOSE = object<CardioDose>('dose', {
   k: req(oneOf(...DOSE_KINDS)),
-  tgt: opt(num), cap: opt(num), mi: opt(num), mins: opt(num), key: opt(str), reps: opt(int), m: opt(num), rec: opt(DOSE_RANGE),
+  tgt: opt(num), cap: opt(num), feel: opt(oneOf(true)), mi: opt(num), mins: opt(num), key: opt(str), reps: opt(int), m: opt(num), rec: opt(DOSE_RANGE),
 });
 const SEGMENT = object<CardioSegment>('segment', { label: req(str), yd: req(num), text: req(str) });
 

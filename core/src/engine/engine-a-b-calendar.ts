@@ -2,7 +2,7 @@ import { LIFTING_FOCUS_TO_GOAL } from './exercise-library.ts';
 import { ALL_DAYS_ORDER, _ISO_ORDER, _parseLocalDate } from './calendar.ts';
 import { calcProgramLength } from './nsw-cardio.ts';
 import { HURT_CUT, NRC_GOALS, PACE_GOALS, nrcChartRow, raceAlignment, raceWeekPin } from './nrc-race-bike-swim.ts';
-import { buildCardioProgression, programTaperWindow, raceAfterPlan, steadyCapSec } from './cardio-progression.ts';
+import { buildCardioProgression, easyPace, programTaperWindow, raceAfterPlan } from './cardio-progression.ts';
 import { deconflictLegLiftDays, deconflictSameRegion } from './core-legs.ts';
 import { injuryPlan } from './injury.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
@@ -370,7 +370,7 @@ function injurySweepCardio(schedule: CardioSchedule,cfg: Cfg): void{
         if(!isHard&&mode==='easy'){ s.detail=(s.detail||'').replace(/\nFinish with 4 x 20 sec strides\.[\s\S]*?while the engine builds\./,''); s.subtype=(s.subtype||'').replace(' + Strides',''); return; }
         const mi=long&&s.dose&&s.dose.k==='dist'?(cut<1?Math.max(1,Math.floor(s.dose.mi!*cut*2+1e-9)/2):s.dose.mi!):0;
         const outMins=Math.max(HURT_LEAST,Math.round(_runMins(s)*cut));
-        const row=s.isNRC?nrcChartRow(cfg.experience,_mileSecs(cfg)):null, pace=row?{tgt:Math.round(row.recovery),cap:steadyCapSec(row)}:{key:'easy' as const};
+        const row=s.isNRC?nrcChartRow(cfg.experience,_mileSecs(cfg)):null, pace=row?easyPace(row):{key:'easy' as const};
         s.subtype=long?'Long Run':'Easy Run';
         s.detail=(mi?mi+' mile run, easy and fully conversational.':'Easy '+outMins+' minutes, fully conversational.')+' Pain free the whole way or you shut it down.';
         s.note='Hard running is parked while this heals. Easy volume keeps the engine without poking the injury.';

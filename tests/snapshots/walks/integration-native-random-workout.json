@@ -1059,7 +1059,7 @@
    ["eq","4 after two weeks away, after a made up workout shown: the day in hand, the counter and the fields of every card","455a2afadda323edae47",499],
    ["end","stage"]
   ]},
-  "HALF_MANNY through the standard history: Random Workout worked through on both apps at each stretch, the stores equal after every tap": {"seal": "39f0dcc465a6e6361437", "entries": [
+  "HALF_MANNY through the standard history: Random Workout worked through on both apps at each stretch, the stores equal after every tap": {"seal": "c944d13088d07fbe122c", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -1148,7 +1148,7 @@
    ["store","the launch both apps made, after the reminder",{"set":{},"del":[]}],
    ["is","0 generated, a day opened first: the week in hand at a launch",1],
    ["store","0 generated, a day opened first: both apps start from the same keys",{"set":{},"del":[]}],
-   ["eq","0 generated, a day opened first: the session sheet of week 1, mon","41d574f8c5d359db4bcf",24959],
+   ["eq","0 generated, a day opened first: the session sheet of week 1, mon","2f5dd962cc68a4d5f9d1",25414],
    ["store","0 generated, a day opened first, after week 1, mon opened: the stores",{"set":{},"del":[]}],
    ["is","0 generated, a day opened first, after week 1, mon opened: the day in hand, the counter and the fields of every card",{"state":{"counter":"0/30","hand":["mon","lbs",false,""],"week":1}}],
    ["eq","0 generated, a day opened first, opened: the head, the sections and their cards, the working day and the last draw","b08d9e3bb8fec3d6f6dc",5411],
@@ -1324,7 +1324,7 @@
    ["store","the launch both apps made, after the reminder",{"set":{},"del":[]}],
    ["is","1 first week, a day opened first: the week in hand at a launch",1],
    ["store","1 first week, a day opened first: both apps start from the same keys",{"set":{},"del":[]}],
-   ["eq","1 first week, a day opened first: the session sheet of week 1, mon","eb7af81318bf35890927",25916],
+   ["eq","1 first week, a day opened first: the session sheet of week 1, mon","369ea8241433a1834e1f",26371],
    ["store","1 first week, a day opened first, after week 1, mon opened: the stores",{"set":{},"del":[]}],
    ["is","1 first week, a day opened first, after week 1, mon opened: the day in hand, the counter and the fields of every card",{"state":{"counter":"0/30","hand":["mon","lbs",false,""],"week":1}}],
    ["eq","1 first week, a day opened first, opened: the head, the sections and their cards, the working day and the last draw","45930deb5eb601cad172",10224],
@@ -1619,7 +1619,7 @@
    ["store","the launch both apps made, after the reminder",{"set":{},"del":[]}],
    ["is","3 third week, a day opened first: the week in hand at a launch",3],
    ["store","3 third week, a day opened first: both apps start from the same keys",{"set":{},"del":[]}],
-   ["eq","3 third week, a day opened first: the session sheet of week 3, mon","3a4dc48cb9918587fc0c",25734],
+   ["eq","3 third week, a day opened first: the session sheet of week 3, mon","33d851200e450346180e",26189],
    ["store","3 third week, a day opened first, after week 3, mon opened: the stores",{"set":{},"del":[]}],
    ["is","3 third week, a day opened first, after week 3, mon opened: the day in hand, the counter and the fields of every card",{"state":{"counter":"0/30","hand":["mon","lbs",false,""],"week":3}}],
    ["eq","3 third week, a day opened first, opened: the head, the sections and their cards, the working day and the last draw","fa812104a947bfc147ea",6022],
@@ -1765,7 +1765,7 @@
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"caeccb8e10a95030195f","ia_reminded_prog_1788008400000":"567ac6d523ffb04ce9c5"},"del":[]}],
    ["is","4 after two weeks away, a day opened first: the week in hand at a launch",6],
    ["store","4 after two weeks away, a day opened first: both apps start from the same keys",{"set":{},"del":[]}],
-   ["eq","4 after two weeks away, a day opened first: the session sheet of week 6, mon","a121d5c8f7f2f622f463",25055],
+   ["eq","4 after two weeks away, a day opened first: the session sheet of week 6, mon","26e2ba1f772757e2c5cb",25510],
    ["store","4 after two weeks away, a day opened first, after week 6, mon opened: the stores",{"set":{},"del":[]}],
    ["is","4 after two weeks away, a day opened first, after week 6, mon opened: the day in hand, the counter and the fields of every card",{"state":{"counter":"0/30","hand":["mon","lbs",true,""],"week":6}}],
    ["eq","4 after two weeks away, a day opened first, opened: the head, the sections and their cards, the working day and the last draw","ae2199053b3ce2792e73",2929],
@@ -2217,7 +2217,7 @@
    ["store","Complete 400 days on, after workout 131 of See All shown: the stores",{"set":{},"del":[]}],
    ["eq","Complete 400 days on, after workout 131 of See All shown: the day in hand, the counter and the fields of every card","8f9c15cf2e3ceb4fd95d",948]
   ]},
-  "a kilogram program: a Wildcard's cards read kilograms, the program's unit, whether or not a day was opened (D301)": {"seal": "78775c4f7b45cfcd78bf", "entries": [
+  "a kilogram program: a Wildcard's cards read kilograms, the program's unit, whether or not a day was opened (D301)": {"seal": "2ce46fb8c30a2c1b255d", "entries": [
    ["mark","launch","the launch at 2026-08-29T09:00:00"],
    ["in","the zone","America/New_York"],
    ["keys","the keys before the launch",{"set":{},"del":[]}],
@@ -2310,7 +2310,7 @@
    ["store","the launch both apps made, after the reminder",{"set":{"ia_remind_last_prog_1788008400000":"76fd9175565b48e5f0fd","ia_reminded_prog_1788008400000":"ce00f9c2beaf8e41424a"},"del":[]}],
    ["is","kilograms, a day opened first: the week in hand at a launch",2],
    ["store","kilograms, a day opened first: both apps start from the same keys",{"set":{},"del":[]}],
-   ["eq","kilograms, a day opened first: the session sheet of week 2, mon","88eb3d3724dd5fe1c8fe",24782],
+   ["eq","kilograms, a day opened first: the session sheet of week 2, mon","3cb7ccd7a79ddc77f526",25237],
    ["store","kilograms, a day opened first, after week 2, mon opened: the stores",{"set":{},"del":[]}],
    ["is","kilograms, a day opened first, after week 2, mon opened: the day in hand, the counter and the fields of every card",{"state":{"counter":"0/30","hand":["mon","kg",false,""],"week":2}}],
    ["eq","kilograms, a day opened first, opened: the head, the sections and their cards, the working day and the last draw","0ea978bf9ad8582fe962",5251],

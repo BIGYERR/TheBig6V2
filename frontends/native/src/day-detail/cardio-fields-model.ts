@@ -95,8 +95,9 @@ export interface Dose {
   tgt?: number;
   /** The limit: the fastest an easy run goes. */
   cap?: number;
-  /** The run goes by effort under its limit, and no target is named (core's runEffort). */
-  effort?: 'easy' | 'finish';
+  /** The run goes by effort under its limit, or by feel with none, and no target is named (core's runEffort). */
+  effort?: 'easy' | 'finish' | 'feel';
+  feel?: true;
   key?: string;
 }
 

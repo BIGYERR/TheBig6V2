@@ -23,7 +23,7 @@ export interface RunGuard {
 }
 
 /** What the guard and the log fields read of a dose: the engine's CardioDose, as far as they need it. */
-export type RunDose = Pick<CardioDose, 'k' | 'tgt' | 'cap'>;
+export type RunDose = Pick<CardioDose, 'k' | 'tgt' | 'cap' | 'feel'>;
 
 /** A Long Run runs as a progression, so its ceiling is on the average ("Average no faster than"). */
 const LONG_RUN = /^Long Run/;
@@ -33,10 +33,11 @@ const byReps = (dose: RunDose): boolean => dose.k === 'reps_dist' || dose.k === 
 /**
  * The guard a session's kind (its subtype) and its dose give. A ceiling and a target: the average on a Long Run, the
  * mile in progress on every other run. A target with no ceiling: the target only, on the average, as Race Day's
- * (Amendment 3, call 1). No dose, a dose that names no target, and a dose by reps (Amendment 3, call 2): no guard.
+ * (Amendment 3, call 1). No dose, a dose that names no target, a dose by reps (Amendment 3, call 2)
+ * and a run that goes by feel (P-SLOWMILE): no guard.
  */
 export function runGuard(sessionKind: string | null | undefined, dose: RunDose | null | undefined): RunGuard | null {
-  if (!dose || byReps(dose)) return null;
+  if (!dose || byReps(dose) || dose.feel) return null;
   const tgt = Number(dose.tgt);
   if (!(tgt > 0)) return null;
   const cap = Number(dose.cap);

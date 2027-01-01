@@ -112,6 +112,7 @@ describe('native program list: the readers the page keeps', () => {
     }
     assert.ok(runAnchorSentence(a({ goalId: 'run_pace_goal' })).endsWith('the time you entered. Week 1 runs off this row. Every week after it moves toward your goal.'));
     assert.ok(runAnchorSentence(a({ goalId: 'run_base' })).endsWith('the time you entered. Your easy runs take their pace and their ceiling from this row. Benchmark runs prescribe no pace.'));
+    assert.ok(runAnchorSentence(a({ goalId: 'run_base', row: { ...row, mile: 900 } })).endsWith(' Your easy runs take their pace from this row. Benchmark runs prescribe no pace.'), 'past 12:00 an easy run has no ceiling');
   });
 
   test('a card\'s selections: the lifts entered, or the experience\'s defaults marked as estimated', () => {
@@ -184,7 +185,7 @@ describe('native program list: the readers the page keeps', () => {
     assert.equal(goalInputsValid(d('run_pace_goal', { targetDist: '1.5', targetSecs: '30' })), true);
     assert.equal(goalInputsValid(d('run_pace_goal', { targetDist: '1.5', targetMins: '12', targetSecs: '0' })), true);
   });
-  test('the mile\'s validator (D116, D183, D187): what it refuses, what it takes, and what it says at the chart\'s two edges', () => {
+  test('the mile\'s validator (D116, D183, D187): what it refuses, what it takes, and what it says under 5:00 and past 12:00', () => {
     const m = (mins: string, secs: string, exp = 'intermediate', id = 'run_10k') => mileEntryState({ id, mileBestMins: mins, mileBestSecs: secs }, exp);
     assert.deepEqual(mileEntryState(null, 'advanced'), { ok: true });
     assert.deepEqual(mileEntryState({ id: 'run_10k' }, 'advanced'), { ok: true });
@@ -200,8 +201,9 @@ describe('native program list: the readers the page keeps', () => {
     assert.deepEqual(m('5', '0'), { ok: true });
     assert.deepEqual(m('9', ''), { ok: true });
     assert.deepEqual(m('12', '0'), { ok: true });
-    assert.deepEqual(m('12', '1'), { ok: true, adv: 'At 12:01 your paces come from the 12:00 row, the chart’s slowest. Consider a base block first.' });
-    assert.deepEqual(m('25', '0'), { ok: true, adv: 'At 25:00 your paces come from the 12:00 row, the chart’s slowest. Consider a base block first.' });
+    assert.deepEqual(m('12', '1'), { ok: true, adv: 'At 12:01, plan to walk part of your runs. Consider a base block first.' });
+    assert.deepEqual(mileEntryState({ id: 'run_base', mileBestMins: '15', mileBestSecs: '0' }, 'intermediate'), { ok: true, adv: 'At 15:00, plan to walk part of your runs.' }, 'a base block is not told to take one');
+    assert.deepEqual(m('25', '0'), { ok: true, adv: 'At 25:00, plan to walk part of your runs. Consider a base block first.' });
   });
 });
 
@@ -552,7 +554,7 @@ describe('native program list: the writes, to this app\'s own store (D289)', () 
   test('a mile outside the chart is saved, and the toast adds what the chart does with it', () => {
     const s = phone([prog('p1', RUN)]);
     assert.deepEqual(commitMileChange(s, 'p1', '4', '30', null, NOW.getTime(), NEVER), { toast: 'Mile updated. Every run still ahead of you now reads from your new row. At 4:30 your paces come from the chart’s fastest row, 5:00. It tops out there.', saved: true });
-    assert.deepEqual(commitMileChange(s, 'p1', '13', '0', null, NOW.getTime(), NEVER), { toast: 'Mile updated. Every run still ahead of you now reads from your new row. At 13:00 your paces come from the 12:00 row, the chart’s slowest. Consider a base block first.', saved: true });
+    assert.deepEqual(commitMileChange(s, 'p1', '13', '0', null, NOW.getTime(), NEVER), { toast: 'Mile updated. Every run still ahead of you now reads from your new row. At 13:00, plan to walk part of your runs. Consider a base block first.', saved: true });
     assert.equal((goalOf(s, 'run') as any).mileBestMins, '13');
   });
 });

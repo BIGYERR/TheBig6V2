@@ -68,10 +68,11 @@ describe('native cardio sheet: the wheels\' rules', () => {
     assert.deepStrictEqual(wheelParse('dist', '4'), ['4', '0', '0']);
     for (const blank of ['', 'abc']) assert.deepStrictEqual(wheelParse('dist', blank), ['0', '0', '0'], blank);
   });
-  test('a pace keeps its dash when blank or malformed and is held to 4 to 17 minutes; a rep clock lands on zero (D220, D222)', () => {
+  test('a pace keeps its dash when blank or malformed and is held to 4 to 30 minutes; a rep clock lands on zero (D220, D222)', () => {
     assert.deepStrictEqual(wheelParse('pace', '9:15'), ['9', '15']);
     assert.deepStrictEqual(wheelParse('pace', '3:10'), ['4', '10']);
-    assert.deepStrictEqual(wheelParse('pace', '21:05'), ['17', '5']);
+    assert.deepStrictEqual(wheelParse('pace', '18:08'), ['18', '8']);
+    assert.deepStrictEqual(wheelParse('pace', '31:05'), ['30', '5']);
     for (const blank of ['', '9', 'abc']) assert.deepStrictEqual(wheelParse('pace', blank), ['', ''], blank);
     assert.deepStrictEqual(wheelParse('rept', '1:52'), ['1', '52']);
     assert.deepStrictEqual(wheelParse('rept', '12:70'), ['9', '59']);

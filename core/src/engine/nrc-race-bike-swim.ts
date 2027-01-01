@@ -1,7 +1,7 @@
 import { _ISO_ORDER, _isoOf, _parseLocalDate, getWeekMonday } from './calendar.ts';
 import { _clkMS } from './clock-format.ts';
 import { getCHIBike, getCHISwim, getINTBike, getINTReps, isCardioCutbackWeek } from './nsw-cardio.ts';
-import { paceChartLookup, steadyCapSec } from './cardio-progression.ts';
+import { WALK_WHENEVER, easyByFeel, easyPace, paceChartLookup, steadyCapSec } from './cardio-progression.ts';
 // end of the module imports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 import type { CardioDose, CardioGoal, CardioSegment, DayKey, Experience, HurtRun, RunOpen } from '../domain/index.ts';
 import type { PaceCol } from './cardio-progression.ts';
@@ -211,9 +211,17 @@ function nrcChartRow(experience: Experience | null | undefined, mileBestSecs: nu
   const expCurrentPace = {beginner:690, intermediate:570, advanced:450}[experience||'intermediate'] || 570;
   return paceChartLookup('mile', mileBestSecs ? mileBestSecs : expCurrentPace);
 }
-/** D357 A3: the marathon's long run stops at 3:30 at the athlete's easy pace, never under 16 miles, on the half mile. */
-function nrcLongMiles(goalId: string, L: NrcWeek['long'], recovery: number): number {
-  return goalId === 'run_marathon' && L.unit === 'mi' ? Math.min(L.val, Math.max(16, Math.floor(12600 / recovery * 2) / 2)) : L.val;
+/** D357 A3: the marathon's long run stops at 3:30 at the athlete's easy pace, never under 16 miles, on the half mile.
+ *  P-SLOWMILE: past a 12:00 mile every plan's stops at 3:52, what those 16 miles take at 12:00. */
+function nrcLongMiles(goalId: string, L: NrcWeek['long'], row: ReturnType<typeof nrcChartRow>): number {
+  if(L.unit !== 'mi') return L.val;
+  const most: (secs: number) => number = secs => Math.floor(secs / row.recovery * 2) / 2;
+  return easyByFeel(row) ? Math.min(L.val, most(13920)) : goalId === 'run_marathon' ? Math.min(L.val, Math.max(16, most(12600))) : L.val;
+}
+/** The plan's own long runs in miles at the athlete's pace, week by week, the race left out. */
+function nrcPlanLongs(goalId: string, experience: Experience | null | undefined, mileBestSecs: number | null | undefined): number[] {
+  const row = nrcChartRow(experience, mileBestSecs);
+  return NRC_TABLES[goalId].slice(0, -1).map(w => w.long.unit === 'min' ? w.long.val * 60 / row.recovery : nrcLongMiles(goalId, w.long, row));
 }
 
 // ── THE ENTRY GATE (D357 A6) ─────────────────────────────────────────────────
@@ -262,7 +270,7 @@ function runGate(goalId: string | null | undefined, open: RunOpen | null | undef
   const weekly = layout && open.weekly! > 0 ? open.weekly! : 0, back = layout && open.back! > 0 ? open.back! : 0;
   if(!answered && !weekly) return null;
   const rec = nrcChartRow(experience, mileBestSecs).recovery, last = table.length - 1;   // the race is never held
-  const plan = table.slice(0, last).map(w => w.long.unit === 'min' ? w.long.val * 60 / rec : nrcLongMiles(goalId!, w.long, rec));
+  const plan = nrcPlanLongs(goalId!, experience, mileBestSecs);
   const half: (x: number) => number = x => Math.floor(x * 2 + 1e-9) / 2;
   const planLongest = Math.max(...plan), soft: (i: number) => boolean = i => { const L = table[i].long; return !!(L.cutback || L.taper || L.rehearsal); };
   // A week's days but its long run, in minutes: the speed days and one entry an easy run. `one`: a single speed day (D4a, A6, A9).
@@ -345,7 +353,7 @@ function hurtGate(goalId: string, gate: RunGate | null, open: RunOpen | null | u
   if(!table || !hurts || !hurts.length || longDay < 0) return gate;
   const rec = nrcChartRow(experience, mileBestSecs).recovery, last = table.length - 1;   // the race is never held
   const half: (x: number) => number = x => Math.floor(x * 2 + 1e-9) / 2;
-  const plan = table.slice(0, last).map(w => w.long.unit === 'min' ? w.long.val * 60 / rec : nrcLongMiles(goalId, w.long, rec));
+  const plan = nrcPlanLongs(goalId, experience, mileBestSecs);
   const want = plan.map((mi, i) => gate?.weeks[i+1]?.mi ?? mi), run = want.slice(), from = open ? open.week - 1 : 0;
   const list = hurts.slice().sort((a, b) => a.at - b.at), moved: number[] = [];
   const said: (days: number[] | undefined, i: number) => boolean = (days, i) => !!days && days.some(n => Math.floor(n / 7) === i);
@@ -431,7 +439,9 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
   if(_type === 'nrc_long') {
     // D357 A6, A7: a held or raised run prints its own miles, and a label only when it is true of the runs around it.
     const _own = !!_g && (_g.held || _g.raised);
-    const L: NrcWeek['long'] = !_g ? wk.long : {...wk.long, cutback:_g.cutback, hold:_g.hold, peak:_g.peak, taper:_g.taper,
+    // P-SLOWMILE: where 3:52 levels the plan's own runs, a cutback or a taper is named only on a run that is shorter.
+    const _plan = !_g && easyByFeel(chartRow) ? nrcPlanLongs(goalId, experience, mileBestSecs) : null, _far = _plan ? Math.max(0, ..._plan.slice(0, wIdx)) : 0;
+    const L: NrcWeek['long'] = !_g ? (_plan && !wk.long.race ? {...wk.long, cutback:!!wk.long.cutback && _plan[wIdx] < _plan[wIdx-1] - 0.01, taper:!!wk.long.taper && _plan[wIdx] < _far - 0.01} : wk.long) : {...wk.long, cutback:_g.cutback, hold:_g.hold, peak:_g.peak, taper:_g.taper,
       ...(_own ? {val:_g.mi, unit:'mi' as const, label:wk.long.rehearsal ? `${_g.mi} Mile Dress Rehearsal` : `${_g.mi} Mile Run`,
         block:wk.long.block && Math.min(wk.long.block.mi, Math.floor(_g.mi)/2) > 0 ? {...wk.long.block, mi:Math.min(wk.long.block.mi, Math.floor(_g.mi)/2)} : undefined} : {})};
     // V186 (§4): with no race date, the 5K/10K plans run all 8 weeks and race day is a
@@ -449,25 +459,27 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
       note = 'RACE DAY: This is what every week built toward. Hold your goal pace, fuel early and often, and run your own race.';
       _dose = {k:'dist', mi:L.val, tgt:Math.round(chartRow[_raceKey])};
     } else {
-      const _mi = _own ? L.val : nrcLongMiles(goalId, L, chartRow.recovery);
-      const _label = _mi === L.val ? L.label : `${_mi} Mile Run`;
+      const _mi = _own ? L.val : nrcLongMiles(goalId, L, chartRow), _feel = easyByFeel(chartRow);
+      const _label = _mi === L.val ? L.label : L.rehearsal ? `${_mi} Mile Dress Rehearsal` : `${_mi} Mile Run`;
       const distStr = L.unit === 'min' ? `${L.val}-minute run` : `${_mi} mile run`;
       // V171 (D6): Nike's progression run, never built to race pace. P-EASYEFFORT: by effort, its average under the limit.
-      detail = `${_label}: ${distStr}, run as a progression. Start easy, finish a touch quicker. A talking effort the whole way. Average no faster than ${fmt(steadyCapSec(chartRow))}.`;
+      detail = `${_label}: ${distStr}, run as a progression. Start easy, finish a touch quicker. A talking effort the whole way. ${_feel ? WALK_WHENEVER : `Average no faster than ${fmt(steadyCapSec(chartRow))}.`}`;
       // Progress modules filter by subtype before reading tgt, so long runs stay out of
       // the recovery-pace and drift charts.
-      _dose = L.unit === 'min' ? {k:'time', mins:L.val, tgt:Math.round(chartRow.recovery), cap:steadyCapSec(chartRow)} : {k:'dist', mi:_mi, tgt:Math.round(chartRow.recovery), cap:steadyCapSec(chartRow)};
+      _dose = L.unit === 'min' ? {k:'time', mins:L.val, ...easyPace(chartRow)} : {k:'dist', mi:_mi, ...easyPace(chartRow)};
       if(L.block) {
         // D357: the last miles at race pace. The log and the recorder judge a long run on its average, so the target and
         // the limit are averages too: the easy miles at their own (the text prints that limit), the last at race pace.
         const _easy = Math.round((_mi - L.block.mi)*10)/10, _nm = L.block.pace === 'half' ? 'Half Marathon Pace' : 'Marathon Pace';
-        detail = `${_label}: ${_easy} miles easy, then the last ${L.block.mi} at ${_nm} (${paces[L.block.pace]}). Easy means you can talk in full sentences, no faster than ${fmt(steadyCapSec(chartRow))}. At race pace you can still speak a short sentence. If you cannot, slow down.`;
+        // D364 A1: a race pace no faster than the easy limit leaves the limit nothing to say.
+        const _free = _feel || chartRow[L.block.pace] >= steadyCapSec(chartRow);
+        detail = `${_label}: ${_easy} miles easy, then the last ${L.block.mi} at ${_nm} (${paces[L.block.pace]}). Easy means you can talk in full sentences${_free ? `. ${WALK_WHENEVER}` : `, no faster than ${fmt(steadyCapSec(chartRow))}.`} At race pace you can still speak a short sentence. If you cannot, slow down.`;
         const _avg: (easySec: number) => number = easySec => Math.floor((_easy*easySec + L.block!.mi*chartRow[L.block!.pace])/_mi);
-        _dose = {k:'dist', mi:_mi, tgt:_avg(chartRow.recovery), cap:_avg(steadyCapSec(chartRow))};
+        _dose = {k:'dist', mi:_mi, tgt:_avg(chartRow.recovery), ...(_free ? {feel:true as const} : {cap:_avg(steadyCapSec(chartRow))})};
       }
       if(L.rehearsal) {
         // V187 (F6): it rehearses the routine; D357 A2 adds the race's pace over the last miles.
-        note = 'DRESS REHEARSAL: Run this at your race start time, in the shoes and kit you will race in, with the breakfast and fueling you plan to use. Hold race pace only for the last miles.' + (!_g || _g.cutback ? ' Distance steps back on purpose this week.' : '');
+        note = 'DRESS REHEARSAL: Run this at your race start time, in the shoes and kit you will race in, with the breakfast and fueling you plan to use. Hold race pace only for the last miles.' + (L.cutback ? ' Distance steps back on purpose this week.' : '');
       } else if(L.hold) {
         // V171 (D4e): distance held, not cut.
         note = 'HOLD WEEK: Same distance as last week on purpose. Consolidate the last jump before the build resumes. Do not add.';
@@ -514,15 +526,15 @@ function buildNRCSession(goalId: string, week: number, totalWeeks: number, sessi
     subtype = 'Recovery Run';
     // V171 (D6): Nike runs recovery runs as progression runs too. P-EASYEFFORT: by effort under the limit, no target pace;
     // the watch reads these words (core/src/watch/run-steps.ts).
-    const _talk = 'You can talk in full sentences. Slower is always fine. Start easy, finish a touch quicker.';
+    const _talk = `You can talk in full sentences. Slower is always fine. Start easy, finish a touch quicker. ${easyByFeel(chartRow) ? WALK_WHENEVER : `Do not run faster than ${fmt(steadyCapSec(chartRow))}.`}`;
     if(_pick && typeof _pick === 'object') {
       const _mi = +_pick.mi || 0;
-      detail = `${_pick.label} recovery run. ${_mi} mi easy, 4 to 5 out of 10. ${_talk} Do not run faster than ${fmt(steadyCapSec(chartRow))}.`;
-      _dose = {k:'dist', mi:_mi, tgt:Math.round(chartRow.recovery), cap:steadyCapSec(chartRow)};
+      detail = `${_pick.label} recovery run. ${_mi} mi easy, 4 to 5 out of 10. ${_talk}`;
+      _dose = {k:'dist', mi:_mi, ...easyPace(chartRow)};
     } else {
       const recMin = +_pick || 30;
-      detail = `${recMin} min recovery run. Easy, 4 to 5 out of 10. ${_talk} Do not run faster than ${fmt(steadyCapSec(chartRow))}.`;
-      _dose = {k:'time', mins:recMin, tgt:Math.round(chartRow.recovery), cap:steadyCapSec(chartRow)};
+      detail = `${recMin} min recovery run. Easy, 4 to 5 out of 10. ${_talk}`;
+      _dose = {k:'time', mins:recMin, ...easyPace(chartRow)};
     }
     note = 'RECOVERY RUN: Just as important as the hard days. This is where your body absorbs the training. Going too fast here steals from your speed and long runs.';
   }
@@ -969,5 +981,5 @@ function buildSwimSession(goalId: string, week: number, dayIdx: number, totalWee
 // the module exports (scripts/module-blocks.mjs writes them; build-index.mjs strips them)
 export {
   HURT_CUT, NRC_10K_TABLE, NRC_5K_TABLE, NRC_GOALS, NRC_PLAN_FLOOR, NRC_SHORTER, PACE_GOALS, PACE_IMPROVE, buildBikeSession, buildNRCSession,
-  buildSwimSession, getNRCSessionTypes, hurtGate, nrcChartRow, raceAlignment, racePlanPeak, raceCountdown, raceCountdownWords, raceWeekPin, runGate, testWeekIndex,
+  buildSwimSession, getNRCSessionTypes, hurtGate, nrcChartRow, nrcPlanLongs, raceAlignment, racePlanPeak, raceCountdown, raceCountdownWords, raceWeekPin, runGate, testWeekIndex,
 };

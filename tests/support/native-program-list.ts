@@ -229,7 +229,7 @@ export class TwoLists {
     let saved = false, adv = false, toast: string | null = null;
     this.tap('Update my mile', () => {
       const o = commitMileChange(this.store, progId, mins, secs, activeId(this.store), this.now, this.failed);
-      saved = o.saved; toast = o.toast; adv = !!o.toast && /chart/.test(o.toast);
+      saved = o.saved; toast = o.toast; adv = !!o.toast && /chart|plan to walk/.test(o.toast);
       if (saved) this.mile = null;
       return saved ? o : o.toast;
     });
